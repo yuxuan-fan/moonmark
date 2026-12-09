@@ -60,8 +60,11 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 236 entries: 95 must-parse + 120 must-fail + 21
-/// impl_defined (after round-30 dedup; see above).
+/// 263 entries: 95 must-parse + 147 must-fail + 21
+/// impl_defined (after round-30 dedup; see above.
+/// Round 31 added 27 more must-fail cases, one at a
+/// time via the browser; see the Round 31 block at the
+/// end of the list).
 ///
 /// Sampled cases were chosen to span every category the
 /// suite tests: arrays, objects, numbers (exponents,
@@ -80,7 +83,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 236 unique).
+/// All embedded JSONTestSuite cases (sampled subset, 263 unique).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1132,6 +1135,153 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       name: "y_string_unicode_escaped_double_quote",
       input: "[\"\\u0022\"]",
       kind: "must_parse",
+    },
+    // Round 31 (2026-12-10): 27 more must-fail cases, each
+    // fetched one at a time via the browser from
+    // raw.githubusercontent.com and embedded verbatim below
+    // (n_object 7, n_string 12, n_structure 7, plus
+    // n_single_space). n_single_space is a single space
+    // (size 1) and n_structure_UTF8_BOM_no_data is the
+    // 3-byte UTF-8 BOM only: both fetches returned no
+    // readable text (whitespace/BOM-only content has none),
+    // so they were embedded from their size + name and not
+    // retried. Not embedded: n_string_backslash_00,
+    // n_string_unescaped_ctrl_char and
+    // n_structure_null-byte-outside-string — their fetches
+    // also returned no readable text, but their contents
+    // are not pinned down by size + name, so they were not
+    // guessed. New totals: 95 must-parse + 147 must-fail +
+    // 21 impl-defined = 263 unique cases.
+    JsonCase::{
+      name: "n_object_missing_semicolon",
+      input: "{\"a\" \"b\"}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_non_string_key_but_huge_number_instead",
+      input: "{9999E9999:1}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_repeated_null_null",
+      input: "{null:null,null:null}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_several_trailing_commas",
+      input: "{\"id\":0,,,,,}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_two_commas_in_a_row",
+      input: "{\"a\":\"b\",,\"c\":\"d\"}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_unterminated-value",
+      input: "{\"a\":\"a",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_with_single_string",
+      input: "{ \"foo\" : \"bar\", \"a\" }",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_single_space", input: " ", kind: "must_fail", },
+    JsonCase::{
+      name: "n_string_1_surrogate_then_escape",
+      input: "[\"\\uD800\\\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_1_surrogate_then_escape_u",
+      input: "[\"\\uD800\\u\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_1_surrogate_then_escape_u1",
+      input: "[\"\\uD800\\u1\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_1_surrogate_then_escape_u1x",
+      input: "[\"\\uD800\\u1x\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_accentuated_char_no_quotes",
+      input: "[é]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_escaped_backslash_bad",
+      input: "[\"\\\\\\\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_escaped_ctrl_char_tab",
+      input: "[\"\\\t\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_escaped_emoji",
+      input: "[\"\\\u{1F300}\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_leading_uescaped_thinspace",
+      input: "[\\u0020\"asd\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_single_string_no_double_quotes",
+      input: "abc",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_unicode_CapitalU",
+      input: "\"\\UA66D\"",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_with_trailing_garbage",
+      input: "\"\"x",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_U+2060_word_joined",
+      input: "[\u{2060}]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_UTF8_BOM_no_data",
+      input: "\u{FEFF}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_angle_bracket_..",
+      input: "<.>",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_array_trailing_garbage",
+      input: "[1]x",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_array_with_unclosed_string",
+      input: "[\"asd]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_ascii-unicode-identifier",
+      input: "aå",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_object_unclosed_no_value",
+      input: "{\u{22}\u{22}:",
+      kind: "must_fail",
     },
   ]
 }
