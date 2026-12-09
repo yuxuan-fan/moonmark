@@ -82,7 +82,7 @@ pub fn bench_render_ms(input : String, opts : Options, count : Int32) -> Double 
 ///|
 /// Library version.
 pub fn version() -> String {
-  "0.18.0"
+  "0.19.0"
 }
 
 ///|

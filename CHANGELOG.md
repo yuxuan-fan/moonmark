@@ -1,3 +1,15 @@
+## 0.19.0 — 2026-12-10
+
+- JSONTestSuite i_* 实现定义用例全记录（35 个，逐个用浏览器拉取）：
+  21 个逐字嵌入 `json_spec_data.mbt`（10 个超大/溢出/下溢数字、10 个
+  孤立/非法代理对转义、1 个前导 BOM 对象），500 层嵌套数组程序构造，
+  13 个原始非 UTF-8 字节文件记名（无法放进 MoonBit 字符串字面量，
+  不嵌入、不冒充通过/失败）。新 `json_impl_wbtest.mbt` 锁死 moonmark
+  对它们的行为：大指数/实数溢出接受为 +/-inf、下溢为 0.0、超 Int64
+  整数接受为有限 Float 近似值，孤立代理与前导 BOM 拒绝，500 层嵌套
+  解析通过；官方树形列表当前为 35 个 i_*（旧注记的 37 个已过时）。
+- 4 个新测试，测试总数 750 -> 754（debug 与 release 均全过）。
+
 ## 0.18.0
 
 - One-click documentation-site workflow: site validation report
