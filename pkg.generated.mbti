@@ -18,6 +18,8 @@ pub fn apply_gfm_inline(Array[Inline], Options, Array[String]) -> Array[Inline]
 
 pub fn ascii_lower(Array[Char]) -> Array[Char]
 
+pub fn bench_json_parse_ms(String, Int32) -> Double
+
 pub fn bench_render_ms(String, Options, Int32) -> Double
 
 pub fn bench_toml_parse_ms(String, TomlVersion, Int32) -> Double
@@ -121,6 +123,14 @@ pub fn is_punct(Char) -> Bool
 pub fn is_space(Char) -> Bool
 
 pub fn is_unicode_ws(Char) -> Bool
+
+pub fn json_equal(JsonValue, JsonValue) -> Bool
+
+pub fn json_parse(String) -> Result[JsonValue, String]
+
+pub fn json_serialize(JsonValue) -> String
+
+pub fn json_spec_cases() -> Array[JsonCase]
 
 pub fn link_check_report(String, Map[String, Int32]) -> String
 
@@ -390,6 +400,23 @@ pub enum Inline {
   Superscript(Array[Inline])
   MathInline(Array[Char])
   MathDisplay(Array[Char])
+}
+
+pub(all) struct JsonCase {
+  name : String
+  input : String
+  kind : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JsonValue {
+  Null
+  Bool(Bool)
+  Int(Int64)
+  Float(Double)
+  String(String)
+  Array(Array[JsonValue])
+  Object(Map[String, JsonValue])
 }
 
 pub(all) struct LinkCheck {

@@ -3,6 +3,47 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.13.0 — 2026-12-09
+
+### Added
+
+- **JSON parser** (`json.mbt`, `json_test.mbt`): third module,
+  strict RFC 8259 — `JsonValue` (`Null` / `Bool` / `Int` /
+  `Float` / `String` / `Array` / `Object`), `json_parse`,
+  `json_serialize` (compact, keys sorted), `json_equal`
+  (cross-type numeric comparison, so parse → serialise →
+  re-parse round-trips), `bench_json_parse_ms`. Integers
+  that fit in `Int64` stay `Int`; oversized integers fall
+  back to `Float`; unrepresentable exponents become
+  `+inf` / `-inf`; lone `\u` surrogates, unescaped control
+  characters, BOM and nesting past 1000 levels are rejected.
+  32 unit tests, including the 500-deep nesting case.
+- **JSONTestSuite sampled conformance** (`json_spec_data.mbt`,
+  `json_spec_wbtest.mbt`, `scripts/gen_json_spec_data.py`):
+  25 cases from `nst/JSONTestSuite` `test_parsing` fetched
+  live and embedded verbatim — **14/14 must-parse and 11/11
+  must-fail**, locked at 100% with a totals test. Full set is
+  331 files (95 y_*, 199 n_*, 37 i_*); the full download is
+  blocked for now (egress throttling plus a bulk-download
+  approval that timed out with no user present), and the
+  generator script is ready to embed all of them once the
+  download succeeds.
+- **JSON CLI** (`cmd/main/main.mbt`): `--json` (parse and
+  print normalised JSON) and `--json-bench` (time 100
+  parses); `scripts/moonmark` passes both flags through.
+- **JSON trial in the demo playground** (`demo/demo.mbt`,
+  `demo/index.html`, `demo/app.js`): paste JSON, see the
+  normalised output plus parse time, with object/escape/
+  invalid samples and a Node-verified smoke check. The
+  showcase card now reads 402 tests.
+
+### Changed
+
+- `moon test` total: 368 → **402** (all passing, debug and
+  release). CommonMark 655/655, GFM 57/59, TOML v1.0
+  208/208 + 489/489 and TOML v1.1 218/218 + 487/487 are
+  unchanged (no regressions).
+
 ## 0.12.0 — 2026-12-09
 
 ### Added

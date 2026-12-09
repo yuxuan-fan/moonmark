@@ -10,7 +10,6 @@
 /// case must fail; any failure prints the case name and
 /// fails the test. When the full set is embedded, raise
 /// the locked totals here.
-
 test "json spec: JSONTestSuite sampled conformance" {
   let cases = json_spec_cases()
   let mut must_parse_total = 0
@@ -50,6 +49,7 @@ test "json spec: JSONTestSuite sampled conformance" {
   assert_eq(must_fail_passed, must_fail_total)
 }
 
+///|
 test "json spec: case totals locked" {
   // Sampled subset: 14 must-parse + 11 must-fail = 25.
   // Raise these numbers when the full 331-file set is embedded.

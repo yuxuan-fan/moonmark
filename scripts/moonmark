@@ -58,7 +58,7 @@ for arg in "$@"; do
     --diff)
       diff_mode=1
       flags="$flags $arg" ;;
-    --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--latex|--text|--toml|--toml-json|--toml11|--toml-serialize|--toml-serialize-bench|--toml-bench|--help|-h|--version|-v)
+    --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--latex|--text|--toml|--toml-json|--toml11|--toml-serialize|--toml-serialize-bench|--toml-bench|--json|--json-bench|--help|-h|--version|-v)
       flags="$flags $arg" ;;
     *)
       files="$files

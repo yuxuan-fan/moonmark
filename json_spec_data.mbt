@@ -44,16 +44,8 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[null, 1, \"1\", {}]",
       kind: "must_parse",
     },
-    JsonCase::{
-      name: "y_number",
-      input: "[123e65]",
-      kind: "must_parse",
-    },
-    JsonCase::{
-      name: "y_number_0e+1",
-      input: "[0e+1]",
-      kind: "must_parse",
-    },
+    JsonCase::{ name: "y_number", input: "[123e65]", kind: "must_parse", },
+    JsonCase::{ name: "y_number_0e+1", input: "[0e+1]", kind: "must_parse", },
     JsonCase::{
       name: "y_number_minus_zero",
       input: "[-0]",
@@ -99,11 +91,7 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[\"asd \"]",
       kind: "must_parse",
     },
-    JsonCase::{
-      name: "y_array_empty",
-      input: "[]",
-      kind: "must_parse",
-    },
+    JsonCase::{ name: "y_array_empty", input: "[]", kind: "must_parse", },
     JsonCase::{
       name: "n_array_double_comma",
       input: "[1,,2]",
@@ -114,36 +102,12 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[\"\"],",
       kind: "must_fail",
     },
-    JsonCase::{
-      name: "n_array_unclosed",
-      input: "[\"\"",
-      kind: "must_fail",
-    },
-    JsonCase::{
-      name: "n_number_+1",
-      input: "[+1]",
-      kind: "must_fail",
-    },
-    JsonCase::{
-      name: "n_number_-01",
-      input: "[-01]",
-      kind: "must_fail",
-    },
-    JsonCase::{
-      name: "n_number_0.1.2",
-      input: "[0.1.2]",
-      kind: "must_fail",
-    },
-    JsonCase::{
-      name: "n_number_NaN",
-      input: "[NaN]",
-      kind: "must_fail",
-    },
-    JsonCase::{
-      name: "n_number_Inf",
-      input: "[Inf]",
-      kind: "must_fail",
-    },
+    JsonCase::{ name: "n_array_unclosed", input: "[\"\"", kind: "must_fail", },
+    JsonCase::{ name: "n_number_+1", input: "[+1]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-01", input: "[-01]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.1.2", input: "[0.1.2]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_NaN", input: "[NaN]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_Inf", input: "[Inf]", kind: "must_fail", },
     JsonCase::{
       name: "n_incomplete_false",
       input: "[fals]",

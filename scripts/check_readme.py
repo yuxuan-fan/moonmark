@@ -37,6 +37,8 @@ KEY_NUMBERS = [
     ("TOML v1.0 invalid 489/489", r"489\s*/\s*489"),
     ("TOML v1.1 valid 218/218", r"218\s*/\s*218"),
     ("TOML v1.1 invalid 487/487", r"487\s*/\s*487"),
+    ("JSONTestSuite sampled must-parse 14/14", r"14\s*/\s*14"),
+    ("JSONTestSuite sampled must-fail 11/11", r"11\s*/\s*11"),
 ]
 
 failures = []

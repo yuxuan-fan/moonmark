@@ -161,9 +161,7 @@ pub fn json_equal(a : JsonValue, b : JsonValue) -> Bool {
       for k in xs.keys() {
         count_x += 1
         match (xs.get(k), ys.get(k)) {
-          (Some(x), Some(y)) => if !json_equal(x, y) {
-            return false
-          }
+          (Some(x), Some(y)) => if !json_equal(x, y) { return false }
           _ => return false
         }
       }
@@ -238,14 +236,16 @@ fn format_json_float(f : Double) -> String {
 /// stack overflow on hostile input.
 let json_max_depth : Int32 = 1000
 
+///|
 priv struct JsonParser {
   chars : Array[Char]
   mut pos : Int32
   mut depth : Int32
 }
 
+///|
 fn JsonParser::new(input : String) -> JsonParser {
-  JsonParser::{ chars: input.to_array(), pos: 0, depth: 0 }
+  JsonParser::{ chars: input.to_array(), pos: 0, depth: 0, }
 }
 
 ///|
@@ -269,10 +269,12 @@ fn[T] JsonParser::fail(self : JsonParser, msg : String) -> T raise {
   )
 }
 
+///|
 fn JsonParser::eof(self : JsonParser) -> Bool {
   self.pos >= self.chars.length()
 }
 
+///|
 fn JsonParser::peek(self : JsonParser) -> Char? {
   if self.eof() {
     None
@@ -303,8 +305,7 @@ fn JsonParser::expect(self : JsonParser, word : String) -> Unit raise {
   let w = word.to_array()
   let mut i = 0
   while i < w.length() {
-    if self.pos + i >= self.chars.length() ||
-       self.chars[self.pos + i] != w[i] {
+    if self.pos + i >= self.chars.length() || self.chars[self.pos + i] != w[i] {
       self.fail("expected '" + word + "'")
     }
     i += 1
@@ -312,6 +313,7 @@ fn JsonParser::expect(self : JsonParser, word : String) -> Unit raise {
   self.pos += w.length()
 }
 
+///|
 fn JsonParser::parse_value(self : JsonParser) -> JsonValue raise {
   if self.eof() {
     self.fail("unexpected end of input")
@@ -344,6 +346,7 @@ fn JsonParser::parse_value(self : JsonParser) -> JsonValue raise {
   value
 }
 
+///|
 fn JsonParser::parse_object(self : JsonParser) -> JsonValue raise {
   // Consume '{'.
   self.pos += 1
@@ -387,6 +390,7 @@ fn JsonParser::parse_object(self : JsonParser) -> JsonValue raise {
   JsonValue::Object(table)
 }
 
+///|
 fn JsonParser::parse_array(self : JsonParser) -> JsonValue raise {
   // Consume '['.
   self.pos += 1
@@ -455,8 +459,8 @@ fn JsonParser::parse_string(self : JsonParser) -> String raise {
             if unit >= 0xD800 && unit <= 0xDBFF {
               // High surrogate: a low surrogate must follow.
               if self.pos + 1 < self.chars.length() &&
-                 self.chars[self.pos] == '\\' &&
-                 self.chars[self.pos + 1] == 'u' {
+                self.chars[self.pos] == '\\' &&
+                self.chars[self.pos + 1] == 'u' {
                 self.pos += 2
                 let low = self.parse_hex4()
                 if low < 0xDC00 || low > 0xDFFF {
@@ -523,12 +527,12 @@ fn JsonParser::parse_number(self : JsonParser) -> JsonValue raise {
   }
   match self.peek() {
     Some('0') => self.pos += 1
-    Some(c) if c >= '1' && c <= '9' => {
+    Some(c) if c >= '1' && c <= '9' =>
       while !self.eof() &&
-            self.chars[self.pos] >= '0' && self.chars[self.pos] <= '9' {
+            self.chars[self.pos] >= '0' &&
+            self.chars[self.pos] <= '9' {
         self.pos += 1
       }
-    }
     _ => self.fail("invalid number")
   }
   let mut is_float = false
@@ -540,7 +544,8 @@ fn JsonParser::parse_number(self : JsonParser) -> JsonValue raise {
       _ => self.fail("expected digit after decimal point")
     }
     while !self.eof() &&
-          self.chars[self.pos] >= '0' && self.chars[self.pos] <= '9' {
+          self.chars[self.pos] >= '0' &&
+          self.chars[self.pos] <= '9' {
       self.pos += 1
     }
   }
@@ -557,7 +562,8 @@ fn JsonParser::parse_number(self : JsonParser) -> JsonValue raise {
         _ => self.fail("expected digit in exponent")
       }
       while !self.eof() &&
-            self.chars[self.pos] >= '0' && self.chars[self.pos] <= '9' {
+            self.chars[self.pos] >= '0' &&
+            self.chars[self.pos] <= '9' {
         self.pos += 1
       }
     }
@@ -567,23 +573,19 @@ fn JsonParser::parse_number(self : JsonParser) -> JsonValue raise {
   if !is_float {
     match parse_int64_checked(text, 10) {
       Ok(n) => JsonValue::Int(n)
-      Err(_) => {
+      Err(_) =>
         // Too big for Int64: fall back to a Double
         // approximation (implementation-defined behaviour).
         match parse_double_checked(text) {
           Ok(f) => JsonValue::Float(f)
-          Err(_) => JsonValue::Float(
-            if negative { -1.0 / 0.0 } else { 1.0 / 0.0 },
-          )
+          Err(_) =>
+            JsonValue::Float(if negative { -1.0 / 0.0 } else { 1.0 / 0.0 })
         }
-      }
     }
   } else {
     match parse_double_checked(text) {
       Ok(f) => JsonValue::Float(f)
-      Err(_) => JsonValue::Float(
-        if negative { -1.0 / 0.0 } else { 1.0 / 0.0 },
-      )
+      Err(_) => JsonValue::Float(if negative { -1.0 / 0.0 } else { 1.0 / 0.0 })
     }
   }
 }
