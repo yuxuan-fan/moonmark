@@ -20,6 +20,8 @@ pub fn ascii_lower(Array[Char]) -> Array[Char]
 
 pub fn bench_render_ms(String, Options, Int32) -> Double
 
+pub fn bench_toml_parse_ms(String, TomlVersion, Int32) -> Double
+
 pub fn chars_equal(Array[Char], Array[Char]) -> Bool
 
 pub fn chars_to_string(Array[Char]) -> String
@@ -254,7 +256,13 @@ pub fn to_plain_text_with_options(String, Options) -> String
 
 pub fn toml_parse(String) -> Result[Map[String, TomlValue], String]
 
+pub fn toml_parse_11(String) -> Result[Map[String, TomlValue], String]
+
+pub fn toml_parse_version(String, TomlVersion) -> Result[Map[String, TomlValue], String]
+
 pub fn toml_spec_cases() -> Array[TomlCase]
+
+pub fn toml_spec_cases_11() -> Array[TomlCase]
 
 pub fn toml_table_to_json(Map[String, TomlValue]) -> String
 
@@ -452,6 +460,12 @@ pub(all) enum TomlValue {
   Datetime(String)
   Array(Array[TomlValue])
   Table(Map[String, TomlValue])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TomlVersion {
+  V10
+  V11
 }
 
 // Type aliases

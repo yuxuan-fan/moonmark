@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Regenerate moonmark/toml_spec_data.mbt from toml-lang/toml-test.
+"""Regenerate moonmark/toml_spec_data*.mbt from toml-lang/toml-test.
 
-Reads the TOML 1.0 case list (tests/files-toml-1.0.0) from an
-extracted toml-test checkout and embeds every case as a
+Reads a TOML version case list (tests/files-toml-<version>)
+from an extracted toml-test checkout and embeds every case as a
 TomlCase: the .toml input plus, for valid cases, the expected
 JSON (compacted). Invalid UTF-8 cases (invalid/encoding/*)
 cannot live in a MoonBit string literal and are skipped;
 *.multi files are generator templates, not cases, and are not
-in the 1.0 list anyway.
+in either version list anyway.
 
 Usage:
-  python3 scripts/gen_toml_spec_data.py /tmp/toml-test/toml-test-main
+  python3 scripts/gen_toml_spec_data.py /tmp/toml-test/toml-test-main [1.0|1.1]
+
+The version defaults to 1.0 (writes toml_spec_data.mbt with
+`toml_spec_cases()` and the TomlCase struct); 1.1 writes
+toml_spec_data_11.mbt with `toml_spec_cases_11()`, reusing the
+TomlCase struct from the 1.0 file.
 """
 import json
 import sys
 from pathlib import Path
 
-TESTS_DIR = Path(sys.argv[1]) / "tests" if len(sys.argv) > 1 else None
-OUT = Path(__file__).resolve().parent.parent / "toml_spec_data.mbt"
+ROOT = Path(__file__).resolve().parent.parent
 
 # Tests the toml-test version table excludes from TOML 1.0.0
 # (version.go): 1.1 features and two control cases. A pattern
@@ -35,10 +39,17 @@ EXCLUDE_1_0 = [
     "invalid/control/rawmulti-cr",
 ]
 
+# The 1.1 list (tests/files-toml-1.1.0) needs no version
+# exclusions: it already omits the 1.0-only spec examples, and
+# the cases that changed validity between versions (no-seconds,
+# inline-table newlines/trailing commas, \x escapes) appear in
+# it with their 1.1 validity.
+EXCLUDE_1_1 = []
 
-def excluded(name: str) -> bool:
+
+def excluded(name: str, patterns) -> bool:
     return any(
-        name == pat or name.startswith(pat + "-") for pat in EXCLUDE_1_0
+        name == pat or name.startswith(pat + "-") for pat in patterns
     )
 
 
@@ -66,10 +77,54 @@ def mb_str(s: str) -> str:
 
 
 def main() -> None:
-    if TESTS_DIR is None or not TESTS_DIR.is_dir():
-        print("usage: gen_toml_spec_data.py <toml-test checkout dir>")
+    if len(sys.argv) < 2:
+        print("usage: gen_toml_spec_data.py <toml-test checkout dir> [1.0|1.1]")
         raise SystemExit(1)
-    listing = TESTS_DIR / "files-toml-1.0.0"
+    version = sys.argv[2] if len(sys.argv) > 2 else "1.0"
+    if version not in ("1.0", "1.1"):
+        print("version must be 1.0 or 1.1")
+        raise SystemExit(1)
+    tests_dir = Path(sys.argv[1]) / "tests"
+    if not tests_dir.is_dir():
+        print("usage: gen_toml_spec_data.py <toml-test checkout dir> [1.0|1.1]")
+        raise SystemExit(1)
+    if version == "1.0":
+        out_path = ROOT / "toml_spec_data.mbt"
+        fn_name = "toml_spec_cases"
+        patterns = EXCLUDE_1_0
+        struct_block = [
+            "",
+            "///|",
+            "/// One embedded toml-test case. `expected` is the official",
+            "/// expected JSON (compacted) for valid cases and `\"\"` for",
+            "/// invalid ones, where parsing must fail.",
+            "pub(all) struct TomlCase {",
+            "  name : String",
+            "  input : String",
+            "  expected : String",
+            "  valid : Bool",
+            "}",
+        ]
+        skip_note = (
+            "/// cannot live in a MoonBit string literal, and TOML 1.1",
+            "/// features excluded from 1.0 by the version table).",
+        )
+    else:
+        out_path = ROOT / "toml_spec_data_11.mbt"
+        fn_name = "toml_spec_cases_11"
+        patterns = EXCLUDE_1_1
+        struct_block = [
+            "",
+            "///|",
+            "/// One case is a `TomlCase` (defined in",
+            "/// `toml_spec_data.mbt`); `expected` is the official",
+            "/// expected JSON (compacted) for valid cases and `\"\"` for",
+            "/// invalid ones, where parsing must fail.",
+        ]
+        skip_note = (
+            "/// cannot live in a MoonBit string literal).",
+        )
+    listing = tests_dir / f"files-toml-{version}.0"
     names = [
         line.strip()
         for line in listing.read_text(encoding="utf-8").splitlines()
@@ -78,13 +133,13 @@ def main() -> None:
     cases = []
     skipped = []
     for rel in names:
-        path = TESTS_DIR / rel
+        path = tests_dir / rel
         name = rel[: -len(".toml")]
         valid = rel.startswith("valid/")
         if rel.startswith("invalid/encoding/"):
             skipped.append(name)
             continue
-        if excluded(name):
+        if excluded(name, patterns):
             skipped.append(name)
             continue
         toml_text = path.read_bytes().decode("utf-8")
@@ -107,30 +162,28 @@ def main() -> None:
     lines = [
         "///|",
         "/// Embedded toml-test cases (toml-lang/toml-test master,",
-        "/// TOML 1.0 list `tests/files-toml-1.0.0` minus the",
-        "/// version table's 1.0.0 exclusions in `version.go`).",
+        f"/// TOML {version} list `tests/files-toml-{version}.0`" +
+        (" minus the" if version == "1.0" else ""),
+    ]
+    if version == "1.0":
+        lines.append("/// version table's 1.0.0 exclusions in `version.go`).")
+    else:
+        lines.append("/// with no version exclusions: the 1.1.0 list already")
+        lines.append("/// carries each case with its 1.1 validity).")
+    lines += [
         "/// Generated by `scripts/gen_toml_spec_data.py`; do not",
         "/// edit by hand.",
         "///",
         f"/// {valid_n} valid cases and {invalid_n} invalid cases",
         f"/// ({len(skipped)} cases skipped: invalid UTF-8, which",
-        "/// cannot live in a MoonBit string literal, and TOML 1.1",
-        "/// features excluded from 1.0 by the version table).",
-        "",
-        "///|",
-        "/// One embedded toml-test case. `expected` is the official",
-        "/// expected JSON (compacted) for valid cases and `\"\"` for",
-        "/// invalid ones, where parsing must fail.",
-        "pub(all) struct TomlCase {",
-        "  name : String",
-        "  input : String",
-        "  expected : String",
-        "  valid : Bool",
-        "}",
+    ]
+    lines += list(skip_note)
+    lines += struct_block
+    lines += [
         "",
         "///|",
         "/// All embedded toml-test cases.",
-        "pub fn toml_spec_cases() -> Array[TomlCase] {",
+        f"pub fn {fn_name}() -> Array[TomlCase] {{",
         "  [",
     ]
     for name, toml_text, expected, valid in cases:
@@ -144,9 +197,9 @@ def main() -> None:
             )
         )
     lines += ["  ]", "}"]
-    OUT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(
-        f"wrote {OUT}: {len(cases)} cases "
+        f"wrote {out_path}: {len(cases)} cases "
         f"({valid_n} valid, {invalid_n} invalid), "
         f"skipped {len(skipped)} encoding cases"
     )

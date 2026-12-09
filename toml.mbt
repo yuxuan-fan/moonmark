@@ -1,6 +1,12 @@
 ///|
 /// TOML v1.0 parser — the second module of moonmark, next to the
-/// CommonMark parser.
+/// CommonMark parser. TOML v1.1 is supported through the versioned
+/// entry points below (`toml_parse_11` / `toml_parse_version`):
+/// 1.1 adds the `\e` and `\xHH` string escapes, makes seconds
+/// optional in times and date-times, and allows newlines,
+/// comments and a trailing comma inside inline tables. `toml_parse`
+/// keeps parsing TOML v1.0, so code that pins 1.0 behaviour (and
+/// the v1.0 conformance suite) is unaffected.
 ///
 /// Parses a TOML document into `TomlValue` (nested tables, arrays of
 /// tables, dotted keys, inline tables, all scalar types) and renders
@@ -9,7 +15,8 @@
 /// arrays as `{"type": "array", "value": [...]}`), so the output can
 /// be checked against the official `toml-lang/toml-test` suite.
 /// Datetimes are kept as strings, normalised the way toml-test
-/// compares them (space/`t`/`z` separators folded to `T`/`Z`).
+/// compares them (space/`t`/`z` separators folded to `T`/`Z`,
+/// and a 1.1 time without seconds gains `:00`).
 ///
 /// ```moonbit
 /// let doc = @moonmark.toml_parse("title = \"hi\"\n")
@@ -35,10 +42,44 @@ pub(all) enum TomlValue {
 }
 
 ///|
+/// The TOML spec version a parse targets. `V10` is the default
+/// (`toml_parse`); `V11` enables the TOML 1.1 additions: the
+/// `\e` and `\xHH` escapes, optional seconds in times and
+/// date-times, and newlines / comments / trailing comma inside
+/// inline tables. A document that is valid 1.1 but not 1.0 (for
+/// example `a = { b = 1,\n}`) fails under `V10` and parses under
+/// `V11`; a document valid under both parses identically.
+#derive(Eq, Debug)
+pub(all) enum TomlVersion {
+  V10
+  V11
+}
+
+///|
 /// Parse a TOML document. Returns `Ok(root_table)` or
 /// `Err(message)` with a line/column position for the first error.
+/// This is TOML v1.0; see `toml_parse_11` for v1.1.
 pub fn toml_parse(input : String) -> Result[Map[String, TomlValue], String] {
-  let parser = TomlParser::new(input)
+  toml_parse_version(input, TomlVersion::V10)
+}
+
+///|
+/// Parse a TOML document as TOML v1.1. Returns `Ok(root_table)`
+/// or `Err(message)` with a line/column position for the first
+/// error. See `TomlVersion` for what 1.1 adds over 1.0.
+pub fn toml_parse_11(input : String) -> Result[Map[String, TomlValue], String] {
+  toml_parse_version(input, TomlVersion::V11)
+}
+
+///|
+/// Parse a TOML document under the given spec version. Returns
+/// `Ok(root_table)` or `Err(message)` with a line/column position
+/// for the first error.
+pub fn toml_parse_version(
+  input : String,
+  version : TomlVersion,
+) -> Result[Map[String, TomlValue], String] {
+  let parser = TomlParser::new_version(input, version)
   try {
     parser.parse_document()
     Ok(parser.root)
@@ -46,6 +87,34 @@ pub fn toml_parse(input : String) -> Result[Map[String, TomlValue], String] {
     Failure(msg) => Err(msg)
     err => Err(err.to_string())
   }
+}
+
+///|
+/// Parse `input` as TOML `count` times and return the total
+/// wall-clock time in milliseconds (monotonic clock; the core
+/// clock reports microseconds, so the value is divided by 1000).
+/// This measures parsing only, not the JSON rendering. Used by
+/// the `--toml-bench` CLI flag and by the benchmark tests; the
+/// numbers printed by those tests are the ones quoted in the
+/// README. Parse errors are ignored here: the benchmark
+/// documents are valid, and correctness is covered by the
+/// conformance tests.
+pub fn bench_toml_parse_ms(
+  input : String,
+  version : TomlVersion,
+  count : Int32,
+) -> Double {
+  let start = @bench.monotonic_clock_start()
+  let keeper = @bench.Bench()
+  let mut i = 0
+  while i < count {
+    match toml_parse_version(input, version) {
+      Ok(table) => keeper.keep(table)
+      Err(_) => ()
+    }
+    i += 1
+  }
+  @bench.monotonic_clock_end(start) / 1000.0
 }
 
 ///|
@@ -273,9 +342,13 @@ fn toml_path_encode(path : Array[TomlPathSeg]) -> String {
 /// - a dotted key may extend a table created by dotted keys or an
 ///   implicit table, but not a header-defined, inline or array
 ///   table, and never a scalar value.
+/// - TOML v1.1 differences (see `TomlVersion`) are gated on
+///   `version`: `\e` / `\xHH` escapes, optional seconds, and
+///   newlines / comments / trailing comma in inline tables.
 priv struct TomlParser {
   chars : Array[Char]
   mut pos : Int32
+  version : TomlVersion
   root : Map[String, TomlValue]
   mut current : Map[String, TomlValue]
   mut current_path : Array[TomlPathSeg]
@@ -286,9 +359,10 @@ priv struct TomlParser {
 }
 
 ///|
-/// Build a parser: strip a leading BOM and normalise CRLF line
-/// endings to LF, the way the TOML spec reads newlines.
-fn TomlParser::new(input : String) -> TomlParser {
+/// Build a parser for the given TOML spec version: strip a
+/// leading BOM and normalise CRLF line endings to LF, the way
+/// the TOML spec reads newlines.
+fn TomlParser::new_version(input : String, version : TomlVersion) -> TomlParser {
   let raw = input.to_array()
   let chars = []
   let mut i = 0
@@ -309,6 +383,7 @@ fn TomlParser::new(input : String) -> TomlParser {
   TomlParser::{
     chars,
     pos: 0,
+    version,
     root,
     current: root,
     current_path: [],
@@ -916,8 +991,9 @@ fn TomlParser::parse_literal_string(
 
 ///|
 /// Parse an escape sequence. The cursor is on the `\`; returns
-/// the escaped character. Only the TOML v1.0 escapes are valid:
-/// `\b \t \n \f \r \" \\ \uXXXX \UXXXXXXXX`.
+/// the escaped character. The TOML v1.0 escapes are
+/// `\b \t \n \f \r \" \\ \uXXXX \UXXXXXXXX`; TOML v1.1 adds
+/// `\e` (ESC, U+001B) and `\xHH` (the code point HH, 00-FF).
 fn TomlParser::parse_escape(self : TomlParser) -> Char raise {
   // Current character is '\'.
   self.pos += 1
@@ -957,6 +1033,24 @@ fn TomlParser::parse_escape(self : TomlParser) -> Char raise {
     Some('U') => {
       self.pos += 1
       self.parse_unicode_escape(8)
+    }
+    Some('e') => {
+      // `\e` is a TOML 1.1 escape; in v1.0 it is invalid.
+      if self.version == TomlVersion::V10 {
+        self.fail("invalid escape sequence")
+      }
+      self.pos += 1
+      '\u{1B}'
+    }
+    Some('x') => {
+      // `\xHH` is a TOML 1.1 escape; in v1.0 it is invalid.
+      // Two hex digits, so the value is always a valid scalar
+      // (0x00-0xFF); a non-hex digit fails in `parse_unicode_escape`.
+      if self.version == TomlVersion::V10 {
+        self.fail("invalid escape sequence")
+      }
+      self.pos += 1
+      self.parse_unicode_escape(2)
     }
     _ => self.fail("invalid escape sequence")
   }
@@ -1256,11 +1350,37 @@ fn TomlParser::skip_array_ws(self : TomlParser) -> Unit raise {
 }
 
 ///|
+/// Skip whitespace inside an inline table. In TOML v1.0 that
+/// is spaces and tabs only; in TOML v1.1 newlines and comments
+/// are allowed too, the same way they are inside arrays.
+/// Any other control character is rejected in both versions.
+fn TomlParser::skip_inline_ws(self : TomlParser) -> Unit raise {
+  if self.version == TomlVersion::V10 {
+    self.skip_ws()
+    return
+  }
+  while !self.eof() {
+    let c = self.chars[self.pos]
+    if c == ' ' || c == '\t' || c == '\n' {
+      self.pos += 1
+    } else if c == '#' {
+      self.skip_comment()
+    } else if is_toml_control(c) {
+      self.fail("control character in inline table")
+    } else {
+      return
+    }
+  }
+}
+
+///|
 /// Parse an inline table. The cursor is on `{`. `value_path` is
 /// the full path of this inline table itself. Inline tables are
-/// single-line in TOML v1.0: no newlines, no trailing comma. The
-/// table is closed once parsed: its own path is recorded in
-/// `inline`, so nothing may be added under it later.
+/// single-line in TOML v1.0: no newlines, no trailing comma.
+/// TOML v1.1 allows newlines and comments inside and a trailing
+/// comma after the last pair. The table is closed once parsed:
+/// its own path is recorded in `inline`, so nothing may be added
+/// under it later.
 fn TomlParser::parse_inline_table(
   self : TomlParser,
   value_path : Array[TomlPathSeg],
@@ -1268,7 +1388,7 @@ fn TomlParser::parse_inline_table(
   // Current character is '{'.
   self.pos += 1
   let table : Map[String, TomlValue] = Map([])
-  self.skip_ws()
+  self.skip_inline_ws()
   if self.peek_is('}') {
     self.pos += 1
     // An inline table is closed once parsed: record its path so
@@ -1280,13 +1400,13 @@ fn TomlParser::parse_inline_table(
     // Dotted keys inside the inline table extend `table`; the
     // bookkeeping path is the inline table's own path.
     let parts = self.parse_dotted_key()
-    self.skip_ws()
+    self.skip_inline_ws()
     if self.peek_is('=') {
       self.pos += 1
     } else {
       self.fail("expected '=' in inline table")
     }
-    self.skip_ws()
+    self.skip_inline_ws()
     let nested_path = []
     for seg in value_path {
       nested_path.push(seg)
@@ -1296,13 +1416,19 @@ fn TomlParser::parse_inline_table(
     }
     let value = self.parse_value(nested_path)
     self.assign_dotted(table, value_path, parts, value)
-    self.skip_ws()
+    self.skip_inline_ws()
     if self.peek_is(',') {
       self.pos += 1
-      self.skip_ws()
-      // No trailing comma: another key must follow.
+      self.skip_inline_ws()
+      // A trailing comma is allowed in TOML 1.1 only; in v1.0
+      // another key must follow.
       if self.peek_is('}') {
-        self.fail("trailing comma in inline table")
+        if self.version == TomlVersion::V10 {
+          self.fail("trailing comma in inline table")
+        }
+        self.pos += 1
+        self.inline[toml_path_encode(value_path)] = true
+        return TomlValue::Table(table)
       }
       continue
     }
@@ -1465,8 +1591,12 @@ fn TomlParser::parse_local_time(self : TomlParser) -> TomlValue raise {
 ///|
 /// Parse `HH:MM` with optional `:SS` and fractional seconds.
 /// Returns the normalised form. In TOML v1.0 seconds are
-/// required; a time without seconds is an error (seconds only
-/// became optional in TOML 1.1).
+/// required; a time without seconds is an error. In TOML v1.1
+/// seconds are optional: a time without seconds gains `:00` in
+/// the stored form, so the JSON output matches toml-test
+/// (`13:37` -> `13:37:00`). A fractional second still needs
+/// seconds (`13:37.5` is invalid in both versions: the `.` is
+/// left for the caller, which rejects it).
 fn TomlParser::parse_time_part(self : TomlParser) -> String raise {
   let hour = self.scan_fixed_digits(2)
   self.expect_char(':')
@@ -1489,6 +1619,8 @@ fn TomlParser::parse_time_part(self : TomlParser) -> String raise {
       self.pos += 1
       text += "." + self.scan_digits_decimal()
     }
+  } else if self.version == TomlVersion::V11 {
+    text += ":00"
   } else {
     self.fail("seconds are required in TOML v1.0 times")
   }
