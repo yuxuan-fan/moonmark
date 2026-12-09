@@ -81,25 +81,48 @@ pub fn json_parse(input : String) -> Result[JsonValue, String] {
 /// `Float` values that are `NaN` or infinite have no JSON
 /// spelling and render as `null`; finite floats always carry
 /// a `.` or an exponent, so they re-parse as `Float`.
+///
+/// Performance (v0.15.0): this is a single-pass writer — it
+/// writes straight into one `Array[Char]` buffer and never
+/// builds an intermediate `String` per nested value, and
+/// string escaping scans each string once and only allocates
+/// for the escaped form when an escape is actually needed.
+/// Before this change every nested value was serialised to
+/// its own `String` (via a recursive `json_serialize` call)
+/// and then copied char by char into the parent buffer, and
+/// every string went through `@json.Json::stringify`, so
+/// serialisation was ~1.9x slower than parsing on the MB
+/// benchmark; after it, see the benchmark table in the README.
 pub fn json_serialize(value : JsonValue) -> String {
+  let out = []
+  json_write_value(out, value)
+  String::from_array(out)
+}
+
+///|
+/// Write `value` as compact JSON into `out`, without
+/// allocating any intermediate string for nested values.
+/// Object keys are sorted lexicographically so output is
+/// deterministic (a `Map` does not preserve insertion order).
+fn json_write_value(out : Array[Char], value : JsonValue) -> Unit {
   match value {
-    JsonValue::Null => "null"
-    JsonValue::Bool(b) => if b { "true" } else { "false" }
-    JsonValue::Int(n) => n.to_string()
-    JsonValue::Float(f) => format_json_float(f)
-    JsonValue::String(s) => json_escape_string(s)
+    JsonValue::Null => push_string_chars(out, "null")
+    JsonValue::Bool(b) =>
+      push_string_chars(out, if b { "true" } else { "false" })
+    JsonValue::Int(n) => push_string_chars(out, n.to_string())
+    JsonValue::Float(f) => push_string_chars(out, format_json_float(f))
+    JsonValue::String(s) => json_write_escaped_string(out, s)
     JsonValue::Array(items) => {
-      let out = ['[']
+      out.push('[')
       let mut i = 0
       while i < items.length() {
         if i > 0 {
           out.push(',')
         }
-        push_string_chars(out, json_serialize(items[i]))
+        json_write_value(out, items[i])
         i += 1
       }
       out.push(']')
-      String::from_array(out)
     }
     JsonValue::Object(table) => {
       let keys = []
@@ -107,24 +130,69 @@ pub fn json_serialize(value : JsonValue) -> String {
         keys.push(k)
       }
       keys.sort_by(compare_strings_lex)
-      let out = ['{']
+      out.push('{')
       let mut i = 0
       while i < keys.length() {
         if i > 0 {
           out.push(',')
         }
-        push_string_chars(out, json_escape_string(keys[i]))
+        json_write_escaped_string(out, keys[i])
         out.push(':')
         match table.get(keys[i]) {
-          Some(v) => push_string_chars(out, json_serialize(v))
+          Some(v) => json_write_value(out, v)
           None => ()
         }
         i += 1
       }
       out.push('}')
-      String::from_array(out)
     }
   }
+}
+
+///|
+/// Write `s` as a JSON string literal (including the quotes)
+/// into `out`. Fast path: strings with no character that
+/// needs escaping (no `"`, `\` or control character) are
+/// copied straight through. Otherwise each character is
+/// written once, escaping `"` / `\` / control characters
+/// exactly the way `@json` escapes them (`\b \f \n \r \t`
+/// short forms, other controls as `\u00XX`).
+fn json_write_escaped_string(out : Array[Char], s : String) -> Unit {
+  let chars = s.to_array()
+  let mut needs_escape = false
+  for c in chars {
+    if c == '"' || c == '\\' || c.to_int() < 0x20 {
+      needs_escape = true
+      break
+    }
+  }
+  out.push('"')
+  if !needs_escape {
+    for c in chars {
+      out.push(c)
+    }
+  } else {
+    for c in chars {
+      match c {
+        '"' => push_string_chars(out, "\\\"")
+        '\\' => push_string_chars(out, "\\\\")
+        '\u{8}' => push_string_chars(out, "\\b")
+        '\u{C}' => push_string_chars(out, "\\f")
+        '\n' => push_string_chars(out, "\\n")
+        '\r' => push_string_chars(out, "\\r")
+        '\t' => push_string_chars(out, "\\t")
+        _ if c.to_int() < 0x20 => {
+          push_string_chars(out, "\\u00")
+          let hex = "0123456789abcdef".to_array()
+          let code = c.to_int()
+          out.push(hex[code / 16])
+          out.push(hex[code % 16])
+        }
+        _ => out.push(c)
+      }
+    }
+  }
+  out.push('"')
 }
 
 ///|
@@ -208,18 +276,7 @@ fn format_json_float(f : Double) -> String {
     return "-0.0"
   }
   let s = f.to_string()
-  let chars = s.to_array()
-  let mut has_dot = false
-  let mut has_exp = false
-  for c in chars {
-    if c == '.' {
-      has_dot = true
-    }
-    if c == 'e' || c == 'E' {
-      has_exp = true
-    }
-  }
-  if has_dot || has_exp {
+  if s.contains(".") || s.contains("e") || s.contains("E") {
     s
   } else {
     s + ".0"
