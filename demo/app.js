@@ -9,8 +9,15 @@
 import {
   moonmark_render,
   moonmark_render_gfm,
+  moonmark_render_hl,
+  moonmark_render_gfm_hl,
   moonmark_stats,
   moonmark_stats_gfm,
+  moonmark_stats_hl,
+  moonmark_stats_gfm_hl,
+  moonmark_lint,
+  moonmark_toc,
+  moonmark_stream_demo,
 } from "./moonmark.js";
 
 const samples = {
@@ -235,6 +242,70 @@ fn main {
 
 结束。
 `,
+  "Lint 检查": `# Lint 检查示例
+
+下面这篇文档故意留了几个问题，点「检查 Lint」试试。
+
+## 空链接
+
+[点这里]()
+
+## 未定义的引用
+
+[去这里][missing]
+
+## 标题跳级
+
+#### 这里直接跳到了四级标题
+
+\`\`\`moonbit
+fn unclosed() {
+  println("这个代码围栏没有闭合")
+`,
+  "目录生成": `# moonmark 使用指南
+
+## 安装
+
+### 从源码构建
+
+### 安装 MoonBit 工具链
+
+## 渲染
+
+### 基础渲染
+
+### GFM 扩展
+
+## 开发者工具
+
+### Linter
+
+### 目录与搜索索引
+
+### 流式渲染
+
+## 发布
+
+点「生成目录」看看上面这些标题的目录。
+`,
+  "流式渲染": `# 流式渲染
+
+第一段：流式渲染把 Markdown 按空行切成块，一块一块地喂给解析器。
+
+第二段：已经稳定的块会立刻输出 HTML，还没稳定的部分留在缓冲区。
+
+\`\`\`moonbit
+fn main {
+  println("围栏里的代码不会中途输出")
+}
+\`\`\`
+
+- 松散列表的第一项
+
+- 松散列表的第二项
+
+最后一段：点「流式播放」，看预览区一块一块出现，最后拼出的结果和整篇渲染完全一致。
+`,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -242,13 +313,25 @@ const input = $("input");
 const preview = $("preview");
 const statsEl = $("stats");
 const gfmToggle = $("gfm-toggle");
+const highlightToggle = $("highlight-toggle");
 const renderMsEl = $("render-ms");
 const inputMetaEl = $("input-meta");
 
 let currentSample = "入门";
+let streamTimer = null;
 
 function statsFor(md) {
+  if (highlightToggle.checked) {
+    return JSON.parse(gfmToggle.checked ? moonmark_stats_gfm_hl(md) : moonmark_stats_hl(md));
+  }
   return JSON.parse(gfmToggle.checked ? moonmark_stats_gfm(md) : moonmark_stats(md));
+}
+
+function htmlFor(md) {
+  if (highlightToggle.checked) {
+    return gfmToggle.checked ? moonmark_render_gfm_hl(md) : moonmark_render_hl(md);
+  }
+  return gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
 }
 
 function render() {
@@ -288,7 +371,7 @@ function loadSample(name) {
 
 function exportHtml() {
   const md = input.value;
-  const html = gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
+  const html = htmlFor(md);
   const doc =
     "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
@@ -313,7 +396,7 @@ function exportHtml() {
 
 async function copyHtml() {
   const md = input.value;
-  const html = gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
+  const html = htmlFor(md);
   const btn = $("copy-html");
   try {
     await navigator.clipboard.writeText(html);
@@ -335,6 +418,66 @@ function toggleTheme() {
   applyTheme(next);
 }
 
+// ---------- developer tools (all computed in MoonBit) ----------
+
+function showToolsOutput(text, status) {
+  const out = $("tools-output");
+  out.hidden = false;
+  out.textContent = text;
+  $("tools-status").textContent = status || "";
+}
+
+function stopStream() {
+  if (streamTimer !== null) {
+    clearTimeout(streamTimer);
+    streamTimer = null;
+  }
+}
+
+function runLint() {
+  stopStream();
+  showToolsOutput(moonmark_lint(input.value).trimEnd(), "Lint：GFM 规则检查");
+}
+
+function runToc() {
+  stopStream();
+  const toc = moonmark_toc(input.value);
+  showToolsOutput(
+    toc === "" ? "（本文档没有标题）" : toc.trimEnd(),
+    "目录：从标题自动生成",
+  );
+}
+
+function runStream() {
+  stopStream();
+  const demo = JSON.parse(moonmark_stream_demo(input.value));
+  const parts = [...demo.chunks, demo.finish];
+  const total = parts.length;
+  let shown = 0;
+  preview.innerHTML = "";
+  showToolsOutput("", "流式渲染进行中…");
+  const statusEl = $("tools-status");
+  function step() {
+    if (shown < total) {
+      preview.innerHTML += parts[shown];
+      shown += 1;
+      statusEl.textContent =
+        `流式渲染：已输出第 ${shown}/${total} 块` +
+        (shown < total ? "…" : "");
+      streamTimer = setTimeout(step, 350);
+    } else {
+      streamTimer = null;
+      showToolsOutput(
+        `分块数：${total}（按空行切分输入）\n` +
+        `分块拼接 == 整篇渲染：${demo.equal ? "✓ 一致" : "✗ 不一致"}\n` +
+        `（流式渲染由 MoonBit 的 Stream 实现：只输出已证明稳定的前缀，未完成的部分留在缓冲区。）`,
+        demo.equal ? "流式渲染完成 · 结果与整篇渲染一致 ✓" : "流式渲染完成 · 结果不一致 ✗",
+      );
+    }
+  }
+  step();
+}
+
 for (const name of Object.keys(samples)) {
   const btn = document.createElement("button");
   btn.textContent = name;
@@ -346,6 +489,10 @@ for (const name of Object.keys(samples)) {
 
 input.addEventListener("input", render);
 gfmToggle.addEventListener("change", render);
+highlightToggle.addEventListener("change", render);
+$("lint-run").addEventListener("click", runLint);
+$("toc-run").addEventListener("click", runToc);
+$("stream-run").addEventListener("click", runStream);
 $("export-html").addEventListener("click", exportHtml);
 $("copy-html").addEventListener("click", copyHtml);
 $("theme-toggle").addEventListener("click", toggleTheme);

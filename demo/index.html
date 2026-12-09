@@ -136,6 +136,31 @@
   .showcase .num small { font-size: .85rem; font-weight: 700; color: var(--muted); }
   .showcase .label { font-size: .82rem; color: var(--muted); margin-top: 2px; }
 
+  /* ---------- tools ---------- */
+  .tools {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 12px 16px; margin-bottom: 16px;
+  }
+  .tools-head { font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
+  .tools-head span { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  .tools-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tools-output {
+    margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm);
+    background: var(--surface-muted); border: 1px solid var(--border);
+    font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: break-word; color: var(--text);
+  }
+
+  /* ---------- highlight tokens (match highlight_css in highlight.mbt) ---------- */
+  .preview .tok-k { color: #d73a49; font-weight: 600; }
+  .preview .tok-s { color: #032f62; }
+  .preview .tok-c { color: #6a737d; font-style: italic; }
+  .preview .tok-n { color: #005cc5; }
+  html[data-theme="dark"] .preview .tok-k { color: #ff7b72; }
+  html[data-theme="dark"] .preview .tok-s { color: #a5d6ff; }
+  html[data-theme="dark"] .preview .tok-c { color: #8b949e; }
+  html[data-theme="dark"] .preview .tok-n { color: #79c0ff; }
+
   /* ---------- stats ---------- */
   .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .stat {
@@ -241,9 +266,9 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">60</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">84</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
-    <div class="card"><div class="num">5<small> + 3</small></div><div class="label">GFM 扩展 + linter / 目录 / 搜索索引</div></div>
+    <div class="card"><div class="num">5<small> + 6</small></div><div class="label">GFM 扩展 + linter / 目录 / 搜索 / 流式 / 死链 / 高亮</div></div>
   </section>
 
   <div class="toolbar" role="toolbar" aria-label="演示工具栏">
@@ -253,6 +278,12 @@
       GFM 扩展
     </label>
     <span class="hint">关掉后只用纯 CommonMark 渲染</span>
+    <label class="switch" for="highlight-toggle">
+      <input type="checkbox" id="highlight-toggle">
+      <span class="track" aria-hidden="true"></span>
+      代码高亮
+    </label>
+    <span class="hint">MoonBit / JavaScript / Python</span>
     <span class="spacer"></span>
     <span class="render-time">渲染耗时 <b id="render-ms">—</b></span>
     <div class="group">
@@ -265,6 +296,17 @@
   <div class="samples" id="samples"></div>
 
   <div class="stats" id="stats"></div>
+
+  <section class="tools" aria-label="开发者工具">
+    <div class="tools-head">开发者工具 <span>由 MoonBit 实时计算 · 作用于上方输入框里的文档</span></div>
+    <div class="tools-buttons">
+      <button class="btn" id="lint-run" type="button">检查 Lint</button>
+      <button class="btn" id="toc-run" type="button">生成目录</button>
+      <button class="btn" id="stream-run" type="button">▶ 流式播放</button>
+      <span class="hint" id="tools-status"></span>
+    </div>
+    <pre class="tools-output" id="tools-output" hidden></pre>
+  </section>
 
   <div class="panes">
     <section class="pane" aria-label="Markdown 输入">
@@ -279,7 +321,7 @@
 
   <footer>
     <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
-    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code></p>
+    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code></p>
   </footer>
 </div>
 <script type="module" src="./app.js"></script>
