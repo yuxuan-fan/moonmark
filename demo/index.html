@@ -203,6 +203,12 @@
   html[data-theme="dark"] .preview .tok-c { color: #8b949e; }
   html[data-theme="dark"] .preview .tok-n { color: #79c0ff; }
 
+  /* ---------- perf comparison ---------- */
+  .perf-table { border-collapse: collapse; width: 100%; margin: 12px 0 4px; font-size: .88rem; }
+  .perf-table th, .perf-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; font-variant-numeric: tabular-nums; }
+  .perf-table th { background: var(--surface-muted); font-weight: 700; }
+  .perf-table td b { color: var(--text); }
+
   /* ---------- stats ---------- */
   .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .stat {
@@ -312,7 +318,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">452</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
+    <div class="card"><div class="num">506</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -502,6 +508,22 @@ moonbit = "0.1.0"</textarea>
       <span class="hint" id="convert-status"></span>
     </div>
     <pre class="tools-output" id="convert-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="性能对比">
+    <div class="tools-head">性能对比 <span>点「在浏览器里实测」，MoonBit 现场生成约 200 KB 的 JSON 文档和约 100 KB 的 Markdown 文档，各跑 3 次取平均 · 数字来自你这台机器、这个浏览器，不是写死的</span></div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="perf-run" type="button">在浏览器里实测</button>
+      <span class="hint" id="perf-status">还没测过。实测用的是 JS 后端构建（moonmark.js），比 native release 慢是正常的。</span>
+    </div>
+    <div id="perf-result" hidden>
+      <table class="perf-table">
+        <thead><tr><th>操作</th><th>文档大小</th><th>耗时（3 次平均）</th><th>吞吐</th><th>结论</th></tr></thead>
+        <tbody id="perf-rows"></tbody>
+      </table>
+      <p class="hint" id="perf-note" style="margin:8px 0 0"></p>
+    </div>
+    <p class="hint" style="margin:12px 0 0">参考值（开发机实测，2026-12-10，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）——v0.15.0 单遍直写序列化之后，序列化第一次比解析快；WASM debug 下解析约 168 ms、序列化约 140 ms。完整数字见 README 的性能表。</p>
   </section>
 
   <section class="tools" aria-label="下游项目">

@@ -170,6 +170,47 @@ pub fn json_parse_text(json : String) -> String {
 }
 
 ///|
+/// Benchmark JSON parsing vs serialisation on `json` and
+/// return the result as a JSON string:
+/// `{ "bytes", "parse_ms", "serialize_ms",
+///    "parse_mbps", "serialize_mbps", "ratio",
+///    "roundtrip" }` — times are the average of 3 runs
+/// each, measured here in MoonBit with the monotonic
+/// clock (the same `bench_json_parse_ms` /
+/// `bench_json_serialize_ms` the `moon test` MB benchmark
+/// uses). `ratio` is parse_ms / serialize_ms, so a value
+/// above 1 means serialisation is faster than parsing
+/// (true since the v0.15.0 single-pass serialiser). On a
+/// parse error it returns "error: ..." instead. The demo
+/// page's performance-comparison section calls this on a
+/// generated ~200 KB document, live in the browser.
+#export_name("moonmark_json_bench")
+pub fn json_bench_json(json : String) -> String {
+  match @lib.json_parse(json) {
+    Err(msg) => "error: " + msg
+    Ok(v) => {
+      let bytes = json.length()
+      let parse_ms = @lib.bench_json_parse_ms(json, 3) / 3.0
+      let serialize_ms = @lib.bench_json_serialize_ms(v, 3) / 3.0
+      let roundtrip = match @lib.json_parse(@lib.json_serialize(v)) {
+        Ok(v2) => @lib.json_equal(v, v2)
+        Err(_) => false
+      }
+      let out : @json.Json = {
+        "bytes": bytes.to_double(),
+        "parse_ms": parse_ms,
+        "serialize_ms": serialize_ms,
+        "parse_mbps": bytes.to_double() / parse_ms * 1000.0 / 1000000.0,
+        "serialize_mbps": bytes.to_double() / serialize_ms * 1000.0 / 1000000.0,
+        "ratio": parse_ms / serialize_ms,
+        "roundtrip": roundtrip,
+      }
+      out.stringify()
+    }
+  }
+}
+
+///|
 /// Convert JSON text to normalised TOML text (sorted keys,
 /// canonical layout — the same text `moon run cmd/main --
 /// --json-to-toml` prints). On an error it returns "error: ..."

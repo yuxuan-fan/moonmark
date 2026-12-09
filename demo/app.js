@@ -30,6 +30,7 @@ import {
   moonmark_toml_serialize,
   moonmark_toml_serialize_11,
   moonmark_json_parse,
+  moonmark_json_bench,
   moonmark_json_to_toml,
   moonmark_toml_to_json,
   moonmark_toml_to_json_11,
@@ -687,7 +688,7 @@ const jsonSamples = {
   对象: `{
   "title": "moonmark",
   "tags": ["markdown", "toml", "json"],
-  "stats": { "spec": 655, "tests": 452 }
+  "stats": { "spec": 655, "tests": 506 }
 }`,
   转义: `"\\uD83D\\uDE00 \\"hi\\" \\n \\u0041"`,
   非法: `{"a": 1,}`,
@@ -715,6 +716,54 @@ function loadJsonSample(name) {
     .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
   $("json-input").value = jsonSamples[name];
   runJson();
+}
+
+// Performance comparison: generate a ~200 KB JSON document and a
+// ~100 KB Markdown document in JS, then measure JSON parse vs
+// serialise (MoonBit, 3 runs each, via moonmark_json_bench) and
+// Markdown rendering (via moonmark_stats, which reports one
+// render's MoonBit-measured time). All numbers are measured live
+// in this browser, on this machine — nothing here is hard-coded.
+function runPerf() {
+  const btn = $("perf-run");
+  btn.disabled = true;
+  $("perf-status").textContent = "实测中……（各跑 3 次取平均）";
+  setTimeout(() => {
+    try {
+      const items = [];
+      for (let i = 0; i < 2500; i++) {
+        items.push(
+          `{"id": ${i}, "name": "item ${i}", "score": 1.5, "ok": true, "tags": ["a", "b"]}`,
+        );
+      }
+      const jsonDoc = `{"items": [${items.join(", ")}], "total": 2500}`;
+      const bench = JSON.parse(moonmark_json_bench(jsonDoc));
+      if (bench.error) throw new Error(bench.error);
+      const mdDoc =
+        "# 性能测试文档\n\n" +
+        "这是一段示例文字，用于测量渲染耗时。\n\n".repeat(1200);
+      const mdStats = JSON.parse(moonmark_stats(mdDoc));
+      const kb = (n) => (n / 1024).toFixed(1) + " KB";
+      const faster =
+        bench.ratio >= 1
+          ? `序列化比解析快 ${bench.ratio.toFixed(2)} 倍`
+          : `解析比序列化快 ${(1 / bench.ratio).toFixed(2)} 倍`;
+      $("perf-rows").innerHTML = [
+        `<tr><td><b>JSON 解析</b></td><td>${kb(bench.bytes)}</td><td>${bench.parse_ms.toFixed(2)} ms</td><td>${bench.parse_mbps.toFixed(1)} MB/s</td><td>—</td></tr>`,
+        `<tr><td><b>JSON 序列化</b></td><td>${kb(bench.bytes)}</td><td>${bench.serialize_ms.toFixed(2)} ms</td><td>${bench.serialize_mbps.toFixed(1)} MB/s</td><td>${faster}</td></tr>`,
+        `<tr><td><b>Markdown 渲染</b></td><td>${kb(mdStats.chars)}</td><td>${mdStats.ms.toFixed(2)} ms</td><td>${((mdStats.chars / mdStats.ms) * 1000 / 1000000).toFixed(1)} MB/s</td><td>单次渲染，MoonBit 内计时</td></tr>`,
+      ].join("");
+      $("perf-result").hidden = false;
+      $("perf-note").textContent =
+        `往返验证：${bench.roundtrip ? "解析 → 序列化 → 再解析，值完全相同 ✓" : "往返不一致 ✗"}。` +
+        "小文档上解析和序列化的差距在噪声范围内；MB 级文档的数字见下方参考值和 README（v0.15.0 单遍直写序列化之后，MB 级序列化比解析快）。";
+      $("perf-status").textContent = "实测完成。换台机器、换个浏览器再点一次，数字会跟着变。";
+    } catch (e) {
+      $("perf-status").textContent = `实测失败：${e.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  }, 30);
 }
 
 // JSON <-> TOML conversion samples for the playground.
@@ -904,6 +953,7 @@ $("diff-run").addEventListener("click", runDiff);
 $("toml-run").addEventListener("click", runToml);
 $("toml-serialize").addEventListener("click", runTomlSerialize);
 $("json-run").addEventListener("click", runJson);
+$("perf-run").addEventListener("click", runPerf);
 document.querySelectorAll("#json-samples button").forEach((b) =>
   b.addEventListener("click", () => loadJsonSample(b.dataset.sample)),
 );
@@ -986,6 +1036,11 @@ console.assert(
     moonmark_json_parse('{"a": 1,}').startsWith("error:") &&
     moonmark_json_parse('"\\uD83D\\uDE00"') === '"\U0001F600"',
   "moonmark_json_parse smoke check failed",
+);
+console.assert(
+  JSON.parse(moonmark_json_bench('{"b": 1, "a": [true, null]}')).roundtrip ===
+    true,
+  "moonmark_json_bench smoke check failed",
 );
 console.assert(
   moonmark_json_to_toml('{"b": 1, "a": "x"}') === 'a = "x"\nb = 1\n' &&
