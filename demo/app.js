@@ -718,7 +718,22 @@ const schemaSamples = {
   端口越界: `{"name": "moonmark", "port": 70000, "tags": ["markdown"]}`,
   缺字段: `{"port": 8080}`,
   "TOML 配置": `name = "moonmark"\nport = 8080\ntags = ["markdown", "toml"]\n`,
+  // Samples that also replace the schema (an object with
+  // both sides); plain-string samples keep the default
+  // schema below and only replace the document.
+  "$ref 示例": {
+    schema: `{"$defs": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}, "type": "object", "required": ["port"], "properties": {"port": {"$ref": "#/$defs/port"}}}`,
+    doc: `{"port": 8080}`,
+  },
+  "pattern 示例": {
+    schema: `{"type": "object", "required": ["username"], "properties": {"username": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,15}$"}}}`,
+    doc: `{"username": "moon_mark1"}`,
+  },
 };
+
+// The schema the page ships with (the textarea's initial
+// content); plain-string samples restore it.
+const defaultSchema = $("schema-input").value;
 
 function runSchema() {
   const schema = $("schema-input").value;
@@ -749,7 +764,14 @@ function loadSchemaSample(name) {
   document
     .querySelectorAll("#schema-samples button")
     .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
-  $("schema-doc").value = schemaSamples[name];
+  const sample = schemaSamples[name];
+  if (typeof sample === "object") {
+    $("schema-input").value = sample.schema;
+    $("schema-doc").value = sample.doc;
+  } else {
+    $("schema-input").value = defaultSchema;
+    $("schema-doc").value = sample;
+  }
   $("schema-format").value = name === "TOML 配置" ? "toml" : "json";
   runSchema();
 }
@@ -1108,7 +1130,25 @@ console.assert(
       'a = "\\\\e"\n',
       '{"properties": {"a": {"type": "string"}}}',
     ) === "valid" &&
-    moonmark_schema_validate_json("not json", "{}").startsWith("error:"),
+    moonmark_schema_validate_json("not json", "{}").startsWith("error:") &&
+    // Round 17: $ref / $defs and pattern go through the
+    // same exported validator, no new export needed.
+    moonmark_schema_validate_json(
+      '{"port": 8080}',
+      '{"$defs": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}, "properties": {"port": {"$ref": "#/$defs/port"}}}',
+    ) === "valid" &&
+    moonmark_schema_validate_json(
+      '{"port": 0}',
+      '{"$defs": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}, "properties": {"port": {"$ref": "#/$defs/port"}}}',
+    ).startsWith("invalid: 1 error(s)") &&
+    moonmark_schema_validate_json(
+      '{"username": "moon_mark1"}',
+      '{"properties": {"username": {"pattern": "^[a-z][a-z0-9_]{2,15}$"}}}',
+    ) === "valid" &&
+    moonmark_schema_validate_json(
+      '{"username": "1bad"}',
+      '{"properties": {"username": {"pattern": "^[a-z][a-z0-9_]{2,15}$"}}}',
+    ).includes("does not match pattern"),
   "moonmark_schema_validate smoke check failed",
 );
 console.assert(
