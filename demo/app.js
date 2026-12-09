@@ -27,6 +27,8 @@ import {
   moonmark_doc_site,
   moonmark_toml_parse,
   moonmark_toml_parse_11,
+  moonmark_toml_serialize,
+  moonmark_toml_serialize_11,
 } from "./moonmark.js";
 
 // TOML 1.1 showcase samples for the playground (each exercises
@@ -652,6 +654,30 @@ function runToml() {
   }
 }
 
+function runTomlSerialize() {
+  const src = $("toml-input").value;
+  const version = $("toml-version").value;
+  const serialize =
+    version === "1.1" ? moonmark_toml_serialize_11 : moonmark_toml_serialize;
+  const parse = version === "1.1" ? moonmark_toml_parse_11 : moonmark_toml_parse;
+  const t0 = performance.now();
+  const result = serialize(src);
+  const ms = performance.now() - t0;
+  const out = $("toml-output");
+  out.hidden = false;
+  out.textContent = result;
+  const timing = `（序列化耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+  if (result.startsWith("error:")) {
+    $("toml-status").textContent = `序列化失败：输入不是合法的 TOML v${version}${timing}`;
+    return;
+  }
+  // Verify the round-trip in the page: re-parse the serialised
+  // text and compare with the first parse's JSON.
+  const roundtrip = parse(result) === parse(src) ? "往返一致" : "往返不一致";
+  $("toml-status").textContent =
+    `序列化成功（TOML v${version}）：规范化 TOML，键已排序，${roundtrip}${timing}`;
+}
+
 function loadToml11Sample(name) {
   document
     .querySelectorAll("#toml-samples button")
@@ -723,6 +749,7 @@ $("analyze-run").addEventListener("click", runAnalyze);
 $("stream-run").addEventListener("click", runStream);
 $("diff-run").addEventListener("click", runDiff);
 $("toml-run").addEventListener("click", runToml);
+$("toml-serialize").addEventListener("click", runTomlSerialize);
 $("toml-version").addEventListener("change", runToml);
 document.querySelectorAll("#toml-samples button").forEach((b) =>
   b.addEventListener("click", () => loadToml11Sample(b.dataset.sample)),
@@ -782,6 +809,13 @@ console.assert(
     moonmark_toml_parse_11('a = "\\e"\n').startsWith('{"a"') &&
     moonmark_toml_parse('a = "\\e"\n').startsWith("error:"),
   "moonmark_toml_parse_11 smoke check failed",
+);
+console.assert(
+  moonmark_toml_serialize('[b]\ny = 2\n[a]\nx = 1\n') ===
+    "[a]\nx = 1\n[b]\ny = 2\n" &&
+    moonmark_toml_serialize_11('a = { b = 1,\n}') === "[a]\nb = 1\n" &&
+    moonmark_toml_serialize("a = \n").startsWith("error:"),
+  "moonmark_toml_serialize smoke check failed",
 );
 
 loadSample("入门");

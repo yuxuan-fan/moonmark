@@ -134,6 +134,29 @@ pub fn toml_parse_json_11(toml : String) -> String {
 }
 
 ///|
+/// Parse TOML (v1.0) text and return it re-serialised as
+/// normalised TOML (sorted keys, canonical layout — the same
+/// text `moon run cmd/main -- --toml-serialize` prints). On a
+/// parse error it returns "error: ..." instead.
+#export_name("moonmark_toml_serialize")
+pub fn toml_serialize_text(toml : String) -> String {
+  match @lib.toml_parse(toml) {
+    Ok(table) => @lib.toml_serialize(table)
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
+/// Same as `toml_serialize_text` but for TOML v1.1.
+#export_name("moonmark_toml_serialize_11")
+pub fn toml_serialize_text_11(toml : String) -> String {
+  match @lib.toml_parse_11(toml) {
+    Ok(table) => @lib.toml_serialize(table)
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Render Markdown to HTML with the extra extensions on
 /// (GFM + definition lists + superscript).
 #export_name("moonmark_render_extra")
