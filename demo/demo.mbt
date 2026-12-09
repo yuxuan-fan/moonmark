@@ -144,8 +144,9 @@ pub fn stream_demo_json(md : String) -> String {
 ///|
 /// Diff two Markdown documents and return the result as a JSON
 /// string: `{ "report", "html", "added", "removed",
-/// "unchanged" }`. The diff is block-level (LCS on block
-/// signatures), computed in MoonBit with the GFM options on, so
+/// "unchanged", "changed" }`. The diff is block-level (LCS on
+/// block signatures) with word-level detail inside changed
+/// blocks, computed in MoonBit with the GFM options on, so
 /// tables count as blocks. The demo page shows the report and
 /// renders the HTML diff side by side.
 #export_name("moonmark_diff")
@@ -153,7 +154,7 @@ pub fn diff_json(a : String, b : String) -> String {
   let opts = @lib.gfm_options()
   let report = @lib.diff_report_with_options(a, b, opts)
   let html = @lib.diff_html_with_options(a, b, opts)
-  let (added, removed, unchanged) = @lib.diff_counts(
+  let (added, removed, unchanged, changed) = @lib.diff_counts(
     @lib.diff_documents_with_options(a, b, opts),
   )
   let out : @json.Json = {
@@ -162,6 +163,7 @@ pub fn diff_json(a : String, b : String) -> String {
     "added": added.to_double(),
     "removed": removed.to_double(),
     "unchanged": unchanged.to_double(),
+    "changed": changed.to_double(),
   }
   out.stringify()
 }

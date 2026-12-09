@@ -24,7 +24,7 @@ pub fn decode_entities(String) -> String
 
 pub fn diff_block_lists(Array[Block], Array[Block]) -> Array[DiffEntry]
 
-pub fn diff_counts(Array[DiffEntry]) -> (Int32, Int32, Int32)
+pub fn diff_counts(Array[DiffEntry]) -> (Int32, Int32, Int32, Int32)
 
 pub fn diff_documents(String, String) -> Array[DiffEntry]
 
@@ -226,6 +226,10 @@ pub fn version() -> String
 
 pub fn with_highlight(Options) -> Options
 
+pub fn word_diff_html(String, String) -> String
+
+pub fn word_diff_text(String, String) -> String
+
 // Errors
 
 // Types and methods
@@ -243,12 +247,14 @@ pub enum Block {
 pub(all) struct DiffEntry {
   kind : DiffKind
   text : String
+  tag : String
 }
 
 pub enum DiffKind {
   Added
   Removed
   Unchanged
+  Changed
 }
 
 pub enum Inline {
