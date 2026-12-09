@@ -348,8 +348,8 @@ test "r17b: new JSONTestSuite n cases fail with a position" {
 }
 
 ///|
-test "r17b: JSONTestSuite sample now totals 211 cases" {
-  // 90 must-parse + 100 must-fail + 21 impl-defined (round 24:
-  // +26 y/n, fetched one at a time via the browser).
-  assert_eq(@moonmark.json_spec_cases().length(), 211)
+test "r17b: JSONTestSuite sample now totals 231 cases" {
+  // 90 must-parse + 120 must-fail + 21 impl-defined (round 27:
+  // +20 must-fail, fetched one at a time via the browser).
+  assert_eq(@moonmark.json_spec_cases().length(), 231)
 }

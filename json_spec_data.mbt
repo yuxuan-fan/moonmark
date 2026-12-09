@@ -12,8 +12,10 @@
 /// one at a time via the browser; 2026-12-10 round 20: 28
 /// more, one at a time via the browser; 2026-12-10 round 22:
 /// 32 more, one at a time via the browser; 2026-12-10 round 24:
-/// 26 more, one at a time via the browser) and embedded
-/// verbatim below
+/// 26 more, one at a time via the browser; 2026-12-10 round 27:
+/// 20 more must-fail, one at a time via the browser — total
+/// now 231: 90 must-parse + 120 must-fail + 21 impl-defined)
+/// and embedded verbatim below
 /// (file names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
 /// from this VM is blocked right now (egress throttling plus
@@ -40,7 +42,7 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 153 entries: 63 must-parse + 69 must-fail + 21
+/// 231 entries: 90 must-parse + 120 must-fail + 21
 /// impl_defined.
 ///
 /// Sampled cases were chosen to span every category the
@@ -982,5 +984,111 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       kind: "must_fail",
     },
     JsonCase::{ name: "n_structure_no_data", input: "", kind: "must_fail", },
+    // Round 27 (2026-12-10): 20 more must-fail cases, each fetched
+    // one at a time via the browser from raw.githubusercontent.com
+    // and embedded verbatim below (n_number 3, n_string 8,
+    // n_object 4, n_structure 5). n_object_bracket_key is the
+    // only one whose fetched text showed trailing blank lines,
+    // so its trailing newline is embedded as \n.
+    JsonCase::{
+      name: "n_number_hex_1_digit",
+      input: "[0x1]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_invalid-negative-real",
+      input: "[-123.123foo]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_invalid+-",
+      input: "[0e+-1]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_incomplete_escape",
+      input: "[\"\\\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_incomplete_escaped_character",
+      input: "[\"\\u00A\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_invalid_backslash_esc",
+      input: "[\"\\a\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_no_quotes_with_bad_escape",
+      input: "[\\n]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_single_doublequote",
+      input: "\"",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_single_quote",
+      input: "['single quote']",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_start_escape_unclosed",
+      input: "[\"\\",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_incomplete_surrogate_escape_invalid",
+      input: "[\"\\uD800\\uD800\\x\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_bracket_key",
+      input: "{[: \"x\"}\n",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_non_string_key",
+      input: "{1:1}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_trailing_comment_open",
+      input: "{\\\"a\\\":\\\"b\\\"}/**//",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_trailing_comment_slash_open_incomplete",
+      input: "{\\\"a\\\":\\\"b\\\"}/",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_capitalized_True",
+      input: "[True]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_angle_bracket_null",
+      input: "[<null>]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_array_with_extra_array_close",
+      input: "[1]]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_object_with_comment",
+      input: "{\\\"a\\\":/*comment*/\\\"b\\\"}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_array_comma",
+      input: "[,",
+      kind: "must_fail",
+    },
   ]
 }
