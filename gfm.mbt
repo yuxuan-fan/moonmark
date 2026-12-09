@@ -380,6 +380,44 @@ pub fn parse_task_marker(text : Array[Char]) -> (Bool, Array[Char])? {
 /// Runs after the CommonMark inline parser, so the CommonMark path
 /// is never affected: when no GFM inline flag is on this returns
 /// the nodes unchanged.
+///|
+/// Merge adjacent Text nodes into one. The CommonMark inline
+/// parser splits text at delimiter boundaries (`[`, `_`, ...),
+/// so a GFM construct such as `[^1]` or `https://a.b/c_(x)`
+/// can arrive as several neighbouring Text nodes; GFM matching
+/// needs to see the whole run at once. Merging is rendering
+/// neutral (adjacent Text nodes render identically concatenated).
+fn merge_adjacent_text(nodes : Array[Inline]) -> Array[Inline] {
+  let out = []
+  let mut buf = []
+  let mut have_buf = false
+  for node in nodes {
+    match node {
+      Text(chars) => {
+        push_chars(buf, chars)
+        have_buf = true
+      }
+      _ => {
+        if have_buf {
+          out.push(Text(buf))
+          buf = []
+          have_buf = false
+        }
+        out.push(node)
+      }
+    }
+  }
+  if have_buf {
+    out.push(Text(buf))
+  }
+  out
+}
+
+///|
+/// Apply GFM inline extensions to already-parsed inline nodes.
+/// Runs after the CommonMark inline parser, so the CommonMark path
+/// is never affected: when no GFM inline flag is on this returns
+/// the nodes unchanged.
 pub fn apply_gfm_inline(
   nodes : Array[Inline],
   opts : Options,
@@ -388,6 +426,7 @@ pub fn apply_gfm_inline(
   if !opts.strikethrough && !opts.autolinks && !opts.footnotes {
     return nodes
   }
+  let nodes = merge_adjacent_text(nodes)
   let out = []
   for node in nodes {
     match node {
