@@ -29,9 +29,9 @@ fn r33_count_name(cases : Array[@moonmark.JsonCase], name : String) -> Int32 {
 }
 
 ///|
-test "round33: json spec cases total 286 unique" {
+test "round33: json spec cases total 287 unique" {
   let cases = @moonmark.json_spec_cases()
-  assert_eq(cases.length(), 286)
+  assert_eq(cases.length(), 287)
   let mut must_parse = 0
   let mut must_fail = 0
   let mut impl_defined = 0
@@ -45,7 +45,7 @@ test "round33: json spec cases total 286 unique" {
     }
   }
   assert_eq(must_parse, 95)
-  assert_eq(must_fail, 170)
+  assert_eq(must_fail, 171)
   assert_eq(impl_defined, 21)
 }
 

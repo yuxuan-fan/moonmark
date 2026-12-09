@@ -88,7 +88,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 286 unique).
+/// All embedded JSONTestSuite cases (sampled subset, 287 unique).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1429,6 +1429,56 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     // recorded by name only in `json_impl_wbtest.mbt`).
     // New totals: 95 must-parse + 170 must-fail +
     // 21 impl-defined = 286 unique cases.
+    //
+    // Round 40 (2026-12-10): full audit of the 29 n_*
+    // names in `~/workspace/moonbit-hackathon/jts-data/
+    // files.txt` (the upstream listing: 199 n_* lines, but
+    // only 188 distinct n_* tests — 11 files are listed
+    // twice, plain and `%2B` URL-encoded) that were
+    // not among the 170 embedded must-fail cases. 12 of the
+    // 29 were already embedded under a different spelling:
+    // 11 are URL-encoded forms (`%2B` for `+`) of embedded
+    // names (n_number_++, +1, +Inf, 0.3e+, 0E+, 0e+, 1.0e+,
+    // 2.e+3, 9.e+, U+FF11_fullwidth_digit_one,
+    // invalid+-), and n_structure_angle_bracket_. is the
+    // `..json` file whose content (`<.>`) is already
+    // embedded as n_structure_angle_bracket_.. (label has
+    // one dot too many, a round-31 quirk, content
+    // identical) — so only 18 n_* tests
+    // were genuinely unembedded. Of those 18, exactly 1
+    // could be embedded verbatim this round:
+    // n_structure_trailing_# — raw fetch
+    // `{"a":"b"}#{}` (12 bytes, confirmed by the GitHub
+    // API: size 12, base64 `eyJhIjoiYiJ9I3t9` decodes to
+    // the same 12 bytes). The other 17 cannot be embedded:
+    // 11 contain invalid UTF-8 bytes (fetched one at a
+    // time via the browser this round; each fetch shows a
+    // replacement glyph, so the exact bytes are unknown
+    // and cannot be represented as a MoonBit `String`):
+    // n_array_a_invalid_utf8 (`[a�]`), n_array_invalid_utf8
+    // (`[�]`), n_number_invalid-utf-8-in-bigger-int
+    // (`[123�]`), n_number_invalid-utf-8-in-exponent
+    // (`[1e1�]`), n_number_invalid-utf-8-in-int (`[0�]`),
+    // n_number_real_with_invalid_utf8_after_e (`[1e�]`),
+    // n_object_lone_continuation_byte_in_key_and_trailing_comma
+    // (`{"�":"0",}`), n_string_invalid-utf-8-in-escape
+    // (`["\u�"]`), n_string_invalid_utf8_after_escape
+    // (`["\�"]`), n_structure_incomplete_UTF8_BOM (`�{}` —
+    // the exact BOM prefix bytes are unknown; the API
+    // lookup for it was rejected with 403 and was not
+    // retried), n_structure_lone-invalid-utf-8 (`�`);
+    // 3 returned no readable text in earlier rounds and
+    // were not retried (n_multidigit_number_then_00,
+    // n_string_backslash_00, n_string_unescaped_ctrl_char);
+    // 2 are too large (n_structure_100000_opening_arrays,
+    // 100000 `[`; n_structure_open_array_object, 250001
+    // bytes); 1 is gone upstream (n_structure_null-byte-
+    // outside-string, 404 on master in round 35). The 17
+    // are recorded by name only in `round40_test.mbt`,
+    // not embedded and not counted as pass/fail — the same
+    // treatment as the 13 non-UTF-8 i_* cases. New totals:
+    // 95 must-parse + 171 must-fail + 21 impl-defined =
+    // 287 unique cases.
     JsonCase::{
       name: "n_structure_single_eacute",
       input: "é",
@@ -1442,6 +1492,18 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     JsonCase::{
       name: "n_structure_open_open",
       input: "[\"\\{[\"\\{[\"\\{[\"\\{",
+      kind: "must_fail",
+    },
+    // Round 40 (2026-12-10): 1 more must-fail case, fetched
+    // one at a time via the browser from
+    // raw.githubusercontent.com and embedded verbatim
+    // (GitHub API confirms size 12 and base64
+    // `eyJhIjoiYiJ9I3t9` decodes to the same bytes).
+    // New totals: 95 must-parse + 171 must-fail +
+    // 21 impl-defined = 287 unique cases.
+    JsonCase::{
+      name: "n_structure_trailing_#",
+      input: "{\"a\":\"b\"}#{}",
       kind: "must_fail",
     },
   ]

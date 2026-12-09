@@ -11,7 +11,7 @@ Checks (all must pass, exit code 0):
      with each other: CommonMark 655/655, GFM 57/59, TOML v1.0
      208/208 valid + 489/489 invalid, TOML v1.1 218/218 valid +
      487/487 invalid, TOML serialise round-trip 208/208 + 218/218,
-     JSONTestSuite sampled must-parse 95/95 + must-fail 170/170.
+     JSONTestSuite sampled must-parse 95/95 + must-fail 171/171.
   4. The test total quoted in the READMEs (the `moon test` table
      row, the canonical current total — not the first historical
      "测试总数" mention in the version-history paragraph) and in
@@ -41,7 +41,7 @@ KEY_NUMBERS = [
     ("TOML v1.1 valid 218/218", r"218\s*/\s*218"),
     ("TOML v1.1 invalid 487/487", r"487\s*/\s*487"),
     ("JSONTestSuite sampled must-parse 95/95", r"95\s*/\s*95"),
-    ("JSONTestSuite sampled must-fail 170/170", r"170\s*/\s*170"),
+    ("JSONTestSuite sampled must-fail 171/171", r"171\s*/\s*171"),
 ]
 
 failures = []
