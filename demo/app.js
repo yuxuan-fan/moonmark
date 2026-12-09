@@ -687,7 +687,7 @@ const jsonSamples = {
   对象: `{
   "title": "moonmark",
   "tags": ["markdown", "toml", "json"],
-  "stats": { "spec": 655, "tests": 402 }
+  "stats": { "spec": 655, "tests": 452 }
 }`,
   转义: `"\\uD83D\\uDE00 \\"hi\\" \\n \\u0041"`,
   非法: `{"a": 1,}`,

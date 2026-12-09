@@ -48,9 +48,11 @@
 /// top-level value must be a JSON object; anything else (array,
 /// string, number, `null`) is an error, because a TOML document
 /// is a table. See the module doc for what is unrepresentable.
-pub fn json_to_toml(value : JsonValue) -> Result[Map[String, TomlValue], String] {
+pub fn json_to_toml(
+  value : JsonValue,
+) -> Result[Map[String, TomlValue], String] {
   match value {
-    JsonValue::Object(table) => {
+    JsonValue::Object(table) =>
       try {
         let out : Map[String, TomlValue] = Map([])
         for k in table.keys() {
@@ -64,7 +66,6 @@ pub fn json_to_toml(value : JsonValue) -> Result[Map[String, TomlValue], String]
         Failure(msg) => Err(msg)
         err => Err(err.to_string())
       }
-    }
     _ => Err("JSON top-level value must be an object to convert to TOML")
   }
 }
@@ -77,9 +78,7 @@ pub fn json_to_toml(value : JsonValue) -> Result[Map[String, TomlValue], String]
 /// JSON has no spelling for it, and silently turning it into
 /// `null` would lose data.
 pub fn toml_value_to_json(value : TomlValue) -> Result[JsonValue, String] {
-  try {
-    Ok(toml_value_to_json_or_raise(value, ""))
-  } catch {
+  Ok(toml_value_to_json_or_raise(value, "")) catch {
     Failure(msg) => Err(msg)
     err => Err(err.to_string())
   }
@@ -174,7 +173,10 @@ fn json_value_to_toml(value : JsonValue, path : String) -> TomlValue raise {
 /// Convert one TOML value to its plain-JSON equivalent, raising
 /// `Failure` with the key `path` on the one unrepresentable
 /// case (a non-finite float).
-fn toml_value_to_json_or_raise(value : TomlValue, path : String) -> JsonValue raise {
+fn toml_value_to_json_or_raise(
+  value : TomlValue,
+  path : String,
+) -> JsonValue raise {
   match value {
     TomlValue::String(s) => JsonValue::String(s)
     TomlValue::Integer(n) => JsonValue::Int(n)
@@ -195,7 +197,10 @@ fn toml_value_to_json_or_raise(value : TomlValue, path : String) -> JsonValue ra
       let mut i = 0
       while i < items.length() {
         out.push(
-          toml_value_to_json_or_raise(items[i], path + "[" + i.to_string() + "]"),
+          toml_value_to_json_or_raise(
+            items[i],
+            path + "[" + i.to_string() + "]",
+          ),
         )
         i += 1
       }

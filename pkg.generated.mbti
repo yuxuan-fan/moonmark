@@ -20,6 +20,8 @@ pub fn ascii_lower(Array[Char]) -> Array[Char]
 
 pub fn bench_json_parse_ms(String, Int32) -> Double
 
+pub fn bench_json_serialize_ms(JsonValue, Int32) -> Double
+
 pub fn bench_render_ms(String, Options, Int32) -> Double
 
 pub fn bench_toml_parse_ms(String, TomlVersion, Int32) -> Double
@@ -131,6 +133,10 @@ pub fn json_parse(String) -> Result[JsonValue, String]
 pub fn json_serialize(JsonValue) -> String
 
 pub fn json_spec_cases() -> Array[JsonCase]
+
+pub fn json_to_toml(JsonValue) -> Result[Map[String, TomlValue], String]
+
+pub fn json_to_toml_text(String) -> Result[String, String]
 
 pub fn link_check_report(String, Map[String, Int32]) -> String
 
@@ -283,6 +289,10 @@ pub fn toml_spec_cases_11() -> Array[TomlCase]
 pub fn toml_table_to_json(Map[String, TomlValue]) -> String
 
 pub fn toml_to_json(TomlValue) -> String
+
+pub fn toml_to_json_text(String, TomlVersion) -> Result[String, String]
+
+pub fn toml_value_to_json(TomlValue) -> Result[JsonValue, String]
 
 pub fn trim_chars(Array[Char]) -> Array[Char]
 

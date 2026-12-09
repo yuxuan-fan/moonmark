@@ -21,9 +21,9 @@ fn convert_toml_ok(s : String) -> Map[String, @moonmark.TomlValue] {
 
 ///|
 test "convert: json object scalars to toml" {
-  let table = @moonmark.json_to_toml(convert_json_ok(
-    "{\"s\": \"hi\", \"n\": 42, \"f\": 2.5, \"b\": true}",
-  )).unwrap()
+  let table = @moonmark.json_to_toml(
+    convert_json_ok("{\"s\": \"hi\", \"n\": 42, \"f\": 2.5, \"b\": true}"),
+  ).unwrap()
   assert_eq(table["s"], @moonmark.TomlValue::String("hi"))
   assert_eq(table["n"], @moonmark.TomlValue::Integer(42L))
   assert_eq(table["f"], @moonmark.TomlValue::Float(2.5))
@@ -47,7 +47,9 @@ test "convert: nested json objects become toml tables" {
   // And the text re-parses to the same table.
   assert_eq(
     @moonmark.toml_table_to_json(convert_toml_ok(text)),
-    @moonmark.toml_table_to_json(convert_toml_ok("owner = { name = \"fan\", age = 30 }\n")),
+    @moonmark.toml_table_to_json(
+      convert_toml_ok("owner = { name = \"fan\", age = 30 }\n"),
+    ),
   )
 }
 
@@ -139,9 +141,7 @@ test "convert: unicode keys and values survive" {
 
 ///|
 test "convert: string escapes round-trip" {
-  let text = @moonmark.json_to_toml_text(
-    "{\"s\": \"a\\nb\\t\\\"q\\\"\\\\\"}",
-  ).unwrap()
+  let text = @moonmark.json_to_toml_text("{\"s\": \"a\\nb\\t\\\"q\\\"\\\\\"}").unwrap()
   let back = @moonmark.toml_to_json_text(text, @moonmark.TomlVersion::V10).unwrap()
   assert_eq(
     @moonmark.json_parse(back).unwrap(),
@@ -207,9 +207,9 @@ test "convert: json_to_toml_text rejects invalid json" {
 
 ///|
 test "convert: int and float stay distinct through toml" {
-  let table = @moonmark.json_to_toml(convert_json_ok(
-    "{\"i\": 1, \"f\": 1.0, \"neg\": -0.0, \"exp\": 1e3}",
-  )).unwrap()
+  let table = @moonmark.json_to_toml(
+    convert_json_ok("{\"i\": 1, \"f\": 1.0, \"neg\": -0.0, \"exp\": 1e3}"),
+  ).unwrap()
   assert_eq(table["i"], @moonmark.TomlValue::Integer(1L))
   assert_eq(table["f"], @moonmark.TomlValue::Float(1.0))
   assert_eq(table["neg"], @moonmark.TomlValue::Float(-0.0))
@@ -218,10 +218,7 @@ test "convert: int and float stay distinct through toml" {
 
 ///|
 test "convert: json duplicate keys keep the last value" {
-  assert_eq(
-    @moonmark.json_to_toml_text("{\"a\": 1, \"a\": 2}"),
-    Ok("a = 2\n"),
-  )
+  assert_eq(@moonmark.json_to_toml_text("{\"a\": 1, \"a\": 2}"), Ok("a = 2\n"))
 }
 
 ///|
@@ -257,7 +254,10 @@ test "convert: toml scalars to plain json" {
 ///|
 test "convert: toml output keys are sorted" {
   assert_eq(
-    @moonmark.toml_to_json_text("z = 1\na = 2\nm = 3\n", @moonmark.TomlVersion::V10),
+    @moonmark.toml_to_json_text(
+      "z = 1\na = 2\nm = 3\n",
+      @moonmark.TomlVersion::V10,
+    ),
     Ok("{\"a\":2,\"m\":3,\"z\":1}"),
   )
 }
@@ -321,20 +321,20 @@ test "convert: toml v1.1 document converts with the v1.1 version" {
     @moonmark.TomlVersion::V11,
   ).unwrap()
   match @moonmark.json_parse(json) {
-    Ok(v) => {
+    Ok(v) =>
       match v {
         @moonmark.JsonValue::Object(m) =>
           assert_eq(m.get("a"), Some(@moonmark.JsonValue::String("\u{1B}")))
         _ => assert_true(false)
       }
-    }
     Err(_) => assert_true(false)
   }
 }
 
 ///|
 test "convert: toml v1.1-only document fails under v1.0" {
-  match @moonmark.toml_to_json_text("a = \"\\e\"\n", @moonmark.TomlVersion::V10) {
+  match
+    @moonmark.toml_to_json_text("a = \"\\e\"\n", @moonmark.TomlVersion::V10) {
     Err(_) => ()
     Ok(_) => assert_true(false)
   }
@@ -393,7 +393,10 @@ test "convert: json round-trip through toml preserves value" {
   let doc = "{\"title\": \"moonmark\", \"version\": 14, \"ratio\": 0.5, \"tags\": [\"a\", \"b\"], \"owner\": {\"name\": \"fan\", \"admin\": true}, \"matrix\": [[1, 2], [3, 4]], \"mixed\": [1, \"x\", false]}"
   let original = convert_json_ok(doc)
   let toml_text = @moonmark.json_to_toml_text(doc).unwrap()
-  let back_text = @moonmark.toml_to_json_text(toml_text, @moonmark.TomlVersion::V10).unwrap()
+  let back_text = @moonmark.toml_to_json_text(
+    toml_text,
+    @moonmark.TomlVersion::V10,
+  ).unwrap()
   let back = @moonmark.json_parse(back_text).unwrap()
   assert_true(@moonmark.json_equal(original, back))
 }
@@ -433,7 +436,10 @@ test "convert: deep nesting converts without crashing" {
     i -= 1
   }
   let toml_text = @moonmark.json_to_toml_text(doc).unwrap()
-  let back_text = @moonmark.toml_to_json_text(toml_text, @moonmark.TomlVersion::V10).unwrap()
+  let back_text = @moonmark.toml_to_json_text(
+    toml_text,
+    @moonmark.TomlVersion::V10,
+  ).unwrap()
   assert_true(
     @moonmark.json_equal(
       @moonmark.json_parse(back_text).unwrap(),
@@ -457,7 +463,10 @@ test "convert: large document converts and round-trips" {
   sb.write_string("}")
   let doc = sb.to_string()
   let toml_text = @moonmark.json_to_toml_text(doc).unwrap()
-  let back_text = @moonmark.toml_to_json_text(toml_text, @moonmark.TomlVersion::V10).unwrap()
+  let back_text = @moonmark.toml_to_json_text(
+    toml_text,
+    @moonmark.TomlVersion::V10,
+  ).unwrap()
   assert_true(
     @moonmark.json_equal(
       @moonmark.json_parse(back_text).unwrap(),
@@ -477,9 +486,7 @@ test "convert: toml_value_to_json converts a single value" {
     @moonmark.toml_value_to_json(
       @moonmark.TomlValue::Array([@moonmark.TomlValue::String("x")]),
     ),
-    Ok(
-      @moonmark.JsonValue::Array([@moonmark.JsonValue::String("x")]),
-    ),
+    Ok(@moonmark.JsonValue::Array([@moonmark.JsonValue::String("x")])),
   )
   match @moonmark.toml_value_to_json(@moonmark.TomlValue::Float(1.0 / 0.0)) {
     Err(_) => ()

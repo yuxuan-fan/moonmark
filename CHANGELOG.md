@@ -3,6 +3,62 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.14.0 — 2026-12-09
+
+### Added
+
+- **JSON <-> TOML conversion** (`convert.mbt`, `convert_test.mbt`):
+  `json_to_toml` / `toml_value_to_json` / `json_to_toml_text` /
+  `toml_to_json_text` — both directions round-trip value-preserving
+  wherever the formats overlap (42 tests, incl. nested tables,
+  arrays of tables, mixed-type arrays, quoted keys, unicode,
+  int/float distinction, 1000-key document, 100-deep nesting).
+  Unrepresentable values fail loudly with the offending key path
+  instead of silently losing data: JSON `null` has no TOML
+  spelling; TOML `inf` / `-inf` / `nan` have no JSON spelling;
+  TOML datetimes become JSON strings (value kept as text, type
+  not kept). JSON `1e400` parses as `+inf`, which TOML spells
+  `inf`, so JSON -> TOML keeps it while TOML -> JSON rejects it.
+- **JSON fuzz** (`json_fuzz_test.mbt`): deterministic fixed-seed
+  mutation tests — 2000 mutated JSON inputs (parse determinism +
+  serialise round-trip; non-finite floats follow the documented
+  behaviour: serialised as `null`, TOML -> JSON leg rejected),
+  1000 mutated inputs through the converter (299 parsed as JSON:
+  118 converted and round-tripped, 181 rejected for `null` or a
+  non-object top level), 200 generated documents, deep nesting
+  (500-deep arrays parse, 1001-deep rejected, 400-deep objects)
+  and long inputs (100 KB string, 5000 keys, 10000-element array,
+  500 unclosed brackets). No crashes, hangs or non-determinism.
+- **MB-scale JSON benchmarks** (`json_fuzz_test.mbt`): 1.6 MB
+  document (20000 objects) parses at 9.6 MB/s and serialises at
+  4.8 MB/s in WASM debug (170 ms / 340 ms per run), 10.7 / 6.1
+  MB/s in WASM release, ~34 / ~15 MB/s in native release
+  (48 ms / 107 ms); 100 KB parse ~12 ms (WASM debug, 20-run
+  average). Serialising is ~2x slower than parsing: it sorts
+  every object's keys and escapes strings char by char, while
+  parsing is a single scan.
+- **Conversion CLI** (`cmd/main/main.mbt`): `--json-to-toml` and
+  `--toml-to-json` (the latter honours `--toml11`); `--bench-mb`
+  now also times MB JSON parse + serialise in process.
+- **Conversion demo panel** (`demo/demo.mbt`, `demo/index.html`,
+  `demo/app.js`): direction select (JSON -> TOML, TOML -> JSON
+  v1.0/v1.1), samples incl. a `null` case that fails with the
+  documented error, and a round-trip button that converts there
+  and back and reports whether the value is identical.
+
+### Fixed
+
+- TOML -> JSON error messages no longer carry a leading dot in
+  the key path (`key: .a` is now `key: a`).
+
+### Changed
+
+- `moon test` total: 402 -> **452** (all passing, debug and
+  release). CommonMark 655/655, GFM 57/59, TOML v1.0
+  208/208 + 489/489 and TOML v1.1 218/218 + 487/487, TOML
+  serialise round-trip 208/208 + 218/218 and JSONTestSuite
+  sampled 14/14 + 11/11 are unchanged (no regressions).
+
 ## 0.13.0 — 2026-12-09
 
 ### Added

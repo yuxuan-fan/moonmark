@@ -158,15 +158,10 @@ fn json_fuzz_mutate(input : String, rng : JsonFuzzRng) -> String {
 fn json_fuzz_seeds() -> Array[String] {
   [
     "{\"title\": \"moonmark\", \"tags\": [\"markdown\", \"toml\", \"json\"], \"version\": 0.13}",
-    "[1, 2.5, \"x\", true, null, {\"k\": [1, 2]}]",
-    "{\"deep\": {\"deeper\": [1, {\"x\": \"y\"}]}}",
-    "\"\\uD83D\\uDE00 \\n \\u0041\"",
-    "{\"a\": -0.5e10, \"b\": 9223372036854775807, \"c\": 0.1}",
-    "[[[[\"nested\"]]]]",
-    "{\"empty\": {}, \"arr\": [], \"s\": \"\"}",
-    "123456789",
-    "\"lonely\"",
-    "true",
+    "[1, 2.5, \"x\", true, null, {\"k\": [1, 2]}]", "{\"deep\": {\"deeper\": [1, {\"x\": \"y\"}]}}",
+    "\"\\uD83D\\uDE00 \\n \\u0041\"", "{\"a\": -0.5e10, \"b\": 9223372036854775807, \"c\": 0.1}",
+    "[[[[\"nested\"]]]]", "{\"empty\": {}, \"arr\": [], \"s\": \"\"}", "123456789",
+    "\"lonely\"", "true",
   ]
 }
 
@@ -180,7 +175,7 @@ fn json_fuzz_gen_value(rng : JsonFuzzRng, depth : Int32) -> String {
       0 => "null"
       1 => if rng.below(2) == 0 { "true" } else { "false" }
       2 => rng.below(1000).to_string()
-      3 => (rng.below(100).to_string() + ".5")
+      3 => rng.below(100).to_string() + ".5"
       _ => "\"v" + rng.below(100).to_string() + "\""
     }
   } else {
@@ -250,7 +245,7 @@ fn large_json_document(n : Int32) -> String {
 
 ///|
 /// Throughput in MB/s for `bytes` processed in `ms`.
-fn json_mb_per_sec(bytes : Int, ms : Double) -> Double {
+fn json_mb_per_sec(bytes : Int32, ms : Double) -> Double {
   bytes.to_double() / ms * 1000.0 / 1000000.0
 }
 
@@ -264,8 +259,7 @@ fn json_mb_per_sec(bytes : Int, ms : Double) -> Double {
 /// check the TOML -> JSON leg fails with the documented error.
 fn json_has_nonfinite(v : @moonmark.JsonValue) -> Bool {
   match v {
-    @moonmark.JsonValue::Float(f) =>
-      f != f || f == 1.0 / 0.0 || f == -1.0 / 0.0
+    @moonmark.JsonValue::Float(f) => f != f || f == 1.0 / 0.0 || f == -1.0 / 0.0
     @moonmark.JsonValue::Array(items) => {
       for item in items {
         if json_has_nonfinite(item) {
@@ -277,10 +271,7 @@ fn json_has_nonfinite(v : @moonmark.JsonValue) -> Bool {
     @moonmark.JsonValue::Object(table) => {
       for k in table.keys() {
         match table.get(k) {
-          Some(item) =>
-            if json_has_nonfinite(item) {
-              return true
-            }
+          Some(item) => if json_has_nonfinite(item) { return true }
           None => ()
         }
       }
@@ -368,10 +359,11 @@ test "fuzz json mutations convert to toml without crashing" {
                   // spelling, so the way back must fail with
                   // that exact error instead of silently
                   // turning the value into `null`.
-                  match @moonmark.toml_to_json_text(
-                    toml_text,
-                    @moonmark.TomlVersion::V10,
-                  ) {
+                  match
+                    @moonmark.toml_to_json_text(
+                      toml_text,
+                      @moonmark.TomlVersion::V10,
+                    ) {
                     Err(msg) =>
                       assert_true(msg.contains("no JSON representation"))
                     Ok(_) => assert_true(false)
@@ -403,9 +395,7 @@ test "fuzz json mutations convert to toml without crashing" {
             // of them and must not be empty.
             rejected += 1
             assert_true(msg.length() > 0)
-            assert_true(
-              msg.contains("null") || msg.contains("object"),
-            )
+            assert_true(msg.contains("null") || msg.contains("object"))
           }
         }
       Err(_) => ()
@@ -598,9 +588,7 @@ test "bench serialize megabyte json document" {
   let ms = @moonmark.bench_json_serialize_ms(v, 3)
   let text = @moonmark.json_serialize(v)
   assert_true(text.contains("\"id\":19999"))
-  assert_true(
-    @moonmark.json_equal(@moonmark.json_parse(text).unwrap(), v),
-  )
+  assert_true(@moonmark.json_equal(@moonmark.json_parse(text).unwrap(), v))
   println(
     "bench: JSON serialise of " +
     bytes.to_string() +
