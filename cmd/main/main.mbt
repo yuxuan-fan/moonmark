@@ -24,6 +24,8 @@ fn main {
   let mut page = false
   let mut bench = false
   let mut lint_only = false
+  let mut toc_only = false
+  let mut search_index_only = false
   let mut show_help = false
   let mut show_version = false
   let inputs = []
@@ -47,6 +49,8 @@ fn main {
       "--page" => page = true
       "--bench" => bench = true
       "--lint" => lint_only = true
+      "--toc" => toc_only = true
+      "--search-index" => search_index_only = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -87,6 +91,14 @@ fn main {
   }
   if lint_only {
     println(@lib.lint_report_with_options(md, opts))
+    return
+  }
+  if toc_only {
+    println(@lib.render_toc_markdown(@lib.table_of_contents(md)))
+    return
+  }
+  if search_index_only {
+    println(@lib.render_search_index_json(@lib.search_index(md)))
     return
   }
   if bench {
@@ -162,6 +174,8 @@ fn usage_text() -> String {
   "  --page       wrap the output in a full HTML document\n" +
   "  --bench      time 100 renders and print the result\n" +
   "  --lint       lint the input instead of rendering it\n" +
+  "  --toc        print the table of contents (Markdown list)\n" +
+  "  --search-index  print the heading search index (JSON)\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

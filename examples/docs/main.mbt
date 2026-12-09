@@ -32,4 +32,10 @@ fn main {
     )
     println(html)
   }
+  // The index page also demonstrates the table of contents and
+  // the JSON search index for its headings.
+  println("--- TOC (index page, Markdown) ---")
+  println(@lib.render_toc_markdown(@lib.table_of_contents(pages[0].markdown)))
+  println("--- search index (index page, JSON) ---")
+  println(@lib.render_search_index_json(@lib.search_index(pages[0].markdown)))
 }

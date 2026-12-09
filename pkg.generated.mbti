@@ -124,11 +124,17 @@ pub fn render_page(String, String) -> String
 
 pub fn render_page_with_options(String, String, Options) -> String
 
+pub fn render_search_index_json(Array[TocEntry]) -> String
+
 pub fn render_site(Array[SitePage]) -> Array[(String, String)]
 
 pub fn render_site_with_options(Array[SitePage], Options) -> Array[(String, String)]
 
 pub fn render_slides(String, Options) -> Array[String]
+
+pub fn render_toc(Array[TocEntry]) -> String
+
+pub fn render_toc_markdown(Array[TocEntry]) -> String
 
 pub fn render_with_options(String, Options) -> String
 
@@ -136,9 +142,13 @@ pub fn render_with_options_and_stats(String, Options) -> (String, Stats)
 
 pub fn render_with_stats(String) -> (String, Stats)
 
+pub fn search_index(String) -> Array[TocEntry]
+
 pub fn skip_spaces(Array[Char], Int32) -> Int32
 
 pub fn skip_ws_no_blank(Array[Char], Int32) -> Int32?
+
+pub fn slugify(String) -> String
 
 pub fn spec_cases() -> Array[(String, String)]
 
@@ -149,6 +159,8 @@ pub fn split_lines(String) -> Array[Array[Char]]
 pub fn starts_with_ignore_case(Array[Char], String) -> Bool
 
 pub fn sub_chars(Array[Char], Int32, Int32) -> Array[Char]
+
+pub fn table_of_contents(String) -> Array[TocEntry]
 
 pub fn trim_chars(Array[Char]) -> Array[Char]
 
@@ -227,6 +239,12 @@ pub(all) struct Stats {
   mut code_blocks : Int32
   mut list_items : Int32
   mut tables : Int32
+}
+
+pub(all) struct TocEntry {
+  level : Int32
+  text : String
+  anchor : String
 }
 
 // Type aliases
