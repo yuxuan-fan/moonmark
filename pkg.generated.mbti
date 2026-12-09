@@ -22,6 +22,22 @@ pub fn count_leading_spaces(Array[Char]) -> Int32
 
 pub fn decode_entities(String) -> String
 
+pub fn diff_block_lists(Array[Block], Array[Block]) -> Array[DiffEntry]
+
+pub fn diff_counts(Array[DiffEntry]) -> (Int32, Int32, Int32)
+
+pub fn diff_documents(String, String) -> Array[DiffEntry]
+
+pub fn diff_documents_with_options(String, String, Options) -> Array[DiffEntry]
+
+pub fn diff_html(String, String) -> String
+
+pub fn diff_html_with_options(String, String, Options) -> String
+
+pub fn diff_report(String, String) -> String
+
+pub fn diff_report_with_options(String, String, Options) -> String
+
 pub fn escape_text_chars(Array[Char]) -> String
 
 pub fn escape_text_str(String) -> String
@@ -222,6 +238,17 @@ pub enum Block {
   BlockQuote(Array[Block])
   List(Bool, Int32, Array[Array[Block]], Bool)
   Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
+}
+
+pub(all) struct DiffEntry {
+  kind : DiffKind
+  text : String
+}
+
+pub enum DiffKind {
+  Added
+  Removed
+  Unchanged
 }
 
 pub enum Inline {

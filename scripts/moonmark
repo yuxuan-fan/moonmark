@@ -19,10 +19,13 @@
 #                                                is dead, 0 otherwise.
 #                                                Redirects and unreachable
 #                                                links only warn.
+#   sh scripts/moonmark --diff old.md new.md     diff two files (block-level)
 #
 # Flags are passed through to the CLI: --gfm --stats --page
-# --bench --help --version --links. --check-links is handled by
+# --bench --help --version --links --diff. --check-links is handled by
 # this script (it needs curl; the MoonBit CLI cannot do HTTP).
+# --diff is also handled here: the two files are read and passed
+# to a single CLI invocation, instead of being rendered one by one.
 # Run from anywhere; the script cds to the project root first.
 
 set -e
@@ -47,10 +50,14 @@ exec 3<&0
 flags=""
 files=""
 check_links=0
+diff_mode=0
 for arg in "$@"; do
   case "$arg" in
     --check-links)
       check_links=1 ;;
+    --diff)
+      diff_mode=1
+      flags="$flags $arg" ;;
     --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--help|-h|--version|-v)
       flags="$flags $arg" ;;
     *)
@@ -58,6 +65,22 @@ for arg in "$@"; do
 $arg" ;;
   esac
 done
+
+# Diff mode: read exactly two files and pass both to one CLI
+# invocation (the render loop below would render them separately).
+if [ "$diff_mode" = 1 ]; then
+  set -- $(printf '%s\n' "$files" | grep -v '^$')
+  if [ "$#" != 2 ]; then
+    echo "moonmark: --diff needs exactly two files" >&2
+    exit 2
+  fi
+  if [ ! -f "$1" ] || [ ! -f "$2" ]; then
+    echo "moonmark: no such file: $1 / $2" >&2
+    exit 2
+  fi
+  # shellcheck disable=SC2086
+  exec "$MOON" run cmd/main -- $flags -- "$(cat "$1")" "$(cat "$2")"
+fi
 
 # Dead-link check: list each file's http(s) links with the MoonBit
 # CLI, HEAD each one with curl (8s timeout; servers that reject

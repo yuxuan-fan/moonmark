@@ -11,6 +11,7 @@
 ///   moon run cmd/main -- --lint "# Hi"                lint the Markdown
 ///   moon run cmd/main -- --highlight "# Hi"           highlight fenced code blocks
 ///   moon run cmd/main -- --links "# Hi"               list http(s) links (line<TAB>url)
+///   moon run cmd/main -- --diff "# A" "# B"           diff two documents (block-level)
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -30,6 +31,7 @@ fn main {
   let mut links_only = false
   let mut toc_only = false
   let mut search_index_only = false
+  let mut diff_mode = false
   let mut show_help = false
   let mut show_version = false
   let inputs = []
@@ -57,6 +59,7 @@ fn main {
       "--links" => links_only = true
       "--toc" => toc_only = true
       "--search-index" => search_index_only = true
+      "--diff" => diff_mode = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -89,6 +92,16 @@ fn main {
   }
   let opts = if gfm { @lib.gfm_options() } else { @lib.commonmark_options() }
   let opts = if highlight { @lib.with_highlight(opts) } else { opts }
+  if diff_mode {
+    if inputs.length() != 2 {
+      println("error: --diff needs exactly two inputs (old and new)")
+      println("")
+      println(usage_text())
+      return
+    }
+    println(@lib.diff_report_with_options(inputs[0], inputs[1], opts))
+    return
+  }
   let md = if inputs.length() == 0 {
     "# moonmark\n\nA **CommonMark** parser in MoonBit.\n\n" +
     "- spec 0.31.2: 655/655 examples\n- block + inline parsing\n- HTML renderer\n- GFM: tables, strikethrough, task lists, autolinks, footnotes\n\n" +
@@ -193,6 +206,8 @@ fn usage_text() -> String {
   "               --check-links wrapper, which curls them)\n" +
   "  --toc        print the table of contents (Markdown list)\n" +
   "  --search-index  print the heading search index (JSON)\n" +
+  "  --diff       diff two inputs (old, new) block by block:\n" +
+  "               '+ ' added, '- ' removed, '  ' unchanged\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +
