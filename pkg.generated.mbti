@@ -46,6 +46,12 @@ pub fn diff_report(String, String) -> String
 
 pub fn diff_report_with_options(String, String, Options) -> String
 
+pub fn doc_page_title(DocPage) -> String
+
+pub fn doc_search_index_json(Array[DocPage], DocSiteConfig) -> String
+
+pub fn doc_site_config(String, String) -> DocSiteConfig
+
 pub fn escape_latex(String) -> String
 
 pub fn escape_text_chars(Array[Char]) -> String
@@ -63,6 +69,8 @@ pub fn extract_front_matter(String) -> (Map[String, String], String)
 pub fn filter_disallowed_html(Array[Char]) -> String
 
 pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
+
+pub fn generate_doc_site(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
 
 pub fn gfm_options() -> Options
 
@@ -202,6 +210,8 @@ pub fn skip_ws_no_blank(Array[Char], Int32) -> Int32?
 
 pub fn slugify(String) -> String
 
+pub fn sort_doc_pages(Array[DocPage]) -> Array[DocPage]
+
 pub fn spec_cases() -> Array[(String, String)]
 
 pub fn spec_version() -> String
@@ -307,6 +317,20 @@ pub(all) struct DocAnalysis {
   list_items : Int32
   blocks : Int32
   issues : Array[String]
+}
+
+pub(all) struct DocPage {
+  slug : String
+  section : String
+  order : Int32
+  markdown : String
+}
+
+pub(all) struct DocSiteConfig {
+  title : String
+  base_url : String
+  gfm : Bool
+  highlight : Bool
 }
 
 pub enum Inline {
