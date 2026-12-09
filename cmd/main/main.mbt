@@ -31,6 +31,8 @@
 ///   moon run cmd/main -- --json '{"a": 1}'         parse input as JSON, print normalised JSON
 ///   moon run cmd/main -- --json-bench '{"a": 1}'   time 100 JSON parses
 ///   moon run cmd/main -- --json-to-toml '{"a": 1}' convert JSON to TOML (null is an error)
+///   moon run cmd/main -- --schema-check '{"type":"object"}' '{"a":1}'  validate the second input (JSON) against the first (JSON Schema); prints "valid" or the errors
+///   moon run cmd/main -- --toml-schema-check '{"type":"object"}' 'a = 1'  same, but the second input is TOML (combine with --toml11 for v1.1)
 ///   moon run cmd/main -- --toml-to-json 'a = 1'    convert TOML to plain JSON (combine with
 ///                                                 --toml11 for v1.1; inf/nan are an error)
 ///   moon run cmd/main -- --bench-mb               time MB-scale renders/parses
@@ -78,6 +80,8 @@ fn main {
   let mut json_bench = false
   let mut json_to_toml_mode = false
   let mut toml_to_json_mode = false
+  let mut schema_check = false
+  let mut toml_schema_check = false
   let mut bench_mb = false
   let inputs = []
   let mut idx = 0
@@ -139,6 +143,8 @@ fn main {
       }
       "--json-to-toml" => json_to_toml_mode = true
       "--toml-to-json" => toml_to_json_mode = true
+      "--schema-check" => schema_check = true
+      "--toml-schema-check" => toml_schema_check = true
       "--bench-mb" => bench_mb = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
@@ -279,6 +285,33 @@ fn main {
       return
     }
     println(@lib.diff_report_with_options(inputs[0], inputs[1], opts))
+    return
+  }
+  if schema_check || toml_schema_check {
+    if inputs.length() != 2 {
+      println(
+        "error: --schema-check / --toml-schema-check needs exactly two inputs (schema JSON, then the document)",
+      )
+      println("")
+      println(usage_text())
+      return
+    }
+    if toml_schema_check {
+      let version = if toml11 {
+        @lib.TomlVersion::V11
+      } else {
+        @lib.TomlVersion::V10
+      }
+      match @lib.toml_schema_validate_text(inputs[1], inputs[0], version) {
+        Ok(errors) => print_schema_result(errors)
+        Err(msg) => println("error: " + msg)
+      }
+    } else {
+      match @lib.json_schema_validate_text(inputs[1], inputs[0]) {
+        Ok(errors) => print_schema_result(errors)
+        Err(msg) => println("error: " + msg)
+      }
+    }
     return
   }
   let md = if inputs.length() == 0 {
@@ -541,6 +574,23 @@ fn mb_json() -> String {
 ///|
 /// Join several positional arguments into one document, separated
 /// by a blank line (so each argument stays its own paragraph).
+
+///|
+/// Print a schema-validation result: `valid` when there are
+/// no errors, otherwise `invalid: N error(s)` followed by
+/// one error per line.
+fn print_schema_result(errors : Array[String]) -> Unit {
+  if errors.length() == 0 {
+    println("valid")
+  } else {
+    println("invalid: " + errors.length().to_string() + " error(s)")
+    for e in errors {
+      println("  " + e)
+    }
+  }
+}
+
+///|
 fn join_inputs(inputs : Array[String]) -> String {
   let sb = StringBuilder()
   let mut i = 0
@@ -616,6 +666,13 @@ fn usage_text() -> String {
   "               and print compact JSON (sorted keys; combine\n" +
   "               with --toml11 for v1.1; TOML inf/nan are\n" +
   "               an error, datetimes become strings)\n" +
+  "  --schema-check  validate the second input (a JSON document)\n" +
+  "               against the first input (a JSON Schema); prints\n" +
+  "               'valid' or one error per line with JSON paths\n" +
+  "  --toml-schema-check  same, but the second input is TOML\n" +
+  "               (combine with --toml11 for v1.1); the TOML is\n" +
+  "               converted to JSON first, so datetimes count\n" +
+  "               as strings\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +
