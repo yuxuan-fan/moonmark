@@ -3,7 +3,7 @@
 > 只准备、不发布。发布本身（`moon publish`）需要 fan 确认，并
 > 且要求先把仓库推送到 GitHub 公开仓库（见第 3 步）。
 
-当前版本：`0.21.0`；`moon test` 共 815 个测试，全部通过；
+当前版本：`0.22.0`；`moon test` 共 815 个测试，全部通过；
 CommonMark 655/655、GFM 57/59、TOML v1.0 208/208 valid +
 489/489 invalid、TOML v1.1 218/218 valid + 487/487 invalid、
 TOML 序列化往返 208/208（v1.0）+ 218/218（v1.1）、JSON
