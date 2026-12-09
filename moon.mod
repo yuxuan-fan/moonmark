@@ -3,7 +3,7 @@
 
 name = "yuxuan-fan/moonmark"
 
-version = "0.2.0"
+version = "0.3.0"
 
 readme = "README.mbt.md"
 
@@ -11,8 +11,17 @@ repository = "https://github.com/yuxuan-fan/moonmark"
 
 license = "MIT"
 
-keywords = [ "markdown", "commonmark", "parser", "html", "wasm" ]
+keywords = [
+  "markdown",
+  "commonmark",
+  "parser",
+  "html",
+  "wasm",
+  "gfm",
+  "linter",
+  "toc",
+]
 
 preferred_target = "wasm"
 
-description = "CommonMark Markdown parser and HTML renderer written in MoonBit"
+description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, a linter, and TOC/search-index tools"
