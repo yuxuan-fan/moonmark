@@ -1,5 +1,66 @@
 # Changelog
 
+## 0.16.0 — 2026-12-10
+
+### Added
+
+- **JSON Schema validator** (`schema.mbt`): draft 2020-12
+  subset — `type` (string or array), `enum`, `const`,
+  `allOf` / `anyOf` / `oneOf` / `not`, `if` / `then` /
+  `else`, `minimum` / `maximum` / `exclusiveMinimum` /
+  `exclusiveMaximum` (numeric form), `multipleOf`,
+  `minLength` / `maxLength`, `minItems` / `maxItems` /
+  `uniqueItems`, `items` / `prefixItems` / `contains` (+
+  `minContains` / `maxContains`), `minProperties` /
+  `maxProperties`, `required`, `properties`,
+  `additionalProperties` (boolean or schema),
+  `dependentRequired`, `dependentSchemas`. Entry points
+  `json_schema_validate` / `json_schema_is_valid` /
+  `json_schema_validate_text` and
+  `toml_schema_validate_text` (a TOML document is
+  converted to JSON first, so datetimes count as
+  strings — the same schema checks both JSON and TOML
+  configs). Errors name the JSON path (`$.server.port`,
+  `$.tags[1]`) and all violations are reported at once.
+  `pattern` / `patternProperties`, `format` and `$ref`
+  are deliberately ignored and documented as such (no
+  regex engine in moonmark; `format` is annotation-only
+  in draft 2020-12). Malformed schemas are reported as
+  schema errors instead of panicking.
+- **CLI `--schema-check` / `--toml-schema-check`**
+  (`cmd/main/main.mbt`): validate the second input
+  against the first (a JSON Schema); prints `valid` or
+  `invalid: N error(s)` with one error per line.
+  `--toml-schema-check` combines with `--toml11`.
+- **Demo “Schema 校验” section** (`demo/`): JSON Schema
+  + JSON/TOML document inputs, four one-click samples
+  (valid, port out of range, missing required field,
+  TOML config), format switch (JSON / TOML v1.0 /
+  v1.1), live validation time; verified in Node against
+  the built `demo/moonmark.js` exports.
+- **JSONTestSuite sample expanded 37 → 63**
+  (`json_spec_data.mbt`, `json_spec_wbtest.mbt`): 26
+  more cases fetched one by one from
+  `nst/JSONTestSuite` master `test_parsing` via the
+  browser and embedded verbatim — 11 must-parse
+  (simple real, empty object, π string, `\uA66D`
+  string, lonely `null`, double-escaped `\n`, lonely
+  string, simple object, escaped control character,
+  string in array, real exponent) and 15 must-fail
+  (leading zero, `1.`, unopened-array close, trailing
+  comment, `2.e3`, `-.123`, double array, invalid
+  unicode escape, unescaped newline, unescaped tab,
+  trailing garbage, trailing `//`, trailing `#`,
+  object followed by close, extra comma). Locked
+  totals now 31/31 must-parse + 32/32 must-fail.
+- **100 new tests** (`round16_test.mbt`, 61;
+  `round16b_test.mbt`, 39): every supported Schema
+  keyword, empty combinators, type-only keywords,
+  ignored keywords, TOML array-of-tables and nested
+  tables, plus cross-module regressions. Test total
+  506 → 606 (debug and release both pass).
+
+
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
