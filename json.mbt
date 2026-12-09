@@ -11,8 +11,16 @@
 /// `nst/JSONTestSuite` `test_parsing` set (see
 /// `json_spec_wbtest.mbt`): every `y_*` file must parse and
 /// every `n_*` file must fail. `i_*` files are
-/// implementation-defined by the suite, so they are counted
-/// separately and lock no threshold.
+/// implementation-defined by the suite, so they lock no y/n
+/// threshold — but round 19 records all 35 of them in
+/// `json_impl_wbtest.mbt` (21 embedded verbatim in
+/// `json_spec_data.mbt`, 1 built programmatically, 13 raw
+/// non-UTF-8 bytes recorded by name only), so moonmark's
+/// chosen behaviour for each one is locked by a test:
+/// huge exponents / real overflow parse as +/-inf,
+/// underflow as 0.0, too-big integers as a finite Float,
+/// lone/invalid surrogates and a leading BOM are rejected,
+/// 500 nested arrays parse.
 ///
 /// Deliberate strictness choices (documented, not accidental):
 /// a leading byte-order mark is rejected; a lone `\u` surrogate

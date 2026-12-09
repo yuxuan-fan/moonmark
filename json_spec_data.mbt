@@ -19,6 +19,25 @@
 /// 331 files, skipping only non-UTF-8 ones) and raise the
 /// locked totals in `json_spec_wbtest.mbt`.
 ///
+/// Round 19 (2026-12-10): the i_* (implementation-defined)
+/// files were fetched one at a time via the browser too.
+/// The suite's tree listing on master shows 35 i_* files,
+/// not 37 — the header count above (95 + 199 + 37 = 331)
+/// is stale, or two files were removed upstream; the 35
+/// fetched are the ones listed in `json_impl_wbtest.mbt`.
+/// Of the 35, 21 are embedded verbatim below as
+/// `impl_defined` (10 huge/overflow/underflow numbers, 10
+/// lone/invalid-surrogate escapes, 1 leading-BOM object);
+/// the 500-nested-arrays case is built programmatically in
+/// `json_impl_wbtest.mbt` (its fetched text is 500 `[`
+/// followed by 500 `]`); the remaining 13 are raw bytes
+/// that are not valid UTF-8, so they cannot be represented
+/// as a MoonBit `String` at all and are recorded by name
+/// only in `json_impl_wbtest.mbt`, not embedded and not
+/// counted as pass/fail. `json_spec_cases()` now returns
+/// 125 entries: 49 must-parse + 55 must-fail + 21
+/// impl_defined.
+///
 /// Sampled cases were chosen to span every category the
 /// suite tests: arrays, objects, numbers (exponents,
 /// capital E, minus zero, extreme values), strings (all
@@ -462,6 +481,121 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       name: "n_array_double_extra_comma",
       input: "[\"x\",,]",
       kind: "must_fail",
+    },
+    // Round 19: i_* (implementation-defined) cases, fetched
+    // one at a time via the browser and embedded verbatim.
+    // Behaviour is recorded (not asserted as y/n) in
+    // `json_impl_wbtest.mbt`: the numbers below are all
+    // accepted (overflow -> +/-inf, underflow -> 0.0,
+    // too-big-for-Int64 -> Float approximation), the
+    // surrogate escapes and the leading BOM are all
+    // rejected. See the header of this file for the 13
+    // i_* files that are raw non-UTF-8 bytes and are not
+    // embedded here.
+    JsonCase::{
+      name: "i_number_double_huge_neg_exp",
+      input: "[123.456e-789]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_huge_exp",
+      input: "[0.4e00669999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999969999999006]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_neg_int_huge_exp",
+      input: "[-1e+9999]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_pos_double_huge_exp",
+      input: "[1.5e+9999]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_real_neg_overflow",
+      input: "[-123123e100000]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_real_pos_overflow",
+      input: "[123123e100000]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_real_underflow",
+      input: "[123e-10000000]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_too_big_neg_int",
+      input: "[-123123123123123123123123123123]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_too_big_pos_int",
+      input: "[100000000000000000000]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_number_very_big_negative_int",
+      input: "[-237462374673276894279832749832423479823246327846]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_object_key_lone_2nd_surrogate",
+      input: "{\"\\uDFAA\":0}",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_1st_surrogate_but_2nd_missing",
+      input: "[\"\\uDADA\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_1st_valid_surrogate_2nd_invalid",
+      input: "[\"\\uD888\\u1234\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_incomplete_surrogate_and_escape_valid",
+      input: "[\"\\uD800\\n\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_incomplete_surrogate_pair",
+      input: "[\"\\uDd1ea\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_incomplete_surrogates_escape_valid",
+      input: "[\"\\uD800\\uD800\\n\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_invalid_lonely_surrogate",
+      input: "[\"\\ud800\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_invalid_surrogate",
+      input: "[\"\\ud800abc\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_inverted_surrogates_U+1D11E",
+      input: "[\"\\uDd1e\\uD834\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_string_lone_second_surrogate",
+      input: "[\"\\uDFAA\"]",
+      kind: "impl_defined",
+    },
+    JsonCase::{
+      name: "i_structure_UTF-8_BOM_empty_object",
+      input: "\u{FEFF}{}",
+      kind: "impl_defined",
     },
   ]
 }
