@@ -22,6 +22,8 @@
 ///   moon run cmd/main -- --extra "T\n: D"          GFM + definition lists + superscript
 ///   moon run cmd/main -- --math "$x^2$"            math formulas ($...$ / $$...$$)
 ///   moon run cmd/main -- --math --extra "$x^2$"    math + GFM + definition lists + superscript
+///   moon run cmd/main -- --toml 'a = 1'            parse input as TOML (v1.0), print JSON
+///   moon run cmd/main -- --toml-json 'a = 1'       same as --toml, explicit
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -53,6 +55,7 @@ fn main {
   let mut superscript = false
   let mut extra = false
   let mut math = false
+  let mut toml_mode = false
   let inputs = []
   let mut idx = 0
   let mut bad_flag : String? = None
@@ -88,6 +91,7 @@ fn main {
       "--sup" => superscript = true
       "--extra" => extra = true
       "--math" => math = true
+      "--toml" | "--toml-json" => toml_mode = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -156,6 +160,19 @@ fn main {
     "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
   } else {
     join_inputs(inputs)
+  }
+  if toml_mode {
+    if inputs.length() == 0 {
+      println("error: --toml needs an input (TOML text)")
+      println("")
+      println(usage_text())
+      return
+    }
+    match @lib.toml_parse(md) {
+      Ok(table) => println(@lib.toml_table_to_json(table))
+      Err(msg) => println("error: " + msg)
+    }
+    return
   }
   if latex_only {
     println(@lib.to_latex_with_options(md, opts))
@@ -278,15 +295,18 @@ fn usage_text() -> String {
   "               '- ' removed, '~ ' changed, '  ' unchanged\n" +
   "  --latex      export to LaTeX instead of rendering HTML\n" +
   "  --text       export to plain text instead of HTML\n" +
-  "  --analyze    print outline + reading statistics instead\\n" +
-  "               of rendering (word count, reading time,\\n" +
-  "               heading levels, heading-structure issues)\\n" +
-  "  --analyze-json  same analysis, as JSON\\n" +
+  "  --analyze    print outline + reading statistics instead\n" +
+  "               of rendering (word count, reading time,\n" +
+  "               heading levels, heading-structure issues)\n" +
+  "  --analyze-json  same analysis, as JSON\n" +
   "  --deflist    enable definition lists (Term / ': def')\n" +
   "  --sup        enable superscript (x^2^)\n" +
   "  --sub        enable subscript (H~2~O; only when\n" +
   "               strikethrough is off, so not with --gfm)\n" +
   "  --extra      GFM + definition lists + superscript\n" +
+  "  --toml       parse the input as TOML (v1.0) and print it\\n" +
+  "               as normalized JSON; on error print 'error: ...'\\n" +
+  "  --toml-json  same as --toml (explicit)\\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +
