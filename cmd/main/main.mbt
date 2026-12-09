@@ -26,6 +26,7 @@
 ///   moon run cmd/main -- --toml-json 'a = 1'       same as --toml, explicit
 ///   moon run cmd/main -- --toml11 'a = 1'          parse input as TOML v1.1
 ///   moon run cmd/main -- --toml-bench 'a = 1'      time 100 TOML parses
+///   moon run cmd/main -- --toml-serialize 'a=1'    parse TOML, print it back as TOML
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -60,6 +61,7 @@ fn main {
   let mut toml_mode = false
   let mut toml11 = false
   let mut toml_bench = false
+  let mut toml_serialize = false
   let inputs = []
   let mut idx = 0
   let mut bad_flag : String? = None
@@ -103,6 +105,10 @@ fn main {
       "--toml-bench" => {
         toml_mode = true
         toml_bench = true
+      }
+      "--toml-serialize" => {
+        toml_mode = true
+        toml_serialize = true
       }
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
@@ -201,7 +207,14 @@ fn main {
       return
     }
     match @lib.toml_parse_version(md, version) {
-      Ok(table) => println(@lib.toml_table_to_json(table))
+      Ok(table) =>
+        if toml_serialize {
+          // `toml_serialize` already ends with a newline;
+          // `println` adds one more, which TOML ignores.
+          println(@lib.toml_serialize(table))
+        } else {
+          println(@lib.toml_table_to_json(table))
+        }
       Err(msg) => println("error: " + msg)
     }
     return
@@ -344,6 +357,9 @@ fn usage_text() -> String {
   "               multi-line inline tables); combine with --toml\n" +
   "  --toml-bench time 100 TOML parses and print the result\n" +
   "               (combine with --toml11 for v1.1)\n" +
+  "  --toml-serialize  parse the input as TOML and print it\n" +
+  "               back as normalised TOML (sorted keys,\n" +
+  "               canonical layout; combine with --toml11)\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

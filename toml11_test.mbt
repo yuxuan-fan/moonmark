@@ -631,15 +631,14 @@ test "toml 1.1 inline tables inside arrays span lines" {
   assert_true(
     @moonmark.toml_parse(
       "a = [\n  { x = 1,\n    y = 2 },\n  {\n    x = 3,\n  },\n]\n",
-    ) is Err(_),
+    )
+    is Err(_),
   )
 }
 
 ///|
 test "toml 1.1 uppercase hex escapes" {
-  let doc = @moonmark.toml_parse_11(
-    "a = \"\\xFF\\xAB\\x4A\"\nb = \"\\xE9\"\n",
-  ).unwrap()
+  let doc = @moonmark.toml_parse_11("a = \"\\xFF\\xAB\\x4A\"\nb = \"\\xE9\"\n").unwrap()
   assert_eq(doc["a"], @moonmark.TomlValue::String("ÿ«J"))
   assert_eq(doc["b"], @moonmark.TomlValue::String("é"))
 }

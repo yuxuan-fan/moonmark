@@ -260,6 +260,10 @@ pub fn toml_parse_11(String) -> Result[Map[String, TomlValue], String]
 
 pub fn toml_parse_version(String, TomlVersion) -> Result[Map[String, TomlValue], String]
 
+pub fn toml_serialize(Map[String, TomlValue]) -> String
+
+pub fn toml_serialize_value(TomlValue) -> String
+
 pub fn toml_spec_cases() -> Array[TomlCase]
 
 pub fn toml_spec_cases_11() -> Array[TomlCase]
