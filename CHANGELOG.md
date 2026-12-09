@@ -1,3 +1,20 @@
+## 0.21.0 — 2026-12-10
+
+- 第 21 轮边界/回归测试（`round21_test.mbt`）：61 个新测试，测试总数 754 -> 815。
+  Markdown 20 个（空文档/CRLF、ATX/setext 边角、未闭合围栏、嵌套引用、列表起止与松散、
+  强调边角、链接形式、实体与数字字符引用、行内/块级 HTML、硬换行、统计计数、GFM 表格对齐/
+  删除线/任务列表/脚注/自动链接、TOC slug）、TOML 12 个（键、进制与下划线、inf/nan 浮点、
+  日期时间、多行字符串、嵌套数组与内联表、重复与非法拒绝、1.1 转义与多行内联表、表数组、
+  注释、JSON↔TOML 往返）、JSON 10 个（深嵌套、代理对、数字文法、尾部内容、重复键、序列化往返、
+  json_equal、JSONTestSuite 风格 must-parse/must-fail、控制字符）、Schema 12 个（类型数组、
+  enum/const、数值边界、字符串长度与 pattern、required/properties/additionalProperties、
+  allOf/anyOf/oneOf/not、if-then-else、items/prefixItems/contains/uniqueItems、布尔 Schema 与本地
+  $ref、dependentRequired、畸形 Schema 行为、TOML 配置校验）与跨模块回归 6 个（lint、整页/
+  站点、前言、聊天净化、幻灯片、版本锁定）。5 处期望初版写错已按实际行为修正并锁定：
+  松散列表换行、&nbsp; 解码为字面字符、toml_table_to_json 的 TOML-spec JSON 编码、
+  非数组 required 被忽略、render_site 文件名为 slug 本身；解析器本身无改动。
+- 仍为测试-only 轮次：无新功能、无行为改动。
+
 ## 0.19.0 — 2026-12-10
 
 - JSONTestSuite i_* 实现定义用例全记录（35 个，逐个用浏览器拉取）：
