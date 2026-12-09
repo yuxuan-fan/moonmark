@@ -3,6 +3,59 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.8.0 — 2026-12-09
+
+### Added
+
+- **Extra extensions, all opt-in** (`deflist.mbt`, `inline.mbt`,
+  `gfm.mbt`, `extra_test.mbt`, `extra_edge_test.mbt`):
+  definition lists (`Term` + `: Definition`, PHP Markdown Extra
+  style: multiple terms, multiple definitions, indented
+  continuation lines, nesting inside block quotes and list
+  items, rendered as `<dl>` and exported to LaTeX
+  `description` / plain text), superscript (`x^2^`, a delimiter
+  on the inline stack, so it nests across emphasis and code
+  spans) and subscript (`H~2~O`, only when strikethrough is
+  off — with GFM on, single `~x~` stays strikethrough, a
+  documented precedence). `extra_options()` turns on GFM +
+  definition lists + superscript; CLI `--extra` / `--deflist` /
+  `--sup` / `--sub`. 27 new tests (17 extension + 10 edge).
+- **Documentation-site generator** (`sitegen.mbt`,
+  `sitegen_test.mbt`): `generate_doc_site(pages, config)`
+  turns in-memory Markdown pages into a static site — one HTML
+  page per document (grouped sidebar navigation with active
+  page, heading ids so the page TOC links work, previous/next
+  links), a home page (sections, excerpts, reading times), a
+  search page with the index embedded (works offline),
+  `search-index.json` and `sitemap.xml`. Page titles come from
+  front matter, else the first H1, else the slug; duplicate
+  slugs keep the first page; sections keep first-seen order.
+  14 tests.
+- **Downstream docs-site example** (`examples/docs-site/`): a
+  real consumer of the generator — a 6-page sample site in two
+  sections, including an extensions page rendered with
+  definition lists and superscript on. `moon run
+  examples/docs-site` prints all 10 generated files. 5 tests.
+- **Demo additions**: an "扩展语法" sample document (auto-enables
+  the new extra-syntax toggle), the toggle itself, and a
+  doc-site showcase — "生成文档站" builds a 3-page sample site
+  live in MoonBit and previews the files in an iframe (or as
+  text for the JSON/XML files). The demo's showcase numbers
+  are updated to 207 tests.
+
+### Fixed
+
+- Front matter leaked into the doc-site search index: the
+  `title:` line was parsed as a setext heading and appeared in
+  the index headings. Headings, excerpts and reading times now
+  all use the body without front matter (regression test
+  added).
+
+### Changed
+
+- CommonMark conformance unchanged: 655/655. GFM conformance
+  unchanged: 57/59. Total 207 tests, debug and release.
+
 ## 0.7.0 — 2026-12-09
 
 ### Added
