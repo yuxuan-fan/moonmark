@@ -1,5 +1,73 @@
 # Changelog
 
+## 0.17.0 — 2026-12-10
+
+### Added
+
+- **Small regex engine** (`pattern.mbt`): `regex_search(pattern,
+  text)` / `regex_is_valid(pattern)` — search semantics
+  (unanchored, JSON Schema style), literals, escapes
+  (`\d \D \w \W \s \S \n \r \t \f \v \0 \xHH \uHHHH`
+  and escaped punctuation), `.` (any char except a line
+  break), character classes (ranges, `[^...]`, in-class
+  escapes, literal leading `]` and leading/trailing `-`),
+  anchors `^` / `$`, word boundaries `\b` / `\B`, groups
+  `(...)` / `(?:...)`, alternation `|`, quantifiers `*` `+`
+  `?` `{n}` `{n,}` `{n,m}` with a lazy `?` suffix
+  (treated as greedy — same existence result).
+  Backtracking returns the SET of all possible end
+  positions per node, so an empty match never expands
+  forever; a 100000-step budget makes pathological
+  patterns report no match instead of looping.
+  Backreferences, lookaround, named groups and `\p{...}`
+  are errors, as are malformed patterns (unclosed `(` /
+  `[`, trailing `\`, invalid `{n,m}`). 24 tests.
+- **JSON Schema `$ref` / `$defs`, `pattern`,
+  `patternProperties`** (`schema.mbt`): local references
+  only — `#` and `#/...` JSON Pointers into the root
+  schema (`~0`/`~1` unescaping, object keys and array
+  indices); a `$ref`'s sibling keywords still apply
+  (draft 2020-12); external references and plain-name
+  fragments (`$anchor`) are schema errors, as are
+  dangling references and invalid patterns; reference
+  chains deeper than 32 are reported as a circular
+  `$ref`. `patternProperties` validates matching property
+  names, and `additionalProperties` no longer counts a
+  property matched by `properties` or `patternProperties`
+  as extra. 60 new Schema tests (including depth
+  boundaries: 31- vs 33-def chains, 30- vs 35-level
+  recursive trees).
+- **Deterministic schema-validator fuzz**
+  (`round17_test.mbt`): a fixed-seed xorshift generator
+  builds 1000 random schema/document pairs (schemas with
+  `$ref`, `pattern` and combinators) and asserts
+  validation never crashes and is deterministic, plus
+  self-/mutually-referencing schema regressions proving
+  the depth cap terminates.
+- **JSONTestSuite sample expanded 63 → 92**
+  (`json_spec_data.mbt`, `json_spec_wbtest.mbt`): 29
+  more cases fetched one by one from
+  `nst/JSONTestSuite` master `test_parsing` via the
+  browser and embedded verbatim — 12 must-parse
+  (exponents, negative integers, lonely `42` / `-0.1`,
+  empty-key and escaped-null-key objects, long strings,
+  surrogate pairs, whitespace array) and 17 must-fail
+  (missing values, bad numbers, missing colons/keys,
+  single quotes, trailing commas, bad escapes,
+  incomplete surrogates and literals). Locked totals
+  now 43/43 must-parse + 49/49 must-fail.
+- **Demo “Schema 校验” samples** (`demo/`): two new
+  one-click samples (“$ref 示例”, “pattern 示例”) that
+  replace the schema as well as the document (the
+  `$defs` port schema, the `^[a-z][a-z0-9_]{2,15}$`
+  username schema); no new export — the existing
+  `moonmark_schema_validate_json` already covers the new
+  keywords. Verified in Node against the built
+  `demo/moonmark.js` exports (8 checks).
+- **95 new tests** (`pattern_test.mbt`, 24;
+  `round17_test.mbt`, 38; `round17b_test.mbt`, 33):
+  test total 606 → 701 (debug and release both pass).
+
 ## 0.16.0 — 2026-12-10
 
 ### Added
