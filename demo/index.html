@@ -166,6 +166,7 @@
     background: var(--surface-muted); color: var(--text);
   }
   .diff-preview { min-height: 0; padding: 12px 16px; }
+  .docsite-frame { width: 100%; height: 480px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin-top: 12px; }
   .preview .diff-added, .diff-preview .diff-added {
     background: var(--good-soft); border-left: 3px solid var(--good);
     padding: 2px 10px; margin: .6em 0;
@@ -297,6 +298,7 @@
           <span class="badge">✓ GFM 对照 cmark-gfm · 57/59</span>
           <span class="badge neutral">v<span id="version-badge">0.5.0</span></span>
           <span class="badge neutral">GFM 扩展 · 表格 / 删除线 / 任务列表 / 自动链接 / 脚注</span>
+          <span class="badge neutral">扩展语法 · 定义列表 / 上标 / 下标</span>
         </div>
       </div>
     </div>
@@ -307,7 +309,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">161</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">207</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -325,6 +327,12 @@
       代码高亮
     </label>
     <span class="hint">MoonBit / JavaScript / Python / Go / Rust / Java / CSS / HTML</span>
+    <label class="switch" for="extra-toggle">
+      <input type="checkbox" id="extra-toggle">
+      <span class="track" aria-hidden="true"></span>
+      扩展语法
+    </label>
+    <span class="hint">定义列表 / 上标（另加在 GFM 之上）</span>
     <span class="hl-picker">
       <select id="highlight-lang" aria-label="高亮语言示例">
         <option value="moonbit">MoonBit 示例</option>
@@ -406,6 +414,18 @@
     <pre class="tools-output" style="display:block">moon run examples/blog-engine
 moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义</pre>
     <p class="hint" style="margin:10px 0 0">它证明 moonmark 是基础设施：别的 MoonBit 项目可以直接依赖它做内容渲染，而不用自己再写一个解析器。</p>
+  </section>
+
+  <section class="tools" aria-label="下游项目：文档站生成器">
+    <div class="tools-head">下游项目：文档站生成器 <span>多页 Markdown → 带导航、搜索、站点地图的静态站 · 由 MoonBit 现场生成</span></div>
+    <p class="hint" style="margin:0 0 10px">点「生成文档站」，MoonBit 会现场生成一个 3 页的示例站（首页、3 个文档页、搜索页、搜索索引、站点地图）。生成的文件列在下面，点文件名可以在下方预览；站内链接在 iframe 预览里无法跳转（没有真实的服务器路径），想看完整站点可以运行 <code>moon run examples/docs-site</code>。</p>
+    <div class="tools-buttons">
+      <button class="btn primary" id="docsite-run" type="button">生成文档站</button>
+      <span class="hint" id="docsite-status"></span>
+    </div>
+    <div class="samples" id="docsite-files" style="margin-top:12px"></div>
+    <iframe class="docsite-frame" id="docsite-frame" hidden sandbox="allow-scripts" title="文档站预览"></iframe>
+    <pre class="tools-output" id="docsite-source" hidden></pre>
   </section>
 
   <div class="panes">

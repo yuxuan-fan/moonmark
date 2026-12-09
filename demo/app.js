@@ -11,15 +11,18 @@ import {
   moonmark_render_gfm,
   moonmark_render_hl,
   moonmark_render_gfm_hl,
+  moonmark_render_extra,
   moonmark_stats,
   moonmark_stats_gfm,
   moonmark_stats_hl,
   moonmark_stats_gfm_hl,
+  moonmark_stats_extra,
   moonmark_lint,
   moonmark_toc,
   moonmark_stream_demo,
   moonmark_diff,
   moonmark_analyze,
+  moonmark_doc_site,
 } from "./moonmark.js";
 
 const samples = {
@@ -317,6 +320,22 @@ fn main {
 
 最后一段：字数按中英文分别计数，中文每个字算一个词，阅读时长按每分钟 200 词估算。
 `,
+  扩展语法: `# 扩展语法
+
+除了 GFM，moonmark 还有两个可选扩展，打开「扩展语法」开关后生效。
+
+定义列表
+:   术语加一行 \`: 定义\`，渲染为 \`<dl>\`。
+:   一个术语可以有多个定义。
+
+上标
+:   \`x^2^\` 是上标，\`E=mc^2^\` 也是。
+
+下标
+:   下标用 \`~x~\`，但要关掉删除线才生效——GFM 开着时，\`~x~\` 是删除线。
+
+> 提示：这个示例文档加载时会自动打开「扩展语法」开关。
+`,
   "流式渲染": `# 流式渲染
 
 第一段：流式渲染把 Markdown 按空行切成块，一块一块地喂给解析器。
@@ -343,6 +362,7 @@ const preview = $("preview");
 const statsEl = $("stats");
 const gfmToggle = $("gfm-toggle");
 const highlightToggle = $("highlight-toggle");
+const extraToggle = $("extra-toggle");
 const renderMsEl = $("render-ms");
 const inputMetaEl = $("input-meta");
 
@@ -350,6 +370,9 @@ let currentSample = "入门";
 let streamTimer = null;
 
 function statsFor(md) {
+  if (extraToggle.checked) {
+    return JSON.parse(moonmark_stats_extra(md));
+  }
   if (highlightToggle.checked) {
     return JSON.parse(gfmToggle.checked ? moonmark_stats_gfm_hl(md) : moonmark_stats_hl(md));
   }
@@ -357,6 +380,9 @@ function statsFor(md) {
 }
 
 function htmlFor(md) {
+  if (extraToggle.checked) {
+    return moonmark_render_extra(md);
+  }
   if (highlightToggle.checked) {
     return gfmToggle.checked ? moonmark_render_gfm_hl(md) : moonmark_render_hl(md);
   }
@@ -376,7 +402,7 @@ function render() {
     ["代码块", stats.code_blocks],
     ["列表项", stats.list_items],
   ];
-  if (gfmToggle.checked) rows.push(["表格", stats.tables]);
+  if (gfmToggle.checked || extraToggle.checked) rows.push(["表格", stats.tables]);
   statsEl.innerHTML = rows
     .map(([label, n]) => `<span class="stat"><b>${n}</b>${label}</span>`)
     .join("");
@@ -392,6 +418,9 @@ function render() {
 function loadSample(name) {
   currentSample = name;
   input.value = samples[name];
+  // The extensions sample needs the extra switch on; every
+  // other sample turns it back off.
+  extraToggle.checked = name === "扩展语法";
   document.querySelectorAll("#samples button").forEach((b) =>
     b.classList.toggle("active", b.dataset.sample === name),
   );
@@ -549,6 +578,47 @@ function runDiff() {
     `（改动的段落逐词标出：绿色为新增词，红色带删除线为删除词；列表只标改动的那一项）`;
 }
 
+// ---------- documentation-site generator showcase ----------
+
+let docSiteFiles = null;
+
+function showDocSiteFile(path) {
+  document
+    .querySelectorAll("#docsite-files button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.path === path));
+  const file = docSiteFiles.find((f) => f.path === path);
+  if (!file) return;
+  const frame = $("docsite-frame");
+  const source = $("docsite-source");
+  if (path.endsWith(".html")) {
+    source.hidden = true;
+    frame.hidden = false;
+    frame.srcdoc = file.content;
+  } else {
+    frame.hidden = true;
+    source.hidden = false;
+    source.textContent = file.content;
+  }
+}
+
+function runDocSite() {
+  const data = JSON.parse(moonmark_doc_site());
+  docSiteFiles = data.files;
+  const chips = $("docsite-files");
+  chips.innerHTML = "";
+  docSiteFiles.forEach((f) => {
+    const btn = document.createElement("button");
+    btn.textContent = f.path;
+    btn.className = "chip";
+    btn.dataset.path = f.path;
+    btn.addEventListener("click", () => showDocSiteFile(f.path));
+    chips.appendChild(btn);
+  });
+  $("docsite-status").textContent =
+    `已生成 ${data.files.length} 个文件（首页、3 个文档页、搜索页、搜索索引、站点地图），全部由 MoonBit 的 generate_doc_site 现场生成。`;
+  showDocSiteFile("index.html");
+}
+
 for (const name of Object.keys(samples)) {
   const btn = document.createElement("button");
   btn.textContent = name;
@@ -561,6 +631,8 @@ for (const name of Object.keys(samples)) {
 input.addEventListener("input", render);
 gfmToggle.addEventListener("change", render);
 highlightToggle.addEventListener("change", render);
+extraToggle.addEventListener("change", render);
+$("docsite-run").addEventListener("click", runDocSite);
 $("lint-run").addEventListener("click", runLint);
 $("toc-run").addEventListener("click", runToc);
 $("analyze-run").addEventListener("click", runAnalyze);
@@ -590,6 +662,15 @@ console.assert(
 console.assert(
   moonmark_analyze("# T\n\nHello world.\n").includes("字数：3"),
   "moonmark_analyze smoke check failed",
+);
+console.assert(
+  moonmark_render_extra("Term\n:   Definition\n\nx^2^\n").includes("<dl>") &&
+    moonmark_render_extra("Term\n:   Definition\n\nx^2^\n").includes("<sup>2</sup>"),
+  "moonmark_render_extra smoke check failed",
+);
+console.assert(
+  JSON.parse(moonmark_doc_site()).files.length === 7,
+  "moonmark_doc_site smoke check failed",
 );
 
 loadSample("入门");

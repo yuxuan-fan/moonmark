@@ -106,6 +106,79 @@ pub fn analyze_report_text(md : String) -> String {
 }
 
 ///|
+/// Render Markdown to HTML with the extra extensions on
+/// (GFM + definition lists + superscript).
+#export_name("moonmark_render_extra")
+pub fn render_html_extra(md : String) -> String {
+  @lib.render_with_options(md, @lib.extra_options())
+}
+
+///|
+/// Same as `stats_json`, but with the extra extensions on.
+#export_name("moonmark_stats_extra")
+pub fn stats_json_extra(md : String) -> String {
+  stats_json_with(md, @lib.extra_options())
+}
+
+///|
+/// Generate a three-page sample documentation site and return
+/// it as JSON: `{ "files": [{ "path", "content" }] }`. The
+/// site is built by `generate_doc_site` in the core library,
+/// with definition lists and superscript on, so the demo page
+/// can show a real generated site (not hand-written HTML).
+#export_name("moonmark_doc_site")
+pub fn doc_site_json() -> String {
+  let config = @lib.DocSiteConfig::{
+    title: "moonmark 文档站示例",
+    base_url: "",
+    gfm: true,
+    highlight: false,
+    definition_lists: true,
+    subscript: false,
+    superscript: true,
+  }
+  let pages = [
+    @lib.DocPage::{
+      slug: "intro",
+      section: "入门",
+      order: 1,
+      markdown: "# 介绍\n\nmoonmark 是用 MoonBit 写的 CommonMark 解析器。\n\n## 它能做什么\n\n- 解析 Markdown，输出 HTML\n- 生成文档站、博客、幻灯片\n",
+    },
+    @lib.DocPage::{
+      slug: "api",
+      section: "参考",
+      order: 1,
+      markdown: "# API\n\n`render` 是最常用的入口。\n\n| 函数 | 用途 |\n| --- | --- |\n| `render` | CommonMark 渲染 |\n| `render_gfm` | GFM 渲染 |\n",
+    },
+    @lib.DocPage::{
+      slug: "extensions",
+      section: "参考",
+      order: 2,
+      markdown: "# 扩展语法\n\n定义列表\n:   术语加一行 `: 定义`，渲染为 `<dl>`。\n\n二次方\n:   `x^2^` 是上标。\n",
+    },
+  ]
+  let files = @lib.generate_doc_site(pages, config)
+  let sb = StringBuilder()
+  sb.write_string("{\"files\":[")
+  let mut first = true
+  for (path, content) in files {
+    if !first {
+      sb.write_string(",")
+    }
+    first = false
+    sb.write_string(
+      "{\"path\":\"" +
+      json_escape_str(path) +
+      "\",\"content\":\"" +
+      json_escape_str(content) +
+      "\"}",
+    )
+  }
+  sb.write_string("]}")
+  sb.to_string()
+}
+
+///|
 /// Run the incremental renderer (`Stream`) on `md` and return
 /// a JSON object proving the streaming contract:
 /// `{ "chunks": [html per feed...], "finish": html,
