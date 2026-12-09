@@ -196,6 +196,8 @@
   .preview .tok-s { color: #032f62; }
   .preview .tok-c { color: #6a737d; font-style: italic; }
   .preview .tok-n { color: #005cc5; }
+  .preview .math-inline { font-family: "STIX Two Math", "Cambria Math", serif; background: var(--surface-muted); padding: 1px 6px; border-radius: 6px; }
+  .preview .math-display { display: block; font-family: "STIX Two Math", "Cambria Math", serif; font-size: 1.15rem; text-align: center; background: var(--surface-muted); padding: 14px 16px; margin: 14px 0; border-radius: 10px; overflow-x: auto; }
   html[data-theme="dark"] .preview .tok-k { color: #ff7b72; }
   html[data-theme="dark"] .preview .tok-s { color: #a5d6ff; }
   html[data-theme="dark"] .preview .tok-c { color: #8b949e; }
@@ -299,6 +301,7 @@
           <span class="badge neutral">v<span id="version-badge">0.5.0</span></span>
           <span class="badge neutral">GFM 扩展 · 表格 / 删除线 / 任务列表 / 自动链接 / 脚注</span>
           <span class="badge neutral">扩展语法 · 定义列表 / 上标 / 下标</span>
+          <span class="badge neutral">数学公式 · $...$ 行内 / $$...$$ 展示</span>
         </div>
       </div>
     </div>
@@ -309,7 +312,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">207</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">255</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -333,6 +336,12 @@
       扩展语法
     </label>
     <span class="hint">定义列表 / 上标（另加在 GFM 之上）</span>
+    <label class="switch" for="math-toggle">
+      <input type="checkbox" id="math-toggle">
+      <span class="track" aria-hidden="true"></span>
+      数学公式
+    </label>
+    <span class="hint">行内 $...$ / 展示 $$...$$（GFM + 扩展语法全开）</span>
     <span class="hl-picker">
       <select id="highlight-lang" aria-label="高亮语言示例">
         <option value="moonbit">MoonBit 示例</option>

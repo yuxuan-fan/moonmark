@@ -12,7 +12,9 @@ import {
   moonmark_render_hl,
   moonmark_render_gfm_hl,
   moonmark_render_extra,
+  moonmark_render_math,
   moonmark_stats,
+  moonmark_stats_math,
   moonmark_stats_gfm,
   moonmark_stats_hl,
   moonmark_stats_gfm_hl,
@@ -336,6 +338,26 @@ fn main {
 
 > 提示：这个示例文档加载时会自动打开「扩展语法」开关。
 `,
+  数学公式: `# 数学公式
+
+行内公式 $E = mc^2$ 和行内公式 $a^2 + b^2 = c^2$。
+
+展示公式：
+
+$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$
+
+多行展示公式：
+
+$$
+\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}
+$$
+
+公式里的内容不解析为 Markdown：$x * y$ 里的星号不会变成斜体。
+
+不是公式的美元符号会原样保留：这件衣服 $5，那件 $10。
+
+> 提示：这个示例文档加载时会自动打开「数学公式」开关；关掉开关后，美元符号全部按普通文本渲染。
+`,
   "流式渲染": `# 流式渲染
 
 第一段：流式渲染把 Markdown 按空行切成块，一块一块地喂给解析器。
@@ -363,6 +385,7 @@ const statsEl = $("stats");
 const gfmToggle = $("gfm-toggle");
 const highlightToggle = $("highlight-toggle");
 const extraToggle = $("extra-toggle");
+const mathToggle = $("math-toggle");
 const renderMsEl = $("render-ms");
 const inputMetaEl = $("input-meta");
 
@@ -370,6 +393,9 @@ let currentSample = "入门";
 let streamTimer = null;
 
 function statsFor(md) {
+  if (mathToggle.checked) {
+    return JSON.parse(moonmark_stats_math(md));
+  }
   if (extraToggle.checked) {
     return JSON.parse(moonmark_stats_extra(md));
   }
@@ -380,6 +406,9 @@ function statsFor(md) {
 }
 
 function htmlFor(md) {
+  if (mathToggle.checked) {
+    return moonmark_render_math(md);
+  }
   if (extraToggle.checked) {
     return moonmark_render_extra(md);
   }
@@ -418,9 +447,11 @@ function render() {
 function loadSample(name) {
   currentSample = name;
   input.value = samples[name];
-  // The extensions sample needs the extra switch on; every
-  // other sample turns it back off.
+  // The extensions sample needs the extra switch on, the math
+  // sample needs the math switch on; every other sample turns
+  // both back off.
   extraToggle.checked = name === "扩展语法";
+  mathToggle.checked = name === "数学公式";
   document.querySelectorAll("#samples button").forEach((b) =>
     b.classList.toggle("active", b.dataset.sample === name),
   );
@@ -632,6 +663,7 @@ input.addEventListener("input", render);
 gfmToggle.addEventListener("change", render);
 highlightToggle.addEventListener("change", render);
 extraToggle.addEventListener("change", render);
+mathToggle.addEventListener("change", render);
 $("docsite-run").addEventListener("click", runDocSite);
 $("lint-run").addEventListener("click", runLint);
 $("toc-run").addEventListener("click", runToc);
@@ -667,6 +699,15 @@ console.assert(
   moonmark_render_extra("Term\n:   Definition\n\nx^2^\n").includes("<dl>") &&
     moonmark_render_extra("Term\n:   Definition\n\nx^2^\n").includes("<sup>2</sup>"),
   "moonmark_render_extra smoke check failed",
+);
+console.assert(
+  moonmark_render_math("The value $E = mc^2$.\n\n$$x^2$$\n").includes(
+    "<span class=\"math-inline\">E = mc^2</span>",
+  ) &&
+    moonmark_render_math("The value $E = mc^2$.\n\n$$x^2$$\n").includes(
+      "<div class=\"math-display\">x^2</div>",
+    ),
+  "moonmark_render_math smoke check failed",
 );
 console.assert(
   JSON.parse(moonmark_doc_site()).files.length === 7,

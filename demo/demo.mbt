@@ -121,6 +121,22 @@ pub fn stats_json_extra(md : String) -> String {
 }
 
 ///|
+/// Render Markdown to HTML with math formulas on (GFM + extra
+/// extensions + `$...$` / `$$...$$`). The "everything on"
+/// preset, driven by the demo page's math toggle.
+#export_name("moonmark_render_math")
+pub fn render_html_math(md : String) -> String {
+  @lib.render_with_options(md, @lib.math_options())
+}
+
+///|
+/// Same as `stats_json`, but with math formulas on.
+#export_name("moonmark_stats_math")
+pub fn stats_json_math(md : String) -> String {
+  stats_json_with(md, @lib.math_options())
+}
+
+///|
 /// Generate a three-page sample documentation site and return
 /// it as JSON: `{ "files": [{ "path", "content" }] }`. The
 /// site is built by `generate_doc_site` in the core library,
