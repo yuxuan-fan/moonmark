@@ -493,6 +493,7 @@ fn block_kind_tag(b : Block) -> String {
     List(ordered, _, _, _) => if ordered { "ol" } else { "ul" }
     Table(_, _, _) => "table"
     DefinitionList(_, _) => "dl"
+    MathBlock(_) => "math"
   }
 }
 
@@ -663,6 +664,7 @@ fn block_signature(b : Block) -> String {
       (if ordered { "ol:" } else { "ul:" }) + block_text(b)
     Table(_, _, _) => "table:" + block_text(b)
     DefinitionList(_, _) => "dl:" + block_text(b)
+    MathBlock(_) => "math:" + block_text(b)
   }
 }
 
@@ -675,6 +677,7 @@ fn block_text(b : Block) -> String {
     Paragraph(text) => chars_to_string(text)
     CodeBlock(content, _) => chars_to_string(content)
     HtmlBlock(content) => chars_to_string(content)
+    MathBlock(content) => chars_to_string(content)
     ThematicBreak => "---"
     BlockQuote(inner) => join_block_texts(inner)
     List(_, _, items, _) => {

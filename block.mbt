@@ -328,6 +328,21 @@ pub fn parse_blocks_with_options(
         None => ()
       }
     }
+    // Display math block (opt-in extension): `$$ ... $$` on
+    // its own lines. At a block boundary only, before the
+    // paragraph fallback (it can also interrupt a paragraph;
+    // see parse_paragraph).
+    if opts.math {
+      match try_math_block(lines, i, end, indent) {
+        Some((math_block, next_i)) => {
+          blocks.push(math_block)
+          i = next_i
+          prev_end = i
+          continue
+        }
+        None => ()
+      }
+    }
     // Indented code block.
     if indent >= 4 {
       let res = parse_indented_code(lines, i, end)
@@ -1245,6 +1260,9 @@ fn parse_paragraph(
     if parse_list_marker(line, indent, false) is Some(_) {
       return (None, j)
     }
+    if opts.math && is_math_block_start(line, indent) {
+      return (None, j)
+    }
   }
   if indent >= 4 {
     return (None, j)
@@ -1276,6 +1294,10 @@ fn parse_paragraph(
     // paragraph ends here and the table starts at this line
     // (cmark-gfm: the header is the last paragraph line).
     if opts.tables && try_table(lines, k, end) is Some(_) {
+      break
+    }
+    // A display math block can interrupt a paragraph too.
+    if opts.math && is_math_block_start(next, nindent) {
       break
     }
     content.push('\n')

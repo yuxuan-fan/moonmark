@@ -33,6 +33,10 @@ pub enum Block {
   // option is on): terms, then definitions. Each term and each
   // definition keeps its raw inline text.
   DefinitionList(Array[Array[Char]], Array[Array[Char]])
+  // Display math block (only produced when the math option is
+  // on): a `$$ ... $$` block on its own lines. Content is the
+  // raw formula text (newlines preserved).
+  MathBlock(Array[Char])
 }
 
 ///|
@@ -56,4 +60,10 @@ pub enum Inline {
   // superscript (`^x^`).
   Subscript(Array[Inline])
   Superscript(Array[Inline])
+  // Math (only produced when the math option is on): inline
+  // `$...$` and display `$$...$$`. Content is raw formula text;
+  // it is HTML-escaped on render, never parsed as Markdown, so
+  // `$x < y$` cannot inject markup.
+  MathInline(Array[Char])
+  MathDisplay(Array[Char])
 }

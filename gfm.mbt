@@ -38,6 +38,9 @@ pub(all) struct Options {
   subscript : Bool
   // Superscript with carets (`x^2^`). Off by default.
   superscript : Bool
+  // Math formulas (`$...$` inline, `$$...$$` display/block).
+  // Off by default; math content is never parsed as Markdown.
+  math : Bool
 }
 
 ///|
@@ -55,6 +58,7 @@ pub fn commonmark_options() -> Options {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    math: false,
   }
 }
 
@@ -74,6 +78,7 @@ pub fn gfm_options() -> Options {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    math: false,
   }
 }
 
@@ -96,7 +101,36 @@ pub fn extra_options() -> Options {
     definition_lists: true,
     subscript: false,
     superscript: true,
+    math: false,
   }
+}
+
+///|
+/// GFM plus the extra extensions plus math formulas
+/// (`$...$` / `$$...$$`). The "everything on" preset for the
+/// demo and the CLI `--math` flag combined with `--extra`.
+pub fn math_options() -> Options {
+  Options::{
+    gfm: true,
+    tables: true,
+    strikethrough: true,
+    task_lists: true,
+    autolinks: true,
+    footnotes: true,
+    tagfilter: true,
+    highlight: false,
+    definition_lists: true,
+    subscript: false,
+    superscript: true,
+    math: true,
+  }
+}
+
+///|
+/// Render with math formulas on, everything else CommonMark:
+/// `render` plus `$...$` / `$$...$$` only.
+pub fn render_math(input : String) -> String {
+  render_with_options(input, with_math(commonmark_options()))
 }
 
 ///|
@@ -114,6 +148,7 @@ pub fn with_highlight(opts : Options) -> Options {
     definition_lists: opts.definition_lists,
     subscript: opts.subscript,
     superscript: opts.superscript,
+    math: opts.math,
   }
 }
 
@@ -132,6 +167,7 @@ pub fn with_definition_lists(opts : Options) -> Options {
     definition_lists: true,
     subscript: opts.subscript,
     superscript: opts.superscript,
+    math: opts.math,
   }
 }
 
@@ -151,6 +187,7 @@ pub fn with_subscript(opts : Options) -> Options {
     definition_lists: opts.definition_lists,
     subscript: true,
     superscript: opts.superscript,
+    math: opts.math,
   }
 }
 
@@ -169,6 +206,26 @@ pub fn with_superscript(opts : Options) -> Options {
     definition_lists: opts.definition_lists,
     subscript: opts.subscript,
     superscript: true,
+    math: opts.math,
+  }
+}
+
+///|
+/// Copy `opts` with math formulas (`$...$` / `$$...$$`) turned on.
+pub fn with_math(opts : Options) -> Options {
+  Options::{
+    gfm: opts.gfm,
+    tables: opts.tables,
+    strikethrough: opts.strikethrough,
+    task_lists: opts.task_lists,
+    autolinks: opts.autolinks,
+    footnotes: opts.footnotes,
+    tagfilter: opts.tagfilter,
+    highlight: opts.highlight,
+    definition_lists: opts.definition_lists,
+    subscript: opts.subscript,
+    superscript: opts.superscript,
+    math: true,
   }
 }
 

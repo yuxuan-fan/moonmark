@@ -314,6 +314,7 @@ fn render_footnotes_section(r : Renderer) -> Unit {
           definition_lists: r.opts.definition_lists,
           subscript: r.opts.subscript,
           superscript: r.opts.superscript,
+          math: r.opts.math,
         }
         let (body_blocks, body_refs) = parse_document_with_options(
           body, body_opts,
@@ -520,6 +521,17 @@ fn render_block(b : Block, r : Renderer) -> Unit {
         r.sb.write_string("</dd>\n")
       }
       r.sb.write_string("</dl>\n")
+    }
+    MathBlock(content) => {
+      // Display math: a block-level formula. The content is
+      // escaped, never parsed as Markdown or emitted as HTML,
+      // so it is safe in sanitized (chat) rendering too. The
+      // `math-display` class is what KaTeX/MathJax auto-render
+      // extensions hook onto; without such a library the formula
+      // still shows as readable source text.
+      r.sb.write_string("<div class=\"math-display\">")
+      r.sb.write_string(escape_text_chars(content))
+      r.sb.write_string("</div>\n")
     }
     ThematicBreak => r.sb.write_string("<hr />\n")
     BlockQuote(inner) => {
@@ -812,6 +824,16 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
         r.sb.write_string("<sup>")
         render_inline(children, r)
         r.sb.write_string("</sup>")
+      }
+      MathInline(chars) => {
+        r.sb.write_string("<span class=\"math-inline\">")
+        r.sb.write_string(escape_text_chars(chars))
+        r.sb.write_string("</span>")
+      }
+      MathDisplay(chars) => {
+        r.sb.write_string("<span class=\"math-display\">")
+        r.sb.write_string(escape_text_chars(chars))
+        r.sb.write_string("</span>")
       }
       FootnoteRef(label) => {
         // Number footnotes in first-use order; repeated

@@ -106,6 +106,8 @@ pub fn is_block_tag_name(Array[Char]) -> Bool
 
 pub fn is_digit(Char) -> Bool
 
+pub fn is_math_block_start(Array[Char], Int32) -> Bool
+
 pub fn is_punct(Char) -> Bool
 
 pub fn is_space(Char) -> Bool
@@ -125,6 +127,8 @@ pub fn lint_report_with_options(String, Options) -> String
 pub fn lint_with_options(String, Options) -> Array[LintIssue]
 
 pub fn lookup_entity(String) -> String?
+
+pub fn math_options() -> Options
 
 pub fn normalize_label(Array[Char]) -> Array[Char]
 
@@ -179,6 +183,8 @@ pub fn render_gfm(String) -> String
 pub fn render_inline_html(Array[Inline]) -> String
 
 pub fn render_inline_nodes(Array[Inline], Map[String, LinkRef]) -> String
+
+pub fn render_math(String) -> String
 
 pub fn render_page(String, String) -> String
 
@@ -250,6 +256,8 @@ pub fn trim_start_chars(Array[Char]) -> Array[Char]
 
 pub fn try_definition_list(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
 
+pub fn try_math_block(Array[Array[Char]], Int32, Int32, Int32) -> (Block, Int32)?
+
 pub fn try_table(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
 
 pub fn unescape_string(String) -> String
@@ -261,6 +269,8 @@ pub fn version() -> String
 pub fn with_definition_lists(Options) -> Options
 
 pub fn with_highlight(Options) -> Options
+
+pub fn with_math(Options) -> Options
 
 pub fn with_subscript(Options) -> Options
 
@@ -283,6 +293,7 @@ pub enum Block {
   List(Bool, Int32, Array[Array[Block]], Bool)
   Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
   DefinitionList(Array[Array[Char]], Array[Array[Char]])
+  MathBlock(Array[Char])
 }
 
 pub(all) struct DiffEntry {
@@ -351,6 +362,8 @@ pub enum Inline {
   FootnoteRef(String)
   Subscript(Array[Inline])
   Superscript(Array[Inline])
+  MathInline(Array[Char])
+  MathDisplay(Array[Char])
 }
 
 pub(all) struct LinkCheck {
@@ -381,6 +394,7 @@ pub(all) struct Options {
   definition_lists : Bool
   subscript : Bool
   superscript : Bool
+  math : Bool
 }
 
 pub(all) struct SitePage {

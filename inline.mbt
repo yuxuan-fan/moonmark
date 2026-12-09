@@ -104,6 +104,8 @@ pub fn parse_inline_with_options(
       i = p.handle_delim_run(i, c)
     } else if c == '^' && opts.superscript {
       i = p.handle_caret_run(i)
+    } else if c == '$' && opts.math {
+      i = p.handle_dollar(i)
     } else if c == '~' && (opts.strikethrough || opts.subscript) {
       i = p.handle_tilde_run(i)
     } else if c == '[' {
@@ -400,6 +402,59 @@ fn InlineParser::handle_caret_run(self : InlineParser, i : Int32) -> Int32 {
     bracket_after: false,
   })
   j
+}
+
+///|
+/// Handle a `$` at `i` (math, opt-in). Display `$$...$$` and
+/// inline `$...$` are single-line: the closing delimiter must
+/// be on the same line, the content must be non-empty, and it
+/// must not start or end with a space (the KaTeX-style guards
+/// that keep `$5 and $10` and `$ x$` literal). No closing
+/// delimiter, or a guard failure, leaves the `$`s as literal
+/// text. Content is kept raw; it is never parsed as Markdown,
+/// so `$x * y$` does not become emphasis.
+fn InlineParser::handle_dollar(self : InlineParser, i : Int32) -> Int32 {
+  let text = self.text
+  let len = text.length()
+  if i + 1 < len && text[i + 1] == '$' {
+    // Display math `$$...$$`.
+    let mut j = i + 2
+    while j + 1 < len &&
+      !(text[j] == '$' && text[j + 1] == '$') &&
+      text[j] != '\n' {
+      j += 1
+    }
+    if j + 1 < len && text[j] == '$' && text[j + 1] == '$' {
+      let content = sub_chars(text, i + 2, j)
+      if content.length() > 0 &&
+        content[0] != ' ' &&
+        content[content.length() - 1] != ' ' {
+        self.flush_buf()
+        self.nodes.push(MathDisplay(content))
+        return j + 2
+      }
+    }
+    self.buf.push('$')
+    self.buf.push('$')
+    return i + 2
+  }
+  // Inline math `$...$`.
+  let mut j = i + 1
+  while j < len && text[j] != '$' && text[j] != '\n' {
+    j += 1
+  }
+  if j < len && text[j] == '$' {
+    let content = sub_chars(text, i + 1, j)
+    if content.length() > 0 &&
+      content[0] != ' ' &&
+      content[content.length() - 1] != ' ' {
+      self.flush_buf()
+      self.nodes.push(MathInline(content))
+      return j + 1
+    }
+  }
+  self.buf.push('$')
+  i + 1
 }
 
 ///|
@@ -703,6 +758,7 @@ fn label_string_into(node : Inline, out : Array[Char]) -> Unit {
         label_string_into(child, out)
       }
     FootnoteRef(label) => push_chars(out, label.to_array())
+    MathInline(chars) | MathDisplay(chars) => push_chars(out, chars)
     HardBreak | SoftBreak => out.push('\n')
     Html(chars) => push_chars(out, chars)
     Removed => ()

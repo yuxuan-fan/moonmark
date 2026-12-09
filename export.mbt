@@ -133,6 +133,9 @@ fn render_block_latex(
       sb.write_string("\\end{verbatim}\n\n")
     }
     HtmlBlock(_) => sb.write_string("% [raw HTML omitted]\n\n")
+    MathBlock(content) =>
+      // LaTeX already speaks math: pass the formula through.
+      sb.write_string("$$" + chars_to_string(content) + "$$\n\n")
     ThematicBreak => sb.write_string("\\hrule\n\n")
     BlockQuote(inner) => {
       sb.write_string("\\begin{quote}\n")
@@ -315,6 +318,10 @@ fn render_inline_latex(
           None =>
             sb.write_string("\\textsuperscript{" + escape_latex(label) + "}")
         }
+      MathInline(chars) =>
+        sb.write_string("$" + chars_to_string(chars) + "$")
+      MathDisplay(chars) =>
+        sb.write_string("$$" + chars_to_string(chars) + "$$")
     }
   }
 }
@@ -416,6 +423,8 @@ fn render_block_text(
       sb.write_string("\n")
     }
     HtmlBlock(_) => ()
+    MathBlock(content) =>
+      sb.write_string(chars_to_string(content) + "\n\n")
     ThematicBreak => sb.write_string("---\n\n")
     BlockQuote(inner) => {
       let inner_sb = StringBuilder()
@@ -544,6 +553,10 @@ fn render_inline_text(
       Subscript(inner) => render_inline_text(inner, refs, sb)
       Superscript(inner) => render_inline_text(inner, refs, sb)
       FootnoteRef(label) => sb.write_string("[" + label + "]")
+      MathInline(chars) =>
+        sb.write_string(chars_to_string(chars))
+      MathDisplay(chars) =>
+        sb.write_string(chars_to_string(chars))
     }
   }
 }
