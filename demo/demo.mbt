@@ -106,6 +106,20 @@ pub fn analyze_report_text(md : String) -> String {
 }
 
 ///|
+/// Parse TOML (v1.0) text and return the document as normalized
+/// JSON (the same shape `moon run cmd/main -- --toml` prints:
+/// scalars as {"type", "value"} objects, tables as plain objects,
+/// arrays as bare JSON arrays, keys sorted). On a parse error it
+/// returns "error: ..." instead, so the demo page can show it.
+#export_name("moonmark_toml_parse")
+pub fn toml_parse_json(toml : String) -> String {
+  match @lib.toml_parse(toml) {
+    Ok(table) => @lib.toml_table_to_json(table)
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Render Markdown to HTML with the extra extensions on
 /// (GFM + definition lists + superscript).
 #export_name("moonmark_render_extra")

@@ -25,6 +25,7 @@ import {
   moonmark_diff,
   moonmark_analyze,
   moonmark_doc_site,
+  moonmark_toml_parse,
 } from "./moonmark.js";
 
 const samples = {
@@ -609,6 +610,20 @@ function runDiff() {
     `（改动的段落逐词标出：绿色为新增词，红色带删除线为删除词；列表只标改动的那一项）`;
 }
 
+function runToml() {
+  const src = $("toml-input").value;
+  const result = moonmark_toml_parse(src);
+  const out = $("toml-output");
+  out.hidden = false;
+  out.textContent = result;
+  if (result.startsWith("error:")) {
+    $("toml-status").textContent = "解析失败：输入不是合法的 TOML v1.0";
+  } else {
+    const keys = Object.keys(JSON.parse(result)).length;
+    $("toml-status").textContent = `解析成功：顶层 ${keys} 个键（规范化 JSON，键已排序）`;
+  }
+}
+
 // ---------- documentation-site generator showcase ----------
 
 let docSiteFiles = null;
@@ -670,6 +685,7 @@ $("toc-run").addEventListener("click", runToc);
 $("analyze-run").addEventListener("click", runAnalyze);
 $("stream-run").addEventListener("click", runStream);
 $("diff-run").addEventListener("click", runDiff);
+$("toml-run").addEventListener("click", runToml);
 $("highlight-sample").addEventListener("click", loadHighlightSample);
 $("export-html").addEventListener("click", exportHtml);
 $("copy-html").addEventListener("click", copyHtml);
@@ -712,6 +728,11 @@ console.assert(
 console.assert(
   JSON.parse(moonmark_doc_site()).files.length === 7,
   "moonmark_doc_site smoke check failed",
+);
+console.assert(
+  JSON.parse(moonmark_toml_parse('a = 1\n')).a.value === "1" &&
+    moonmark_toml_parse("a = \n").startsWith("error:"),
+  "moonmark_toml_parse smoke check failed",
 );
 
 loadSample("入门");
