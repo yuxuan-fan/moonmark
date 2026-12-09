@@ -3,6 +3,55 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.6.0 — 2026-12-09
+
+### Added
+
+- **Word-level diff** (`diff.mbt`, `diff_test.mbt`): a removed block
+  immediately followed by an added block of the same kind is now
+  paired as one Changed block instead of delete + add.
+  `word_diff_text` / `word_diff_html` mark the changed words in
+  place (`[-old-]` / `{+new+}` in reports,
+  `diff-word-added` / `diff-word-removed` spans in HTML);
+  changed lists expand to per-item entries, so only the changed
+  item is marked. Code blocks and tables keep delete + add.
+  `DiffEntry` gains a `tag` field; `diff_counts` now returns
+  (added, removed, unchanged, changed); `diff_report` uses
+  `~ ` for changed blocks. 8 new tests; 16 diff tests total.
+- **Syntax highlighting for 5 more languages** (`highlight.mbt`,
+  `highlight_test.mbt`): Go, Rust, Java, CSS and HTML, for 8 in
+  total. `//` line comments for Go/Rust/Java, `/* */` block
+  comments for Go/Rust/Java/CSS, `<!-- -->` for HTML; CSS
+  keywords are property/at-rule names (hyphenated names like
+  `font-size` are one token), HTML keywords are tag names.
+  `highlight_languages()` lists all 8. 6 new tests; 13
+  highlight tests total.
+- **LaTeX and plain-text export** (`export.mbt`,
+  `export_test.mbt`): AST-based `to_latex` / `to_plain_text`
+  (+ `_with_options`). LaTeX maps headings, emphasis, links,
+  images, lists, quotes, code blocks and tables, expands
+  footnote references to `\footnote{body}`, drops raw HTML
+  with a `%` comment, and escapes LaTeX specials; a literal
+  `\end{verbatim}` inside code is rewritten so it cannot close
+  the environment early (documented). Plain text renders links
+  as `text (url)` and strips all markup. CLI: `--latex` /
+  `--text`; `sh scripts/moonmark` passes them through.
+  11 new tests.
+- **Demo**: word-level diff showcase (the default diff pair
+  now changes one paragraph and one list item, so the marking
+  is visible on first click; the status line reports the
+  changed-block count) and a highlight language picker (all 8
+  languages, one click inserts a sample snippet and turns
+  highlighting on).
+
+### Fixed
+
+- Export used the plain `parse_inline` (CommonMark only), so
+  GFM strikethrough and extended autolinks silently vanished
+  from LaTeX/plain-text output; it now uses
+  `parse_inline_with_options`, and a test pins the
+  strikethrough case.
+
 ## 0.5.0 — 2026-12-09
 
 ### Added

@@ -1,6 +1,6 @@
 # moonmark 🌙
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。v0.5.0 新增 GFM 对照提升到 57/59（脚注按 cmark-gfm 布局渲染、删除线改为分隔符栈）、Markdown 文档差异对比（LCS 逐块对齐、CLI 与演示页入口）、性能数字重测；v0.4.0 新增 GFM 与 cmark-gfm 逐例对照（51/59）、流式/增量渲染、死链检测、代码块语法高亮、演示页开发者工具（Lint/目录/流式播放/高亮开关）；v0.3.0 新增 Markdown 检查工具 linter（7 条规则）、目录（TOC）生成与标题搜索索引；v0.2.0 新增 GFM 扩展（表格、删除线、任务列表、自动链接扩展、脚注）、整页/静态站/幻灯片/安全聊天渲染、公开 AST API、丰富的 CLI 与 4 个可运行示例。
+用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。v0.6.0 新增逐词差异对比（改动的段落/列表项逐词标出）、代码高亮扩到 8 种语言（Go/Rust/Java/CSS/HTML）、LaTeX 与纯文本导出（CLI `--latex`/`--text`）；v0.5.0 新增 GFM 对照提升到 57/59（脚注按 cmark-gfm 布局渲染、删除线改为分隔符栈）、Markdown 文档差异对比（LCS 逐块对齐、CLI 与演示页入口）、性能数字重测；v0.4.0 新增 GFM 与 cmark-gfm 逐例对照（51/59）、流式/增量渲染、死链检测、代码块语法高亮、演示页开发者工具（Lint/目录/流式播放/高亮开关）；v0.3.0 新增 Markdown 检查工具 linter（7 条规则）、目录（TOC）生成与标题搜索索引；v0.2.0 新增 GFM 扩展（表格、删除线、任务列表、自动链接扩展、脚注）、整页/静态站/幻灯片/安全聊天渲染、公开 AST API、丰富的 CLI 与 4 个可运行示例。
 
 ## 目标
 
@@ -24,7 +24,7 @@ Markdown 是开发者每天都在用的格式，但 MoonBit 生态里还没有�
 |---|---|
 | 官方示例（CommonMark 0.31.2） | **655 / 655（100%）** |
 | GFM 对照（cmark-gfm 公开测试集） | **57 / 59（97%）**，仅剩 2 处差异（测试集自相矛盾，见 [GFM 扩展说明](#gfm-扩展说明)） |
-| `moon test` | **92 个测试全部通过**（12 个黑盒 API 测试 + 1 个 655 示例一致性测试 + 6 个 GFM 测试 + 9 个健壮性测试 + 6 个工具测试 + 3 个基准测试 + 7 个 GFM 边界测试 + 9 个 linter 测试 + 7 个 TOC/搜索索引测试 + 2 个 GFM 对照测试 + 7 个流式渲染测试 + 8 个死链检测测试 + 7 个代码高亮测试 + 8 个差异对比测试） |
+| `moon test` | **117 个测试全部通过**（12 个黑盒 API 测试 + 1 个 655 示例一致性测试 + 6 个 GFM 测试 + 9 个健壮性测试 + 6 个工具测试 + 3 个基准测试 + 7 个 GFM 边界测试 + 9 个 linter 测试 + 7 个 TOC/搜索索引测试 + 2 个 GFM 对照测试 + 7 个流式渲染测试 + 8 个死链检测测试 + 13 个代码高亮测试 + 16 个差异对比测试 + 11 个导出测试） |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML，失败的会打印出来；阈值锁死在 100%，回归会直接让测试失败。GFM 的 57/59 也是实测的：`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对，96% 的下限锁死为回归测试，只升不降；对照时还用从源码编译的 cmark-gfm 0.29.0 二进制逐例核对过有争议的输出（脚注回链位置、删除线嵌套、任务列表属性顺序）。GFM 开关默认关闭，CommonMark 路径不受扩展影响——`render` 的输出与 v0.1.0 完全一致。
@@ -80,7 +80,7 @@ moonmark 的定位不是“比 C/Rust 更快”，而是 **MoonBit 生态里的�
 
 ```sh
 # 构建与测试
-moon test        # 92 个测试，含 655 个官方示例
+moon test        # 117 个测试，含 655 个官方示例
 moon test --release  # release 构建的测试与性能数字
 moon check       # 类型检查
 moon fmt         # 格式化
@@ -290,13 +290,29 @@ let rest = moonmark.stream_finish(s) // 收尾，渲染剩余部分
 
 ### 代码块语法高亮
 
-手写的轻量分词器，不是完整文法：识别 MoonBit、JavaScript、Python 的关键字、字符串、行/块注释和数字，包上 `tok-k`/`tok-s`/`tok-c`/`tok-n` span；未知语言原样输出转义后的代码，高亮永远不改变文本、只加 span。默认关闭（CommonMark 输出不受影响）：
+手写的轻量分词器，不是完整文法：识别 MoonBit、JavaScript、Python、Go、Rust、Java、CSS、HTML 的关键字、字符串、行/块注释和数字，包上 `tok-k`/`tok-s`/`tok-c`/`tok-n` span；未知语言原样输出转义后的代码，高亮永远不改变文本、只加 span。默认关闭（CommonMark 输出不受影响）：
 
 ```moonbit nocheck
 moonmark.render_with_options(md, moonmark.with_highlight(moonmark.gfm_options()))
 ```
 
-CLI：`moon run cmd/main -- --highlight --gfm 输入`，`sh scripts/moonmark --highlight notes.md`；`render_page`/`render_site` 只在高亮开启时才在页面里加对应 CSS（浅色/深色各一套）。围栏信息字符串只看第一个词（大小写不敏感，`moon`/`mbt`、`js`、`py` 都是别名）。
+CLI：`moon run cmd/main -- --highlight --gfm 输入`，`sh scripts/moonmark --highlight notes.md`；`render_page`/`render_site` 只在高亮开启时才在页面里加对应 CSS（浅色/深色各一套）。围栏信息字符串只看第一个词（大小写不敏感，`moon`/`mbt`、`js`、`py`、`golang`、`rs`、`htm` 都是别名）。CSS 里属性名和 at 规则名是关键字（`font-size` 这类带连字符的属性名也认），HTML 里标签名是关键字（属性名不算、属性值是字符串）；`highlight_languages()` 返回全部 8 种语言。演示页有语言选择器，一点就能插入对应语言的示例代码。
+
+
+### 导出：LaTeX 与纯文本
+
+同一份 AST 可以渲染成别的目标格式，不用重新解析：
+
+```moonbit nocheck
+moonmark.to_latex("# 标题\n\nHello *world*.")   // "\\section{标题}\n\nHello \\emph{world}.\n\n"
+moonmark.to_plain_text("# 标题\n\nHello *world*.") // "标题\n\nHello world.\n\n"
+```
+
+LaTeX：标题 → `\section`/`\subsection`/`\subsubsection`/`\paragraph`，强调/加粗/删除线 → `\emph`/`\textbf`/`\sout`（需 `\usepackage{ulem}`），链接 → `\href{url}{text}`，图片 → `\includegraphics{url}`，列表 → `itemize`/`enumerate`（起始不是 1 时加 `\setcounter`），引用 → `quote`，代码块 → `verbatim`，表格 → `tabular`；脚注引用展开为 `\footnote{正文}`，原始 HTML 丢弃（留 `%` 注释说明），LaTeX 特殊字符全部转义。诚实说明的局限：代码块里出现字面量 `\end{verbatim}` 时会被改写为 `\end{verb}atim}`（排版结果相同、源码不再逐字节一致），因为它在 verbatim 环境里不能原样出现。
+
+纯文本：去掉全部标记，链接写成 `文本 (url)`，图片只留替代文本，列表用 `- ` / `1. ` 标记，表格用 ` | ` 分隔，引用每行加 `> `。
+
+CLI：`moon run cmd/main -- --latex "# Hi"`、`--text "# Hi"`，`sh scripts/moonmark --latex notes.md` / `--text notes.md`。
 
 ## GFM 扩展说明
 
@@ -324,7 +340,7 @@ cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
 
-演示页重新设计过：现代干净的界面，深色/浅色主题可切换（跟随系统，可记忆），卡片、圆角按钮、排版与间距都按桌面与手机分别调过；顶部有一组关键指标（CommonMark 655/655、GFM 对照 57/59、92 个测试、native release 性能），一目了然。功能一个不少：左边输入、右边实时渲染、**GFM 开关**、**代码高亮开关**、18 个示例文档（表格、任务列表、脚注、删除线、博客文章、文档页、聊天消息、代码文档、长文、混合大杂烩、Lint 检查、目录生成、流式渲染……）、**一键导出 HTML**、复制 HTML、统计（字符、块、标题、链接、图片、代码块、列表项、表格）和**渲染耗时显示**（MoonBit 实测）。新增**开发者工具**区，三个按钮一点就能看到新功能：**检查 Lint**（对当前输入跑 7 条规则）、**生成目录**（从真实 AST 生成）、**流式播放**（把输入按空行切块，一块一块喂给 MoonBit 的 `Stream`，在预览区逐块出现，最后验证“分块拼接 == 整篇渲染”）。新增**文档差异对比**区：左右两栏各贴一个版本的 Markdown，点“对比差异”就能看到逐块的增删清单和带绿/红标记的渲染对比（新增绿、删除红），同样由 MoonBit 计算。手机上是单列布局，无横向溢出（代码块与表格内部可横向滚动；标题副文案在窄屏会换行）。
+演示页重新设计过：现代干净的界面，深色/浅色主题可切换（跟随系统，可记忆），卡片、圆角按钮、排版与间距都按桌面与手机分别调过；顶部有一组关键指标（CommonMark 655/655、GFM 对照 57/59、117 个测试、native release 性能），一目了然。功能一个不少：左边输入、右边实时渲染、**GFM 开关**、**代码高亮开关**、18 个示例文档（表格、任务列表、脚注、删除线、博客文章、文档页、聊天消息、代码文档、长文、混合大杂烩、Lint 检查、目录生成、流式渲染……）、**一键导出 HTML**、复制 HTML、统计（字符、块、标题、链接、图片、代码块、列表项、表格）和**渲染耗时显示**（MoonBit 实测）。新增**开发者工具**区，三个按钮一点就能看到新功能：**检查 Lint**（对当前输入跑 7 条规则）、**生成目录**（从真实 AST 生成）、**流式播放**（把输入按空行切块，一块一块喂给 MoonBit 的 `Stream`，在预览区逐块出现，最后验证“分块拼接 == 整篇渲染”）。新增**文档差异对比**区：左右两栏各贴一个版本的 Markdown，点“对比差异”就能看到逐块的增删清单和带绿/红标记的渲染对比（新增绿、删除红），**改动的段落和列表项还会逐词标出**（新增词绿、删除词红加删除线，只标改动的那一项），同样由 MoonBit 计算。工具栏里还有**代码高亮语言选择器**：选 Go/Rust/Java/CSS/HTML 等 8 种语言之一，一点就能插入示例代码并打开高亮。手机上是单列布局，无横向溢出（代码块与表格内部可横向滚动；标题副文案在窄屏会换行）。
 
 页面离线可用，只依赖本地的 `moonmark.js`；渲染与统计都由 MoonBit 计算，JS 只负责 DOM。演示页自查：18 个示例全部用真实 WASM 构建跑过，表格/任务列表/脚注/删除线均正确渲染，GFM 关闭后删除线恢复字面量；页面与脚本均可正常通过 HTTP 访问（`python3 -m http.server` 实测三者均为 200；重建后的 `moonmark.js` 还在 Node 里直接 import 跑过渲染，包括嵌套脚注，以及 lint（4 个问题检出）、目录、流式（5 块拼接一致）、高亮的新导出）；本机无无头浏览器，未做像素级截图检查。
 
@@ -345,7 +361,7 @@ moon run examples/slides  # 幻灯片：按 --- 切分，4 张幻灯片
 
 **GFM**：表格、删除线、任务列表、自动链接扩展、脚注（见上表）；与 cmark-gfm 公开测试集逐例对照 **57/59（97%）**，仅剩 2 处差异（测试集自相矛盾）如实记录。
 
-**工具**：linter（7 条规则 + 死链检测）、目录/搜索索引、流式/增量渲染（`Stream`）、代码块语法高亮（MoonBit/JS/Python）、文档差异对比（`diff_documents` / `diff_report` / `diff_html`，LCS 逐块对齐；CLI `--diff`，演示页有现场入口）。
+**工具**：linter（7 条规则 + 死链检测）、目录/搜索索引、流式/增量渲染（`Stream`）、代码块语法高亮（8 种语言：MoonBit/JS/Python/Go/Rust/Java/CSS/HTML）、文档差异对比（`diff_documents` / `diff_report` / `diff_html`，LCS 逐块对齐 + 逐词对比、列表按项展开；CLI `--diff`，演示页有现场入口）、导出（LaTeX 与纯文本，`to_latex` / `to_plain_text`，CLI `--latex` / `--text`）。
 
 **细节**（这些是做到 100% 的关键）：
 
@@ -363,7 +379,7 @@ moon run examples/slides  # 幻灯片：按 --- 切分，4 张幻灯片
 |---|---|
 | MoonBit 为主要语言 | ✅ 全部核心代码为 MoonBit；JS 只做 demo 的 DOM 胶水 |
 | 公开仓库 + 持续提交 | ⏳ 本地 git 已有多次提交；待推送到 GitHub 公开仓库 |
-| 可运行，有 README 与测试 | ✅ `moon test`（92 个）/ `moon run cmd/main` / demo / 4 个示例均可运行；本 README；92 个测试 |
+| 可运行，有 README 与测试 | ✅ `moon test`（117 个）/ `moon run cmd/main` / demo / 4 个示例均可运行；本 README；117 个测试 |
 | 开源协议 | ✅ MIT（`LICENSE`） |
 | AI 协助可解释 | ✅ 本项目由 AI 辅助开发；实现思路与规范对照见源码注释与 `spec_wbtest.mbt` |
 | 可演示 | ✅ 浏览器 demo（WASM）+ 命令行 + 示例 |
