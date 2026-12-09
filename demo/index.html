@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonmark · MoonBit CommonMark 解析器演示</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 0; padding: 0 16px 48px; line-height: 1.6; }
+  header { max-width: 1200px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 16px 0 0; }
+  .sub { color: #888; margin: 4px 0 12px; }
+  .samples { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+  button { cursor: pointer; padding: 6px 12px; border-radius: 8px; border: 1px solid #888; background: transparent; }
+  button.active { background: #222; color: #fff; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; font-size: .85rem; }
+  .stat { border: 1px solid #ccc; border-radius: 8px; padding: 4px 10px; }
+  .stat b { font-size: 1rem; }
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 1200px; margin: 0 auto; }
+  @media (max-width: 720px) { .panes { grid-template-columns: 1fr; } }
+  textarea { width: 100%; min-height: 60vh; box-sizing: border-box; padding: 12px; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; border: 1px solid #888; border-radius: 10px; background: transparent; color: inherit; resize: vertical; }
+  .preview { border: 1px solid #888; border-radius: 10px; padding: 4px 16px; min-height: 60vh; overflow-wrap: break-word; }
+  .preview pre { background: #8882; padding: 10px; border-radius: 6px; overflow-x: auto; }
+  .preview code { background: #8882; padding: 1px 5px; border-radius: 4px; }
+  .preview pre code { background: none; padding: 0; }
+  .preview blockquote { border-left: 3px solid #888; margin-left: 0; padding-left: 12px; color: #888; }
+  .preview img { max-width: 100%; }
+  footer { max-width: 1200px; margin: 24px auto 0; color: #888; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>moonmark 🌙</h1>
+  <p class="sub">CommonMark Markdown 解析器 + HTML 渲染器，全部用 MoonBit 写成 · 左边输入 Markdown，右边实时看到渲染结果 · 渲染与统计都由 MoonBit（WebAssembly）计算，页面不重新实现解析逻辑</p>
+  <div class="samples" id="samples"></div>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="panes">
+  <textarea id="input" spellcheck="false" aria-label="Markdown 输入"></textarea>
+  <div class="preview" id="preview"></div>
+</div>
+<footer>
+  <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
+  <p>源码与测试：<code>moon test</code>（含 655 个官方 CommonMark 示例）· 命令行：<code>moon run cmd/main -- "# Hello"</code></p>
+</footer>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

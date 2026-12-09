@@ -1,0 +1,6695 @@
+var $reinterpret_view = new DataView(new ArrayBuffer(8));
+function $i64_reinterpret_f64(a) {
+  $reinterpret_view.setBigUint64(0, BigInt.asUintN(64, a), false);
+  return $reinterpret_view.getFloat64(0, false);
+}
+function _M0TPB5ArrayGUiiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function $oob() {
+  throw new Error("Index out of bounds");
+}
+class $PanicError extends Error {}
+function $panic(message) {
+  throw new $PanicError(message);
+}
+function _M0TPB13StringBuilder(param0) {
+  this.val = param0;
+}
+var _M0FPB12random__seed = () => {
+  const cryptoObj = globalThis.crypto;
+  if (cryptoObj != null && typeof cryptoObj.getRandomValues === "function") {
+    try {
+      const array = new Uint32Array(1);
+      cryptoObj.getRandomValues(array);
+      return array[0] | 0; // Convert to signed 32
+    } catch (_) {
+      // The host refuses Web Crypto here, e.g. Workers at module load
+    }
+  }
+  return Math.floor(Math.random() * 0x100000000) | 0; // Fallback to Math.random
+};
+function _M0TPB6Hasher(param0) {
+  this.acc = param0;
+}
+function _M0TPC16string10StringView(param0, param1, param2) {
+  this.str = param0;
+  this.start = param1;
+  this.end = param2;
+}
+var _M0FPB19int__to__string__js = (x, radix) => {
+  return x.toString(radix);
+};
+function _M0TPB4IterGUsRPC14json4JsonEE(param0, param1) {
+  this.f = param0;
+  this.size_hint = param1;
+}
+function _M0TPB5ArrayGcE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function $make_array_len_and_init(a, b) {
+  const arr = new Array(a);
+  arr.fill(b);
+  return arr;
+}
+function _M0TPB3MapGsRPC14json4JsonE(param0, param1, param2, param3, param4, param5, param6) {
+  this.entries = param0;
+  this.size = param1;
+  this.capacity = param2;
+  this.capacity_mask = param3;
+  this.grow_at = param4;
+  this.head = param5;
+  this.tail = param6;
+}
+function _M0TPB3MapGUcibEiE(param0, param1, param2, param3, param4, param5, param6) {
+  this.entries = param0;
+  this.size = param1;
+  this.capacity = param2;
+  this.capacity_mask = param3;
+  this.grow_at = param4;
+  this.head = param5;
+  this.tail = param6;
+}
+function _M0TPB5EntryGsRPC14json4JsonE(param0, param1, param2, param3, param4, param5) {
+  this.prev = param0;
+  this.next = param1;
+  this.psl = param2;
+  this.hash = param3;
+  this.key = param4;
+  this.value = param5;
+}
+function _M0TPB5EntryGUcibEiE(param0, param1, param2, param3, param4, param5) {
+  this.prev = param0;
+  this.next = param1;
+  this.psl = param2;
+  this.hash = param3;
+  this.key = param4;
+  this.value = param5;
+}
+function _M0TPB5EntryGsRP212yuxuan_2dfan8moonmark7LinkRefE(param0, param1, param2, param3, param4, param5) {
+  this.prev = param0;
+  this.next = param1;
+  this.psl = param2;
+  this.hash = param3;
+  this.key = param4;
+  this.value = param5;
+}
+function _M0TPB8MutLocalGORPB5EntryGsRPC14json4JsonEE(param0) {
+  this.val = param0;
+}
+function _M0TPB8MutLocalGiE(param0) {
+  this.val = param0;
+}
+function _M0DTPC14json4Json4Null() {}
+_M0DTPC14json4Json4Null.prototype.$tag = 0;
+function _M0DTPC14json4Json4True() {}
+_M0DTPC14json4Json4True.prototype.$tag = 1;
+function _M0DTPC14json4Json5False() {}
+_M0DTPC14json4Json5False.prototype.$tag = 2;
+function _M0DTPC14json4Json6Number(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC14json4Json6Number.prototype.$tag = 3;
+function _M0DTPC14json4Json6String(param0) {
+  this._0 = param0;
+}
+_M0DTPC14json4Json6String.prototype.$tag = 4;
+function _M0DTPC14json4Json5Array(param0) {
+  this._0 = param0;
+}
+_M0DTPC14json4Json5Array.prototype.$tag = 5;
+function _M0DTPC14json4Json6Object(param0) {
+  this._0 = param0;
+}
+_M0DTPC14json4Json6Object.prototype.$tag = 6;
+function _M0TPB5ArrayGsE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRPC14json10WriteFrameE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTPC14json10WriteFrame5Array(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC14json10WriteFrame5Array.prototype.$tag = 0;
+function _M0DTPC14json10WriteFrame6Object(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTPC14json10WriteFrame6Object.prototype.$tag = 1;
+function _M0TPB8MutLocalGbE(param0) {
+  this.val = param0;
+}
+function _M0TPB9ArrayViewGcE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0TP212yuxuan_2dfan8moonmark10ListMarker(param0, param1, param2, param3, param4, param5, param6) {
+  this.is_ordered = param0;
+  this.bullet = param1;
+  this.number = param2;
+  this.delimiter = param3;
+  this.content_offset = param4;
+  this.content_off = param5;
+  this.content_col = param6;
+}
+function _M0TPB8MutLocalGRPB5ArrayGcEE(param0) {
+  this.val = param0;
+}
+function _M0TPB5ArrayGUssEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRPB5ArrayGcEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGbE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0DTP212yuxuan_2dfan8moonmark5Block7Heading(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTP212yuxuan_2dfan8moonmark5Block7Heading.prototype.$tag = 0;
+function _M0DTP212yuxuan_2dfan8moonmark5Block9Paragraph(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark5Block9Paragraph.prototype.$tag = 1;
+function _M0DTP212yuxuan_2dfan8moonmark5Block9CodeBlock(param0, param1) {
+  this._0 = param0;
+  this._1 = param1;
+}
+_M0DTP212yuxuan_2dfan8moonmark5Block9CodeBlock.prototype.$tag = 2;
+function _M0DTP212yuxuan_2dfan8moonmark5Block9HtmlBlock(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark5Block9HtmlBlock.prototype.$tag = 3;
+function _M0DTP212yuxuan_2dfan8moonmark5Block13ThematicBreak() {}
+_M0DTP212yuxuan_2dfan8moonmark5Block13ThematicBreak.prototype.$tag = 4;
+var _M0DTP212yuxuan_2dfan8moonmark5Block13ThematicBreak__ = new _M0DTP212yuxuan_2dfan8moonmark5Block13ThematicBreak();
+function _M0DTP212yuxuan_2dfan8moonmark5Block10BlockQuote(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark5Block10BlockQuote.prototype.$tag = 5;
+function _M0DTP212yuxuan_2dfan8moonmark5Block4List(param0, param1, param2, param3) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+  this._3 = param3;
+}
+_M0DTP212yuxuan_2dfan8moonmark5Block4List.prototype.$tag = 6;
+function _M0TPB5ArrayGiE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB8MutLocalGsE(param0) {
+  this.val = param0;
+}
+function _M0TP212yuxuan_2dfan8moonmark7LinkRef(param0, param1) {
+  this.dest = param0;
+  this.title = param1;
+}
+function _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB9ArrayViewGUsRP212yuxuan_2dfan8moonmark7LinkRefEE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline4Text.prototype.$tag = 0;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline4Code(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline4Code.prototype.$tag = 1;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline4Emph(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline4Emph.prototype.$tag = 2;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline6Strong(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline6Strong.prototype.$tag = 3;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline4Link(param0, param1, param2) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline4Link.prototype.$tag = 4;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline5Image(param0, param1, param2) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline5Image.prototype.$tag = 5;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline9HardBreak() {}
+_M0DTP212yuxuan_2dfan8moonmark6Inline9HardBreak.prototype.$tag = 6;
+var _M0DTP212yuxuan_2dfan8moonmark6Inline9HardBreak__ = new _M0DTP212yuxuan_2dfan8moonmark6Inline9HardBreak();
+function _M0DTP212yuxuan_2dfan8moonmark6Inline9SoftBreak() {}
+_M0DTP212yuxuan_2dfan8moonmark6Inline9SoftBreak.prototype.$tag = 7;
+var _M0DTP212yuxuan_2dfan8moonmark6Inline9SoftBreak__ = new _M0DTP212yuxuan_2dfan8moonmark6Inline9SoftBreak();
+function _M0DTP212yuxuan_2dfan8moonmark6Inline4Html(param0) {
+  this._0 = param0;
+}
+_M0DTP212yuxuan_2dfan8moonmark6Inline4Html.prototype.$tag = 8;
+function _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed() {}
+_M0DTP212yuxuan_2dfan8moonmark6Inline7Removed.prototype.$tag = 9;
+var _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed__ = new _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed();
+function _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark6InlineE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB8MutLocalGRPB3MapGUcibEiEE(param0) {
+  this.val = param0;
+}
+function _M0TPB9ArrayViewGUUcibEiEE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+function _M0TP212yuxuan_2dfan8moonmark5Delim(param0, param1, param2, param3, param4, param5, param6, param7, param8, param9, param10) {
+  this.kind = param0;
+  this.node_idx = param1;
+  this.char_pos = param2;
+  this.length = param3;
+  this.orig_length = param4;
+  this.can_open = param5;
+  this.can_close = param6;
+  this.active = param7;
+  this.is_image = param8;
+  this.bang_idx = param9;
+  this.bracket_after = param10;
+}
+function _M0TP212yuxuan_2dfan8moonmark12InlineParser(param0, param1, param2, param3, param4) {
+  this.text = param0;
+  this.refs = param1;
+  this.nodes = param2;
+  this.delims = param3;
+  this.buf = param4;
+}
+function _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark5DelimE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TP212yuxuan_2dfan8moonmark5Stats(param0, param1, param2, param3, param4, param5) {
+  this.blocks = param0;
+  this.headings = param1;
+  this.links = param2;
+  this.images = param3;
+  this.code_blocks = param4;
+  this.list_items = param5;
+}
+function _M0TP212yuxuan_2dfan8moonmark8Renderer(param0, param1, param2, param3) {
+  this.refs = param0;
+  this.sb = param1;
+  this.stats = param2;
+  this.tight = param3;
+}
+function _M0TPB9ArrayViewGUsRPC14json4JsonEE(param0, param1, param2) {
+  this.buf = param0;
+  this.start = param1;
+  this.end = param2;
+}
+var _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger = { method_0: _M0IPB13StringBuilderPB6Logger13write__string, method_1: _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE, method_2: _M0IPB13StringBuilderPB6Logger11write__view, method_3: _M0IPB13StringBuilderPB6Logger11write__char, method_4: _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE, method_5: _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE };
+var _M0FPB18double__max__value = $i64_reinterpret_f64(9218868437227405311n);
+var _M0FPB18double__min__value = $i64_reinterpret_f64(18442240474082181119n);
+var _M0MPB4Iter4nextN6constrS386GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS387GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4IterN6constrS396GUsRPC14json4JsonEE = 0;
+var _M0FP212yuxuan_2dfan8moonmark13punct__ranges = new _M0TPB5ArrayGUiiEE([{ _0: 161, _1: 169 }, { _0: 171, _1: 172 }, { _0: 174, _1: 177 }, { _0: 180, _1: 180 }, { _0: 182, _1: 184 }, { _0: 187, _1: 187 }, { _0: 191, _1: 191 }, { _0: 215, _1: 215 }, { _0: 247, _1: 247 }, { _0: 706, _1: 709 }, { _0: 722, _1: 735 }, { _0: 741, _1: 747 }, { _0: 749, _1: 749 }, { _0: 751, _1: 767 }, { _0: 885, _1: 885 }, { _0: 894, _1: 894 }, { _0: 900, _1: 901 }, { _0: 903, _1: 903 }, { _0: 1014, _1: 1014 }, { _0: 1154, _1: 1154 }, { _0: 1370, _1: 1375 }, { _0: 1417, _1: 1418 }, { _0: 1421, _1: 1423 }, { _0: 1470, _1: 1470 }, { _0: 1472, _1: 1472 }, { _0: 1475, _1: 1475 }, { _0: 1478, _1: 1478 }, { _0: 1523, _1: 1524 }, { _0: 1542, _1: 1551 }, { _0: 1563, _1: 1563 }, { _0: 1565, _1: 1567 }, { _0: 1642, _1: 1645 }, { _0: 1748, _1: 1748 }, { _0: 1758, _1: 1758 }, { _0: 1769, _1: 1769 }, { _0: 1789, _1: 1790 }, { _0: 1792, _1: 1805 }, { _0: 2038, _1: 2041 }, { _0: 2046, _1: 2047 }, { _0: 2096, _1: 2110 }, { _0: 2142, _1: 2142 }, { _0: 2184, _1: 2184 }, { _0: 2404, _1: 2405 }, { _0: 2416, _1: 2416 }, { _0: 2546, _1: 2547 }, { _0: 2554, _1: 2555 }, { _0: 2557, _1: 2557 }, { _0: 2678, _1: 2678 }, { _0: 2800, _1: 2801 }, { _0: 2928, _1: 2928 }, { _0: 3059, _1: 3066 }, { _0: 3191, _1: 3191 }, { _0: 3199, _1: 3199 }, { _0: 3204, _1: 3204 }, { _0: 3407, _1: 3407 }, { _0: 3449, _1: 3449 }, { _0: 3572, _1: 3572 }, { _0: 3647, _1: 3647 }, { _0: 3663, _1: 3663 }, { _0: 3674, _1: 3675 }, { _0: 3841, _1: 3863 }, { _0: 3866, _1: 3871 }, { _0: 3892, _1: 3892 }, { _0: 3894, _1: 3894 }, { _0: 3896, _1: 3896 }, { _0: 3898, _1: 3901 }, { _0: 3973, _1: 3973 }, { _0: 4030, _1: 4037 }, { _0: 4039, _1: 4044 }, { _0: 4046, _1: 4058 }, { _0: 4170, _1: 4175 }, { _0: 4254, _1: 4255 }, { _0: 4347, _1: 4347 }, { _0: 4960, _1: 4968 }, { _0: 5008, _1: 5017 }, { _0: 5120, _1: 5120 }, { _0: 5741, _1: 5742 }, { _0: 5787, _1: 5788 }, { _0: 5867, _1: 5869 }, { _0: 5941, _1: 5942 }, { _0: 6100, _1: 6102 }, { _0: 6104, _1: 6107 }, { _0: 6144, _1: 6154 }, { _0: 6464, _1: 6464 }, { _0: 6468, _1: 6469 }, { _0: 6622, _1: 6655 }, { _0: 6686, _1: 6687 }, { _0: 6816, _1: 6822 }, { _0: 6824, _1: 6829 }, { _0: 7002, _1: 7018 }, { _0: 7028, _1: 7038 }, { _0: 7164, _1: 7167 }, { _0: 7227, _1: 7231 }, { _0: 7294, _1: 7295 }, { _0: 7360, _1: 7367 }, { _0: 7379, _1: 7379 }, { _0: 8125, _1: 8125 }, { _0: 8127, _1: 8129 }, { _0: 8141, _1: 8143 }, { _0: 8157, _1: 8159 }, { _0: 8173, _1: 8175 }, { _0: 8189, _1: 8190 }, { _0: 8208, _1: 8231 }, { _0: 8240, _1: 8286 }, { _0: 8314, _1: 8318 }, { _0: 8330, _1: 8334 }, { _0: 8352, _1: 8384 }, { _0: 8448, _1: 8449 }, { _0: 8451, _1: 8454 }, { _0: 8456, _1: 8457 }, { _0: 8468, _1: 8468 }, { _0: 8470, _1: 8472 }, { _0: 8478, _1: 8483 }, { _0: 8485, _1: 8485 }, { _0: 8487, _1: 8487 }, { _0: 8489, _1: 8489 }, { _0: 8494, _1: 8494 }, { _0: 8506, _1: 8507 }, { _0: 8512, _1: 8516 }, { _0: 8522, _1: 8525 }, { _0: 8527, _1: 8527 }, { _0: 8586, _1: 8587 }, { _0: 8592, _1: 9254 }, { _0: 9280, _1: 9290 }, { _0: 9372, _1: 9449 }, { _0: 9472, _1: 10101 }, { _0: 10132, _1: 11123 }, { _0: 11126, _1: 11157 }, { _0: 11159, _1: 11263 }, { _0: 11493, _1: 11498 }, { _0: 11513, _1: 11516 }, { _0: 11518, _1: 11519 }, { _0: 11632, _1: 11632 }, { _0: 11776, _1: 11822 }, { _0: 11824, _1: 11869 }, { _0: 11904, _1: 11929 }, { _0: 11931, _1: 12019 }, { _0: 12032, _1: 12245 }, { _0: 12272, _1: 12283 }, { _0: 12289, _1: 12292 }, { _0: 12296, _1: 12320 }, { _0: 12336, _1: 12336 }, { _0: 12342, _1: 12343 }, { _0: 12349, _1: 12351 }, { _0: 12443, _1: 12444 }, { _0: 12448, _1: 12448 }, { _0: 12539, _1: 12539 }, { _0: 12688, _1: 12689 }, { _0: 12694, _1: 12703 }, { _0: 12736, _1: 12771 }, { _0: 12800, _1: 12830 }, { _0: 12842, _1: 12871 }, { _0: 12880, _1: 12880 }, { _0: 12896, _1: 12927 }, { _0: 12938, _1: 12976 }, { _0: 12992, _1: 13311 }, { _0: 19904, _1: 19967 }, { _0: 42128, _1: 42182 }, { _0: 42238, _1: 42239 }, { _0: 42509, _1: 42511 }, { _0: 42611, _1: 42611 }, { _0: 42622, _1: 42622 }, { _0: 42738, _1: 42743 }, { _0: 42752, _1: 42774 }, { _0: 42784, _1: 42785 }, { _0: 42889, _1: 42890 }, { _0: 43048, _1: 43051 }, { _0: 43062, _1: 43065 }, { _0: 43124, _1: 43127 }, { _0: 43214, _1: 43215 }, { _0: 43256, _1: 43258 }, { _0: 43260, _1: 43260 }, { _0: 43310, _1: 43311 }, { _0: 43359, _1: 43359 }, { _0: 43457, _1: 43469 }, { _0: 43486, _1: 43487 }, { _0: 43612, _1: 43615 }, { _0: 43639, _1: 43641 }, { _0: 43742, _1: 43743 }, { _0: 43760, _1: 43761 }, { _0: 43867, _1: 43867 }, { _0: 43882, _1: 43883 }, { _0: 44011, _1: 44011 }, { _0: 64297, _1: 64297 }, { _0: 64434, _1: 64450 }, { _0: 64830, _1: 64847 }, { _0: 64975, _1: 64975 }, { _0: 65020, _1: 65023 }, { _0: 65040, _1: 65049 }, { _0: 65072, _1: 65106 }, { _0: 65108, _1: 65126 }, { _0: 65128, _1: 65131 }, { _0: 65281, _1: 65295 }, { _0: 65306, _1: 65312 }, { _0: 65339, _1: 65344 }, { _0: 65371, _1: 65381 }, { _0: 65504, _1: 65510 }, { _0: 65512, _1: 65518 }, { _0: 65532, _1: 65533 }, { _0: 65792, _1: 65794 }, { _0: 65847, _1: 65855 }, { _0: 65913, _1: 65929 }, { _0: 65932, _1: 65934 }, { _0: 65936, _1: 65948 }, { _0: 65952, _1: 65952 }, { _0: 66000, _1: 66044 }, { _0: 66463, _1: 66463 }, { _0: 66512, _1: 66512 }, { _0: 66927, _1: 66927 }, { _0: 67671, _1: 67671 }, { _0: 67703, _1: 67704 }, { _0: 67871, _1: 67871 }, { _0: 67903, _1: 67903 }, { _0: 68176, _1: 68184 }, { _0: 68223, _1: 68223 }, { _0: 68296, _1: 68296 }, { _0: 68336, _1: 68342 }, { _0: 68409, _1: 68415 }, { _0: 68505, _1: 68508 }, { _0: 69293, _1: 69293 }, { _0: 69461, _1: 69465 }, { _0: 69510, _1: 69513 }, { _0: 69703, _1: 69709 }, { _0: 69819, _1: 69820 }, { _0: 69822, _1: 69825 }, { _0: 69952, _1: 69955 }, { _0: 70004, _1: 70005 }, { _0: 70085, _1: 70088 }, { _0: 70093, _1: 70093 }, { _0: 70107, _1: 70107 }, { _0: 70109, _1: 70111 }, { _0: 70200, _1: 70205 }, { _0: 70313, _1: 70313 }, { _0: 70731, _1: 70735 }, { _0: 70746, _1: 70747 }, { _0: 70749, _1: 70749 }, { _0: 70854, _1: 70854 }, { _0: 71105, _1: 71127 }, { _0: 71233, _1: 71235 }, { _0: 71264, _1: 71276 }, { _0: 71353, _1: 71353 }, { _0: 71484, _1: 71487 }, { _0: 71739, _1: 71739 }, { _0: 72004, _1: 72006 }, { _0: 72162, _1: 72162 }, { _0: 72255, _1: 72262 }, { _0: 72346, _1: 72348 }, { _0: 72350, _1: 72354 }, { _0: 72448, _1: 72457 }, { _0: 72769, _1: 72773 }, { _0: 72816, _1: 72817 }, { _0: 73463, _1: 73464 }, { _0: 73539, _1: 73551 }, { _0: 73685, _1: 73713 }, { _0: 73727, _1: 73727 }, { _0: 74864, _1: 74868 }, { _0: 77809, _1: 77810 }, { _0: 92782, _1: 92783 }, { _0: 92917, _1: 92917 }, { _0: 92983, _1: 92991 }, { _0: 92996, _1: 92997 }, { _0: 93847, _1: 93850 }, { _0: 94178, _1: 94178 }, { _0: 113820, _1: 113820 }, { _0: 113823, _1: 113823 }, { _0: 118608, _1: 118723 }, { _0: 118784, _1: 119029 }, { _0: 119040, _1: 119078 }, { _0: 119081, _1: 119140 }, { _0: 119146, _1: 119148 }, { _0: 119171, _1: 119172 }, { _0: 119180, _1: 119209 }, { _0: 119214, _1: 119274 }, { _0: 119296, _1: 119361 }, { _0: 119365, _1: 119365 }, { _0: 119552, _1: 119638 }, { _0: 120513, _1: 120513 }, { _0: 120539, _1: 120539 }, { _0: 120571, _1: 120571 }, { _0: 120597, _1: 120597 }, { _0: 120629, _1: 120629 }, { _0: 120655, _1: 120655 }, { _0: 120687, _1: 120687 }, { _0: 120713, _1: 120713 }, { _0: 120745, _1: 120745 }, { _0: 120771, _1: 120771 }, { _0: 120832, _1: 121343 }, { _0: 121399, _1: 121402 }, { _0: 121453, _1: 121460 }, { _0: 121462, _1: 121475 }, { _0: 121477, _1: 121483 }, { _0: 123215, _1: 123215 }, { _0: 123647, _1: 123647 }, { _0: 125278, _1: 125279 }, { _0: 126124, _1: 126124 }, { _0: 126128, _1: 126128 }, { _0: 126254, _1: 126254 }, { _0: 126704, _1: 126705 }, { _0: 126976, _1: 127019 }, { _0: 127024, _1: 127123 }, { _0: 127136, _1: 127150 }, { _0: 127153, _1: 127167 }, { _0: 127169, _1: 127183 }, { _0: 127185, _1: 127221 }, { _0: 127245, _1: 127405 }, { _0: 127462, _1: 127490 }, { _0: 127504, _1: 127547 }, { _0: 127552, _1: 127560 }, { _0: 127568, _1: 127569 }, { _0: 127584, _1: 127589 }, { _0: 127744, _1: 128727 }, { _0: 128732, _1: 128748 }, { _0: 128752, _1: 128764 }, { _0: 128768, _1: 128886 }, { _0: 128891, _1: 128985 }, { _0: 128992, _1: 129003 }, { _0: 129008, _1: 129008 }, { _0: 129024, _1: 129035 }, { _0: 129040, _1: 129095 }, { _0: 129104, _1: 129113 }, { _0: 129120, _1: 129159 }, { _0: 129168, _1: 129197 }, { _0: 129200, _1: 129201 }, { _0: 129280, _1: 129619 }, { _0: 129632, _1: 129645 }, { _0: 129648, _1: 129660 }, { _0: 129664, _1: 129672 }, { _0: 129680, _1: 129725 }, { _0: 129727, _1: 129733 }, { _0: 129742, _1: 129755 }, { _0: 129760, _1: 129768 }, { _0: 129776, _1: 129784 }, { _0: 129792, _1: 129938 }, { _0: 129940, _1: 129994 }], 334);
+var _M0FPB4seed = _M0FPB12random__seed();
+function _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self) {
+  return self.buf;
+}
+function _M0MPC15array5Array6bufferGcE(self) {
+  return self.buf;
+}
+function _M0MPC15array5Array6bufferGiE(self) {
+  return self.buf;
+}
+function _M0MPC15array5Array6bufferGbE(self) {
+  return self.buf;
+}
+function _M0FPB4rotl(x, r) {
+  return x << r | (x >>> (32 - r | 0) | 0);
+}
+function _M0FPB13consume4__acc(acc, input) {
+  return Math.imul(_M0FPB4rotl((acc >>> 0) + ((Math.imul(input, -1028477379) | 0) >>> 0) | 0, 17), 668265263) | 0;
+}
+function _M0MPB6Hasher8consume4(self, input) {
+  self.acc = _M0FPB13consume4__acc(self.acc, input);
+}
+function _M0MPB6Hasher13combine__uint(self, value) {
+  self.acc = (self.acc >>> 0) + (4 >>> 0) | 0;
+  _M0MPB6Hasher8consume4(self, value);
+}
+function _M0MPB18UninitializedArray6lengthGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self) {
+  return self.length;
+}
+function _M0MPB18UninitializedArray6lengthGcE(self) {
+  return self.length;
+}
+function _M0MPB18UninitializedArray6lengthGiE(self) {
+  return self.length;
+}
+function _M0MPB18UninitializedArray6lengthGbE(self) {
+  return self.length;
+}
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst, dst_offset, src, src_offset, len) {
+  if (dst === src && dst_offset < src_offset) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < len) {
+        const _tmp$2 = dst_offset + i | 0;
+        const _tmp$3 = src_offset + i | 0;
+        if (_tmp$2 >>> 0 < dst.length) {
+          dst[_tmp$2] = _tmp$3 >>> 0 < src.length ? src[_tmp$3] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  } else {
+    let _tmp = len - 1 | 0;
+    let _tmp$2 = len > 0;
+    while (true) {
+      const i = _tmp;
+      const _more = _tmp$2;
+      if (_more) {
+        const _tmp$3 = dst_offset + i | 0;
+        const _tmp$4 = src_offset + i | 0;
+        if (_tmp$3 >>> 0 < dst.length) {
+          dst[_tmp$3] = _tmp$4 >>> 0 < src.length ? src[_tmp$4] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i - 1 | 0;
+        _tmp$2 = i > 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP212yuxuan_2dfan8moonmark6InlineEE(dst, dst_offset, src, src_offset, len) {
+  if (dst === src && dst_offset < src_offset) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < len) {
+        const _tmp$2 = dst_offset + i | 0;
+        const _tmp$3 = src_offset + i | 0;
+        if (_tmp$2 >>> 0 < dst.length) {
+          dst[_tmp$2] = _tmp$3 >>> 0 < src.length ? src[_tmp$3] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  } else {
+    let _tmp = len - 1 | 0;
+    let _tmp$2 = len > 0;
+    while (true) {
+      const i = _tmp;
+      const _more = _tmp$2;
+      if (_more) {
+        const _tmp$3 = dst_offset + i | 0;
+        const _tmp$4 = src_offset + i | 0;
+        if (_tmp$3 >>> 0 < dst.length) {
+          dst[_tmp$3] = _tmp$4 >>> 0 < src.length ? src[_tmp$4] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i - 1 | 0;
+        _tmp$2 = i > 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGiEE(dst, dst_offset, src, src_offset, len) {
+  if (dst === src && dst_offset < src_offset) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < len) {
+        const _tmp$2 = dst_offset + i | 0;
+        const _tmp$3 = src_offset + i | 0;
+        if (_tmp$2 >>> 0 < dst.length) {
+          dst[_tmp$2] = _tmp$3 >>> 0 < src.length ? src[_tmp$3] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  } else {
+    let _tmp = len - 1 | 0;
+    let _tmp$2 = len > 0;
+    while (true) {
+      const i = _tmp;
+      const _more = _tmp$2;
+      if (_more) {
+        const _tmp$3 = dst_offset + i | 0;
+        const _tmp$4 = src_offset + i | 0;
+        if (_tmp$3 >>> 0 < dst.length) {
+          dst[_tmp$3] = _tmp$4 >>> 0 < src.length ? src[_tmp$4] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i - 1 | 0;
+        _tmp$2 = i > 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGbEE(dst, dst_offset, src, src_offset, len) {
+  if (dst === src && dst_offset < src_offset) {
+    let _tmp = 0;
+    while (true) {
+      const i = _tmp;
+      if (i < len) {
+        const _tmp$2 = dst_offset + i | 0;
+        const _tmp$3 = src_offset + i | 0;
+        if (_tmp$2 >>> 0 < dst.length) {
+          dst[_tmp$2] = _tmp$3 >>> 0 < src.length ? src[_tmp$3] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  } else {
+    let _tmp = len - 1 | 0;
+    let _tmp$2 = len > 0;
+    while (true) {
+      const i = _tmp;
+      const _more = _tmp$2;
+      if (_more) {
+        const _tmp$3 = dst_offset + i | 0;
+        const _tmp$4 = src_offset + i | 0;
+        if (_tmp$3 >>> 0 < dst.length) {
+          dst[_tmp$3] = _tmp$4 >>> 0 < src.length ? src[_tmp$4] : $oob();
+        } else {
+          $oob();
+        }
+        _tmp = i - 1 | 0;
+        _tmp$2 = i > 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0MPB18UninitializedArray12unsafe__blitGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(dst, dst_offset, src, src_offset, len) {
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGRP212yuxuan_2dfan8moonmark6InlineEE(dst, dst_offset, src, src_offset, len);
+}
+function _M0MPB18UninitializedArray12unsafe__blitGcE(dst, dst_offset, src, src_offset, len) {
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGcEE(dst, dst_offset, src, src_offset, len);
+}
+function _M0MPB18UninitializedArray12unsafe__blitGiE(dst, dst_offset, src, src_offset, len) {
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGiEE(dst, dst_offset, src, src_offset, len);
+}
+function _M0MPB18UninitializedArray12unsafe__blitGbE(dst, dst_offset, src, src_offset, len) {
+  _M0MPC15array10FixedArray12unsafe__blitGRPB17UnsafeMaybeUninitGbEE(dst, dst_offset, src, src_offset, len);
+}
+function _M0MPB18UninitializedArray23unsafe__make__and__blitGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(src, allocate_len, src_offset, dst_offset, blit_len) {
+  const dst = new Array(allocate_len);
+  _M0MPB18UninitializedArray12unsafe__blitGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(dst, dst_offset, src, src_offset, blit_len);
+  return dst;
+}
+function _M0MPB18UninitializedArray23unsafe__make__and__blitGcE(src, allocate_len, src_offset, dst_offset, blit_len) {
+  const dst = new Array(allocate_len);
+  _M0MPB18UninitializedArray12unsafe__blitGcE(dst, dst_offset, src, src_offset, blit_len);
+  return dst;
+}
+function _M0MPB18UninitializedArray23unsafe__make__and__blitGiE(src, allocate_len, src_offset, dst_offset, blit_len) {
+  const dst = new Array(allocate_len);
+  _M0MPB18UninitializedArray12unsafe__blitGiE(dst, dst_offset, src, src_offset, blit_len);
+  return dst;
+}
+function _M0MPB18UninitializedArray23unsafe__make__and__blitGbE(src, allocate_len, src_offset, dst_offset, blit_len) {
+  const dst = new Array(allocate_len);
+  _M0MPB18UninitializedArray12unsafe__blitGbE(dst, dst_offset, src, src_offset, blit_len);
+  return dst;
+}
+function _M0FPB11range__fits(offset, len, length) {
+  return offset >= 0 && offset <= (length - len | 0);
+}
+function _M0MPB13StringBuilder13write__objectGiE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGiE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB13StringBuilder13write__objectGsE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGsE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB13StringBuilder13write__objectGdE(self, obj) {
+  _M0IP016_24default__implPB4Show6outputGdE(obj, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPB18UninitializedArray23make__and__blit_2einnerGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(src, allocate_len, len, src_offset, dst_offset) {
+  if (allocate_len >= 0 && (len >= 0 && (_M0FPB11range__fits(src_offset, len, _M0MPB18UninitializedArray6lengthGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(src)) && _M0FPB11range__fits(dst_offset, len, allocate_len)))) {
+    return _M0MPB18UninitializedArray23unsafe__make__and__blitGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(src, allocate_len, src_offset, dst_offset, len);
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, "bounds check failed: allocate_len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", dst_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src.length = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, _M0MPB18UninitializedArray6lengthGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(src));
+    return $panic(_M0MPB13StringBuilder10to__string(_string_builder));
+  }
+}
+function _M0MPB18UninitializedArray23make__and__blit_2einnerGcE(src, allocate_len, len, src_offset, dst_offset) {
+  if (allocate_len >= 0 && (len >= 0 && (_M0FPB11range__fits(src_offset, len, _M0MPB18UninitializedArray6lengthGcE(src)) && _M0FPB11range__fits(dst_offset, len, allocate_len)))) {
+    return _M0MPB18UninitializedArray23unsafe__make__and__blitGcE(src, allocate_len, src_offset, dst_offset, len);
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, "bounds check failed: allocate_len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", dst_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src.length = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, _M0MPB18UninitializedArray6lengthGcE(src));
+    return $panic(_M0MPB13StringBuilder10to__string(_string_builder));
+  }
+}
+function _M0MPB18UninitializedArray23make__and__blit_2einnerGiE(src, allocate_len, len, src_offset, dst_offset) {
+  if (allocate_len >= 0 && (len >= 0 && (_M0FPB11range__fits(src_offset, len, _M0MPB18UninitializedArray6lengthGiE(src)) && _M0FPB11range__fits(dst_offset, len, allocate_len)))) {
+    return _M0MPB18UninitializedArray23unsafe__make__and__blitGiE(src, allocate_len, src_offset, dst_offset, len);
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, "bounds check failed: allocate_len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", dst_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src.length = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, _M0MPB18UninitializedArray6lengthGiE(src));
+    return $panic(_M0MPB13StringBuilder10to__string(_string_builder));
+  }
+}
+function _M0MPB18UninitializedArray23make__and__blit_2einnerGbE(src, allocate_len, len, src_offset, dst_offset) {
+  if (allocate_len >= 0 && (len >= 0 && (_M0FPB11range__fits(src_offset, len, _M0MPB18UninitializedArray6lengthGbE(src)) && _M0FPB11range__fits(dst_offset, len, allocate_len)))) {
+    return _M0MPB18UninitializedArray23unsafe__make__and__blitGbE(src, allocate_len, src_offset, dst_offset, len);
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, "bounds check failed: allocate_len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, allocate_len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, src_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", dst_offset = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, dst_offset);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", len = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, ", src.length = ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, _M0MPB18UninitializedArray6lengthGbE(src));
+    return $panic(_M0MPB13StringBuilder10to__string(_string_builder));
+  }
+}
+function _M0MPC13int3Int16unsafe__to__char(self) {
+  return self;
+}
+function _M0MPC14byte4Byte8to__char(self) {
+  return self;
+}
+function _M0MPB13StringBuilder21StringBuilder_2einner(capacity) {
+  return capacity >= 0 ? new _M0TPB13StringBuilder("") : $panic("capacity must be non-negative");
+}
+function _M0MPB13StringBuilder10to__string(self) {
+  return self.val;
+}
+function _M0IPB13StringBuilderPB6Logger11write__char(self, ch) {
+  self.val = `${self.val}${String.fromCodePoint(ch)}`;
+}
+function _M0IPB13StringBuilderPB6Logger13write__string(self, str) {
+  self.val = `${self.val}${str}`;
+}
+function _M0MPC16uint166UInt1622is__leading__surrogate(self) {
+  return self >= 55296 && self <= 56319;
+}
+function _M0MPC16uint166UInt1623is__trailing__surrogate(self) {
+  return self >= 56320 && self <= 57343;
+}
+function _M0IPC14byte4BytePB3Add3add(self, that) {
+  return (self + that | 0) & 255;
+}
+function _M0IPC14byte4BytePB3Div3div(self, that) {
+  if (that === 0) {
+    $panic();
+  }
+  return (self / that | 0) & 255;
+}
+function _M0IPC14byte4BytePB3Mod3mod(self, that) {
+  if (that === 0) {
+    $panic();
+  }
+  return (self % that | 0) & 255;
+}
+function _M0IPC14byte4BytePB3Sub3sub(self, that) {
+  return (self - that | 0) & 255;
+}
+function _M0MPC14byte4Byte7to__hexN14to__hex__digitS329(i) {
+  return i < 10 ? _M0MPC14byte4Byte8to__char(_M0IPC14byte4BytePB3Add3add(i, 48)) : _M0MPC14byte4Byte8to__char(_M0IPC14byte4BytePB3Sub3sub(_M0IPC14byte4BytePB3Add3add(i, 97), 10));
+}
+function _M0MPC14byte4Byte7to__hex(b) {
+  const _self = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS329(_M0IPC14byte4BytePB3Div3div(b, 16)));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS329(_M0IPC14byte4BytePB3Mod3mod(b, 16)));
+  return _M0MPB13StringBuilder10to__string(_self);
+}
+function _M0MPB6Hasher12combine__int(self, value) {
+  _M0MPB6Hasher13combine__uint(self, value);
+}
+function _M0MPB6Hasher7combineGcE(self, value) {
+  _M0IPC14char4CharPB4Hash13hash__combine(value, self);
+}
+function _M0MPB6Hasher7combineGUcibEE(self, value) {
+  _M0IPC15tuple6Tuple3PB4Hash13hash__combineGcibE(value, self);
+}
+function _M0MPB6Hasher7combineGiE(self, value) {
+  _M0IPC13int3IntPB4Hash13hash__combine(value, self);
+}
+function _M0MPB6Hasher7combineGbE(self, value) {
+  _M0IPC14bool4BoolPB4Hash13hash__combine(value, self);
+}
+function _M0IPC15tuple6Tuple3PB4Hash13hash__combineGcibE(self, hasher) {
+  const _a = self._0;
+  const _b = self._1;
+  const _c = self._2;
+  _M0MPB6Hasher7combineGcE(hasher, _a);
+  _M0MPB6Hasher7combineGiE(hasher, _b);
+  _M0MPB6Hasher7combineGbE(hasher, _c);
+}
+function _M0IPC15tuple6Tuple3PB2Eq5equalGcibE(self, other) {
+  return self._0 === other._0 && (self._1 === other._1 && self._2 === other._2);
+}
+function _M0IP016_24default__implPB2Eq10not__equalGsE(x, y) {
+  return !(x === y);
+}
+function _M0IP016_24default__implPB2Eq10not__equalGbE(x, y) {
+  return !(x === y);
+}
+function _M0MPB6Hasher14Hasher_2einner(seed) {
+  return new _M0TPB6Hasher((seed >>> 0) + (374761393 >>> 0) | 0);
+}
+function _M0MPB6Hasher6Hasher(seed$46$opt) {
+  let seed;
+  if (seed$46$opt === undefined) {
+    seed = _M0FPB4seed;
+  } else {
+    const _Some = seed$46$opt;
+    seed = _Some;
+  }
+  return _M0MPB6Hasher14Hasher_2einner(seed);
+}
+function _M0FPB14avalanche__acc(acc) {
+  let acc$2 = acc;
+  acc$2 = acc$2 ^ (acc$2 >>> 15 | 0);
+  acc$2 = Math.imul(acc$2, -2048144777) | 0;
+  acc$2 = acc$2 ^ (acc$2 >>> 13 | 0);
+  acc$2 = Math.imul(acc$2, -1028477379) | 0;
+  acc$2 = acc$2 ^ (acc$2 >>> 16 | 0);
+  return acc$2;
+}
+function _M0FPB13finalize__acc(acc) {
+  return _M0FPB14avalanche__acc(acc);
+}
+function _M0MPB6Hasher8finalize(self) {
+  return _M0FPB13finalize__acc(self.acc);
+}
+function _M0IP016_24default__implPB4Hash4hashGUcibEE(self) {
+  const h = _M0MPB6Hasher6Hasher(undefined);
+  _M0MPB6Hasher7combineGUcibEE(h, self);
+  return _M0MPB6Hasher8finalize(h);
+}
+function _M0IP016_24default__implPB6Logger28write__string__interpolationGRPB13StringBuilderE(self, show) {
+  show.method_table.method_0(show.self, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0IP016_24default__implPB6Logger5writeGRPB13StringBuilderE(self, show) {
+  show.method_table.method_0(show.self, { self: self, method_table: _M0FP092moonbitlang_2fcore_2fbuiltin_2fStringBuilder_24as_24_40moonbitlang_2fcore_2fbuiltin_2eLogger });
+}
+function _M0MPC16string6String21clamped__view_2einner(self, start, end) {
+  const len = self.length;
+  const lo = start <= 0 ? 0 : start >= len ? len : _M0MPC16uint166UInt1623is__trailing__surrogate(self.charCodeAt(start)) && _M0MPC16uint166UInt1622is__leading__surrogate(self.charCodeAt(start - 1 | 0)) ? start + 1 | 0 : start;
+  let hi;
+  if (end === undefined) {
+    hi = len;
+  } else {
+    const _Some = end;
+    const _e = _Some;
+    hi = _e <= 0 ? 0 : _e >= len ? len : _M0MPC16uint166UInt1623is__trailing__surrogate(self.charCodeAt(_e)) && _M0MPC16uint166UInt1622is__leading__surrogate(self.charCodeAt(_e - 1 | 0)) ? _e - 1 | 0 : _e;
+  }
+  return lo >= hi ? new _M0TPC16string10StringView(self, lo, lo) : new _M0TPC16string10StringView(self, lo, hi);
+}
+function _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE(self, value, start, len) {
+  _M0IPB13StringBuilderPB6Logger11write__view(self, _M0MPC16string6String21clamped__view_2einner(value, start, start + len | 0));
+}
+function _M0IP016_24default__implPB4Show6outputGiE(self, logger) {
+  logger.method_table.method_0(logger.self, _M0IPC13int3IntPB4Show10to__string(self));
+}
+function _M0IP016_24default__implPB4Show6outputGsE(self, logger) {
+  logger.method_table.method_0(logger.self, _M0IPC16string6StringPB4Show10to__string(self));
+}
+function _M0IP016_24default__implPB4Show6outputGdE(self, logger) {
+  logger.method_table.method_0(logger.self, _M0IPC16double6DoublePB4Show10to__string(self));
+}
+function _M0MPB4Iter4nextGUsRPC14json4JsonEE(self) {
+  const _func = self.f;
+  const result = _func();
+  const _bind = self.size_hint;
+  if (result === undefined) {
+    self.size_hint = _M0MPB4Iter4nextN6constrS387GUsRPC14json4JsonEE;
+  } else {
+    if (_bind === undefined) {
+    } else {
+      const _Some = _bind;
+      const _n = _Some;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS386GUsRPC14json4JsonEE;
+    }
+  }
+  return result;
+}
+function _M0MPC13int3Int18to__string_2einner(self, radix) {
+  return _M0FPB19int__to__string__js(self, radix);
+}
+function _M0MPB4Iter4IterGUsRPC14json4JsonEE(f, size_hint) {
+  let size_hint$2;
+  if (size_hint === undefined) {
+    size_hint$2 = undefined;
+  } else {
+    const _Some = size_hint;
+    const _n = _Some;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS396GUsRPC14json4JsonEE;
+  }
+  return new _M0TPB4IterGUsRPC14json4JsonEE(f, size_hint$2);
+}
+function _M0MPC16string10StringView9to__owned(self) {
+  return self.str.substring(self.start, self.end);
+}
+function _M0MPC16string6String11from__array(chars) {
+  const buf = _M0MPB13StringBuilder21StringBuilder_2einner(Math.imul(chars.end - chars.start | 0, 4) | 0);
+  const _bind = chars.end - chars.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = chars.buf[chars.start + _ | 0];
+      _M0IPB13StringBuilderPB6Logger11write__char(buf, c);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(buf);
+}
+function _M0MPC16string6String19exact__view_2einner(self, start, end) {
+  const len = self.length;
+  let end$2;
+  if (end === undefined) {
+    end$2 = len;
+  } else {
+    const _Some = end;
+    const _end = _Some;
+    end$2 = _end;
+  }
+  if (start >= 0 && (start <= end$2 && end$2 <= len)) {
+    if (start < len) {
+      if (!_M0MPC16uint166UInt1623is__trailing__surrogate(self.charCodeAt(start))) {
+      } else {
+        $panic();
+      }
+    }
+    if (end$2 < len) {
+      if (!_M0MPC16uint166UInt1623is__trailing__surrogate(self.charCodeAt(end$2))) {
+      } else {
+        $panic();
+      }
+    }
+    return new _M0TPC16string10StringView(self, start, end$2);
+  } else {
+    return $panic();
+  }
+}
+function _M0IPB13StringBuilderPB6Logger11write__view(self, str) {
+  self.val = `${self.val}${_M0MPC16string10StringView9to__owned(str)}`;
+}
+function _M0IPC16string6StringPB4Show10to__string(self) {
+  return self;
+}
+function _M0MPC16string6String6repeat(self, n) {
+  if (n < 0) {
+    return $panic("negative repeat count");
+  } else {
+    if (n === 0) {
+      return "";
+    } else {
+      if (n === 1) {
+        return self;
+      } else {
+        const len = self.length;
+        const total = Math.imul(len, n) | 0;
+        let _tmp;
+        if (len === 0) {
+          _tmp = true;
+        } else {
+          if (n === 0) {
+            $panic();
+          }
+          _tmp = (total / n | 0) === len;
+        }
+        if (_tmp) {
+          const buf = _M0MPB13StringBuilder21StringBuilder_2einner(total);
+          const str = _M0IPC16string6StringPB4Show10to__string(self);
+          let _tmp$2 = 0;
+          while (true) {
+            const _ = _tmp$2;
+            if (_ < n) {
+              _M0IPB13StringBuilderPB6Logger13write__string(buf, str);
+              _tmp$2 = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          return _M0MPB13StringBuilder10to__string(buf);
+        } else {
+          return $panic("repeat result too large");
+        }
+      }
+    }
+  }
+}
+function _M0MPC15array5Array13Array_2einnerGcE(capacity) {
+  return capacity >= 0 ? (capacity === 0 ? new _M0TPB5ArrayGcE([], 0) : new _M0TPB5ArrayGcE(new Array(capacity), 0)) : $panic("capacity must be non-negative");
+}
+function _M0MPC15array5Array6lengthGUiiEE(self) {
+  return self.len;
+}
+function _M0MPC15array5Array6lengthGcE(self) {
+  return self.len;
+}
+function _M0MPC15array5Array6lengthGiE(self) {
+  return self.len;
+}
+function _M0MPC15array5Array6lengthGbE(self) {
+  return self.len;
+}
+function _M0FPB23array__growth__capacity(current, len, required) {
+  if (required < len) {
+    $panic("Array capacity overflow");
+  }
+  const start = current === 0 ? 8 : current;
+  let _tmp = start;
+  while (true) {
+    const space = _tmp;
+    if (space < required) {
+      const next = Math.imul(space, 2) | 0;
+      if (next <= space) {
+        return required;
+      }
+      _tmp = next;
+      continue;
+    } else {
+      return space;
+    }
+  }
+}
+function _M0MPC15array5Array8capacityGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self) {
+  return _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self).length;
+}
+function _M0MPC15array5Array8capacityGcE(self) {
+  return _M0MPC15array5Array6bufferGcE(self).length;
+}
+function _M0MPC15array5Array8capacityGiE(self) {
+  return _M0MPC15array5Array6bufferGiE(self).length;
+}
+function _M0MPC15array5Array8capacityGbE(self) {
+  return _M0MPC15array5Array6bufferGbE(self).length;
+}
+function _M0MPC15array5Array14resize__bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self, new_capacity) {
+  const old_buf = self.buf;
+  self.buf = [];
+  const len = self.len;
+  const copy_len = len < new_capacity ? len : new_capacity;
+  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(old_buf, new_capacity, copy_len, 0, 0);
+  self.buf = new_buf;
+}
+function _M0MPC15array5Array14resize__bufferGcE(self, new_capacity) {
+  const old_buf = self.buf;
+  self.buf = [];
+  const len = self.len;
+  const copy_len = len < new_capacity ? len : new_capacity;
+  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGcE(old_buf, new_capacity, copy_len, 0, 0);
+  self.buf = new_buf;
+}
+function _M0MPC15array5Array14resize__bufferGiE(self, new_capacity) {
+  const old_buf = self.buf;
+  self.buf = [];
+  const len = self.len;
+  const copy_len = len < new_capacity ? len : new_capacity;
+  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGiE(old_buf, new_capacity, copy_len, 0, 0);
+  self.buf = new_buf;
+}
+function _M0MPC15array5Array14resize__bufferGbE(self, new_capacity) {
+  const old_buf = self.buf;
+  self.buf = [];
+  const len = self.len;
+  const copy_len = len < new_capacity ? len : new_capacity;
+  const new_buf = _M0MPB18UninitializedArray23make__and__blit_2einnerGbE(old_buf, new_capacity, copy_len, 0, 0);
+  self.buf = new_buf;
+}
+function _M0MPC15array5Array7reallocGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self, required) {
+  const old_cap = _M0MPC15array5Array8capacityGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self);
+  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
+  _M0MPC15array5Array14resize__bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self, new_cap);
+}
+function _M0MPC15array5Array7reallocGcE(self, required) {
+  const old_cap = _M0MPC15array5Array8capacityGcE(self);
+  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
+  _M0MPC15array5Array14resize__bufferGcE(self, new_cap);
+}
+function _M0MPC15array5Array7reallocGiE(self, required) {
+  const old_cap = _M0MPC15array5Array8capacityGiE(self);
+  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
+  _M0MPC15array5Array14resize__bufferGiE(self, new_cap);
+}
+function _M0MPC15array5Array7reallocGbE(self, required) {
+  const old_cap = _M0MPC15array5Array8capacityGbE(self);
+  const new_cap = _M0FPB23array__growth__capacity(old_cap, self.len, required);
+  _M0MPC15array5Array14resize__bufferGbE(self, new_cap);
+}
+function _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self, value) {
+  if (self.len === _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self).length) {
+    _M0MPC15array5Array7reallocGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self, self.len + 1 | 0);
+  }
+  const length = self.len;
+  self.buf[length] = value;
+  self.len = length + 1 | 0;
+}
+function _M0MPC15array5Array4pushGcE(self, value) {
+  if (self.len === _M0MPC15array5Array6bufferGcE(self).length) {
+    _M0MPC15array5Array7reallocGcE(self, self.len + 1 | 0);
+  }
+  const length = self.len;
+  self.buf[length] = value;
+  self.len = length + 1 | 0;
+}
+function _M0MPC15array5Array4pushGiE(self, value) {
+  if (self.len === _M0MPC15array5Array6bufferGiE(self).length) {
+    _M0MPC15array5Array7reallocGiE(self, self.len + 1 | 0);
+  }
+  const length = self.len;
+  self.buf[length] = value;
+  self.len = length + 1 | 0;
+}
+function _M0MPC15array5Array4pushGbE(self, value) {
+  if (self.len === _M0MPC15array5Array6bufferGbE(self).length) {
+    _M0MPC15array5Array7reallocGbE(self, self.len + 1 | 0);
+  }
+  const length = self.len;
+  self.buf[length] = value;
+  self.len = length + 1 | 0;
+}
+function _M0MPC14char4Char8to__uint(self) {
+  return self;
+}
+function _M0MPC16string6String9to__array(self) {
+  const chars = _M0MPC15array5Array13Array_2einnerGcE(self.length);
+  const _bind = self.length;
+  let _tmp = 0;
+  while (true) {
+    const _string_index = _tmp;
+    if (_string_index < _bind) {
+      let _decoded_next_string_index;
+      let _decoded_char;
+      _L: {
+        const _bind$2 = self.charCodeAt(_string_index);
+        if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind) {
+          const _bind$3 = self.charCodeAt(_string_index + 1 | 0);
+          if (_bind$3 >= 56320 && _bind$3 <= 57343) {
+            _decoded_next_string_index = _string_index + 2 | 0;
+            _decoded_char = _M0MPC13int3Int16unsafe__to__char((((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0);
+            break _L;
+          } else {
+            _decoded_next_string_index = _string_index + 1 | 0;
+            _decoded_char = _M0MPC13int3Int16unsafe__to__char(_bind$2);
+            break _L;
+          }
+        } else {
+          _decoded_next_string_index = _string_index + 1 | 0;
+          _decoded_char = _M0MPC13int3Int16unsafe__to__char(_bind$2);
+          break _L;
+        }
+      }
+      _M0MPC15array5Array4pushGcE(chars, _decoded_char);
+      _tmp = _decoded_next_string_index;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return chars;
+}
+function _M0IPC13int3IntPB4Show10to__string(self) {
+  return _M0MPC13int3Int18to__string_2einner(self, 10);
+}
+function _M0MPC16option6Option6unwrapGRPB5EntryGUcibEiEE(self) {
+  if (self === undefined) {
+    return $panic();
+  } else {
+    const _Some = self;
+    return _Some;
+  }
+}
+function _M0FPB21calc__grow__threshold(capacity) {
+  if (16 === 0) {
+    $panic();
+  }
+  const _tmp = Math.imul(capacity / 16 | 0, 13) | 0;
+  if (16 === 0) {
+    $panic();
+  }
+  if (16 === 0) {
+    $panic();
+  }
+  return _tmp + ((Math.imul(capacity % 16 | 0, 13) | 0) / 16 | 0) | 0;
+}
+function _M0MPC13int3Int20next__power__of__two(self) {
+  if (self >= 0) {
+    if (self <= 1) {
+      return 1;
+    }
+    if (self > 1073741824) {
+      return 1073741824;
+    }
+    return (2147483647 >> (Math.clz32(self - 1 | 0) - 1 | 0)) + 1 | 0;
+  } else {
+    return $panic();
+  }
+}
+function _M0FPB8new__mapGsRPC14json4JsonE(capacity) {
+  const capacity$2 = _M0MPC13int3Int20next__power__of__two(capacity);
+  const _bind = capacity$2 - 1 | 0;
+  const _bind$2 = _M0FPB21calc__grow__threshold(capacity$2);
+  const _bind$3 = $make_array_len_and_init(capacity$2, undefined);
+  const _bind$4 = undefined;
+  return new _M0TPB3MapGsRPC14json4JsonE(_bind$3, 0, capacity$2, _bind, _bind$2, _bind$4, -1);
+}
+function _M0FPB8new__mapGUcibEiE(capacity) {
+  const capacity$2 = _M0MPC13int3Int20next__power__of__two(capacity);
+  const _bind = capacity$2 - 1 | 0;
+  const _bind$2 = _M0FPB21calc__grow__threshold(capacity$2);
+  const _bind$3 = $make_array_len_and_init(capacity$2, undefined);
+  const _bind$4 = undefined;
+  return new _M0TPB3MapGUcibEiE(_bind$3, 0, capacity$2, _bind, _bind$2, _bind$4, -1);
+}
+function _M0FPB21capacity__for__length(length) {
+  if (length <= _M0FPB21calc__grow__threshold(1073741824)) {
+    let capacity = _M0MPC13int3Int20next__power__of__two(length);
+    if (length > _M0FPB21calc__grow__threshold(capacity)) {
+      capacity = Math.imul(capacity, 2) | 0;
+    }
+    return capacity;
+  } else {
+    return $panic("Map capacity overflow");
+  }
+}
+function _M0MPC13int3Int3max(self, other) {
+  return self > other ? self : other;
+}
+function _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry) {
+  const _bind = self.tail;
+  if (_bind === -1) {
+    self.head = entry;
+  } else {
+    const _tmp = self.entries;
+    _M0MPC16option6Option6unwrapGRPB5EntryGUcibEiEE(_bind >>> 0 < _tmp.length ? _tmp[_bind] : $oob()).next = entry;
+  }
+  self.tail = idx;
+  self.entries[idx] = entry;
+  self.size = self.size + 1 | 0;
+}
+function _M0MPB3Map20add__entry__to__tailGUcibEiE(self, idx, entry) {
+  const _bind = self.tail;
+  if (_bind === -1) {
+    self.head = entry;
+  } else {
+    const _tmp = self.entries;
+    _M0MPC16option6Option6unwrapGRPB5EntryGUcibEiEE(_bind >>> 0 < _tmp.length ? _tmp[_bind] : $oob()).next = entry;
+  }
+  self.tail = idx;
+  self.entries[idx] = entry;
+  self.size = self.size + 1 | 0;
+}
+function _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry, new_idx) {
+  const _bind = entry.next;
+  if (_bind === undefined) {
+    self.tail = new_idx;
+  } else {
+    const _Some = _bind;
+    const _next = _Some;
+    _next.prev = new_idx;
+  }
+  self.entries[new_idx] = entry;
+}
+function _M0MPB3Map10set__entryGUcibEiE(self, entry, new_idx) {
+  const _bind = entry.next;
+  if (_bind === undefined) {
+    self.tail = new_idx;
+  } else {
+    const _Some = _bind;
+    const _next = _Some;
+    _next.prev = new_idx;
+  }
+  self.entries[new_idx] = entry;
+}
+function _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, entry) {
+  let _tmp = entry.psl + 1 | 0;
+  let _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+  let _tmp$3 = entry;
+  while (true) {
+    const psl = _tmp;
+    const idx$2 = _tmp$2;
+    const entry$2 = _tmp$3;
+    const _bind = self.entries[idx$2];
+    if (_bind === undefined) {
+      entry$2.psl = psl;
+      _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry$2, idx$2);
+      return;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (psl > _curr_entry.psl) {
+        entry$2.psl = psl;
+        _M0MPB3Map10set__entryGsRPC14json4JsonE(self, entry$2, idx$2);
+        _tmp = _curr_entry.psl + 1 | 0;
+        _tmp$2 = (idx$2 + 1 | 0) & self.capacity_mask;
+        _tmp$3 = _curr_entry;
+        continue;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = (idx$2 + 1 | 0) & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map10push__awayGUcibEiE(self, idx, entry) {
+  let _tmp = entry.psl + 1 | 0;
+  let _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+  let _tmp$3 = entry;
+  while (true) {
+    const psl = _tmp;
+    const idx$2 = _tmp$2;
+    const entry$2 = _tmp$3;
+    const _bind = self.entries[idx$2];
+    if (_bind === undefined) {
+      entry$2.psl = psl;
+      _M0MPB3Map10set__entryGUcibEiE(self, entry$2, idx$2);
+      return;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (psl > _curr_entry.psl) {
+        entry$2.psl = psl;
+        _M0MPB3Map10set__entryGUcibEiE(self, entry$2, idx$2);
+        _tmp = _curr_entry.psl + 1 | 0;
+        _tmp$2 = (idx$2 + 1 | 0) & self.capacity_mask;
+        _tmp$3 = _curr_entry;
+        continue;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = (idx$2 + 1 | 0) & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map20rehash__place__entryGsRPC14json4JsonE(self, outer) {
+  const hash = outer.hash;
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      outer.psl = psl;
+      outer.prev = self.tail;
+      _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, outer);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr = _Some;
+      if (psl > _curr.psl) {
+        _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, _curr);
+        outer.psl = psl;
+        outer.prev = self.tail;
+        _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, outer);
+        return undefined;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map20rehash__place__entryGUcibEiE(self, outer) {
+  const hash = outer.hash;
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      outer.psl = psl;
+      outer.prev = self.tail;
+      _M0MPB3Map20add__entry__to__tailGUcibEiE(self, idx, outer);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr = _Some;
+      if (psl > _curr.psl) {
+        _M0MPB3Map10push__awayGUcibEiE(self, idx, _curr);
+        outer.psl = psl;
+        outer.prev = self.tail;
+        _M0MPB3Map20add__entry__to__tailGUcibEiE(self, idx, outer);
+        return undefined;
+      } else {
+        _tmp = psl + 1 | 0;
+        _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+        continue;
+      }
+    }
+  }
+}
+function _M0MPB3Map4growGsRPC14json4JsonE(self) {
+  const old_head = self.head;
+  const new_capacity = self.capacity << 1;
+  self.entries = $make_array_len_and_init(new_capacity, undefined);
+  self.capacity = new_capacity;
+  self.capacity_mask = new_capacity - 1 | 0;
+  self.grow_at = _M0FPB21calc__grow__threshold(self.capacity);
+  self.size = 0;
+  self.head = undefined;
+  self.tail = -1;
+  let _tmp = old_head;
+  while (true) {
+    const x = _tmp;
+    if (x === undefined) {
+      return;
+    } else {
+      const _Some = x;
+      const _e = _Some;
+      const next_in_chain = _e.next;
+      _e.next = undefined;
+      _M0MPB3Map20rehash__place__entryGsRPC14json4JsonE(self, _e);
+      _tmp = next_in_chain;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map4growGUcibEiE(self) {
+  const old_head = self.head;
+  const new_capacity = self.capacity << 1;
+  self.entries = $make_array_len_and_init(new_capacity, undefined);
+  self.capacity = new_capacity;
+  self.capacity_mask = new_capacity - 1 | 0;
+  self.grow_at = _M0FPB21calc__grow__threshold(self.capacity);
+  self.size = 0;
+  self.head = undefined;
+  self.tail = -1;
+  let _tmp = old_head;
+  while (true) {
+    const x = _tmp;
+    if (x === undefined) {
+      return;
+    } else {
+      const _Some = x;
+      const _e = _Some;
+      const next_in_chain = _e.next;
+      _e.next = undefined;
+      _M0MPB3Map20rehash__place__entryGUcibEiE(self, _e);
+      _tmp = next_in_chain;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map15set__with__hashGsRPC14json4JsonE(self, key, value, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      if (self.size >= self.grow_at) {
+        _M0MPB3Map4growGsRPC14json4JsonE(self);
+        _tmp = 0;
+        _tmp$2 = hash & self.capacity_mask;
+        continue;
+      }
+      const _bind$2 = self.tail;
+      const _bind$3 = undefined;
+      const entry = new _M0TPB5EntryGsRPC14json4JsonE(_bind$2, _bind$3, psl, hash, key, value);
+      _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (_curr_entry.hash === hash && _curr_entry.key === key) {
+        _curr_entry.value = value;
+        return undefined;
+      }
+      if (psl > _curr_entry.psl) {
+        if (self.size >= self.grow_at) {
+          _M0MPB3Map4growGsRPC14json4JsonE(self);
+          _tmp = 0;
+          _tmp$2 = hash & self.capacity_mask;
+          continue;
+        }
+        _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, _curr_entry);
+        const _bind$2 = self.tail;
+        const _bind$3 = undefined;
+        const entry = new _M0TPB5EntryGsRPC14json4JsonE(_bind$2, _bind$3, psl, hash, key, value);
+        _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+        return undefined;
+      }
+      _tmp = psl + 1 | 0;
+      _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map15set__with__hashGUcibEiE(self, key, value, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      if (self.size >= self.grow_at) {
+        _M0MPB3Map4growGUcibEiE(self);
+        _tmp = 0;
+        _tmp$2 = hash & self.capacity_mask;
+        continue;
+      }
+      const _bind$2 = self.tail;
+      const _bind$3 = undefined;
+      const entry = new _M0TPB5EntryGUcibEiE(_bind$2, _bind$3, psl, hash, key, value);
+      _M0MPB3Map20add__entry__to__tailGUcibEiE(self, idx, entry);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (_curr_entry.hash === hash && _M0IPC15tuple6Tuple3PB2Eq5equalGcibE(_curr_entry.key, key)) {
+        _curr_entry.value = value;
+        return undefined;
+      }
+      if (psl > _curr_entry.psl) {
+        if (self.size >= self.grow_at) {
+          _M0MPB3Map4growGUcibEiE(self);
+          _tmp = 0;
+          _tmp$2 = hash & self.capacity_mask;
+          continue;
+        }
+        _M0MPB3Map10push__awayGUcibEiE(self, idx, _curr_entry);
+        const _bind$2 = self.tail;
+        const _bind$3 = undefined;
+        const entry = new _M0TPB5EntryGUcibEiE(_bind$2, _bind$3, psl, hash, key, value);
+        _M0MPB3Map20add__entry__to__tailGUcibEiE(self, idx, entry);
+        return undefined;
+      }
+      _tmp = psl + 1 | 0;
+      _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map15set__with__hashGsRP212yuxuan_2dfan8moonmark7LinkRefE(self, key, value, hash) {
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const psl = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      if (self.size >= self.grow_at) {
+        _M0MPB3Map4growGsRPC14json4JsonE(self);
+        _tmp = 0;
+        _tmp$2 = hash & self.capacity_mask;
+        continue;
+      }
+      const _bind$2 = self.tail;
+      const _bind$3 = undefined;
+      const entry = new _M0TPB5EntryGsRP212yuxuan_2dfan8moonmark7LinkRefE(_bind$2, _bind$3, psl, hash, key, value);
+      _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _curr_entry = _Some;
+      if (_curr_entry.hash === hash && _curr_entry.key === key) {
+        _curr_entry.value = value;
+        return undefined;
+      }
+      if (psl > _curr_entry.psl) {
+        if (self.size >= self.grow_at) {
+          _M0MPB3Map4growGsRPC14json4JsonE(self);
+          _tmp = 0;
+          _tmp$2 = hash & self.capacity_mask;
+          continue;
+        }
+        _M0MPB3Map10push__awayGsRPC14json4JsonE(self, idx, _curr_entry);
+        const _bind$2 = self.tail;
+        const _bind$3 = undefined;
+        const entry = new _M0TPB5EntryGsRP212yuxuan_2dfan8moonmark7LinkRefE(_bind$2, _bind$3, psl, hash, key, value);
+        _M0MPB3Map20add__entry__to__tailGsRPC14json4JsonE(self, idx, entry);
+        return undefined;
+      }
+      _tmp = psl + 1 | 0;
+      _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map3setGsRPC14json4JsonE(self, key, value) {
+  _M0MPB3Map15set__with__hashGsRPC14json4JsonE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
+}
+function _M0MPB3Map3setGUcibEiE(self, key, value) {
+  _M0MPB3Map15set__with__hashGUcibEiE(self, key, value, _M0IP016_24default__implPB4Hash4hashGUcibEE(key));
+}
+function _M0MPB3Map3setGsRP212yuxuan_2dfan8moonmark7LinkRefE(self, key, value) {
+  _M0MPB3Map15set__with__hashGsRP212yuxuan_2dfan8moonmark7LinkRefE(self, key, value, _M0IPC16string6StringPB4Hash4hash(key));
+}
+function _M0MPB3Map3MapGsRPC14json4JsonE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_M0MPC13int3Int3max(_capacity, length)) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGsRPC14json4JsonE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGsRPC14json4JsonE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
+function _M0MPB3Map3MapGUcibEiE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_M0MPC13int3Int3max(_capacity, length)) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGUcibEiE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGUcibEiE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
+function _M0MPB3Map3MapGsRP212yuxuan_2dfan8moonmark7LinkRefE(arr, capacity) {
+  const length = arr.end - arr.start | 0;
+  let capacity$2;
+  if (capacity === undefined) {
+    capacity$2 = length === 0 ? 8 : _M0FPB21capacity__for__length(length);
+  } else {
+    const _Some = capacity;
+    const _capacity = _Some;
+    capacity$2 = _capacity >= 0 ? _M0FPB21capacity__for__length(_M0MPC13int3Int3max(_capacity, length)) : $panic("capacity must be non-negative");
+  }
+  const m = _M0FPB8new__mapGsRPC14json4JsonE(capacity$2);
+  const _bind = arr.end - arr.start | 0;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const e = arr.buf[arr.start + _ | 0];
+      _M0MPB3Map3setGsRP212yuxuan_2dfan8moonmark7LinkRefE(m, e._0, e._1);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return m;
+}
+function _M0MPB3Map3getGUcibEiE(self, key) {
+  const hash = _M0IP016_24default__implPB4Hash4hashGUcibEE(key);
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const i = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _entry = _Some;
+      if (_entry.hash === hash && _M0IPC15tuple6Tuple3PB2Eq5equalGcibE(_entry.key, key)) {
+        return _entry.value;
+      }
+      if (i > _entry.psl) {
+        return undefined;
+      }
+      _tmp = i + 1 | 0;
+      _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map3getGsRP212yuxuan_2dfan8moonmark7LinkRefE(self, key) {
+  const hash = _M0IPC16string6StringPB4Hash4hash(key);
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const i = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _entry = _Some;
+      if (_entry.hash === hash && _entry.key === key) {
+        return _entry.value;
+      }
+      if (i > _entry.psl) {
+        return undefined;
+      }
+      _tmp = i + 1 | 0;
+      _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map8containsGsRP212yuxuan_2dfan8moonmark7LinkRefE(self, key) {
+  const hash = _M0IPC16string6StringPB4Hash4hash(key);
+  let _tmp = 0;
+  let _tmp$2 = hash & self.capacity_mask;
+  while (true) {
+    const i = _tmp;
+    const idx = _tmp$2;
+    const _bind = self.entries[idx];
+    if (_bind === undefined) {
+      return false;
+    } else {
+      const _Some = _bind;
+      const _entry = _Some;
+      if (_entry.hash === hash && _entry.key === key) {
+        return true;
+      }
+      if (i > _entry.psl) {
+        return false;
+      }
+      _tmp = i + 1 | 0;
+      _tmp$2 = (idx + 1 | 0) & self.capacity_mask;
+      continue;
+    }
+  }
+}
+function _M0MPB3Map9is__emptyGsRPC14json4JsonE(self) {
+  return self.size === 0;
+}
+function _M0MPB3Map4iterGsRPC14json4JsonE(self) {
+  const curr_entry = new _M0TPB8MutLocalGORPB5EntryGsRPC14json4JsonEE(self.head);
+  const len = self.size;
+  const remaining = new _M0TPB8MutLocalGiE(len);
+  return _M0MPB4Iter4IterGUsRPC14json4JsonEE(() => {
+    _L: {
+      if (remaining.val > 0) {
+        const _bind = curr_entry.val;
+        if (_bind === undefined) {
+          break _L;
+        } else {
+          const _Some = _bind;
+          const _x = _Some;
+          const _key = _x.key;
+          const _value = _x.value;
+          const _next = _x.next;
+          curr_entry.val = _next;
+          remaining.val = remaining.val - 1 | 0;
+          return { _0: _key, _1: _value };
+        }
+      } else {
+        break _L;
+      }
+    }
+    return undefined;
+  }, len);
+}
+function _M0MPC15array5Array9is__emptyGRPC14json4JsonE(self) {
+  return self.len === 0;
+}
+function _M0MPC13int3Int8to__char(self) {
+  _L: {
+    if (self >= 0 && self <= 55295) {
+      break _L;
+    } else {
+      if (self >= 57344 && self <= 1114111) {
+        break _L;
+      } else {
+        return -1;
+      }
+    }
+  }
+  return self;
+}
+function _M0MPB6Hasher13combine__bool(self, value) {
+  _M0MPB6Hasher13combine__uint(self, value ? 1 : 0);
+}
+function _M0MPB6Hasher13combine__char(self, value) {
+  _M0MPB6Hasher13combine__uint(self, _M0MPC14char4Char8to__uint(value));
+}
+function _M0IPC16string6StringPB4Hash4hash(self) {
+  let acc = (_M0FPB4seed >>> 0) + (374761393 >>> 0) | 0;
+  const _bind = self.length;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      acc = (acc >>> 0) + (4 >>> 0) | 0;
+      const v = self.charCodeAt(i);
+      acc = _M0FPB13consume4__acc(acc, v);
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FPB13finalize__acc(acc);
+}
+function _M0IPC13int3IntPB4Hash13hash__combine(self, hasher) {
+  _M0MPB6Hasher12combine__int(hasher, self);
+}
+function _M0MPC16double6Double10is__finite(self) {
+  return self >= _M0FPB18double__min__value && self <= _M0FPB18double__max__value;
+}
+function _M0IPC16double6DoublePB4Show10to__string(self) {
+  return String(self);
+}
+function _M0MPC15array5Array2atGUiiEE(self, index) {
+  const len = self.len;
+  return index >= 0 && index < len ? _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self)[index] : $panic();
+}
+function _M0MPC15array5Array2atGcE(self, index) {
+  const len = self.len;
+  return index >= 0 && index < len ? _M0MPC15array5Array6bufferGcE(self)[index] : $panic();
+}
+function _M0MPC15array5Array2atGiE(self, index) {
+  const len = self.len;
+  return index >= 0 && index < len ? _M0MPC15array5Array6bufferGiE(self)[index] : $panic();
+}
+function _M0MPC15array5Array2atGbE(self, index) {
+  const len = self.len;
+  return index >= 0 && index < len ? _M0MPC15array5Array6bufferGbE(self)[index] : $panic();
+}
+function _M0IPC14char4CharPB4Hash13hash__combine(self, hasher) {
+  _M0MPB6Hasher13combine__char(hasher, self);
+}
+function _M0MPC14char4Char22is__ascii__punctuation(self) {
+  return self >= 33 && self <= 47 ? true : self >= 58 && self <= 64 ? true : self >= 91 && self <= 96 ? true : self >= 123 && self <= 126;
+}
+function _M0IPC14bool4BoolPB4Hash13hash__combine(self, hasher) {
+  _M0MPB6Hasher13combine__bool(hasher, self);
+}
+function _M0MPC15array5Array28unsafe__truncate__to__lengthGRP212yuxuan_2dfan8moonmark5DelimE(self, new_len) {
+  if (new_len <= self.len) {
+    self.len = new_len;
+    return;
+  } else {
+    $panic();
+    return;
+  }
+}
+function _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self, index) {
+  if (index >= 0 && index < self.len) {
+    const value = self.buf[index];
+    _M0MPB18UninitializedArray12unsafe__blitGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(_M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self), index, _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self), index + 1 | 0, (self.len - index | 0) - 1 | 0);
+    _M0MPC15array5Array28unsafe__truncate__to__lengthGRP212yuxuan_2dfan8moonmark5DelimE(self, self.len - 1 | 0);
+    return value;
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, "index out of bounds: the len is from 0 to ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, self.len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, " but the index is ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, index);
+    return $panic(_M0MPB13StringBuilder10to__string(_string_builder));
+  }
+}
+function _M0MPC15array5Array3setGcE(self, index, value) {
+  const len = self.len;
+  if (index >= 0 && index < len) {
+    _M0MPC15array5Array6bufferGcE(self)[index] = value;
+    return;
+  } else {
+    $panic();
+    return;
+  }
+}
+function _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self, index, value) {
+  const len = self.len;
+  if (index >= 0 && index < len) {
+    _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self)[index] = value;
+    return;
+  } else {
+    $panic();
+    return;
+  }
+}
+function _M0MPC15array5Array3popGcE(self) {
+  const len = self.len;
+  if (len === 0) {
+    return -1;
+  } else {
+    const index = len - 1 | 0;
+    const v = self.buf[index];
+    self.len = index;
+    return v;
+  }
+}
+function _M0MPC15array5Array3popGRPC14json10WriteFrameE(self) {
+  const len = self.len;
+  if (len === 0) {
+    return undefined;
+  } else {
+    const index = len - 1 | 0;
+    const v = self.buf[index];
+    self.len = index;
+    return v;
+  }
+}
+function _M0MPC15array5Array3popGbE(self) {
+  const len = self.len;
+  if (len === 0) {
+    return -1;
+  } else {
+    const index = len - 1 | 0;
+    const v = self.buf[index];
+    self.len = index;
+    return v;
+  }
+}
+function _M0MPC15array5Array6insertGRP212yuxuan_2dfan8moonmark6InlineE(self, index, value) {
+  if (index >= 0 && index <= self.len) {
+    if (self.len === _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self).length) {
+      _M0MPC15array5Array7reallocGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self, self.len + 1 | 0);
+    }
+    _M0MPB18UninitializedArray12unsafe__blitGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(_M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self), index + 1 | 0, _M0MPC15array5Array6bufferGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self), index, self.len - index | 0);
+    const length = self.len;
+    self.buf[index] = value;
+    self.len = length + 1 | 0;
+    return;
+  } else {
+    const _string_builder = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, "index out of bounds: the len is from 0 to ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, self.len);
+    _M0IPB13StringBuilderPB6Logger13write__string(_string_builder, " but the index is ");
+    _M0MPB13StringBuilder13write__objectGiE(_string_builder, index);
+    $panic(_M0MPB13StringBuilder10to__string(_string_builder));
+    return;
+  }
+}
+function _M0MPC14json4Json6object(object) {
+  return new _M0DTPC14json4Json6Object(object);
+}
+function _M0MPC14json4Json6number(number, repr) {
+  return new _M0DTPC14json4Json6Number(number, repr);
+}
+function _M0MPC14json4Json6string(string) {
+  return new _M0DTPC14json4Json6String(string);
+}
+function _M0MPC14json4Json4JsonGdE(value) {
+  return _M0IPC16double6DoublePC14json6ToJson8to__json(value);
+}
+function _M0IPC16double6DoublePC14json6ToJson8to__json(self) {
+  return self !== self ? _M0MPC14json4Json6string("NaN") : self > $i64_reinterpret_f64(9218868437227405311n) ? _M0MPC14json4Json6string("Infinity") : self < $i64_reinterpret_f64(18442240474082181119n) ? _M0MPC14json4Json6string("-Infinity") : _M0MPC14json4Json6number(self, undefined);
+}
+function _M0IPC16string6StringPC14json6ToJson8to__json(self) {
+  return new _M0DTPC14json4Json6String(self);
+}
+function _M0FPC14json19needs__escape__unit(code, escape_slash) {
+  return code === 34 || (code === 92 || (code < 32 || escape_slash && code === 47));
+}
+function _M0FPC14json21first__escape__scalar(str, escape_slash, start, end) {
+  let _tmp = start;
+  while (true) {
+    const i = _tmp;
+    if (i < end) {
+      if (_M0FPC14json19needs__escape__unit(str.charCodeAt(i), escape_slash)) {
+        return i;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return end;
+}
+function _M0FPC14json13first__escape(str, escape_slash) {
+  return _M0FPC14json21first__escape__scalar(str, escape_slash, 0, str.length);
+}
+function _M0FPC14json13write__escape(buf, code) {
+  switch (code) {
+    case 34: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\\"");
+      return;
+    }
+    case 92: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\\\");
+      return;
+    }
+    case 47: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\/");
+      return;
+    }
+    case 10: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\n");
+      return;
+    }
+    case 13: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\r");
+      return;
+    }
+    case 8: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\b");
+      return;
+    }
+    case 9: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\t");
+      return;
+    }
+    case 12: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\f");
+      return;
+    }
+    default: {
+      _M0IPB13StringBuilderPB6Logger13write__string(buf, "\\u00");
+      _M0MPB13StringBuilder13write__objectGsE(buf, _M0MPC14byte4Byte7to__hex(code & 255));
+      return;
+    }
+  }
+}
+function _M0FPC14json14write__escaped(buf, str, escape_slash) {
+  const first = _M0FPC14json13first__escape(str, escape_slash);
+  if (first === str.length) {
+    _M0IPB13StringBuilderPB6Logger13write__string(buf, str);
+    return undefined;
+  }
+  let run_start = 0;
+  const _bind = str.length;
+  let _tmp = first;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const code = str.charCodeAt(i);
+      if (_M0FPC14json19needs__escape__unit(code, escape_slash)) {
+        _M0IPB13StringBuilderPB6Logger11write__view(buf, _M0MPC16string6String19exact__view_2einner(str, run_start, i));
+        _M0FPC14json13write__escape(buf, code);
+        run_start = i + 1 | 0;
+      }
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0IPB13StringBuilderPB6Logger11write__view(buf, _M0MPC16string6String19exact__view_2einner(str, run_start, undefined));
+}
+function _M0FPC14json13write__indent(buf, cache, level, indent) {
+  while (true) {
+    if (cache.len <= level) {
+      if (cache.len >= 1) {
+        const _bind = cache.len - 1 | 0;
+        const _last = cache.buf[_bind];
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(cache, `${_last}${_M0MPC16string6String6repeat(" ", indent)}`);
+      } else {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(cache, "\n");
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (level < 0 || level >= cache.len) {
+    $panic();
+  }
+  _M0IPB13StringBuilderPB6Logger13write__string(buf, cache.buf[level]);
+}
+function _M0MPC14json4Json17stringify_2einner(self, escape_slash, indent, replacer) {
+  const buf = _M0MPB13StringBuilder21StringBuilder_2einner(0);
+  const indent_cache = new _M0TPB5ArrayGsE([], 0);
+  const stack = new _M0TPB5ArrayGRPC14json10WriteFrameE([], 0);
+  let depth = 0;
+  let _tmp = self;
+  _L: while (true) {
+    const x = _tmp;
+    if (x === undefined) {
+      if (stack.len === 0) {
+        break;
+      } else {
+        const _bind = stack.len - 1 | 0;
+        const _x = stack.buf[_bind];
+        if (_x.$tag === 0) {
+          const _Array = _x;
+          const _arr = _Array._0;
+          const _i = _Array._1;
+          if (_i < _arr.len) {
+            if (_i < 0 || _i >= _arr.len) {
+              $panic();
+            }
+            const element = _arr.buf[_i];
+            _Array._1 = _i + 1 | 0;
+            if (_i > 0) {
+              _M0IPB13StringBuilderPB6Logger11write__char(buf, 44);
+              if (indent > 0) {
+                _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+              }
+            }
+            _tmp = element;
+            continue;
+          } else {
+            depth = depth - 1 | 0;
+            _M0MPC15array5Array3popGRPC14json10WriteFrameE(stack);
+            if (indent > 0) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 93);
+            _tmp = undefined;
+            continue;
+          }
+        } else {
+          const _Object = _x;
+          const _iterator = _Object._0;
+          const _first = _Object._1;
+          const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_iterator);
+          if (_bind$2 === undefined) {
+            depth = depth - 1 | 0;
+            _M0MPC15array5Array3popGRPC14json10WriteFrameE(stack);
+            if (indent > 0 && !_first) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 125);
+            _tmp = undefined;
+            continue;
+          } else {
+            const _Some = _bind$2;
+            const _x$2 = _Some;
+            const _k = _x$2._0;
+            const _v = _x$2._1;
+            let v2 = _v;
+            if (replacer === undefined) {
+            } else {
+              const _Some$2 = replacer;
+              const _replacer = _Some$2;
+              const _func = _replacer.f;
+              const _bind$3 = _func(_k, _v);
+              if (_bind$3 === undefined) {
+                _tmp = undefined;
+                continue;
+              } else {
+                const _Some$3 = _bind$3;
+                const _v$2 = _Some$3;
+                v2 = _v$2;
+              }
+            }
+            if (!_first) {
+              _M0IPB13StringBuilderPB6Logger11write__char(buf, 44);
+            }
+            if (indent > 0) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 34);
+            _M0FPC14json14write__escaped(buf, _k, escape_slash);
+            _M0IPB13StringBuilderPB6Logger13write__string(buf, "\":");
+            if (indent > 0) {
+              _M0IPB13StringBuilderPB6Logger11write__char(buf, 32);
+            }
+            _Object._1 = false;
+            _tmp = v2;
+            continue;
+          }
+        }
+      }
+    } else {
+      const _Some = x;
+      const _value = _Some;
+      switch (_value.$tag) {
+        case 6: {
+          const _Object = _value;
+          const _members = _Object._0;
+          if (_M0MPB3Map9is__emptyGsRPC14json4JsonE(_members)) {
+            _M0IPB13StringBuilderPB6Logger13write__string(buf, "{}");
+          } else {
+            depth = depth + 1 | 0;
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 123);
+            _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(stack, new _M0DTPC14json10WriteFrame6Object(_M0MPB3Map4iterGsRPC14json4JsonE(_members), true));
+          }
+          break;
+        }
+        case 5: {
+          const _Array = _value;
+          const _arr = _Array._0;
+          if (_M0MPC15array5Array9is__emptyGRPC14json4JsonE(_arr)) {
+            _M0IPB13StringBuilderPB6Logger13write__string(buf, "[]");
+          } else {
+            depth = depth + 1 | 0;
+            _M0IPB13StringBuilderPB6Logger11write__char(buf, 91);
+            if (indent > 0) {
+              _M0FPC14json13write__indent(buf, indent_cache, depth, indent);
+            }
+            _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(stack, new _M0DTPC14json10WriteFrame5Array(_arr, 0));
+          }
+          break;
+        }
+        case 4: {
+          const _String = _value;
+          const _s = _String._0;
+          _M0IPB13StringBuilderPB6Logger11write__char(buf, 34);
+          _M0FPC14json14write__escaped(buf, _s, escape_slash);
+          _M0IPB13StringBuilderPB6Logger11write__char(buf, 34);
+          break;
+        }
+        case 3: {
+          const _Number = _value;
+          const _n = _Number._0;
+          const _repr = _Number._1;
+          if (_repr === undefined) {
+            if (!_M0MPC16double6Double10is__finite(_n)) {
+              _tmp = _M0MPC14json4Json4JsonGdE(_n);
+              continue _L;
+            } else {
+              _M0MPB13StringBuilder13write__objectGdE(buf, _n);
+            }
+          } else {
+            const _Some$2 = _repr;
+            const _r = _Some$2;
+            _M0IPB13StringBuilderPB6Logger13write__string(buf, _r);
+          }
+          break;
+        }
+        case 1: {
+          _M0IPB13StringBuilderPB6Logger13write__string(buf, "true");
+          break;
+        }
+        case 2: {
+          _M0IPB13StringBuilderPB6Logger13write__string(buf, "false");
+          break;
+        }
+        default: {
+          _M0IPB13StringBuilderPB6Logger13write__string(buf, "null");
+        }
+      }
+      _tmp = undefined;
+      continue;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(buf);
+}
+function _M0FP212yuxuan_2dfan8moonmark13int__to__char(n) {
+  const _bind = _M0MPC13int3Int8to__char(n);
+  if (_bind === -1) {
+    return 65533;
+  } else {
+    const _Some = _bind;
+    const _c = _Some;
+    return _c;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark15is__blank__char(c) {
+  return c === 32 || c === 9;
+}
+function _M0FP212yuxuan_2dfan8moonmark9is__digit(c) {
+  return c >= 48 && c <= 57;
+}
+function _M0FP212yuxuan_2dfan8moonmark9is__alpha(c) {
+  return c >= 97 && c <= 122 || c >= 65 && c <= 90;
+}
+function _M0FP212yuxuan_2dfan8moonmark9is__alnum(c) {
+  return _M0FP212yuxuan_2dfan8moonmark9is__alpha(c) || _M0FP212yuxuan_2dfan8moonmark9is__digit(c);
+}
+function _M0FP212yuxuan_2dfan8moonmark16is__ascii__punct(c) {
+  return _M0MPC14char4Char22is__ascii__punctuation(c);
+}
+function _M0FP212yuxuan_2dfan8moonmark15is__unicode__ws(c) {
+  if (c === 32 || (c === 9 || (c === 10 || c === 13))) {
+    return true;
+  } else {
+    const _bind = c;
+    switch (_bind) {
+      case 160: {
+        return true;
+      }
+      case 5760: {
+        return true;
+      }
+      case 8192: {
+        return true;
+      }
+      case 8193: {
+        return true;
+      }
+      case 8194: {
+        return true;
+      }
+      case 8195: {
+        return true;
+      }
+      case 8196: {
+        return true;
+      }
+      case 8197: {
+        return true;
+      }
+      case 8198: {
+        return true;
+      }
+      case 8199: {
+        return true;
+      }
+      case 8200: {
+        return true;
+      }
+      case 8201: {
+        return true;
+      }
+      case 8202: {
+        return true;
+      }
+      case 8232: {
+        return true;
+      }
+      case 8233: {
+        return true;
+      }
+      case 8239: {
+        return true;
+      }
+      case 8287: {
+        return true;
+      }
+      case 12288: {
+        return true;
+      }
+      default: {
+        return false;
+      }
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line) {
+  const n = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (n.val < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, n.val) === 32) {
+      n.val = n.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return n.val;
+}
+function _M0FP212yuxuan_2dfan8moonmark15is__blank__line(line) {
+  const _bind = line.len;
+  const _bind$2 = line.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (c !== 32 && c !== 9) {
+        return false;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP212yuxuan_2dfan8moonmark10sub__chars(chars, start, end) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  const s = start < 0 ? 0 : start > len ? len : start;
+  const e = end < 0 ? 0 : end > len ? len : end;
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const i = new _M0TPB8MutLocalGiE(s);
+  while (true) {
+    if (i.val < e) {
+      _M0MPC15array5Array4pushGcE(out, _M0MPC15array5Array2atGcE(chars, i.val));
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP212yuxuan_2dfan8moonmark18trim__start__chars(chars) {
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars) && _M0FP212yuxuan_2dfan8moonmark15is__blank__char(_M0MPC15array5Array2atGcE(chars, i.val))) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP212yuxuan_2dfan8moonmark10sub__chars(chars, i.val, _M0MPC15array5Array6lengthGcE(chars));
+}
+function _M0FP212yuxuan_2dfan8moonmark16trim__end__chars(chars) {
+  const e = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(chars));
+  while (true) {
+    if (e.val > 0 && _M0FP212yuxuan_2dfan8moonmark15is__blank__char(_M0MPC15array5Array2atGcE(chars, e.val - 1 | 0))) {
+      e.val = e.val - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP212yuxuan_2dfan8moonmark10sub__chars(chars, 0, e.val);
+}
+function _M0FP212yuxuan_2dfan8moonmark11trim__chars(chars) {
+  return _M0FP212yuxuan_2dfan8moonmark16trim__end__chars(_M0FP212yuxuan_2dfan8moonmark18trim__start__chars(chars));
+}
+function _M0FP212yuxuan_2dfan8moonmark12ascii__lower(chars) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (c >= 65 && c <= 90) {
+        _M0MPC15array5Array4pushGcE(out, _M0FP212yuxuan_2dfan8moonmark13int__to__char(c + 32 | 0));
+      } else {
+        _M0MPC15array5Array4pushGcE(out, c);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP212yuxuan_2dfan8moonmark18unicode__lowercase(c) {
+  const cp = c;
+  return cp >= 65 && cp <= 90 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(cp + 32 | 0) : cp >= 192 && (cp <= 222 && cp !== 215) ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(cp + 32 | 0) : cp >= 913 && (cp <= 939 && cp !== 930) ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(cp + 32 | 0) : cp >= 1024 && cp <= 1039 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(cp + 80 | 0) : cp >= 1040 && cp <= 1071 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(cp + 32 | 0) : c;
+}
+function _M0FP212yuxuan_2dfan8moonmark18push__case__folded(out, c) {
+  const cp = c;
+  if (cp === 223 || cp === 7838) {
+    _M0MPC15array5Array4pushGcE(out, 115);
+    _M0MPC15array5Array4pushGcE(out, 115);
+    return;
+  } else {
+    if (cp === 64256) {
+      _M0MPC15array5Array4pushGcE(out, 102);
+      _M0MPC15array5Array4pushGcE(out, 102);
+      return;
+    } else {
+      if (cp === 64257) {
+        _M0MPC15array5Array4pushGcE(out, 102);
+        _M0MPC15array5Array4pushGcE(out, 105);
+        return;
+      } else {
+        if (cp === 64258) {
+          _M0MPC15array5Array4pushGcE(out, 102);
+          _M0MPC15array5Array4pushGcE(out, 108);
+          return;
+        } else {
+          if (cp === 64259) {
+            _M0MPC15array5Array4pushGcE(out, 102);
+            _M0MPC15array5Array4pushGcE(out, 102);
+            _M0MPC15array5Array4pushGcE(out, 105);
+            return;
+          } else {
+            if (cp === 64260) {
+              _M0MPC15array5Array4pushGcE(out, 102);
+              _M0MPC15array5Array4pushGcE(out, 102);
+              _M0MPC15array5Array4pushGcE(out, 108);
+              return;
+            } else {
+              if (cp === 64261 || cp === 64262) {
+                _M0MPC15array5Array4pushGcE(out, 115);
+                _M0MPC15array5Array4pushGcE(out, 116);
+                return;
+              } else {
+                _M0MPC15array5Array4pushGcE(out, _M0FP212yuxuan_2dfan8moonmark18unicode__lowercase(c));
+                return;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark16normalize__label(chars) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const i = new _M0TPB8MutLocalGiE(0);
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  while (true) {
+    if (i.val < len && _M0FP212yuxuan_2dfan8moonmark15is__unicode__ws(_M0MPC15array5Array2atGcE(chars, i.val))) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const pending_space = new _M0TPB8MutLocalGbE(false);
+  while (true) {
+    if (i.val < len) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (_M0FP212yuxuan_2dfan8moonmark15is__unicode__ws(c)) {
+        pending_space.val = true;
+      } else {
+        if (pending_space.val && _M0MPC15array5Array6lengthGcE(out) > 0) {
+          _M0MPC15array5Array4pushGcE(out, 32);
+        }
+        pending_space.val = false;
+        _M0FP212yuxuan_2dfan8moonmark18push__case__folded(out, c);
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(chars, prefix) {
+  const p = _M0MPC16string6String9to__array(prefix);
+  if (_M0MPC15array5Array6lengthGcE(chars) < _M0MPC15array5Array6lengthGcE(p)) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(p)) {
+      const a = _M0MPC15array5Array2atGcE(chars, i.val);
+      const b = _M0MPC15array5Array2atGcE(p, i.val);
+      const al = a >= 65 && a <= 90 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(a + 32 | 0) : a;
+      const bl = b >= 65 && b <= 90 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(b + 32 | 0) : b;
+      if (al !== bl) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP212yuxuan_2dfan8moonmark17chars__to__string(chars) {
+  return _M0MPC16string6String11from__array(new _M0TPB9ArrayViewGcE(chars.buf, 0, chars.len));
+}
+function _M0FP212yuxuan_2dfan8moonmark11push__chars(dst, src) {
+  const _bind = src.len;
+  const _bind$2 = src.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      _M0MPC15array5Array4pushGcE(dst, c);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark9is__punct(c) {
+  if (_M0MPC14char4Char22is__ascii__punctuation(c)) {
+    return true;
+  }
+  const cp = c;
+  const lo = new _M0TPB8MutLocalGiE(0);
+  const hi = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGUiiEE(_M0FP212yuxuan_2dfan8moonmark13punct__ranges));
+  while (true) {
+    if (lo.val < hi.val) {
+      if (2 === 0) {
+        $panic();
+      }
+      const mid = (lo.val + hi.val | 0) / 2 | 0;
+      let s;
+      let e;
+      _L: {
+        const _bind = _M0MPC15array5Array2atGUiiEE(_M0FP212yuxuan_2dfan8moonmark13punct__ranges, mid);
+        const _s = _bind._0;
+        const _e = _bind._1;
+        s = _s;
+        e = _e;
+        break _L;
+      }
+      if (cp < s) {
+        hi.val = mid;
+      } else {
+        if (cp > e) {
+          lo.val = mid + 1 | 0;
+        } else {
+          return true;
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0FP212yuxuan_2dfan8moonmark16after__tag__name(rest, name_len) {
+  if (_M0MPC15array5Array6lengthGcE(rest) === name_len) {
+    return true;
+  } else {
+    const c = _M0MPC15array5Array2atGcE(rest, name_len);
+    return c === 32 || (c === 9 || c === 62);
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark20is__block__tag__name(name) {
+  const lower = _M0FP212yuxuan_2dfan8moonmark12ascii__lower(name);
+  const s = _M0FP212yuxuan_2dfan8moonmark17chars__to__string(lower);
+  switch (s) {
+    case "address": {
+      return true;
+    }
+    case "article": {
+      return true;
+    }
+    case "aside": {
+      return true;
+    }
+    case "base": {
+      return true;
+    }
+    case "basefont": {
+      return true;
+    }
+    case "blockquote": {
+      return true;
+    }
+    case "body": {
+      return true;
+    }
+    case "caption": {
+      return true;
+    }
+    case "center": {
+      return true;
+    }
+    case "col": {
+      return true;
+    }
+    case "colgroup": {
+      return true;
+    }
+    case "dd": {
+      return true;
+    }
+    case "details": {
+      return true;
+    }
+    case "dialog": {
+      return true;
+    }
+    case "dir": {
+      return true;
+    }
+    case "div": {
+      return true;
+    }
+    case "dl": {
+      return true;
+    }
+    case "dt": {
+      return true;
+    }
+    case "fieldset": {
+      return true;
+    }
+    case "figcaption": {
+      return true;
+    }
+    case "figure": {
+      return true;
+    }
+    case "footer": {
+      return true;
+    }
+    case "form": {
+      return true;
+    }
+    case "frame": {
+      return true;
+    }
+    case "frameset": {
+      return true;
+    }
+    case "h1": {
+      return true;
+    }
+    case "h2": {
+      return true;
+    }
+    case "h3": {
+      return true;
+    }
+    case "h4": {
+      return true;
+    }
+    case "h5": {
+      return true;
+    }
+    case "h6": {
+      return true;
+    }
+    case "head": {
+      return true;
+    }
+    case "header": {
+      return true;
+    }
+    case "hr": {
+      return true;
+    }
+    case "html": {
+      return true;
+    }
+    case "iframe": {
+      return true;
+    }
+    case "legend": {
+      return true;
+    }
+    case "li": {
+      return true;
+    }
+    case "link": {
+      return true;
+    }
+    case "main": {
+      return true;
+    }
+    case "menu": {
+      return true;
+    }
+    case "menuitem": {
+      return true;
+    }
+    case "nav": {
+      return true;
+    }
+    case "noframes": {
+      return true;
+    }
+    case "ol": {
+      return true;
+    }
+    case "optgroup": {
+      return true;
+    }
+    case "option": {
+      return true;
+    }
+    case "p": {
+      return true;
+    }
+    case "param": {
+      return true;
+    }
+    case "search": {
+      return true;
+    }
+    case "section": {
+      return true;
+    }
+    case "summary": {
+      return true;
+    }
+    case "table": {
+      return true;
+    }
+    case "tbody": {
+      return true;
+    }
+    case "td": {
+      return true;
+    }
+    case "tfoot": {
+      return true;
+    }
+    case "th": {
+      return true;
+    }
+    case "thead": {
+      return true;
+    }
+    case "title": {
+      return true;
+    }
+    case "tr": {
+      return true;
+    }
+    case "track": {
+      return true;
+    }
+    case "ul": {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark18parse__html__cdata(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  const prefix = _M0MPC16string6String9to__array("<![CDATA[");
+  if ((pos + _M0MPC15array5Array6lengthGcE(prefix) | 0) > len) {
+    return undefined;
+  }
+  const k = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (k.val < _M0MPC15array5Array6lengthGcE(prefix)) {
+      if (_M0MPC15array5Array2atGcE(chars, pos + k.val | 0) !== _M0MPC15array5Array2atGcE(prefix, k.val)) {
+        return undefined;
+      }
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const i = new _M0TPB8MutLocalGiE(pos + _M0MPC15array5Array6lengthGcE(prefix) | 0);
+  while (true) {
+    if ((i.val + 3 | 0) <= len) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 93 && (_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 93 && _M0MPC15array5Array2atGcE(chars, i.val + 2 | 0) === 62)) {
+        return i.val + 3 | 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark20parse__html__comment(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if ((pos + 4 | 0) > len || (_M0MPC15array5Array2atGcE(chars, pos) !== 60 || (_M0MPC15array5Array2atGcE(chars, pos + 1 | 0) !== 33 || (_M0MPC15array5Array2atGcE(chars, pos + 2 | 0) !== 45 || _M0MPC15array5Array2atGcE(chars, pos + 3 | 0) !== 45)))) {
+    return undefined;
+  }
+  const i = new _M0TPB8MutLocalGiE(pos + 4 | 0);
+  while (true) {
+    if ((i.val + 3 | 0) <= len) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 45 && (_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 45 && _M0MPC15array5Array2atGcE(chars, i.val + 2 | 0) === 62)) {
+        return i.val + 3 | 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark24parse__html__declaration(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if ((pos + 3 | 0) > len || (_M0MPC15array5Array2atGcE(chars, pos) !== 60 || (_M0MPC15array5Array2atGcE(chars, pos + 1 | 0) !== 33 || !_M0FP212yuxuan_2dfan8moonmark9is__alpha(_M0MPC15array5Array2atGcE(chars, pos + 2 | 0))))) {
+    return undefined;
+  }
+  const i = new _M0TPB8MutLocalGiE(pos + 3 | 0);
+  while (true) {
+    if (i.val < len) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 62) {
+        return i.val + 1 | 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark15parse__html__pi(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if ((pos + 2 | 0) > len || (_M0MPC15array5Array2atGcE(chars, pos) !== 60 || _M0MPC15array5Array2atGcE(chars, pos + 1 | 0) !== 63)) {
+    return undefined;
+  }
+  const i = new _M0TPB8MutLocalGiE(pos + 2 | 0);
+  while (true) {
+    if ((i.val + 1 | 0) < len) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 63 && _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 62) {
+        return i.val + 2 | 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark16parse__html__tag(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if (pos >= len || _M0MPC15array5Array2atGcE(chars, pos) !== 60) {
+    return undefined;
+  }
+  if ((pos + 1 | 0) < len && _M0MPC15array5Array2atGcE(chars, pos + 1 | 0) === 33) {
+    if ((pos + 3 | 0) < len && (_M0MPC15array5Array2atGcE(chars, pos + 2 | 0) === 45 && _M0MPC15array5Array2atGcE(chars, pos + 3 | 0) === 45)) {
+      if ((pos + 4 | 0) < len && _M0MPC15array5Array2atGcE(chars, pos + 4 | 0) === 62) {
+        return pos + 5 | 0;
+      }
+      if ((pos + 5 | 0) < len && (_M0MPC15array5Array2atGcE(chars, pos + 4 | 0) === 45 && _M0MPC15array5Array2atGcE(chars, pos + 5 | 0) === 62)) {
+        return pos + 6 | 0;
+      }
+      return _M0FP212yuxuan_2dfan8moonmark20parse__html__comment(chars, pos);
+    }
+    if ((pos + 8 | 0) < len && _M0MPC15array5Array2atGcE(chars, pos + 2 | 0) === 91) {
+      return _M0FP212yuxuan_2dfan8moonmark18parse__html__cdata(chars, pos);
+    }
+    return _M0FP212yuxuan_2dfan8moonmark24parse__html__declaration(chars, pos);
+  }
+  if ((pos + 1 | 0) < len && _M0MPC15array5Array2atGcE(chars, pos + 1 | 0) === 63) {
+    return _M0FP212yuxuan_2dfan8moonmark15parse__html__pi(chars, pos);
+  }
+  const i = new _M0TPB8MutLocalGiE(pos + 1 | 0);
+  let is_close;
+  if (i.val < len && _M0MPC15array5Array2atGcE(chars, i.val) === 47) {
+    i.val = i.val + 1 | 0;
+    is_close = true;
+  } else {
+    is_close = false;
+  }
+  if (i.val >= len || !_M0FP212yuxuan_2dfan8moonmark9is__alpha(_M0MPC15array5Array2atGcE(chars, i.val))) {
+    return undefined;
+  }
+  i.val = i.val + 1 | 0;
+  while (true) {
+    if (i.val < len && (_M0FP212yuxuan_2dfan8moonmark9is__alnum(_M0MPC15array5Array2atGcE(chars, i.val)) || _M0MPC15array5Array2atGcE(chars, i.val) === 45)) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (is_close) {
+    while (true) {
+      if (i.val < len && (_M0MPC15array5Array2atGcE(chars, i.val) === 32 || (_M0MPC15array5Array2atGcE(chars, i.val) === 9 || _M0MPC15array5Array2atGcE(chars, i.val) === 10))) {
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (i.val < len && _M0MPC15array5Array2atGcE(chars, i.val) === 62) {
+      return i.val + 1 | 0;
+    }
+    return undefined;
+  }
+  while (true) {
+    const ws = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if (i.val < len && (_M0MPC15array5Array2atGcE(chars, i.val) === 32 || (_M0MPC15array5Array2atGcE(chars, i.val) === 9 || _M0MPC15array5Array2atGcE(chars, i.val) === 10))) {
+        ws.val = ws.val + 1 | 0;
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (i.val >= len) {
+      return undefined;
+    }
+    if (_M0MPC15array5Array2atGcE(chars, i.val) === 62) {
+      return i.val + 1 | 0;
+    }
+    if (_M0MPC15array5Array2atGcE(chars, i.val) === 47) {
+      if ((i.val + 1 | 0) < len && _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 62) {
+        return i.val + 2 | 0;
+      }
+      return undefined;
+    }
+    if (ws.val === 0) {
+      return undefined;
+    }
+    if (!(_M0FP212yuxuan_2dfan8moonmark9is__alpha(_M0MPC15array5Array2atGcE(chars, i.val)) || (_M0MPC15array5Array2atGcE(chars, i.val) === 95 || _M0MPC15array5Array2atGcE(chars, i.val) === 58))) {
+      return undefined;
+    }
+    i.val = i.val + 1 | 0;
+    while (true) {
+      if (i.val < len && (_M0FP212yuxuan_2dfan8moonmark9is__alnum(_M0MPC15array5Array2atGcE(chars, i.val)) || (_M0MPC15array5Array2atGcE(chars, i.val) === 95 || (_M0MPC15array5Array2atGcE(chars, i.val) === 46 || (_M0MPC15array5Array2atGcE(chars, i.val) === 58 || _M0MPC15array5Array2atGcE(chars, i.val) === 45))))) {
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const after_name = i.val;
+    while (true) {
+      if (i.val < len && (_M0MPC15array5Array2atGcE(chars, i.val) === 32 || (_M0MPC15array5Array2atGcE(chars, i.val) === 9 || _M0MPC15array5Array2atGcE(chars, i.val) === 10))) {
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (i.val < len && _M0MPC15array5Array2atGcE(chars, i.val) === 61) {
+      i.val = i.val + 1 | 0;
+      while (true) {
+        if (i.val < len && (_M0MPC15array5Array2atGcE(chars, i.val) === 32 || (_M0MPC15array5Array2atGcE(chars, i.val) === 9 || _M0MPC15array5Array2atGcE(chars, i.val) === 10))) {
+          i.val = i.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (i.val >= len) {
+        return undefined;
+      }
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 34 || _M0MPC15array5Array2atGcE(chars, i.val) === 39) {
+        const quote = _M0MPC15array5Array2atGcE(chars, i.val);
+        i.val = i.val + 1 | 0;
+        while (true) {
+          if (i.val < len && _M0MPC15array5Array2atGcE(chars, i.val) !== quote) {
+            i.val = i.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (i.val >= len) {
+          return undefined;
+        }
+        i.val = i.val + 1 | 0;
+      } else {
+        const saw = new _M0TPB8MutLocalGbE(false);
+        while (true) {
+          if (i.val < len && (_M0MPC15array5Array2atGcE(chars, i.val) !== 32 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 9 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 10 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 34 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 39 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 61 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 60 && (_M0MPC15array5Array2atGcE(chars, i.val) !== 62 && _M0MPC15array5Array2atGcE(chars, i.val) !== 96))))))))) {
+            saw.val = true;
+            i.val = i.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (!saw.val) {
+          return undefined;
+        }
+      }
+    } else {
+      i.val = after_name;
+    }
+    continue;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark17html__block__type(line, indent) {
+  if (indent > 3 || (indent >= _M0MPC15array5Array6lengthGcE(line) || _M0MPC15array5Array2atGcE(line, indent) !== 60)) {
+    return 0;
+  }
+  const rest = _M0FP212yuxuan_2dfan8moonmark10sub__chars(line, indent, _M0MPC15array5Array6lengthGcE(line));
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<script") && _M0FP212yuxuan_2dfan8moonmark16after__tag__name(rest, 7)) {
+    return 1;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<pre") && _M0FP212yuxuan_2dfan8moonmark16after__tag__name(rest, 4)) {
+    return 1;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<style") && _M0FP212yuxuan_2dfan8moonmark16after__tag__name(rest, 6)) {
+    return 1;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<textarea") && _M0FP212yuxuan_2dfan8moonmark16after__tag__name(rest, 9)) {
+    return 1;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<!--")) {
+    return 2;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<?")) {
+    return 3;
+  }
+  if (_M0MPC15array5Array6lengthGcE(rest) >= 3 && (_M0MPC15array5Array2atGcE(rest, 0) === 60 && (_M0MPC15array5Array2atGcE(rest, 1) === 33 && _M0FP212yuxuan_2dfan8moonmark9is__alpha(_M0MPC15array5Array2atGcE(rest, 2))))) {
+    return 4;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark26starts__with__ignore__case(rest, "<![CDATA[")) {
+    return 5;
+  }
+  const k = new _M0TPB8MutLocalGiE(1);
+  if (k.val < _M0MPC15array5Array6lengthGcE(rest) && _M0MPC15array5Array2atGcE(rest, k.val) === 47) {
+    k.val = k.val + 1 | 0;
+  }
+  if (k.val < _M0MPC15array5Array6lengthGcE(rest) && _M0FP212yuxuan_2dfan8moonmark9is__alpha(_M0MPC15array5Array2atGcE(rest, k.val))) {
+    const name = new _M0TPB5ArrayGcE([], 0);
+    while (true) {
+      if (k.val < _M0MPC15array5Array6lengthGcE(rest) && (_M0FP212yuxuan_2dfan8moonmark9is__alnum(_M0MPC15array5Array2atGcE(rest, k.val)) || _M0MPC15array5Array2atGcE(rest, k.val) === 45)) {
+        _M0MPC15array5Array4pushGcE(name, _M0MPC15array5Array2atGcE(rest, k.val));
+        k.val = k.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (_M0FP212yuxuan_2dfan8moonmark20is__block__tag__name(name) && (k.val < _M0MPC15array5Array6lengthGcE(rest) && (_M0MPC15array5Array2atGcE(rest, k.val) === 32 || (_M0MPC15array5Array2atGcE(rest, k.val) === 9 || (_M0MPC15array5Array2atGcE(rest, k.val) === 62 || _M0MPC15array5Array2atGcE(rest, k.val) === 47))))) {
+      return 6;
+    }
+    if (_M0FP212yuxuan_2dfan8moonmark20is__block__tag__name(name) && k.val === _M0MPC15array5Array6lengthGcE(rest)) {
+      return 6;
+    }
+  }
+  let tag_end;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark16parse__html__tag(rest, 0);
+    if (_bind === undefined) {
+      return 0;
+    } else {
+      const _Some = _bind;
+      const _tag_end = _Some;
+      tag_end = _tag_end;
+      break _L;
+    }
+  }
+  const only_spaces = new _M0TPB8MutLocalGbE(true);
+  const m = new _M0TPB8MutLocalGiE(tag_end);
+  while (true) {
+    if (m.val < _M0MPC15array5Array6lengthGcE(rest)) {
+      if (_M0MPC15array5Array2atGcE(rest, m.val) !== 32 && _M0MPC15array5Array2atGcE(rest, m.val) !== 9) {
+        only_spaces.val = false;
+      }
+      m.val = m.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return only_spaces.val ? 7 : 0;
+}
+function _M0FP212yuxuan_2dfan8moonmark19is__thematic__break(line, indent) {
+  if (indent > 3 || indent >= _M0MPC15array5Array6lengthGcE(line)) {
+    return false;
+  }
+  const c = _M0MPC15array5Array2atGcE(line, indent);
+  if (c !== 45 && (c !== 42 && c !== 95)) {
+    return false;
+  }
+  const count = new _M0TPB8MutLocalGiE(0);
+  const i = new _M0TPB8MutLocalGiE(indent);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(line)) {
+      if (_M0MPC15array5Array2atGcE(line, i.val) === c) {
+        count.val = count.val + 1 | 0;
+      } else {
+        if (_M0MPC15array5Array2atGcE(line, i.val) !== 32 && _M0MPC15array5Array2atGcE(line, i.val) !== 9) {
+          return false;
+        }
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return count.val >= 3;
+}
+function _M0FP212yuxuan_2dfan8moonmark16is__blank__after(line, pos) {
+  const i = new _M0TPB8MutLocalGiE(pos);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(line)) {
+      if (_M0MPC15array5Array2atGcE(line, i.val) !== 32 && _M0MPC15array5Array2atGcE(line, i.val) !== 9) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP212yuxuan_2dfan8moonmark15advance__1__col(line, off, col) {
+  if (off >= _M0MPC15array5Array6lengthGcE(line)) {
+    return { _0: off, _1: col };
+  }
+  if (_M0MPC15array5Array2atGcE(line, off) === 9) {
+    if (4 === 0) {
+      $panic();
+    }
+    const chars_to_tab = 4 - (col % 4 | 0) | 0;
+    return chars_to_tab > 1 ? { _0: off, _1: col + 1 | 0 } : { _0: off + 1 | 0, _1: col + 1 | 0 };
+  } else {
+    return { _0: off + 1 | 0, _1: col + 1 | 0 };
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark21list__content__offset(line, after, marker_len, indent) {
+  if (after >= _M0MPC15array5Array6lengthGcE(line)) {
+    return { _0: marker_len + 1 | 0, _1: after, _2: indent + marker_len | 0 };
+  }
+  const spaces_start_col = indent + marker_len | 0;
+  const spaces_start_off = after;
+  const off = new _M0TPB8MutLocalGiE(after);
+  const col = new _M0TPB8MutLocalGiE(spaces_start_col);
+  while (true) {
+    const res = _M0FP212yuxuan_2dfan8moonmark15advance__1__col(line, off.val, col.val);
+    off.val = res._0;
+    col.val = res._1;
+    const is_ws = off.val < _M0MPC15array5Array6lengthGcE(line) && (_M0MPC15array5Array2atGcE(line, off.val) === 32 || _M0MPC15array5Array2atGcE(line, off.val) === 9);
+    if (!((col.val - spaces_start_col | 0) < 5 && is_ws)) {
+      break;
+    }
+    continue;
+  }
+  const blank_item = off.val >= _M0MPC15array5Array6lengthGcE(line);
+  const spaces_after = col.val - spaces_start_col | 0;
+  if (spaces_after >= 5 || (spaces_after < 1 || blank_item)) {
+    const res = _M0FP212yuxuan_2dfan8moonmark15advance__1__col(line, spaces_start_off, spaces_start_col);
+    return { _0: marker_len + 1 | 0, _1: res._0, _2: res._1 };
+  } else {
+    return { _0: marker_len + spaces_after | 0, _1: off.val, _2: col.val };
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(line, indent, in_paragraph) {
+  if (indent > 3 || indent >= _M0MPC15array5Array6lengthGcE(line)) {
+    return undefined;
+  }
+  const c = _M0MPC15array5Array2atGcE(line, indent);
+  if (c === 45 || (c === 43 || c === 42)) {
+    const after = indent + 1 | 0;
+    if (after < _M0MPC15array5Array6lengthGcE(line) && (_M0MPC15array5Array2atGcE(line, after) !== 32 && _M0MPC15array5Array2atGcE(line, after) !== 9)) {
+      return undefined;
+    }
+    if (in_paragraph && _M0FP212yuxuan_2dfan8moonmark16is__blank__after(line, after)) {
+      return undefined;
+    }
+    let coff;
+    let pad;
+    let ccol;
+    _L: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark21list__content__offset(line, after, 1, indent);
+      const _pad = _bind._0;
+      const _coff = _bind._1;
+      const _ccol = _bind._2;
+      coff = _coff;
+      pad = _pad;
+      ccol = _ccol;
+      break _L;
+    }
+    return new _M0TP212yuxuan_2dfan8moonmark10ListMarker(false, c, 0, 0, pad, coff, ccol);
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark9is__digit(c)) {
+    const n = new _M0TPB8MutLocalGiE(0);
+    const num = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if ((indent + n.val | 0) < _M0MPC15array5Array6lengthGcE(line) && _M0FP212yuxuan_2dfan8moonmark9is__digit(_M0MPC15array5Array2atGcE(line, indent + n.val | 0))) {
+        if (n.val >= 9) {
+          return undefined;
+        }
+        num.val = (Math.imul(num.val, 10) | 0) + (_M0MPC15array5Array2atGcE(line, indent + n.val | 0) - 48 | 0) | 0;
+        n.val = n.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const after_digits = indent + n.val | 0;
+    if (after_digits >= _M0MPC15array5Array6lengthGcE(line)) {
+      return undefined;
+    }
+    const d = _M0MPC15array5Array2atGcE(line, after_digits);
+    if (d !== 46 && d !== 41) {
+      return undefined;
+    }
+    const after = after_digits + 1 | 0;
+    if (after < _M0MPC15array5Array6lengthGcE(line) && (_M0MPC15array5Array2atGcE(line, after) !== 32 && _M0MPC15array5Array2atGcE(line, after) !== 9)) {
+      return undefined;
+    }
+    if (in_paragraph && _M0FP212yuxuan_2dfan8moonmark16is__blank__after(line, after)) {
+      return undefined;
+    }
+    let coff;
+    let pad;
+    let ccol;
+    _L: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark21list__content__offset(line, after, n.val + 1 | 0, indent);
+      const _pad = _bind._0;
+      const _coff = _bind._1;
+      const _ccol = _bind._2;
+      coff = _coff;
+      pad = _pad;
+      ccol = _ccol;
+      break _L;
+    }
+    return new _M0TP212yuxuan_2dfan8moonmark10ListMarker(true, 0, num.val, d, pad, coff, ccol);
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark8try__atx(line, indent) {
+  if (indent > 3 || (indent >= _M0MPC15array5Array6lengthGcE(line) || _M0MPC15array5Array2atGcE(line, indent) !== 35)) {
+    return undefined;
+  }
+  const n = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if ((indent + n.val | 0) < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, indent + n.val | 0) === 35) {
+      n.val = n.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (n.val > 6) {
+    return undefined;
+  }
+  const after = indent + n.val | 0;
+  if (after < _M0MPC15array5Array6lengthGcE(line) && (_M0MPC15array5Array2atGcE(line, after) !== 32 && _M0MPC15array5Array2atGcE(line, after) !== 9)) {
+    return undefined;
+  }
+  const content = new _M0TPB8MutLocalGRPB5ArrayGcEE(_M0FP212yuxuan_2dfan8moonmark11trim__chars(_M0FP212yuxuan_2dfan8moonmark10sub__chars(line, after, _M0MPC15array5Array6lengthGcE(line))));
+  const e = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(content.val));
+  while (true) {
+    if (e.val > 0 && _M0MPC15array5Array2atGcE(content.val, e.val - 1 | 0) === 35) {
+      e.val = e.val - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (e.val < _M0MPC15array5Array6lengthGcE(content.val) && (e.val === 0 || (_M0MPC15array5Array2atGcE(content.val, e.val - 1 | 0) === 32 || _M0MPC15array5Array2atGcE(content.val, e.val - 1 | 0) === 9))) {
+    content.val = _M0FP212yuxuan_2dfan8moonmark16trim__end__chars(_M0FP212yuxuan_2dfan8moonmark10sub__chars(content.val, 0, e.val));
+  }
+  return { _0: n.val, _1: content.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark15entity__entries() {
+  return new _M0TPB5ArrayGUssEE([{ _0: "AElig", _1: "Æ" }, { _0: "AMP", _1: "&" }, { _0: "Aacute", _1: "Á" }, { _0: "Abreve", _1: "Ă" }, { _0: "Acirc", _1: "Â" }, { _0: "Acy", _1: "А" }, { _0: "Afr", _1: "𝔄" }, { _0: "Agrave", _1: "À" }, { _0: "Alpha", _1: "Α" }, { _0: "Amacr", _1: "Ā" }, { _0: "And", _1: "⩓" }, { _0: "Aogon", _1: "Ą" }, { _0: "Aopf", _1: "𝔸" }, { _0: "ApplyFunction", _1: "⁡" }, { _0: "Aring", _1: "Å" }, { _0: "Ascr", _1: "𝒜" }, { _0: "Assign", _1: "≔" }, { _0: "Atilde", _1: "Ã" }, { _0: "Auml", _1: "Ä" }, { _0: "Backslash", _1: "∖" }, { _0: "Barv", _1: "⫧" }, { _0: "Barwed", _1: "⌆" }, { _0: "Bcy", _1: "Б" }, { _0: "Because", _1: "∵" }, { _0: "Bernoullis", _1: "ℬ" }, { _0: "Beta", _1: "Β" }, { _0: "Bfr", _1: "𝔅" }, { _0: "Bopf", _1: "𝔹" }, { _0: "Breve", _1: "˘" }, { _0: "Bscr", _1: "ℬ" }, { _0: "Bumpeq", _1: "≎" }, { _0: "CHcy", _1: "Ч" }, { _0: "COPY", _1: "©" }, { _0: "Cacute", _1: "Ć" }, { _0: "Cap", _1: "⋒" }, { _0: "CapitalDifferentialD", _1: "ⅅ" }, { _0: "Cayleys", _1: "ℭ" }, { _0: "Ccaron", _1: "Č" }, { _0: "Ccedil", _1: "Ç" }, { _0: "Ccirc", _1: "Ĉ" }, { _0: "Cconint", _1: "∰" }, { _0: "Cdot", _1: "Ċ" }, { _0: "Cedilla", _1: "¸" }, { _0: "CenterDot", _1: "·" }, { _0: "Cfr", _1: "ℭ" }, { _0: "Chi", _1: "Χ" }, { _0: "CircleDot", _1: "⊙" }, { _0: "CircleMinus", _1: "⊖" }, { _0: "CirclePlus", _1: "⊕" }, { _0: "CircleTimes", _1: "⊗" }, { _0: "ClockwiseContourIntegral", _1: "∲" }, { _0: "CloseCurlyDoubleQuote", _1: "”" }, { _0: "CloseCurlyQuote", _1: "’" }, { _0: "Colon", _1: "∷" }, { _0: "Colone", _1: "⩴" }, { _0: "Congruent", _1: "≡" }, { _0: "Conint", _1: "∯" }, { _0: "ContourIntegral", _1: "∮" }, { _0: "Copf", _1: "ℂ" }, { _0: "Coproduct", _1: "∐" }, { _0: "CounterClockwiseContourIntegral", _1: "∳" }, { _0: "Cross", _1: "⨯" }, { _0: "Cscr", _1: "𝒞" }, { _0: "Cup", _1: "⋓" }, { _0: "CupCap", _1: "≍" }, { _0: "DD", _1: "ⅅ" }, { _0: "DDotrahd", _1: "⤑" }, { _0: "DJcy", _1: "Ђ" }, { _0: "DScy", _1: "Ѕ" }, { _0: "DZcy", _1: "Џ" }, { _0: "Dagger", _1: "‡" }, { _0: "Darr", _1: "↡" }, { _0: "Dashv", _1: "⫤" }, { _0: "Dcaron", _1: "Ď" }, { _0: "Dcy", _1: "Д" }, { _0: "Del", _1: "∇" }, { _0: "Delta", _1: "Δ" }, { _0: "Dfr", _1: "𝔇" }, { _0: "DiacriticalAcute", _1: "´" }, { _0: "DiacriticalDot", _1: "˙" }, { _0: "DiacriticalDoubleAcute", _1: "˝" }, { _0: "DiacriticalGrave", _1: "`" }, { _0: "DiacriticalTilde", _1: "˜" }, { _0: "Diamond", _1: "⋄" }, { _0: "DifferentialD", _1: "ⅆ" }, { _0: "Dopf", _1: "𝔻" }, { _0: "Dot", _1: "¨" }, { _0: "DotDot", _1: "⃜" }, { _0: "DotEqual", _1: "≐" }, { _0: "DoubleContourIntegral", _1: "∯" }, { _0: "DoubleDot", _1: "¨" }, { _0: "DoubleDownArrow", _1: "⇓" }, { _0: "DoubleLeftArrow", _1: "⇐" }, { _0: "DoubleLeftRightArrow", _1: "⇔" }, { _0: "DoubleLeftTee", _1: "⫤" }, { _0: "DoubleLongLeftArrow", _1: "⟸" }, { _0: "DoubleLongLeftRightArrow", _1: "⟺" }, { _0: "DoubleLongRightArrow", _1: "⟹" }, { _0: "DoubleRightArrow", _1: "⇒" }, { _0: "DoubleRightTee", _1: "⊨" }, { _0: "DoubleUpArrow", _1: "⇑" }, { _0: "DoubleUpDownArrow", _1: "⇕" }, { _0: "DoubleVerticalBar", _1: "∥" }, { _0: "DownArrow", _1: "↓" }, { _0: "DownArrowBar", _1: "⤓" }, { _0: "DownArrowUpArrow", _1: "⇵" }, { _0: "DownBreve", _1: "̑" }, { _0: "DownLeftRightVector", _1: "⥐" }, { _0: "DownLeftTeeVector", _1: "⥞" }, { _0: "DownLeftVector", _1: "↽" }, { _0: "DownLeftVectorBar", _1: "⥖" }, { _0: "DownRightTeeVector", _1: "⥟" }, { _0: "DownRightVector", _1: "⇁" }, { _0: "DownRightVectorBar", _1: "⥗" }, { _0: "DownTee", _1: "⊤" }, { _0: "DownTeeArrow", _1: "↧" }, { _0: "Downarrow", _1: "⇓" }, { _0: "Dscr", _1: "𝒟" }, { _0: "Dstrok", _1: "Đ" }, { _0: "ENG", _1: "Ŋ" }, { _0: "ETH", _1: "Ð" }, { _0: "Eacute", _1: "É" }, { _0: "Ecaron", _1: "Ě" }, { _0: "Ecirc", _1: "Ê" }, { _0: "Ecy", _1: "Э" }, { _0: "Edot", _1: "Ė" }, { _0: "Efr", _1: "𝔈" }, { _0: "Egrave", _1: "È" }, { _0: "Element", _1: "∈" }, { _0: "Emacr", _1: "Ē" }, { _0: "EmptySmallSquare", _1: "◻" }, { _0: "EmptyVerySmallSquare", _1: "▫" }, { _0: "Eogon", _1: "Ę" }, { _0: "Eopf", _1: "𝔼" }, { _0: "Epsilon", _1: "Ε" }, { _0: "Equal", _1: "⩵" }, { _0: "EqualTilde", _1: "≂" }, { _0: "Equilibrium", _1: "⇌" }, { _0: "Escr", _1: "ℰ" }, { _0: "Esim", _1: "⩳" }, { _0: "Eta", _1: "Η" }, { _0: "Euml", _1: "Ë" }, { _0: "Exists", _1: "∃" }, { _0: "ExponentialE", _1: "ⅇ" }, { _0: "Fcy", _1: "Ф" }, { _0: "Ffr", _1: "𝔉" }, { _0: "FilledSmallSquare", _1: "◼" }, { _0: "FilledVerySmallSquare", _1: "▪" }, { _0: "Fopf", _1: "𝔽" }, { _0: "ForAll", _1: "∀" }, { _0: "Fouriertrf", _1: "ℱ" }, { _0: "Fscr", _1: "ℱ" }, { _0: "GJcy", _1: "Ѓ" }, { _0: "GT", _1: ">" }, { _0: "Gamma", _1: "Γ" }, { _0: "Gammad", _1: "Ϝ" }, { _0: "Gbreve", _1: "Ğ" }, { _0: "Gcedil", _1: "Ģ" }, { _0: "Gcirc", _1: "Ĝ" }, { _0: "Gcy", _1: "Г" }, { _0: "Gdot", _1: "Ġ" }, { _0: "Gfr", _1: "𝔊" }, { _0: "Gg", _1: "⋙" }, { _0: "Gopf", _1: "𝔾" }, { _0: "GreaterEqual", _1: "≥" }, { _0: "GreaterEqualLess", _1: "⋛" }, { _0: "GreaterFullEqual", _1: "≧" }, { _0: "GreaterGreater", _1: "⪢" }, { _0: "GreaterLess", _1: "≷" }, { _0: "GreaterSlantEqual", _1: "⩾" }, { _0: "GreaterTilde", _1: "≳" }, { _0: "Gscr", _1: "𝒢" }, { _0: "Gt", _1: "≫" }, { _0: "HARDcy", _1: "Ъ" }, { _0: "Hacek", _1: "ˇ" }, { _0: "Hat", _1: "^" }, { _0: "Hcirc", _1: "Ĥ" }, { _0: "Hfr", _1: "ℌ" }, { _0: "HilbertSpace", _1: "ℋ" }, { _0: "Hopf", _1: "ℍ" }, { _0: "HorizontalLine", _1: "─" }, { _0: "Hscr", _1: "ℋ" }, { _0: "Hstrok", _1: "Ħ" }, { _0: "HumpDownHump", _1: "≎" }, { _0: "HumpEqual", _1: "≏" }, { _0: "IEcy", _1: "Е" }, { _0: "IJlig", _1: "Ĳ" }, { _0: "IOcy", _1: "Ё" }, { _0: "Iacute", _1: "Í" }, { _0: "Icirc", _1: "Î" }, { _0: "Icy", _1: "И" }, { _0: "Idot", _1: "İ" }, { _0: "Ifr", _1: "ℑ" }, { _0: "Igrave", _1: "Ì" }, { _0: "Im", _1: "ℑ" }, { _0: "Imacr", _1: "Ī" }, { _0: "ImaginaryI", _1: "ⅈ" }, { _0: "Implies", _1: "⇒" }, { _0: "Int", _1: "∬" }, { _0: "Integral", _1: "∫" }, { _0: "Intersection", _1: "⋂" }, { _0: "InvisibleComma", _1: "⁣" }, { _0: "InvisibleTimes", _1: "⁢" }, { _0: "Iogon", _1: "Į" }, { _0: "Iopf", _1: "𝕀" }, { _0: "Iota", _1: "Ι" }, { _0: "Iscr", _1: "ℐ" }, { _0: "Itilde", _1: "Ĩ" }, { _0: "Iukcy", _1: "І" }, { _0: "Iuml", _1: "Ï" }, { _0: "Jcirc", _1: "Ĵ" }, { _0: "Jcy", _1: "Й" }, { _0: "Jfr", _1: "𝔍" }, { _0: "Jopf", _1: "𝕁" }, { _0: "Jscr", _1: "𝒥" }, { _0: "Jsercy", _1: "Ј" }, { _0: "Jukcy", _1: "Є" }, { _0: "KHcy", _1: "Х" }, { _0: "KJcy", _1: "Ќ" }, { _0: "Kappa", _1: "Κ" }, { _0: "Kcedil", _1: "Ķ" }, { _0: "Kcy", _1: "К" }, { _0: "Kfr", _1: "𝔎" }, { _0: "Kopf", _1: "𝕂" }, { _0: "Kscr", _1: "𝒦" }, { _0: "LJcy", _1: "Љ" }, { _0: "LT", _1: "<" }, { _0: "Lacute", _1: "Ĺ" }, { _0: "Lambda", _1: "Λ" }, { _0: "Lang", _1: "⟪" }, { _0: "Laplacetrf", _1: "ℒ" }, { _0: "Larr", _1: "↞" }, { _0: "Lcaron", _1: "Ľ" }, { _0: "Lcedil", _1: "Ļ" }, { _0: "Lcy", _1: "Л" }, { _0: "LeftAngleBracket", _1: "⟨" }, { _0: "LeftArrow", _1: "←" }, { _0: "LeftArrowBar", _1: "⇤" }, { _0: "LeftArrowRightArrow", _1: "⇆" }, { _0: "LeftCeiling", _1: "⌈" }, { _0: "LeftDoubleBracket", _1: "⟦" }, { _0: "LeftDownTeeVector", _1: "⥡" }, { _0: "LeftDownVector", _1: "⇃" }, { _0: "LeftDownVectorBar", _1: "⥙" }, { _0: "LeftFloor", _1: "⌊" }, { _0: "LeftRightArrow", _1: "↔" }, { _0: "LeftRightVector", _1: "⥎" }, { _0: "LeftTee", _1: "⊣" }, { _0: "LeftTeeArrow", _1: "↤" }, { _0: "LeftTeeVector", _1: "⥚" }, { _0: "LeftTriangle", _1: "⊲" }, { _0: "LeftTriangleBar", _1: "⧏" }, { _0: "LeftTriangleEqual", _1: "⊴" }, { _0: "LeftUpDownVector", _1: "⥑" }, { _0: "LeftUpTeeVector", _1: "⥠" }, { _0: "LeftUpVector", _1: "↿" }, { _0: "LeftUpVectorBar", _1: "⥘" }, { _0: "LeftVector", _1: "↼" }, { _0: "LeftVectorBar", _1: "⥒" }, { _0: "Leftarrow", _1: "⇐" }, { _0: "Leftrightarrow", _1: "⇔" }, { _0: "LessEqualGreater", _1: "⋚" }, { _0: "LessFullEqual", _1: "≦" }, { _0: "LessGreater", _1: "≶" }, { _0: "LessLess", _1: "⪡" }, { _0: "LessSlantEqual", _1: "⩽" }, { _0: "LessTilde", _1: "≲" }, { _0: "Lfr", _1: "𝔏" }, { _0: "Ll", _1: "⋘" }, { _0: "Lleftarrow", _1: "⇚" }, { _0: "Lmidot", _1: "Ŀ" }, { _0: "LongLeftArrow", _1: "⟵" }, { _0: "LongLeftRightArrow", _1: "⟷" }, { _0: "LongRightArrow", _1: "⟶" }, { _0: "Longleftarrow", _1: "⟸" }, { _0: "Longleftrightarrow", _1: "⟺" }, { _0: "Longrightarrow", _1: "⟹" }, { _0: "Lopf", _1: "𝕃" }, { _0: "LowerLeftArrow", _1: "↙" }, { _0: "LowerRightArrow", _1: "↘" }, { _0: "Lscr", _1: "ℒ" }, { _0: "Lsh", _1: "↰" }, { _0: "Lstrok", _1: "Ł" }, { _0: "Lt", _1: "≪" }, { _0: "Map", _1: "⤅" }, { _0: "Mcy", _1: "М" }, { _0: "MediumSpace", _1: " " }, { _0: "Mellintrf", _1: "ℳ" }, { _0: "Mfr", _1: "𝔐" }, { _0: "MinusPlus", _1: "∓" }, { _0: "Mopf", _1: "𝕄" }, { _0: "Mscr", _1: "ℳ" }, { _0: "Mu", _1: "Μ" }, { _0: "NJcy", _1: "Њ" }, { _0: "Nacute", _1: "Ń" }, { _0: "Ncaron", _1: "Ň" }, { _0: "Ncedil", _1: "Ņ" }, { _0: "Ncy", _1: "Н" }, { _0: "NegativeMediumSpace", _1: "​" }, { _0: "NegativeThickSpace", _1: "​" }, { _0: "NegativeThinSpace", _1: "​" }, { _0: "NegativeVeryThinSpace", _1: "​" }, { _0: "NestedGreaterGreater", _1: "≫" }, { _0: "NestedLessLess", _1: "≪" }, { _0: "NewLine", _1: "\n" }, { _0: "Nfr", _1: "𝔑" }, { _0: "NoBreak", _1: "⁠" }, { _0: "NonBreakingSpace", _1: " " }, { _0: "Nopf", _1: "ℕ" }, { _0: "Not", _1: "⫬" }, { _0: "NotCongruent", _1: "≢" }, { _0: "NotCupCap", _1: "≭" }, { _0: "NotDoubleVerticalBar", _1: "∦" }, { _0: "NotElement", _1: "∉" }, { _0: "NotEqual", _1: "≠" }, { _0: "NotEqualTilde", _1: "≂̸" }, { _0: "NotExists", _1: "∄" }, { _0: "NotGreater", _1: "≯" }, { _0: "NotGreaterEqual", _1: "≱" }, { _0: "NotGreaterFullEqual", _1: "≧̸" }, { _0: "NotGreaterGreater", _1: "≫̸" }, { _0: "NotGreaterLess", _1: "≹" }, { _0: "NotGreaterSlantEqual", _1: "⩾̸" }, { _0: "NotGreaterTilde", _1: "≵" }, { _0: "NotHumpDownHump", _1: "≎̸" }, { _0: "NotHumpEqual", _1: "≏̸" }, { _0: "NotLeftTriangle", _1: "⋪" }, { _0: "NotLeftTriangleBar", _1: "⧏̸" }, { _0: "NotLeftTriangleEqual", _1: "⋬" }, { _0: "NotLess", _1: "≮" }, { _0: "NotLessEqual", _1: "≰" }, { _0: "NotLessGreater", _1: "≸" }, { _0: "NotLessLess", _1: "≪̸" }, { _0: "NotLessSlantEqual", _1: "⩽̸" }, { _0: "NotLessTilde", _1: "≴" }, { _0: "NotNestedGreaterGreater", _1: "⪢̸" }, { _0: "NotNestedLessLess", _1: "⪡̸" }, { _0: "NotPrecedes", _1: "⊀" }, { _0: "NotPrecedesEqual", _1: "⪯̸" }, { _0: "NotPrecedesSlantEqual", _1: "⋠" }, { _0: "NotReverseElement", _1: "∌" }, { _0: "NotRightTriangle", _1: "⋫" }, { _0: "NotRightTriangleBar", _1: "⧐̸" }, { _0: "NotRightTriangleEqual", _1: "⋭" }, { _0: "NotSquareSubset", _1: "⊏̸" }, { _0: "NotSquareSubsetEqual", _1: "⋢" }, { _0: "NotSquareSuperset", _1: "⊐̸" }, { _0: "NotSquareSupersetEqual", _1: "⋣" }, { _0: "NotSubset", _1: "⊂⃒" }, { _0: "NotSubsetEqual", _1: "⊈" }, { _0: "NotSucceeds", _1: "⊁" }, { _0: "NotSucceedsEqual", _1: "⪰̸" }, { _0: "NotSucceedsSlantEqual", _1: "⋡" }, { _0: "NotSucceedsTilde", _1: "≿̸" }, { _0: "NotSuperset", _1: "⊃⃒" }, { _0: "NotSupersetEqual", _1: "⊉" }, { _0: "NotTilde", _1: "≁" }, { _0: "NotTildeEqual", _1: "≄" }, { _0: "NotTildeFullEqual", _1: "≇" }, { _0: "NotTildeTilde", _1: "≉" }, { _0: "NotVerticalBar", _1: "∤" }, { _0: "Nscr", _1: "𝒩" }, { _0: "Ntilde", _1: "Ñ" }, { _0: "Nu", _1: "Ν" }, { _0: "OElig", _1: "Œ" }, { _0: "Oacute", _1: "Ó" }, { _0: "Ocirc", _1: "Ô" }, { _0: "Ocy", _1: "О" }, { _0: "Odblac", _1: "Ő" }, { _0: "Ofr", _1: "𝔒" }, { _0: "Ograve", _1: "Ò" }, { _0: "Omacr", _1: "Ō" }, { _0: "Omega", _1: "Ω" }, { _0: "Omicron", _1: "Ο" }, { _0: "Oopf", _1: "𝕆" }, { _0: "OpenCurlyDoubleQuote", _1: "“" }, { _0: "OpenCurlyQuote", _1: "‘" }, { _0: "Or", _1: "⩔" }, { _0: "Oscr", _1: "𝒪" }, { _0: "Oslash", _1: "Ø" }, { _0: "Otilde", _1: "Õ" }, { _0: "Otimes", _1: "⨷" }, { _0: "Ouml", _1: "Ö" }, { _0: "OverBar", _1: "‾" }, { _0: "OverBrace", _1: "⏞" }, { _0: "OverBracket", _1: "⎴" }, { _0: "OverParenthesis", _1: "⏜" }, { _0: "PartialD", _1: "∂" }, { _0: "Pcy", _1: "П" }, { _0: "Pfr", _1: "𝔓" }, { _0: "Phi", _1: "Φ" }, { _0: "Pi", _1: "Π" }, { _0: "PlusMinus", _1: "±" }, { _0: "Poincareplane", _1: "ℌ" }, { _0: "Popf", _1: "ℙ" }, { _0: "Pr", _1: "⪻" }, { _0: "Precedes", _1: "≺" }, { _0: "PrecedesEqual", _1: "⪯" }, { _0: "PrecedesSlantEqual", _1: "≼" }, { _0: "PrecedesTilde", _1: "≾" }, { _0: "Prime", _1: "″" }, { _0: "Product", _1: "∏" }, { _0: "Proportion", _1: "∷" }, { _0: "Proportional", _1: "∝" }, { _0: "Pscr", _1: "𝒫" }, { _0: "Psi", _1: "Ψ" }, { _0: "QUOT", _1: "\"" }, { _0: "Qfr", _1: "𝔔" }, { _0: "Qopf", _1: "ℚ" }, { _0: "Qscr", _1: "𝒬" }, { _0: "RBarr", _1: "⤐" }, { _0: "REG", _1: "®" }, { _0: "Racute", _1: "Ŕ" }, { _0: "Rang", _1: "⟫" }, { _0: "Rarr", _1: "↠" }, { _0: "Rarrtl", _1: "⤖" }, { _0: "Rcaron", _1: "Ř" }, { _0: "Rcedil", _1: "Ŗ" }, { _0: "Rcy", _1: "Р" }, { _0: "Re", _1: "ℜ" }, { _0: "ReverseElement", _1: "∋" }, { _0: "ReverseEquilibrium", _1: "⇋" }, { _0: "ReverseUpEquilibrium", _1: "⥯" }, { _0: "Rfr", _1: "ℜ" }, { _0: "Rho", _1: "Ρ" }, { _0: "RightAngleBracket", _1: "⟩" }, { _0: "RightArrow", _1: "→" }, { _0: "RightArrowBar", _1: "⇥" }, { _0: "RightArrowLeftArrow", _1: "⇄" }, { _0: "RightCeiling", _1: "⌉" }, { _0: "RightDoubleBracket", _1: "⟧" }, { _0: "RightDownTeeVector", _1: "⥝" }, { _0: "RightDownVector", _1: "⇂" }, { _0: "RightDownVectorBar", _1: "⥕" }, { _0: "RightFloor", _1: "⌋" }, { _0: "RightTee", _1: "⊢" }, { _0: "RightTeeArrow", _1: "↦" }, { _0: "RightTeeVector", _1: "⥛" }, { _0: "RightTriangle", _1: "⊳" }, { _0: "RightTriangleBar", _1: "⧐" }, { _0: "RightTriangleEqual", _1: "⊵" }, { _0: "RightUpDownVector", _1: "⥏" }, { _0: "RightUpTeeVector", _1: "⥜" }, { _0: "RightUpVector", _1: "↾" }, { _0: "RightUpVectorBar", _1: "⥔" }, { _0: "RightVector", _1: "⇀" }, { _0: "RightVectorBar", _1: "⥓" }, { _0: "Rightarrow", _1: "⇒" }, { _0: "Ropf", _1: "ℝ" }, { _0: "RoundImplies", _1: "⥰" }, { _0: "Rrightarrow", _1: "⇛" }, { _0: "Rscr", _1: "ℛ" }, { _0: "Rsh", _1: "↱" }, { _0: "RuleDelayed", _1: "⧴" }, { _0: "SHCHcy", _1: "Щ" }, { _0: "SHcy", _1: "Ш" }, { _0: "SOFTcy", _1: "Ь" }, { _0: "Sacute", _1: "Ś" }, { _0: "Sc", _1: "⪼" }, { _0: "Scaron", _1: "Š" }, { _0: "Scedil", _1: "Ş" }, { _0: "Scirc", _1: "Ŝ" }, { _0: "Scy", _1: "С" }, { _0: "Sfr", _1: "𝔖" }, { _0: "ShortDownArrow", _1: "↓" }, { _0: "ShortLeftArrow", _1: "←" }, { _0: "ShortRightArrow", _1: "→" }, { _0: "ShortUpArrow", _1: "↑" }, { _0: "Sigma", _1: "Σ" }, { _0: "SmallCircle", _1: "∘" }, { _0: "Sopf", _1: "𝕊" }, { _0: "Sqrt", _1: "√" }, { _0: "Square", _1: "□" }, { _0: "SquareIntersection", _1: "⊓" }, { _0: "SquareSubset", _1: "⊏" }, { _0: "SquareSubsetEqual", _1: "⊑" }, { _0: "SquareSuperset", _1: "⊐" }, { _0: "SquareSupersetEqual", _1: "⊒" }, { _0: "SquareUnion", _1: "⊔" }, { _0: "Sscr", _1: "𝒮" }, { _0: "Star", _1: "⋆" }, { _0: "Sub", _1: "⋐" }, { _0: "Subset", _1: "⋐" }, { _0: "SubsetEqual", _1: "⊆" }, { _0: "Succeeds", _1: "≻" }, { _0: "SucceedsEqual", _1: "⪰" }, { _0: "SucceedsSlantEqual", _1: "≽" }, { _0: "SucceedsTilde", _1: "≿" }, { _0: "SuchThat", _1: "∋" }, { _0: "Sum", _1: "∑" }, { _0: "Sup", _1: "⋑" }, { _0: "Superset", _1: "⊃" }, { _0: "SupersetEqual", _1: "⊇" }, { _0: "Supset", _1: "⋑" }, { _0: "THORN", _1: "Þ" }, { _0: "TRADE", _1: "™" }, { _0: "TSHcy", _1: "Ћ" }, { _0: "TScy", _1: "Ц" }, { _0: "Tab", _1: "\t" }, { _0: "Tau", _1: "Τ" }, { _0: "Tcaron", _1: "Ť" }, { _0: "Tcedil", _1: "Ţ" }, { _0: "Tcy", _1: "Т" }, { _0: "Tfr", _1: "𝔗" }, { _0: "Therefore", _1: "∴" }, { _0: "Theta", _1: "Θ" }, { _0: "ThickSpace", _1: "  " }, { _0: "ThinSpace", _1: " " }, { _0: "Tilde", _1: "∼" }, { _0: "TildeEqual", _1: "≃" }, { _0: "TildeFullEqual", _1: "≅" }, { _0: "TildeTilde", _1: "≈" }, { _0: "Topf", _1: "𝕋" }, { _0: "TripleDot", _1: "⃛" }, { _0: "Tscr", _1: "𝒯" }, { _0: "Tstrok", _1: "Ŧ" }, { _0: "Uacute", _1: "Ú" }, { _0: "Uarr", _1: "↟" }, { _0: "Uarrocir", _1: "⥉" }, { _0: "Ubrcy", _1: "Ў" }, { _0: "Ubreve", _1: "Ŭ" }, { _0: "Ucirc", _1: "Û" }, { _0: "Ucy", _1: "У" }, { _0: "Udblac", _1: "Ű" }, { _0: "Ufr", _1: "𝔘" }, { _0: "Ugrave", _1: "Ù" }, { _0: "Umacr", _1: "Ū" }, { _0: "UnderBar", _1: "_" }, { _0: "UnderBrace", _1: "⏟" }, { _0: "UnderBracket", _1: "⎵" }, { _0: "UnderParenthesis", _1: "⏝" }, { _0: "Union", _1: "⋃" }, { _0: "UnionPlus", _1: "⊎" }, { _0: "Uogon", _1: "Ų" }, { _0: "Uopf", _1: "𝕌" }, { _0: "UpArrow", _1: "↑" }, { _0: "UpArrowBar", _1: "⤒" }, { _0: "UpArrowDownArrow", _1: "⇅" }, { _0: "UpDownArrow", _1: "↕" }, { _0: "UpEquilibrium", _1: "⥮" }, { _0: "UpTee", _1: "⊥" }, { _0: "UpTeeArrow", _1: "↥" }, { _0: "Uparrow", _1: "⇑" }, { _0: "Updownarrow", _1: "⇕" }, { _0: "UpperLeftArrow", _1: "↖" }, { _0: "UpperRightArrow", _1: "↗" }, { _0: "Upsi", _1: "ϒ" }, { _0: "Upsilon", _1: "Υ" }, { _0: "Uring", _1: "Ů" }, { _0: "Uscr", _1: "𝒰" }, { _0: "Utilde", _1: "Ũ" }, { _0: "Uuml", _1: "Ü" }, { _0: "VDash", _1: "⊫" }, { _0: "Vbar", _1: "⫫" }, { _0: "Vcy", _1: "В" }, { _0: "Vdash", _1: "⊩" }, { _0: "Vdashl", _1: "⫦" }, { _0: "Vee", _1: "⋁" }, { _0: "Verbar", _1: "‖" }, { _0: "Vert", _1: "‖" }, { _0: "VerticalBar", _1: "∣" }, { _0: "VerticalLine", _1: "|" }, { _0: "VerticalSeparator", _1: "❘" }, { _0: "VerticalTilde", _1: "≀" }, { _0: "VeryThinSpace", _1: " " }, { _0: "Vfr", _1: "𝔙" }, { _0: "Vopf", _1: "𝕍" }, { _0: "Vscr", _1: "𝒱" }, { _0: "Vvdash", _1: "⊪" }, { _0: "Wcirc", _1: "Ŵ" }, { _0: "Wedge", _1: "⋀" }, { _0: "Wfr", _1: "𝔚" }, { _0: "Wopf", _1: "𝕎" }, { _0: "Wscr", _1: "𝒲" }, { _0: "Xfr", _1: "𝔛" }, { _0: "Xi", _1: "Ξ" }, { _0: "Xopf", _1: "𝕏" }, { _0: "Xscr", _1: "𝒳" }, { _0: "YAcy", _1: "Я" }, { _0: "YIcy", _1: "Ї" }, { _0: "YUcy", _1: "Ю" }, { _0: "Yacute", _1: "Ý" }, { _0: "Ycirc", _1: "Ŷ" }, { _0: "Ycy", _1: "Ы" }, { _0: "Yfr", _1: "𝔜" }, { _0: "Yopf", _1: "𝕐" }, { _0: "Yscr", _1: "𝒴" }, { _0: "Yuml", _1: "Ÿ" }, { _0: "ZHcy", _1: "Ж" }, { _0: "Zacute", _1: "Ź" }, { _0: "Zcaron", _1: "Ž" }, { _0: "Zcy", _1: "З" }, { _0: "Zdot", _1: "Ż" }, { _0: "ZeroWidthSpace", _1: "​" }, { _0: "Zeta", _1: "Ζ" }, { _0: "Zfr", _1: "ℨ" }, { _0: "Zopf", _1: "ℤ" }, { _0: "Zscr", _1: "𝒵" }, { _0: "aacute", _1: "á" }, { _0: "abreve", _1: "ă" }, { _0: "ac", _1: "∾" }, { _0: "acE", _1: "∾̳" }, { _0: "acd", _1: "∿" }, { _0: "acirc", _1: "â" }, { _0: "acute", _1: "´" }, { _0: "acy", _1: "а" }, { _0: "aelig", _1: "æ" }, { _0: "af", _1: "⁡" }, { _0: "afr", _1: "𝔞" }, { _0: "agrave", _1: "à" }, { _0: "alefsym", _1: "ℵ" }, { _0: "aleph", _1: "ℵ" }, { _0: "alpha", _1: "α" }, { _0: "amacr", _1: "ā" }, { _0: "amalg", _1: "⨿" }, { _0: "amp", _1: "&" }, { _0: "and", _1: "∧" }, { _0: "andand", _1: "⩕" }, { _0: "andd", _1: "⩜" }, { _0: "andslope", _1: "⩘" }, { _0: "andv", _1: "⩚" }, { _0: "ang", _1: "∠" }, { _0: "ange", _1: "⦤" }, { _0: "angle", _1: "∠" }, { _0: "angmsd", _1: "∡" }, { _0: "angmsdaa", _1: "⦨" }, { _0: "angmsdab", _1: "⦩" }, { _0: "angmsdac", _1: "⦪" }, { _0: "angmsdad", _1: "⦫" }, { _0: "angmsdae", _1: "⦬" }, { _0: "angmsdaf", _1: "⦭" }, { _0: "angmsdag", _1: "⦮" }, { _0: "angmsdah", _1: "⦯" }, { _0: "angrt", _1: "∟" }, { _0: "angrtvb", _1: "⊾" }, { _0: "angrtvbd", _1: "⦝" }, { _0: "angsph", _1: "∢" }, { _0: "angst", _1: "Å" }, { _0: "angzarr", _1: "⍼" }, { _0: "aogon", _1: "ą" }, { _0: "aopf", _1: "𝕒" }, { _0: "ap", _1: "≈" }, { _0: "apE", _1: "⩰" }, { _0: "apacir", _1: "⩯" }, { _0: "ape", _1: "≊" }, { _0: "apid", _1: "≋" }, { _0: "apos", _1: "'" }, { _0: "approx", _1: "≈" }, { _0: "approxeq", _1: "≊" }, { _0: "aring", _1: "å" }, { _0: "ascr", _1: "𝒶" }, { _0: "ast", _1: "*" }, { _0: "asymp", _1: "≈" }, { _0: "asympeq", _1: "≍" }, { _0: "atilde", _1: "ã" }, { _0: "auml", _1: "ä" }, { _0: "awconint", _1: "∳" }, { _0: "awint", _1: "⨑" }, { _0: "bNot", _1: "⫭" }, { _0: "backcong", _1: "≌" }, { _0: "backepsilon", _1: "϶" }, { _0: "backprime", _1: "‵" }, { _0: "backsim", _1: "∽" }, { _0: "backsimeq", _1: "⋍" }, { _0: "barvee", _1: "⊽" }, { _0: "barwed", _1: "⌅" }, { _0: "barwedge", _1: "⌅" }, { _0: "bbrk", _1: "⎵" }, { _0: "bbrktbrk", _1: "⎶" }, { _0: "bcong", _1: "≌" }, { _0: "bcy", _1: "б" }, { _0: "bdquo", _1: "„" }, { _0: "becaus", _1: "∵" }, { _0: "because", _1: "∵" }, { _0: "bemptyv", _1: "⦰" }, { _0: "bepsi", _1: "϶" }, { _0: "bernou", _1: "ℬ" }, { _0: "beta", _1: "β" }, { _0: "beth", _1: "ℶ" }, { _0: "between", _1: "≬" }, { _0: "bfr", _1: "𝔟" }, { _0: "bigcap", _1: "⋂" }, { _0: "bigcirc", _1: "◯" }, { _0: "bigcup", _1: "⋃" }, { _0: "bigodot", _1: "⨀" }, { _0: "bigoplus", _1: "⨁" }, { _0: "bigotimes", _1: "⨂" }, { _0: "bigsqcup", _1: "⨆" }, { _0: "bigstar", _1: "★" }, { _0: "bigtriangledown", _1: "▽" }, { _0: "bigtriangleup", _1: "△" }, { _0: "biguplus", _1: "⨄" }, { _0: "bigvee", _1: "⋁" }, { _0: "bigwedge", _1: "⋀" }, { _0: "bkarow", _1: "⤍" }, { _0: "blacklozenge", _1: "⧫" }, { _0: "blacksquare", _1: "▪" }, { _0: "blacktriangle", _1: "▴" }, { _0: "blacktriangledown", _1: "▾" }, { _0: "blacktriangleleft", _1: "◂" }, { _0: "blacktriangleright", _1: "▸" }, { _0: "blank", _1: "␣" }, { _0: "blk12", _1: "▒" }, { _0: "blk14", _1: "░" }, { _0: "blk34", _1: "▓" }, { _0: "block", _1: "█" }, { _0: "bne", _1: "=⃥" }, { _0: "bnequiv", _1: "≡⃥" }, { _0: "bnot", _1: "⌐" }, { _0: "bopf", _1: "𝕓" }, { _0: "bot", _1: "⊥" }, { _0: "bottom", _1: "⊥" }, { _0: "bowtie", _1: "⋈" }, { _0: "boxDL", _1: "╗" }, { _0: "boxDR", _1: "╔" }, { _0: "boxDl", _1: "╖" }, { _0: "boxDr", _1: "╓" }, { _0: "boxH", _1: "═" }, { _0: "boxHD", _1: "╦" }, { _0: "boxHU", _1: "╩" }, { _0: "boxHd", _1: "╤" }, { _0: "boxHu", _1: "╧" }, { _0: "boxUL", _1: "╝" }, { _0: "boxUR", _1: "╚" }, { _0: "boxUl", _1: "╜" }, { _0: "boxUr", _1: "╙" }, { _0: "boxV", _1: "║" }, { _0: "boxVH", _1: "╬" }, { _0: "boxVL", _1: "╣" }, { _0: "boxVR", _1: "╠" }, { _0: "boxVh", _1: "╫" }, { _0: "boxVl", _1: "╢" }, { _0: "boxVr", _1: "╟" }, { _0: "boxbox", _1: "⧉" }, { _0: "boxdL", _1: "╕" }, { _0: "boxdR", _1: "╒" }, { _0: "boxdl", _1: "┐" }, { _0: "boxdr", _1: "┌" }, { _0: "boxh", _1: "─" }, { _0: "boxhD", _1: "╥" }, { _0: "boxhU", _1: "╨" }, { _0: "boxhd", _1: "┬" }, { _0: "boxhu", _1: "┴" }, { _0: "boxminus", _1: "⊟" }, { _0: "boxplus", _1: "⊞" }, { _0: "boxtimes", _1: "⊠" }, { _0: "boxuL", _1: "╛" }, { _0: "boxuR", _1: "╘" }, { _0: "boxul", _1: "┘" }, { _0: "boxur", _1: "└" }, { _0: "boxv", _1: "│" }, { _0: "boxvH", _1: "╪" }, { _0: "boxvL", _1: "╡" }, { _0: "boxvR", _1: "╞" }, { _0: "boxvh", _1: "┼" }, { _0: "boxvl", _1: "┤" }, { _0: "boxvr", _1: "├" }, { _0: "bprime", _1: "‵" }, { _0: "breve", _1: "˘" }, { _0: "brvbar", _1: "¦" }, { _0: "bscr", _1: "𝒷" }, { _0: "bsemi", _1: "⁏" }, { _0: "bsim", _1: "∽" }, { _0: "bsime", _1: "⋍" }, { _0: "bsol", _1: "\\" }, { _0: "bsolb", _1: "⧅" }, { _0: "bsolhsub", _1: "⟈" }, { _0: "bull", _1: "•" }, { _0: "bullet", _1: "•" }, { _0: "bump", _1: "≎" }, { _0: "bumpE", _1: "⪮" }, { _0: "bumpe", _1: "≏" }, { _0: "bumpeq", _1: "≏" }, { _0: "cacute", _1: "ć" }, { _0: "cap", _1: "∩" }, { _0: "capand", _1: "⩄" }, { _0: "capbrcup", _1: "⩉" }, { _0: "capcap", _1: "⩋" }, { _0: "capcup", _1: "⩇" }, { _0: "capdot", _1: "⩀" }, { _0: "caps", _1: "∩︀" }, { _0: "caret", _1: "⁁" }, { _0: "caron", _1: "ˇ" }, { _0: "ccaps", _1: "⩍" }, { _0: "ccaron", _1: "č" }, { _0: "ccedil", _1: "ç" }, { _0: "ccirc", _1: "ĉ" }, { _0: "ccups", _1: "⩌" }, { _0: "ccupssm", _1: "⩐" }, { _0: "cdot", _1: "ċ" }, { _0: "cedil", _1: "¸" }, { _0: "cemptyv", _1: "⦲" }, { _0: "cent", _1: "¢" }, { _0: "centerdot", _1: "·" }, { _0: "cfr", _1: "𝔠" }, { _0: "chcy", _1: "ч" }, { _0: "check", _1: "✓" }, { _0: "checkmark", _1: "✓" }, { _0: "chi", _1: "χ" }, { _0: "cir", _1: "○" }, { _0: "cirE", _1: "⧃" }, { _0: "circ", _1: "ˆ" }, { _0: "circeq", _1: "≗" }, { _0: "circlearrowleft", _1: "↺" }, { _0: "circlearrowright", _1: "↻" }, { _0: "circledR", _1: "®" }, { _0: "circledS", _1: "Ⓢ" }, { _0: "circledast", _1: "⊛" }, { _0: "circledcirc", _1: "⊚" }, { _0: "circleddash", _1: "⊝" }, { _0: "cire", _1: "≗" }, { _0: "cirfnint", _1: "⨐" }, { _0: "cirmid", _1: "⫯" }, { _0: "cirscir", _1: "⧂" }, { _0: "clubs", _1: "♣" }, { _0: "clubsuit", _1: "♣" }, { _0: "colon", _1: ":" }, { _0: "colone", _1: "≔" }, { _0: "coloneq", _1: "≔" }, { _0: "comma", _1: "," }, { _0: "commat", _1: "@" }, { _0: "comp", _1: "∁" }, { _0: "compfn", _1: "∘" }, { _0: "complement", _1: "∁" }, { _0: "complexes", _1: "ℂ" }, { _0: "cong", _1: "≅" }, { _0: "congdot", _1: "⩭" }, { _0: "conint", _1: "∮" }, { _0: "copf", _1: "𝕔" }, { _0: "coprod", _1: "∐" }, { _0: "copy", _1: "©" }, { _0: "copysr", _1: "℗" }, { _0: "crarr", _1: "↵" }, { _0: "cross", _1: "✗" }, { _0: "cscr", _1: "𝒸" }, { _0: "csub", _1: "⫏" }, { _0: "csube", _1: "⫑" }, { _0: "csup", _1: "⫐" }, { _0: "csupe", _1: "⫒" }, { _0: "ctdot", _1: "⋯" }, { _0: "cudarrl", _1: "⤸" }, { _0: "cudarrr", _1: "⤵" }, { _0: "cuepr", _1: "⋞" }, { _0: "cuesc", _1: "⋟" }, { _0: "cularr", _1: "↶" }, { _0: "cularrp", _1: "⤽" }, { _0: "cup", _1: "∪" }, { _0: "cupbrcap", _1: "⩈" }, { _0: "cupcap", _1: "⩆" }, { _0: "cupcup", _1: "⩊" }, { _0: "cupdot", _1: "⊍" }, { _0: "cupor", _1: "⩅" }, { _0: "cups", _1: "∪︀" }, { _0: "curarr", _1: "↷" }, { _0: "curarrm", _1: "⤼" }, { _0: "curlyeqprec", _1: "⋞" }, { _0: "curlyeqsucc", _1: "⋟" }, { _0: "curlyvee", _1: "⋎" }, { _0: "curlywedge", _1: "⋏" }, { _0: "curren", _1: "¤" }, { _0: "curvearrowleft", _1: "↶" }, { _0: "curvearrowright", _1: "↷" }, { _0: "cuvee", _1: "⋎" }, { _0: "cuwed", _1: "⋏" }, { _0: "cwconint", _1: "∲" }, { _0: "cwint", _1: "∱" }, { _0: "cylcty", _1: "⌭" }, { _0: "dArr", _1: "⇓" }, { _0: "dHar", _1: "⥥" }, { _0: "dagger", _1: "†" }, { _0: "daleth", _1: "ℸ" }, { _0: "darr", _1: "↓" }, { _0: "dash", _1: "‐" }, { _0: "dashv", _1: "⊣" }, { _0: "dbkarow", _1: "⤏" }, { _0: "dblac", _1: "˝" }, { _0: "dcaron", _1: "ď" }, { _0: "dcy", _1: "д" }, { _0: "dd", _1: "ⅆ" }, { _0: "ddagger", _1: "‡" }, { _0: "ddarr", _1: "⇊" }, { _0: "ddotseq", _1: "⩷" }, { _0: "deg", _1: "°" }, { _0: "delta", _1: "δ" }, { _0: "demptyv", _1: "⦱" }, { _0: "dfisht", _1: "⥿" }, { _0: "dfr", _1: "𝔡" }, { _0: "dharl", _1: "⇃" }, { _0: "dharr", _1: "⇂" }, { _0: "diam", _1: "⋄" }, { _0: "diamond", _1: "⋄" }, { _0: "diamondsuit", _1: "♦" }, { _0: "diams", _1: "♦" }, { _0: "die", _1: "¨" }, { _0: "digamma", _1: "ϝ" }, { _0: "disin", _1: "⋲" }, { _0: "div", _1: "÷" }, { _0: "divide", _1: "÷" }, { _0: "divideontimes", _1: "⋇" }, { _0: "divonx", _1: "⋇" }, { _0: "djcy", _1: "ђ" }, { _0: "dlcorn", _1: "⌞" }, { _0: "dlcrop", _1: "⌍" }, { _0: "dollar", _1: "$" }, { _0: "dopf", _1: "𝕕" }, { _0: "dot", _1: "˙" }, { _0: "doteq", _1: "≐" }, { _0: "doteqdot", _1: "≑" }, { _0: "dotminus", _1: "∸" }, { _0: "dotplus", _1: "∔" }, { _0: "dotsquare", _1: "⊡" }, { _0: "doublebarwedge", _1: "⌆" }, { _0: "downarrow", _1: "↓" }, { _0: "downdownarrows", _1: "⇊" }, { _0: "downharpoonleft", _1: "⇃" }, { _0: "downharpoonright", _1: "⇂" }, { _0: "drbkarow", _1: "⤐" }, { _0: "drcorn", _1: "⌟" }, { _0: "drcrop", _1: "⌌" }, { _0: "dscr", _1: "𝒹" }, { _0: "dscy", _1: "ѕ" }, { _0: "dsol", _1: "⧶" }, { _0: "dstrok", _1: "đ" }, { _0: "dtdot", _1: "⋱" }, { _0: "dtri", _1: "▿" }, { _0: "dtrif", _1: "▾" }, { _0: "duarr", _1: "⇵" }, { _0: "duhar", _1: "⥯" }, { _0: "dwangle", _1: "⦦" }, { _0: "dzcy", _1: "џ" }, { _0: "dzigrarr", _1: "⟿" }, { _0: "eDDot", _1: "⩷" }, { _0: "eDot", _1: "≑" }, { _0: "eacute", _1: "é" }, { _0: "easter", _1: "⩮" }, { _0: "ecaron", _1: "ě" }, { _0: "ecir", _1: "≖" }, { _0: "ecirc", _1: "ê" }, { _0: "ecolon", _1: "≕" }, { _0: "ecy", _1: "э" }, { _0: "edot", _1: "ė" }, { _0: "ee", _1: "ⅇ" }, { _0: "efDot", _1: "≒" }, { _0: "efr", _1: "𝔢" }, { _0: "eg", _1: "⪚" }, { _0: "egrave", _1: "è" }, { _0: "egs", _1: "⪖" }, { _0: "egsdot", _1: "⪘" }, { _0: "el", _1: "⪙" }, { _0: "elinters", _1: "⏧" }, { _0: "ell", _1: "ℓ" }, { _0: "els", _1: "⪕" }, { _0: "elsdot", _1: "⪗" }, { _0: "emacr", _1: "ē" }, { _0: "empty", _1: "∅" }, { _0: "emptyset", _1: "∅" }, { _0: "emptyv", _1: "∅" }, { _0: "emsp", _1: " " }, { _0: "emsp13", _1: " " }, { _0: "emsp14", _1: " " }, { _0: "eng", _1: "ŋ" }, { _0: "ensp", _1: " " }, { _0: "eogon", _1: "ę" }, { _0: "eopf", _1: "𝕖" }, { _0: "epar", _1: "⋕" }, { _0: "eparsl", _1: "⧣" }, { _0: "eplus", _1: "⩱" }, { _0: "epsi", _1: "ε" }, { _0: "epsilon", _1: "ε" }, { _0: "epsiv", _1: "ϵ" }, { _0: "eqcirc", _1: "≖" }, { _0: "eqcolon", _1: "≕" }, { _0: "eqsim", _1: "≂" }, { _0: "eqslantgtr", _1: "⪖" }, { _0: "eqslantless", _1: "⪕" }, { _0: "equals", _1: "=" }, { _0: "equest", _1: "≟" }, { _0: "equiv", _1: "≡" }, { _0: "equivDD", _1: "⩸" }, { _0: "eqvparsl", _1: "⧥" }, { _0: "erDot", _1: "≓" }, { _0: "erarr", _1: "⥱" }, { _0: "escr", _1: "ℯ" }, { _0: "esdot", _1: "≐" }, { _0: "esim", _1: "≂" }, { _0: "eta", _1: "η" }, { _0: "eth", _1: "ð" }, { _0: "euml", _1: "ë" }, { _0: "euro", _1: "€" }, { _0: "excl", _1: "!" }, { _0: "exist", _1: "∃" }, { _0: "expectation", _1: "ℰ" }, { _0: "exponentiale", _1: "ⅇ" }, { _0: "fallingdotseq", _1: "≒" }, { _0: "fcy", _1: "ф" }, { _0: "female", _1: "♀" }, { _0: "ffilig", _1: "ﬃ" }, { _0: "fflig", _1: "ﬀ" }, { _0: "ffllig", _1: "ﬄ" }, { _0: "ffr", _1: "𝔣" }, { _0: "filig", _1: "ﬁ" }, { _0: "fjlig", _1: "fj" }, { _0: "flat", _1: "♭" }, { _0: "fllig", _1: "ﬂ" }, { _0: "fltns", _1: "▱" }, { _0: "fnof", _1: "ƒ" }, { _0: "fopf", _1: "𝕗" }, { _0: "forall", _1: "∀" }, { _0: "fork", _1: "⋔" }, { _0: "forkv", _1: "⫙" }, { _0: "fpartint", _1: "⨍" }, { _0: "frac12", _1: "½" }, { _0: "frac13", _1: "⅓" }, { _0: "frac14", _1: "¼" }, { _0: "frac15", _1: "⅕" }, { _0: "frac16", _1: "⅙" }, { _0: "frac18", _1: "⅛" }, { _0: "frac23", _1: "⅔" }, { _0: "frac25", _1: "⅖" }, { _0: "frac34", _1: "¾" }, { _0: "frac35", _1: "⅗" }, { _0: "frac38", _1: "⅜" }, { _0: "frac45", _1: "⅘" }, { _0: "frac56", _1: "⅚" }, { _0: "frac58", _1: "⅝" }, { _0: "frac78", _1: "⅞" }, { _0: "frasl", _1: "⁄" }, { _0: "frown", _1: "⌢" }, { _0: "fscr", _1: "𝒻" }, { _0: "gE", _1: "≧" }, { _0: "gEl", _1: "⪌" }, { _0: "gacute", _1: "ǵ" }, { _0: "gamma", _1: "γ" }, { _0: "gammad", _1: "ϝ" }, { _0: "gap", _1: "⪆" }, { _0: "gbreve", _1: "ğ" }, { _0: "gcirc", _1: "ĝ" }, { _0: "gcy", _1: "г" }, { _0: "gdot", _1: "ġ" }, { _0: "ge", _1: "≥" }, { _0: "gel", _1: "⋛" }, { _0: "geq", _1: "≥" }, { _0: "geqq", _1: "≧" }, { _0: "geqslant", _1: "⩾" }, { _0: "ges", _1: "⩾" }, { _0: "gescc", _1: "⪩" }, { _0: "gesdot", _1: "⪀" }, { _0: "gesdoto", _1: "⪂" }, { _0: "gesdotol", _1: "⪄" }, { _0: "gesl", _1: "⋛︀" }, { _0: "gesles", _1: "⪔" }, { _0: "gfr", _1: "𝔤" }, { _0: "gg", _1: "≫" }, { _0: "ggg", _1: "⋙" }, { _0: "gimel", _1: "ℷ" }, { _0: "gjcy", _1: "ѓ" }, { _0: "gl", _1: "≷" }, { _0: "glE", _1: "⪒" }, { _0: "gla", _1: "⪥" }, { _0: "glj", _1: "⪤" }, { _0: "gnE", _1: "≩" }, { _0: "gnap", _1: "⪊" }, { _0: "gnapprox", _1: "⪊" }, { _0: "gne", _1: "⪈" }, { _0: "gneq", _1: "⪈" }, { _0: "gneqq", _1: "≩" }, { _0: "gnsim", _1: "⋧" }, { _0: "gopf", _1: "𝕘" }, { _0: "grave", _1: "`" }, { _0: "gscr", _1: "ℊ" }, { _0: "gsim", _1: "≳" }, { _0: "gsime", _1: "⪎" }, { _0: "gsiml", _1: "⪐" }, { _0: "gt", _1: ">" }, { _0: "gtcc", _1: "⪧" }, { _0: "gtcir", _1: "⩺" }, { _0: "gtdot", _1: "⋗" }, { _0: "gtlPar", _1: "⦕" }, { _0: "gtquest", _1: "⩼" }, { _0: "gtrapprox", _1: "⪆" }, { _0: "gtrarr", _1: "⥸" }, { _0: "gtrdot", _1: "⋗" }, { _0: "gtreqless", _1: "⋛" }, { _0: "gtreqqless", _1: "⪌" }, { _0: "gtrless", _1: "≷" }, { _0: "gtrsim", _1: "≳" }, { _0: "gvertneqq", _1: "≩︀" }, { _0: "gvnE", _1: "≩︀" }, { _0: "hArr", _1: "⇔" }, { _0: "hairsp", _1: " " }, { _0: "half", _1: "½" }, { _0: "hamilt", _1: "ℋ" }, { _0: "hardcy", _1: "ъ" }, { _0: "harr", _1: "↔" }, { _0: "harrcir", _1: "⥈" }, { _0: "harrw", _1: "↭" }, { _0: "hbar", _1: "ℏ" }, { _0: "hcirc", _1: "ĥ" }, { _0: "hearts", _1: "♥" }, { _0: "heartsuit", _1: "♥" }, { _0: "hellip", _1: "…" }, { _0: "hercon", _1: "⊹" }, { _0: "hfr", _1: "𝔥" }, { _0: "hksearow", _1: "⤥" }, { _0: "hkswarow", _1: "⤦" }, { _0: "hoarr", _1: "⇿" }, { _0: "homtht", _1: "∻" }, { _0: "hookleftarrow", _1: "↩" }, { _0: "hookrightarrow", _1: "↪" }, { _0: "hopf", _1: "𝕙" }, { _0: "horbar", _1: "―" }, { _0: "hscr", _1: "𝒽" }, { _0: "hslash", _1: "ℏ" }, { _0: "hstrok", _1: "ħ" }, { _0: "hybull", _1: "⁃" }, { _0: "hyphen", _1: "‐" }, { _0: "iacute", _1: "í" }, { _0: "ic", _1: "⁣" }, { _0: "icirc", _1: "î" }, { _0: "icy", _1: "и" }, { _0: "iecy", _1: "е" }, { _0: "iexcl", _1: "¡" }, { _0: "iff", _1: "⇔" }, { _0: "ifr", _1: "𝔦" }, { _0: "igrave", _1: "ì" }, { _0: "ii", _1: "ⅈ" }, { _0: "iiiint", _1: "⨌" }, { _0: "iiint", _1: "∭" }, { _0: "iinfin", _1: "⧜" }, { _0: "iiota", _1: "℩" }, { _0: "ijlig", _1: "ĳ" }, { _0: "imacr", _1: "ī" }, { _0: "image", _1: "ℑ" }, { _0: "imagline", _1: "ℐ" }, { _0: "imagpart", _1: "ℑ" }, { _0: "imath", _1: "ı" }, { _0: "imof", _1: "⊷" }, { _0: "imped", _1: "Ƶ" }, { _0: "in", _1: "∈" }, { _0: "incare", _1: "℅" }, { _0: "infin", _1: "∞" }, { _0: "infintie", _1: "⧝" }, { _0: "inodot", _1: "ı" }, { _0: "int", _1: "∫" }, { _0: "intcal", _1: "⊺" }, { _0: "integers", _1: "ℤ" }, { _0: "intercal", _1: "⊺" }, { _0: "intlarhk", _1: "⨗" }, { _0: "intprod", _1: "⨼" }, { _0: "iocy", _1: "ё" }, { _0: "iogon", _1: "į" }, { _0: "iopf", _1: "𝕚" }, { _0: "iota", _1: "ι" }, { _0: "iprod", _1: "⨼" }, { _0: "iquest", _1: "¿" }, { _0: "iscr", _1: "𝒾" }, { _0: "isin", _1: "∈" }, { _0: "isinE", _1: "⋹" }, { _0: "isindot", _1: "⋵" }, { _0: "isins", _1: "⋴" }, { _0: "isinsv", _1: "⋳" }, { _0: "isinv", _1: "∈" }, { _0: "it", _1: "⁢" }, { _0: "itilde", _1: "ĩ" }, { _0: "iukcy", _1: "і" }, { _0: "iuml", _1: "ï" }, { _0: "jcirc", _1: "ĵ" }, { _0: "jcy", _1: "й" }, { _0: "jfr", _1: "𝔧" }, { _0: "jmath", _1: "ȷ" }, { _0: "jopf", _1: "𝕛" }, { _0: "jscr", _1: "𝒿" }, { _0: "jsercy", _1: "ј" }, { _0: "jukcy", _1: "є" }, { _0: "kappa", _1: "κ" }, { _0: "kappav", _1: "ϰ" }, { _0: "kcedil", _1: "ķ" }, { _0: "kcy", _1: "к" }, { _0: "kfr", _1: "𝔨" }, { _0: "kgreen", _1: "ĸ" }, { _0: "khcy", _1: "х" }, { _0: "kjcy", _1: "ќ" }, { _0: "kopf", _1: "𝕜" }, { _0: "kscr", _1: "𝓀" }, { _0: "lAarr", _1: "⇚" }, { _0: "lArr", _1: "⇐" }, { _0: "lAtail", _1: "⤛" }, { _0: "lBarr", _1: "⤎" }, { _0: "lE", _1: "≦" }, { _0: "lEg", _1: "⪋" }, { _0: "lHar", _1: "⥢" }, { _0: "lacute", _1: "ĺ" }, { _0: "laemptyv", _1: "⦴" }, { _0: "lagran", _1: "ℒ" }, { _0: "lambda", _1: "λ" }, { _0: "lang", _1: "⟨" }, { _0: "langd", _1: "⦑" }, { _0: "langle", _1: "⟨" }, { _0: "lap", _1: "⪅" }, { _0: "laquo", _1: "«" }, { _0: "larr", _1: "←" }, { _0: "larrb", _1: "⇤" }, { _0: "larrbfs", _1: "⤟" }, { _0: "larrfs", _1: "⤝" }, { _0: "larrhk", _1: "↩" }, { _0: "larrlp", _1: "↫" }, { _0: "larrpl", _1: "⤹" }, { _0: "larrsim", _1: "⥳" }, { _0: "larrtl", _1: "↢" }, { _0: "lat", _1: "⪫" }, { _0: "latail", _1: "⤙" }, { _0: "late", _1: "⪭" }, { _0: "lates", _1: "⪭︀" }, { _0: "lbarr", _1: "⤌" }, { _0: "lbbrk", _1: "❲" }, { _0: "lbrace", _1: "{" }, { _0: "lbrack", _1: "[" }, { _0: "lbrke", _1: "⦋" }, { _0: "lbrksld", _1: "⦏" }, { _0: "lbrkslu", _1: "⦍" }, { _0: "lcaron", _1: "ľ" }, { _0: "lcedil", _1: "ļ" }, { _0: "lceil", _1: "⌈" }, { _0: "lcub", _1: "{" }, { _0: "lcy", _1: "л" }, { _0: "ldca", _1: "⤶" }, { _0: "ldquo", _1: "“" }, { _0: "ldquor", _1: "„" }, { _0: "ldrdhar", _1: "⥧" }, { _0: "ldrushar", _1: "⥋" }, { _0: "ldsh", _1: "↲" }, { _0: "le", _1: "≤" }, { _0: "leftarrow", _1: "←" }, { _0: "leftarrowtail", _1: "↢" }, { _0: "leftharpoondown", _1: "↽" }, { _0: "leftharpoonup", _1: "↼" }, { _0: "leftleftarrows", _1: "⇇" }, { _0: "leftrightarrow", _1: "↔" }, { _0: "leftrightarrows", _1: "⇆" }, { _0: "leftrightharpoons", _1: "⇋" }, { _0: "leftrightsquigarrow", _1: "↭" }, { _0: "leftthreetimes", _1: "⋋" }, { _0: "leg", _1: "⋚" }, { _0: "leq", _1: "≤" }, { _0: "leqq", _1: "≦" }, { _0: "leqslant", _1: "⩽" }, { _0: "les", _1: "⩽" }, { _0: "lescc", _1: "⪨" }, { _0: "lesdot", _1: "⩿" }, { _0: "lesdoto", _1: "⪁" }, { _0: "lesdotor", _1: "⪃" }, { _0: "lesg", _1: "⋚︀" }, { _0: "lesges", _1: "⪓" }, { _0: "lessapprox", _1: "⪅" }, { _0: "lessdot", _1: "⋖" }, { _0: "lesseqgtr", _1: "⋚" }, { _0: "lesseqqgtr", _1: "⪋" }, { _0: "lessgtr", _1: "≶" }, { _0: "lesssim", _1: "≲" }, { _0: "lfisht", _1: "⥼" }, { _0: "lfloor", _1: "⌊" }, { _0: "lfr", _1: "𝔩" }, { _0: "lg", _1: "≶" }, { _0: "lgE", _1: "⪑" }, { _0: "lhard", _1: "↽" }, { _0: "lharu", _1: "↼" }, { _0: "lharul", _1: "⥪" }, { _0: "lhblk", _1: "▄" }, { _0: "ljcy", _1: "љ" }, { _0: "ll", _1: "≪" }, { _0: "llarr", _1: "⇇" }, { _0: "llcorner", _1: "⌞" }, { _0: "llhard", _1: "⥫" }, { _0: "lltri", _1: "◺" }, { _0: "lmidot", _1: "ŀ" }, { _0: "lmoust", _1: "⎰" }, { _0: "lmoustache", _1: "⎰" }, { _0: "lnE", _1: "≨" }, { _0: "lnap", _1: "⪉" }, { _0: "lnapprox", _1: "⪉" }, { _0: "lne", _1: "⪇" }, { _0: "lneq", _1: "⪇" }, { _0: "lneqq", _1: "≨" }, { _0: "lnsim", _1: "⋦" }, { _0: "loang", _1: "⟬" }, { _0: "loarr", _1: "⇽" }, { _0: "lobrk", _1: "⟦" }, { _0: "longleftarrow", _1: "⟵" }, { _0: "longleftrightarrow", _1: "⟷" }, { _0: "longmapsto", _1: "⟼" }, { _0: "longrightarrow", _1: "⟶" }, { _0: "looparrowleft", _1: "↫" }, { _0: "looparrowright", _1: "↬" }, { _0: "lopar", _1: "⦅" }, { _0: "lopf", _1: "𝕝" }, { _0: "loplus", _1: "⨭" }, { _0: "lotimes", _1: "⨴" }, { _0: "lowast", _1: "∗" }, { _0: "lowbar", _1: "_" }, { _0: "loz", _1: "◊" }, { _0: "lozenge", _1: "◊" }, { _0: "lozf", _1: "⧫" }, { _0: "lpar", _1: "(" }, { _0: "lparlt", _1: "⦓" }, { _0: "lrarr", _1: "⇆" }, { _0: "lrcorner", _1: "⌟" }, { _0: "lrhar", _1: "⇋" }, { _0: "lrhard", _1: "⥭" }, { _0: "lrm", _1: "‎" }, { _0: "lrtri", _1: "⊿" }, { _0: "lsaquo", _1: "‹" }, { _0: "lscr", _1: "𝓁" }, { _0: "lsh", _1: "↰" }, { _0: "lsim", _1: "≲" }, { _0: "lsime", _1: "⪍" }, { _0: "lsimg", _1: "⪏" }, { _0: "lsqb", _1: "[" }, { _0: "lsquo", _1: "‘" }, { _0: "lsquor", _1: "‚" }, { _0: "lstrok", _1: "ł" }, { _0: "lt", _1: "<" }, { _0: "ltcc", _1: "⪦" }, { _0: "ltcir", _1: "⩹" }, { _0: "ltdot", _1: "⋖" }, { _0: "lthree", _1: "⋋" }, { _0: "ltimes", _1: "⋉" }, { _0: "ltlarr", _1: "⥶" }, { _0: "ltquest", _1: "⩻" }, { _0: "ltrPar", _1: "⦖" }, { _0: "ltri", _1: "◃" }, { _0: "ltrie", _1: "⊴" }, { _0: "ltrif", _1: "◂" }, { _0: "lurdshar", _1: "⥊" }, { _0: "luruhar", _1: "⥦" }, { _0: "lvertneqq", _1: "≨︀" }, { _0: "lvnE", _1: "≨︀" }, { _0: "mDDot", _1: "∺" }, { _0: "macr", _1: "¯" }, { _0: "male", _1: "♂" }, { _0: "malt", _1: "✠" }, { _0: "maltese", _1: "✠" }, { _0: "map", _1: "↦" }, { _0: "mapsto", _1: "↦" }, { _0: "mapstodown", _1: "↧" }, { _0: "mapstoleft", _1: "↤" }, { _0: "mapstoup", _1: "↥" }, { _0: "marker", _1: "▮" }, { _0: "mcomma", _1: "⨩" }, { _0: "mcy", _1: "м" }, { _0: "mdash", _1: "—" }, { _0: "measuredangle", _1: "∡" }, { _0: "mfr", _1: "𝔪" }, { _0: "mho", _1: "℧" }, { _0: "micro", _1: "µ" }, { _0: "mid", _1: "∣" }, { _0: "midast", _1: "*" }, { _0: "midcir", _1: "⫰" }, { _0: "middot", _1: "·" }, { _0: "minus", _1: "−" }, { _0: "minusb", _1: "⊟" }, { _0: "minusd", _1: "∸" }, { _0: "minusdu", _1: "⨪" }, { _0: "mlcp", _1: "⫛" }, { _0: "mldr", _1: "…" }, { _0: "mnplus", _1: "∓" }, { _0: "models", _1: "⊧" }, { _0: "mopf", _1: "𝕞" }, { _0: "mp", _1: "∓" }, { _0: "mscr", _1: "𝓂" }, { _0: "mstpos", _1: "∾" }, { _0: "mu", _1: "μ" }, { _0: "multimap", _1: "⊸" }, { _0: "mumap", _1: "⊸" }, { _0: "nGg", _1: "⋙̸" }, { _0: "nGt", _1: "≫⃒" }, { _0: "nGtv", _1: "≫̸" }, { _0: "nLeftarrow", _1: "⇍" }, { _0: "nLeftrightarrow", _1: "⇎" }, { _0: "nLl", _1: "⋘̸" }, { _0: "nLt", _1: "≪⃒" }, { _0: "nLtv", _1: "≪̸" }, { _0: "nRightarrow", _1: "⇏" }, { _0: "nVDash", _1: "⊯" }, { _0: "nVdash", _1: "⊮" }, { _0: "nabla", _1: "∇" }, { _0: "nacute", _1: "ń" }, { _0: "nang", _1: "∠⃒" }, { _0: "nap", _1: "≉" }, { _0: "napE", _1: "⩰̸" }, { _0: "napid", _1: "≋̸" }, { _0: "napos", _1: "ŉ" }, { _0: "napprox", _1: "≉" }, { _0: "natur", _1: "♮" }, { _0: "natural", _1: "♮" }, { _0: "naturals", _1: "ℕ" }, { _0: "nbsp", _1: " " }, { _0: "nbump", _1: "≎̸" }, { _0: "nbumpe", _1: "≏̸" }, { _0: "ncap", _1: "⩃" }, { _0: "ncaron", _1: "ň" }, { _0: "ncedil", _1: "ņ" }, { _0: "ncong", _1: "≇" }, { _0: "ncongdot", _1: "⩭̸" }, { _0: "ncup", _1: "⩂" }, { _0: "ncy", _1: "н" }, { _0: "ndash", _1: "–" }, { _0: "ne", _1: "≠" }, { _0: "neArr", _1: "⇗" }, { _0: "nearhk", _1: "⤤" }, { _0: "nearr", _1: "↗" }, { _0: "nearrow", _1: "↗" }, { _0: "nedot", _1: "≐̸" }, { _0: "nequiv", _1: "≢" }, { _0: "nesear", _1: "⤨" }, { _0: "nesim", _1: "≂̸" }, { _0: "nexist", _1: "∄" }, { _0: "nexists", _1: "∄" }, { _0: "nfr", _1: "𝔫" }, { _0: "ngE", _1: "≧̸" }, { _0: "nge", _1: "≱" }, { _0: "ngeq", _1: "≱" }, { _0: "ngeqq", _1: "≧̸" }, { _0: "ngeqslant", _1: "⩾̸" }, { _0: "nges", _1: "⩾̸" }, { _0: "ngsim", _1: "≵" }, { _0: "ngt", _1: "≯" }, { _0: "ngtr", _1: "≯" }, { _0: "nhArr", _1: "⇎" }, { _0: "nharr", _1: "↮" }, { _0: "nhpar", _1: "⫲" }, { _0: "ni", _1: "∋" }, { _0: "nis", _1: "⋼" }, { _0: "nisd", _1: "⋺" }, { _0: "niv", _1: "∋" }, { _0: "njcy", _1: "њ" }, { _0: "nlArr", _1: "⇍" }, { _0: "nlE", _1: "≦̸" }, { _0: "nlarr", _1: "↚" }, { _0: "nldr", _1: "‥" }, { _0: "nle", _1: "≰" }, { _0: "nleftarrow", _1: "↚" }, { _0: "nleftrightarrow", _1: "↮" }, { _0: "nleq", _1: "≰" }, { _0: "nleqq", _1: "≦̸" }, { _0: "nleqslant", _1: "⩽̸" }, { _0: "nles", _1: "⩽̸" }, { _0: "nless", _1: "≮" }, { _0: "nlsim", _1: "≴" }, { _0: "nlt", _1: "≮" }, { _0: "nltri", _1: "⋪" }, { _0: "nltrie", _1: "⋬" }, { _0: "nmid", _1: "∤" }, { _0: "nopf", _1: "𝕟" }, { _0: "not", _1: "¬" }, { _0: "notin", _1: "∉" }, { _0: "notinE", _1: "⋹̸" }, { _0: "notindot", _1: "⋵̸" }, { _0: "notinva", _1: "∉" }, { _0: "notinvb", _1: "⋷" }, { _0: "notinvc", _1: "⋶" }, { _0: "notni", _1: "∌" }, { _0: "notniva", _1: "∌" }, { _0: "notnivb", _1: "⋾" }, { _0: "notnivc", _1: "⋽" }, { _0: "npar", _1: "∦" }, { _0: "nparallel", _1: "∦" }, { _0: "nparsl", _1: "⫽⃥" }, { _0: "npart", _1: "∂̸" }, { _0: "npolint", _1: "⨔" }, { _0: "npr", _1: "⊀" }, { _0: "nprcue", _1: "⋠" }, { _0: "npre", _1: "⪯̸" }, { _0: "nprec", _1: "⊀" }, { _0: "npreceq", _1: "⪯̸" }, { _0: "nrArr", _1: "⇏" }, { _0: "nrarr", _1: "↛" }, { _0: "nrarrc", _1: "⤳̸" }, { _0: "nrarrw", _1: "↝̸" }, { _0: "nrightarrow", _1: "↛" }, { _0: "nrtri", _1: "⋫" }, { _0: "nrtrie", _1: "⋭" }, { _0: "nsc", _1: "⊁" }, { _0: "nsccue", _1: "⋡" }, { _0: "nsce", _1: "⪰̸" }, { _0: "nscr", _1: "𝓃" }, { _0: "nshortmid", _1: "∤" }, { _0: "nshortparallel", _1: "∦" }, { _0: "nsim", _1: "≁" }, { _0: "nsime", _1: "≄" }, { _0: "nsimeq", _1: "≄" }, { _0: "nsmid", _1: "∤" }, { _0: "nspar", _1: "∦" }, { _0: "nsqsube", _1: "⋢" }, { _0: "nsqsupe", _1: "⋣" }, { _0: "nsub", _1: "⊄" }, { _0: "nsubE", _1: "⫅̸" }, { _0: "nsube", _1: "⊈" }, { _0: "nsubset", _1: "⊂⃒" }, { _0: "nsubseteq", _1: "⊈" }, { _0: "nsubseteqq", _1: "⫅̸" }, { _0: "nsucc", _1: "⊁" }, { _0: "nsucceq", _1: "⪰̸" }, { _0: "nsup", _1: "⊅" }, { _0: "nsupE", _1: "⫆̸" }, { _0: "nsupe", _1: "⊉" }, { _0: "nsupset", _1: "⊃⃒" }, { _0: "nsupseteq", _1: "⊉" }, { _0: "nsupseteqq", _1: "⫆̸" }, { _0: "ntgl", _1: "≹" }, { _0: "ntilde", _1: "ñ" }, { _0: "ntlg", _1: "≸" }, { _0: "ntriangleleft", _1: "⋪" }, { _0: "ntrianglelefteq", _1: "⋬" }, { _0: "ntriangleright", _1: "⋫" }, { _0: "ntrianglerighteq", _1: "⋭" }, { _0: "nu", _1: "ν" }, { _0: "num", _1: "#" }, { _0: "numero", _1: "№" }, { _0: "numsp", _1: " " }, { _0: "nvDash", _1: "⊭" }, { _0: "nvHarr", _1: "⤄" }, { _0: "nvap", _1: "≍⃒" }, { _0: "nvdash", _1: "⊬" }, { _0: "nvge", _1: "≥⃒" }, { _0: "nvgt", _1: ">⃒" }, { _0: "nvinfin", _1: "⧞" }, { _0: "nvlArr", _1: "⤂" }, { _0: "nvle", _1: "≤⃒" }, { _0: "nvlt", _1: "<⃒" }, { _0: "nvltrie", _1: "⊴⃒" }, { _0: "nvrArr", _1: "⤃" }, { _0: "nvrtrie", _1: "⊵⃒" }, { _0: "nvsim", _1: "∼⃒" }, { _0: "nwArr", _1: "⇖" }, { _0: "nwarhk", _1: "⤣" }, { _0: "nwarr", _1: "↖" }, { _0: "nwarrow", _1: "↖" }, { _0: "nwnear", _1: "⤧" }, { _0: "oS", _1: "Ⓢ" }, { _0: "oacute", _1: "ó" }, { _0: "oast", _1: "⊛" }, { _0: "ocir", _1: "⊚" }, { _0: "ocirc", _1: "ô" }, { _0: "ocy", _1: "о" }, { _0: "odash", _1: "⊝" }, { _0: "odblac", _1: "ő" }, { _0: "odiv", _1: "⨸" }, { _0: "odot", _1: "⊙" }, { _0: "odsold", _1: "⦼" }, { _0: "oelig", _1: "œ" }, { _0: "ofcir", _1: "⦿" }, { _0: "ofr", _1: "𝔬" }, { _0: "ogon", _1: "˛" }, { _0: "ograve", _1: "ò" }, { _0: "ogt", _1: "⧁" }, { _0: "ohbar", _1: "⦵" }, { _0: "ohm", _1: "Ω" }, { _0: "oint", _1: "∮" }, { _0: "olarr", _1: "↺" }, { _0: "olcir", _1: "⦾" }, { _0: "olcross", _1: "⦻" }, { _0: "oline", _1: "‾" }, { _0: "olt", _1: "⧀" }, { _0: "omacr", _1: "ō" }, { _0: "omega", _1: "ω" }, { _0: "omicron", _1: "ο" }, { _0: "omid", _1: "⦶" }, { _0: "ominus", _1: "⊖" }, { _0: "oopf", _1: "𝕠" }, { _0: "opar", _1: "⦷" }, { _0: "operp", _1: "⦹" }, { _0: "oplus", _1: "⊕" }, { _0: "or", _1: "∨" }, { _0: "orarr", _1: "↻" }, { _0: "ord", _1: "⩝" }, { _0: "order", _1: "ℴ" }, { _0: "orderof", _1: "ℴ" }, { _0: "ordf", _1: "ª" }, { _0: "ordm", _1: "º" }, { _0: "origof", _1: "⊶" }, { _0: "oror", _1: "⩖" }, { _0: "orslope", _1: "⩗" }, { _0: "orv", _1: "⩛" }, { _0: "oscr", _1: "ℴ" }, { _0: "oslash", _1: "ø" }, { _0: "osol", _1: "⊘" }, { _0: "otilde", _1: "õ" }, { _0: "otimes", _1: "⊗" }, { _0: "otimesas", _1: "⨶" }, { _0: "ouml", _1: "ö" }, { _0: "ovbar", _1: "⌽" }, { _0: "par", _1: "∥" }, { _0: "para", _1: "¶" }, { _0: "parallel", _1: "∥" }, { _0: "parsim", _1: "⫳" }, { _0: "parsl", _1: "⫽" }, { _0: "part", _1: "∂" }, { _0: "pcy", _1: "п" }, { _0: "percnt", _1: "%" }, { _0: "period", _1: "." }, { _0: "permil", _1: "‰" }, { _0: "perp", _1: "⊥" }, { _0: "pertenk", _1: "‱" }, { _0: "pfr", _1: "𝔭" }, { _0: "phi", _1: "φ" }, { _0: "phiv", _1: "ϕ" }, { _0: "phmmat", _1: "ℳ" }, { _0: "phone", _1: "☎" }, { _0: "pi", _1: "π" }, { _0: "pitchfork", _1: "⋔" }, { _0: "piv", _1: "ϖ" }, { _0: "planck", _1: "ℏ" }, { _0: "planckh", _1: "ℎ" }, { _0: "plankv", _1: "ℏ" }, { _0: "plus", _1: "+" }, { _0: "plusacir", _1: "⨣" }, { _0: "plusb", _1: "⊞" }, { _0: "pluscir", _1: "⨢" }, { _0: "plusdo", _1: "∔" }, { _0: "plusdu", _1: "⨥" }, { _0: "pluse", _1: "⩲" }, { _0: "plusmn", _1: "±" }, { _0: "plussim", _1: "⨦" }, { _0: "plustwo", _1: "⨧" }, { _0: "pm", _1: "±" }, { _0: "pointint", _1: "⨕" }, { _0: "popf", _1: "𝕡" }, { _0: "pound", _1: "£" }, { _0: "pr", _1: "≺" }, { _0: "prE", _1: "⪳" }, { _0: "prap", _1: "⪷" }, { _0: "prcue", _1: "≼" }, { _0: "pre", _1: "⪯" }, { _0: "prec", _1: "≺" }, { _0: "precapprox", _1: "⪷" }, { _0: "preccurlyeq", _1: "≼" }, { _0: "preceq", _1: "⪯" }, { _0: "precnapprox", _1: "⪹" }, { _0: "precneqq", _1: "⪵" }, { _0: "precnsim", _1: "⋨" }, { _0: "precsim", _1: "≾" }, { _0: "prime", _1: "′" }, { _0: "primes", _1: "ℙ" }, { _0: "prnE", _1: "⪵" }, { _0: "prnap", _1: "⪹" }, { _0: "prnsim", _1: "⋨" }, { _0: "prod", _1: "∏" }, { _0: "profalar", _1: "⌮" }, { _0: "profline", _1: "⌒" }, { _0: "profsurf", _1: "⌓" }, { _0: "prop", _1: "∝" }, { _0: "propto", _1: "∝" }, { _0: "prsim", _1: "≾" }, { _0: "prurel", _1: "⊰" }, { _0: "pscr", _1: "𝓅" }, { _0: "psi", _1: "ψ" }, { _0: "puncsp", _1: " " }, { _0: "qfr", _1: "𝔮" }, { _0: "qint", _1: "⨌" }, { _0: "qopf", _1: "𝕢" }, { _0: "qprime", _1: "⁗" }, { _0: "qscr", _1: "𝓆" }, { _0: "quaternions", _1: "ℍ" }, { _0: "quatint", _1: "⨖" }, { _0: "quest", _1: "?" }, { _0: "questeq", _1: "≟" }, { _0: "quot", _1: "\"" }, { _0: "rAarr", _1: "⇛" }, { _0: "rArr", _1: "⇒" }, { _0: "rAtail", _1: "⤜" }, { _0: "rBarr", _1: "⤏" }, { _0: "rHar", _1: "⥤" }, { _0: "race", _1: "∽̱" }, { _0: "racute", _1: "ŕ" }, { _0: "radic", _1: "√" }, { _0: "raemptyv", _1: "⦳" }, { _0: "rang", _1: "⟩" }, { _0: "rangd", _1: "⦒" }, { _0: "range", _1: "⦥" }, { _0: "rangle", _1: "⟩" }, { _0: "raquo", _1: "»" }, { _0: "rarr", _1: "→" }, { _0: "rarrap", _1: "⥵" }, { _0: "rarrb", _1: "⇥" }, { _0: "rarrbfs", _1: "⤠" }, { _0: "rarrc", _1: "⤳" }, { _0: "rarrfs", _1: "⤞" }, { _0: "rarrhk", _1: "↪" }, { _0: "rarrlp", _1: "↬" }, { _0: "rarrpl", _1: "⥅" }, { _0: "rarrsim", _1: "⥴" }, { _0: "rarrtl", _1: "↣" }, { _0: "rarrw", _1: "↝" }, { _0: "ratail", _1: "⤚" }, { _0: "ratio", _1: "∶" }, { _0: "rationals", _1: "ℚ" }, { _0: "rbarr", _1: "⤍" }, { _0: "rbbrk", _1: "❳" }, { _0: "rbrace", _1: "}" }, { _0: "rbrack", _1: "]" }, { _0: "rbrke", _1: "⦌" }, { _0: "rbrksld", _1: "⦎" }, { _0: "rbrkslu", _1: "⦐" }, { _0: "rcaron", _1: "ř" }, { _0: "rcedil", _1: "ŗ" }, { _0: "rceil", _1: "⌉" }, { _0: "rcub", _1: "}" }, { _0: "rcy", _1: "р" }, { _0: "rdca", _1: "⤷" }, { _0: "rdldhar", _1: "⥩" }, { _0: "rdquo", _1: "”" }, { _0: "rdquor", _1: "”" }, { _0: "rdsh", _1: "↳" }, { _0: "real", _1: "ℜ" }, { _0: "realine", _1: "ℛ" }, { _0: "realpart", _1: "ℜ" }, { _0: "reals", _1: "ℝ" }, { _0: "rect", _1: "▭" }, { _0: "reg", _1: "®" }, { _0: "rfisht", _1: "⥽" }, { _0: "rfloor", _1: "⌋" }, { _0: "rfr", _1: "𝔯" }, { _0: "rhard", _1: "⇁" }, { _0: "rharu", _1: "⇀" }, { _0: "rharul", _1: "⥬" }, { _0: "rho", _1: "ρ" }, { _0: "rhov", _1: "ϱ" }, { _0: "rightarrow", _1: "→" }, { _0: "rightarrowtail", _1: "↣" }, { _0: "rightharpoondown", _1: "⇁" }, { _0: "rightharpoonup", _1: "⇀" }, { _0: "rightleftarrows", _1: "⇄" }, { _0: "rightleftharpoons", _1: "⇌" }, { _0: "rightrightarrows", _1: "⇉" }, { _0: "rightsquigarrow", _1: "↝" }, { _0: "rightthreetimes", _1: "⋌" }, { _0: "ring", _1: "˚" }, { _0: "risingdotseq", _1: "≓" }, { _0: "rlarr", _1: "⇄" }, { _0: "rlhar", _1: "⇌" }, { _0: "rlm", _1: "‏" }, { _0: "rmoust", _1: "⎱" }, { _0: "rmoustache", _1: "⎱" }, { _0: "rnmid", _1: "⫮" }, { _0: "roang", _1: "⟭" }, { _0: "roarr", _1: "⇾" }, { _0: "robrk", _1: "⟧" }, { _0: "ropar", _1: "⦆" }, { _0: "ropf", _1: "𝕣" }, { _0: "roplus", _1: "⨮" }, { _0: "rotimes", _1: "⨵" }, { _0: "rpar", _1: ")" }, { _0: "rpargt", _1: "⦔" }, { _0: "rppolint", _1: "⨒" }, { _0: "rrarr", _1: "⇉" }, { _0: "rsaquo", _1: "›" }, { _0: "rscr", _1: "𝓇" }, { _0: "rsh", _1: "↱" }, { _0: "rsqb", _1: "]" }, { _0: "rsquo", _1: "’" }, { _0: "rsquor", _1: "’" }, { _0: "rthree", _1: "⋌" }, { _0: "rtimes", _1: "⋊" }, { _0: "rtri", _1: "▹" }, { _0: "rtrie", _1: "⊵" }, { _0: "rtrif", _1: "▸" }, { _0: "rtriltri", _1: "⧎" }, { _0: "ruluhar", _1: "⥨" }, { _0: "rx", _1: "℞" }, { _0: "sacute", _1: "ś" }, { _0: "sbquo", _1: "‚" }, { _0: "sc", _1: "≻" }, { _0: "scE", _1: "⪴" }, { _0: "scap", _1: "⪸" }, { _0: "scaron", _1: "š" }, { _0: "sccue", _1: "≽" }, { _0: "sce", _1: "⪰" }, { _0: "scedil", _1: "ş" }, { _0: "scirc", _1: "ŝ" }, { _0: "scnE", _1: "⪶" }, { _0: "scnap", _1: "⪺" }, { _0: "scnsim", _1: "⋩" }, { _0: "scpolint", _1: "⨓" }, { _0: "scsim", _1: "≿" }, { _0: "scy", _1: "с" }, { _0: "sdot", _1: "⋅" }, { _0: "sdotb", _1: "⊡" }, { _0: "sdote", _1: "⩦" }, { _0: "seArr", _1: "⇘" }, { _0: "searhk", _1: "⤥" }, { _0: "searr", _1: "↘" }, { _0: "searrow", _1: "↘" }, { _0: "sect", _1: "§" }, { _0: "semi", _1: ";" }, { _0: "seswar", _1: "⤩" }, { _0: "setminus", _1: "∖" }, { _0: "setmn", _1: "∖" }, { _0: "sext", _1: "✶" }, { _0: "sfr", _1: "𝔰" }, { _0: "sfrown", _1: "⌢" }, { _0: "sharp", _1: "♯" }, { _0: "shchcy", _1: "щ" }, { _0: "shcy", _1: "ш" }, { _0: "shortmid", _1: "∣" }, { _0: "shortparallel", _1: "∥" }, { _0: "shy", _1: "­" }, { _0: "sigma", _1: "σ" }, { _0: "sigmaf", _1: "ς" }, { _0: "sigmav", _1: "ς" }, { _0: "sim", _1: "∼" }, { _0: "simdot", _1: "⩪" }, { _0: "sime", _1: "≃" }, { _0: "simeq", _1: "≃" }, { _0: "simg", _1: "⪞" }, { _0: "simgE", _1: "⪠" }, { _0: "siml", _1: "⪝" }, { _0: "simlE", _1: "⪟" }, { _0: "simne", _1: "≆" }, { _0: "simplus", _1: "⨤" }, { _0: "simrarr", _1: "⥲" }, { _0: "slarr", _1: "←" }, { _0: "smallsetminus", _1: "∖" }, { _0: "smashp", _1: "⨳" }, { _0: "smeparsl", _1: "⧤" }, { _0: "smid", _1: "∣" }, { _0: "smile", _1: "⌣" }, { _0: "smt", _1: "⪪" }, { _0: "smte", _1: "⪬" }, { _0: "smtes", _1: "⪬︀" }, { _0: "softcy", _1: "ь" }, { _0: "sol", _1: "/" }, { _0: "solb", _1: "⧄" }, { _0: "solbar", _1: "⌿" }, { _0: "sopf", _1: "𝕤" }, { _0: "spades", _1: "♠" }, { _0: "spadesuit", _1: "♠" }, { _0: "spar", _1: "∥" }, { _0: "sqcap", _1: "⊓" }, { _0: "sqcaps", _1: "⊓︀" }, { _0: "sqcup", _1: "⊔" }, { _0: "sqcups", _1: "⊔︀" }, { _0: "sqsub", _1: "⊏" }, { _0: "sqsube", _1: "⊑" }, { _0: "sqsubset", _1: "⊏" }, { _0: "sqsubseteq", _1: "⊑" }, { _0: "sqsup", _1: "⊐" }, { _0: "sqsupe", _1: "⊒" }, { _0: "sqsupset", _1: "⊐" }, { _0: "sqsupseteq", _1: "⊒" }, { _0: "squ", _1: "□" }, { _0: "square", _1: "□" }, { _0: "squarf", _1: "▪" }, { _0: "squf", _1: "▪" }, { _0: "srarr", _1: "→" }, { _0: "sscr", _1: "𝓈" }, { _0: "ssetmn", _1: "∖" }, { _0: "ssmile", _1: "⌣" }, { _0: "sstarf", _1: "⋆" }, { _0: "star", _1: "☆" }, { _0: "starf", _1: "★" }, { _0: "straightepsilon", _1: "ϵ" }, { _0: "straightphi", _1: "ϕ" }, { _0: "strns", _1: "¯" }, { _0: "sub", _1: "⊂" }, { _0: "subE", _1: "⫅" }, { _0: "subdot", _1: "⪽" }, { _0: "sube", _1: "⊆" }, { _0: "subedot", _1: "⫃" }, { _0: "submult", _1: "⫁" }, { _0: "subnE", _1: "⫋" }, { _0: "subne", _1: "⊊" }, { _0: "subplus", _1: "⪿" }, { _0: "subrarr", _1: "⥹" }, { _0: "subset", _1: "⊂" }, { _0: "subseteq", _1: "⊆" }, { _0: "subseteqq", _1: "⫅" }, { _0: "subsetneq", _1: "⊊" }, { _0: "subsetneqq", _1: "⫋" }, { _0: "subsim", _1: "⫇" }, { _0: "subsub", _1: "⫕" }, { _0: "subsup", _1: "⫓" }, { _0: "succ", _1: "≻" }, { _0: "succapprox", _1: "⪸" }, { _0: "succcurlyeq", _1: "≽" }, { _0: "succeq", _1: "⪰" }, { _0: "succnapprox", _1: "⪺" }, { _0: "succneqq", _1: "⪶" }, { _0: "succnsim", _1: "⋩" }, { _0: "succsim", _1: "≿" }, { _0: "sum", _1: "∑" }, { _0: "sung", _1: "♪" }, { _0: "sup", _1: "⊃" }, { _0: "sup1", _1: "¹" }, { _0: "sup2", _1: "²" }, { _0: "sup3", _1: "³" }, { _0: "supE", _1: "⫆" }, { _0: "supdot", _1: "⪾" }, { _0: "supdsub", _1: "⫘" }, { _0: "supe", _1: "⊇" }, { _0: "supedot", _1: "⫄" }, { _0: "suphsol", _1: "⟉" }, { _0: "suphsub", _1: "⫗" }, { _0: "suplarr", _1: "⥻" }, { _0: "supmult", _1: "⫂" }, { _0: "supnE", _1: "⫌" }, { _0: "supne", _1: "⊋" }, { _0: "supplus", _1: "⫀" }, { _0: "supset", _1: "⊃" }, { _0: "supseteq", _1: "⊇" }, { _0: "supseteqq", _1: "⫆" }, { _0: "supsetneq", _1: "⊋" }, { _0: "supsetneqq", _1: "⫌" }, { _0: "supsim", _1: "⫈" }, { _0: "supsub", _1: "⫔" }, { _0: "supsup", _1: "⫖" }, { _0: "swArr", _1: "⇙" }, { _0: "swarhk", _1: "⤦" }, { _0: "swarr", _1: "↙" }, { _0: "swarrow", _1: "↙" }, { _0: "swnwar", _1: "⤪" }, { _0: "szlig", _1: "ß" }, { _0: "target", _1: "⌖" }, { _0: "tau", _1: "τ" }, { _0: "tbrk", _1: "⎴" }, { _0: "tcaron", _1: "ť" }, { _0: "tcedil", _1: "ţ" }, { _0: "tcy", _1: "т" }, { _0: "tdot", _1: "⃛" }, { _0: "telrec", _1: "⌕" }, { _0: "tfr", _1: "𝔱" }, { _0: "there4", _1: "∴" }, { _0: "therefore", _1: "∴" }, { _0: "theta", _1: "θ" }, { _0: "thetasym", _1: "ϑ" }, { _0: "thetav", _1: "ϑ" }, { _0: "thickapprox", _1: "≈" }, { _0: "thicksim", _1: "∼" }, { _0: "thinsp", _1: " " }, { _0: "thkap", _1: "≈" }, { _0: "thksim", _1: "∼" }, { _0: "thorn", _1: "þ" }, { _0: "tilde", _1: "˜" }, { _0: "times", _1: "×" }, { _0: "timesb", _1: "⊠" }, { _0: "timesbar", _1: "⨱" }, { _0: "timesd", _1: "⨰" }, { _0: "tint", _1: "∭" }, { _0: "toea", _1: "⤨" }, { _0: "top", _1: "⊤" }, { _0: "topbot", _1: "⌶" }, { _0: "topcir", _1: "⫱" }, { _0: "topf", _1: "𝕥" }, { _0: "topfork", _1: "⫚" }, { _0: "tosa", _1: "⤩" }, { _0: "tprime", _1: "‴" }, { _0: "trade", _1: "™" }, { _0: "triangle", _1: "▵" }, { _0: "triangledown", _1: "▿" }, { _0: "triangleleft", _1: "◃" }, { _0: "trianglelefteq", _1: "⊴" }, { _0: "triangleq", _1: "≜" }, { _0: "triangleright", _1: "▹" }, { _0: "trianglerighteq", _1: "⊵" }, { _0: "tridot", _1: "◬" }, { _0: "trie", _1: "≜" }, { _0: "triminus", _1: "⨺" }, { _0: "triplus", _1: "⨹" }, { _0: "trisb", _1: "⧍" }, { _0: "tritime", _1: "⨻" }, { _0: "trpezium", _1: "⏢" }, { _0: "tscr", _1: "𝓉" }, { _0: "tscy", _1: "ц" }, { _0: "tshcy", _1: "ћ" }, { _0: "tstrok", _1: "ŧ" }, { _0: "twixt", _1: "≬" }, { _0: "twoheadleftarrow", _1: "↞" }, { _0: "twoheadrightarrow", _1: "↠" }, { _0: "uArr", _1: "⇑" }, { _0: "uHar", _1: "⥣" }, { _0: "uacute", _1: "ú" }, { _0: "uarr", _1: "↑" }, { _0: "ubrcy", _1: "ў" }, { _0: "ubreve", _1: "ŭ" }, { _0: "ucirc", _1: "û" }, { _0: "ucy", _1: "у" }, { _0: "udarr", _1: "⇅" }, { _0: "udblac", _1: "ű" }, { _0: "udhar", _1: "⥮" }, { _0: "ufisht", _1: "⥾" }, { _0: "ufr", _1: "𝔲" }, { _0: "ugrave", _1: "ù" }, { _0: "uharl", _1: "↿" }, { _0: "uharr", _1: "↾" }, { _0: "uhblk", _1: "▀" }, { _0: "ulcorn", _1: "⌜" }, { _0: "ulcorner", _1: "⌜" }, { _0: "ulcrop", _1: "⌏" }, { _0: "ultri", _1: "◸" }, { _0: "umacr", _1: "ū" }, { _0: "uml", _1: "¨" }, { _0: "uogon", _1: "ų" }, { _0: "uopf", _1: "𝕦" }, { _0: "uparrow", _1: "↑" }, { _0: "updownarrow", _1: "↕" }, { _0: "upharpoonleft", _1: "↿" }, { _0: "upharpoonright", _1: "↾" }, { _0: "uplus", _1: "⊎" }, { _0: "upsi", _1: "υ" }, { _0: "upsih", _1: "ϒ" }, { _0: "upsilon", _1: "υ" }, { _0: "upuparrows", _1: "⇈" }, { _0: "urcorn", _1: "⌝" }, { _0: "urcorner", _1: "⌝" }, { _0: "urcrop", _1: "⌎" }, { _0: "uring", _1: "ů" }, { _0: "urtri", _1: "◹" }, { _0: "uscr", _1: "𝓊" }, { _0: "utdot", _1: "⋰" }, { _0: "utilde", _1: "ũ" }, { _0: "utri", _1: "▵" }, { _0: "utrif", _1: "▴" }, { _0: "uuarr", _1: "⇈" }, { _0: "uuml", _1: "ü" }, { _0: "uwangle", _1: "⦧" }, { _0: "vArr", _1: "⇕" }, { _0: "vBar", _1: "⫨" }, { _0: "vBarv", _1: "⫩" }, { _0: "vDash", _1: "⊨" }, { _0: "vangrt", _1: "⦜" }, { _0: "varepsilon", _1: "ϵ" }, { _0: "varkappa", _1: "ϰ" }, { _0: "varnothing", _1: "∅" }, { _0: "varphi", _1: "ϕ" }, { _0: "varpi", _1: "ϖ" }, { _0: "varpropto", _1: "∝" }, { _0: "varr", _1: "↕" }, { _0: "varrho", _1: "ϱ" }, { _0: "varsigma", _1: "ς" }, { _0: "varsubsetneq", _1: "⊊︀" }, { _0: "varsubsetneqq", _1: "⫋︀" }, { _0: "varsupsetneq", _1: "⊋︀" }, { _0: "varsupsetneqq", _1: "⫌︀" }, { _0: "vartheta", _1: "ϑ" }, { _0: "vartriangleleft", _1: "⊲" }, { _0: "vartriangleright", _1: "⊳" }, { _0: "vcy", _1: "в" }, { _0: "vdash", _1: "⊢" }, { _0: "vee", _1: "∨" }, { _0: "veebar", _1: "⊻" }, { _0: "veeeq", _1: "≚" }, { _0: "vellip", _1: "⋮" }, { _0: "verbar", _1: "|" }, { _0: "vert", _1: "|" }, { _0: "vfr", _1: "𝔳" }, { _0: "vltri", _1: "⊲" }, { _0: "vnsub", _1: "⊂⃒" }, { _0: "vnsup", _1: "⊃⃒" }, { _0: "vopf", _1: "𝕧" }, { _0: "vprop", _1: "∝" }, { _0: "vrtri", _1: "⊳" }, { _0: "vscr", _1: "𝓋" }, { _0: "vsubnE", _1: "⫋︀" }, { _0: "vsubne", _1: "⊊︀" }, { _0: "vsupnE", _1: "⫌︀" }, { _0: "vsupne", _1: "⊋︀" }, { _0: "vzigzag", _1: "⦚" }, { _0: "wcirc", _1: "ŵ" }, { _0: "wedbar", _1: "⩟" }, { _0: "wedge", _1: "∧" }, { _0: "wedgeq", _1: "≙" }, { _0: "weierp", _1: "℘" }, { _0: "wfr", _1: "𝔴" }, { _0: "wopf", _1: "𝕨" }, { _0: "wp", _1: "℘" }, { _0: "wr", _1: "≀" }, { _0: "wreath", _1: "≀" }, { _0: "wscr", _1: "𝓌" }, { _0: "xcap", _1: "⋂" }, { _0: "xcirc", _1: "◯" }, { _0: "xcup", _1: "⋃" }, { _0: "xdtri", _1: "▽" }, { _0: "xfr", _1: "𝔵" }, { _0: "xhArr", _1: "⟺" }, { _0: "xharr", _1: "⟷" }, { _0: "xi", _1: "ξ" }, { _0: "xlArr", _1: "⟸" }, { _0: "xlarr", _1: "⟵" }, { _0: "xmap", _1: "⟼" }, { _0: "xnis", _1: "⋻" }, { _0: "xodot", _1: "⨀" }, { _0: "xopf", _1: "𝕩" }, { _0: "xoplus", _1: "⨁" }, { _0: "xotime", _1: "⨂" }, { _0: "xrArr", _1: "⟹" }, { _0: "xrarr", _1: "⟶" }, { _0: "xscr", _1: "𝓍" }, { _0: "xsqcup", _1: "⨆" }, { _0: "xuplus", _1: "⨄" }, { _0: "xutri", _1: "△" }, { _0: "xvee", _1: "⋁" }, { _0: "xwedge", _1: "⋀" }, { _0: "yacute", _1: "ý" }, { _0: "yacy", _1: "я" }, { _0: "ycirc", _1: "ŷ" }, { _0: "ycy", _1: "ы" }, { _0: "yen", _1: "¥" }, { _0: "yfr", _1: "𝔶" }, { _0: "yicy", _1: "ї" }, { _0: "yopf", _1: "𝕪" }, { _0: "yscr", _1: "𝓎" }, { _0: "yucy", _1: "ю" }, { _0: "yuml", _1: "ÿ" }, { _0: "zacute", _1: "ź" }, { _0: "zcaron", _1: "ž" }, { _0: "zcy", _1: "з" }, { _0: "zdot", _1: "ż" }, { _0: "zeetrf", _1: "ℨ" }, { _0: "zeta", _1: "ζ" }, { _0: "zfr", _1: "𝔷" }, { _0: "zhcy", _1: "ж" }, { _0: "zigrarr", _1: "⇝" }, { _0: "zopf", _1: "𝕫" }, { _0: "zscr", _1: "𝓏" }, { _0: "zwj", _1: "‍" }, { _0: "zwnj", _1: "‌" }], 2125);
+}
+function _M0FP212yuxuan_2dfan8moonmark14lookup__entity(name) {
+  const _bind = _M0FP212yuxuan_2dfan8moonmark15entity__entries();
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const entry = _bind$3[_];
+      if (entry._0 === name) {
+        return entry._1;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark13parse__entity(text, i) {
+  const len = _M0MPC15array5Array6lengthGcE(text);
+  if ((i + 1 | 0) < len && _M0MPC15array5Array2atGcE(text, i + 1 | 0) === 35) {
+    const j = new _M0TPB8MutLocalGiE(i + 2 | 0);
+    const hex = new _M0TPB8MutLocalGbE(false);
+    if (j.val < len && (_M0MPC15array5Array2atGcE(text, j.val) === 120 || _M0MPC15array5Array2atGcE(text, j.val) === 88)) {
+      hex.val = true;
+      j.val = j.val + 1 | 0;
+    }
+    const value = new _M0TPB8MutLocalGiE(0);
+    const digits = new _M0TPB8MutLocalGiE(0);
+    const too_many = new _M0TPB8MutLocalGbE(false);
+    while (true) {
+      if (j.val < len) {
+        const c = _M0MPC15array5Array2atGcE(text, j.val);
+        const d = hex.val ? (c >= 48 && c <= 57 ? c - 48 | 0 : c >= 97 && c <= 102 ? (c - 97 | 0) + 10 | 0 : c >= 65 && c <= 70 ? (c - 65 | 0) + 10 | 0 : undefined) : c >= 48 && c <= 57 ? c - 48 | 0 : undefined;
+        let dv;
+        _L: {
+          if (d === undefined) {
+            break;
+          } else {
+            const _Some = d;
+            const _dv = _Some;
+            dv = _dv;
+            break _L;
+          }
+        }
+        digits.val = digits.val + 1 | 0;
+        if (hex.val && digits.val > 6 || !hex.val && digits.val > 7) {
+          too_many.val = true;
+        } else {
+          if (hex.val) {
+            value.val = (Math.imul(value.val, 16) | 0) + dv | 0;
+          } else {
+            value.val = (Math.imul(value.val, 10) | 0) + dv | 0;
+          }
+        }
+        j.val = j.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (too_many.val || (digits.val === 0 || (j.val >= len || _M0MPC15array5Array2atGcE(text, j.val) !== 59))) {
+      return undefined;
+    }
+    const cp = value.val === 0 || (value.val > 1114111 || value.val >= 55296 && value.val <= 57343) ? 65533 : value.val;
+    return { _0: new _M0TPB5ArrayGcE([_M0FP212yuxuan_2dfan8moonmark13int__to__char(cp)], 1), _1: j.val + 1 | 0 };
+  }
+  const j = new _M0TPB8MutLocalGiE(i + 1 | 0);
+  const name = new _M0TPB5ArrayGcE([], 0);
+  while (true) {
+    if (j.val < len && (j.val - i | 0) <= 32) {
+      const c = _M0MPC15array5Array2atGcE(text, j.val);
+      if (c === 59) {
+        if (_M0MPC15array5Array6lengthGcE(name) === 0) {
+          return undefined;
+        }
+        let rep;
+        _L: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark14lookup__entity(_M0FP212yuxuan_2dfan8moonmark17chars__to__string(name));
+          if (_bind === undefined) {
+            return undefined;
+          } else {
+            const _Some = _bind;
+            const _rep = _Some;
+            rep = _rep;
+            break _L;
+          }
+        }
+        return { _0: _M0MPC16string6String9to__array(rep), _1: j.val + 1 | 0 };
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark9is__alnum(c)) {
+        _M0MPC15array5Array4pushGcE(name, c);
+        j.val = j.val + 1 | 0;
+      } else {
+        return undefined;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark16decode__entities(s) {
+  const chars = _M0MPC16string6String9to__array(s);
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < len) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c !== 38) {
+        _M0MPC15array5Array4pushGcE(out, c);
+        i.val = i.val + 1 | 0;
+        continue;
+      }
+      let decoded;
+      let after;
+      _L: {
+        _L$2: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark13parse__entity(chars, i.val);
+          if (_bind === undefined) {
+            _M0MPC15array5Array4pushGcE(out, c);
+            i.val = i.val + 1 | 0;
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            const _decoded = _x._0;
+            const _after = _x._1;
+            decoded = _decoded;
+            after = _after;
+            break _L$2;
+          }
+          break _L;
+        }
+        const _bind = decoded.len;
+        const _bind$2 = decoded.buf;
+        let _tmp = 0;
+        while (true) {
+          const _ = _tmp;
+          if (_ < _bind) {
+            const ch = _bind$2[_];
+            _M0MPC15array5Array4pushGcE(out, ch);
+            _tmp = _ + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        i.val = after;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP212yuxuan_2dfan8moonmark17chars__to__string(out);
+}
+function _M0FP212yuxuan_2dfan8moonmark16unescape__string(s) {
+  const chars = _M0MPC16string6String9to__array(s);
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < len) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 92 && ((i.val + 1 | 0) < len && _M0FP212yuxuan_2dfan8moonmark16is__ascii__punct(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)))) {
+        _M0MPC15array5Array4pushGcE(out, _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0));
+        i.val = i.val + 2 | 0;
+      } else {
+        _M0MPC15array5Array4pushGcE(out, c);
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP212yuxuan_2dfan8moonmark16decode__entities(_M0FP212yuxuan_2dfan8moonmark17chars__to__string(out));
+}
+function _M0FP212yuxuan_2dfan8moonmark11try__fenced(line, indent) {
+  if (indent > 3 || indent >= _M0MPC15array5Array6lengthGcE(line)) {
+    return undefined;
+  }
+  const c = _M0MPC15array5Array2atGcE(line, indent);
+  if (c !== 96 && c !== 126) {
+    return undefined;
+  }
+  const n = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if ((indent + n.val | 0) < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, indent + n.val | 0) === c) {
+      n.val = n.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (n.val < 3) {
+    return undefined;
+  }
+  const info = _M0FP212yuxuan_2dfan8moonmark11trim__chars(_M0FP212yuxuan_2dfan8moonmark10sub__chars(line, indent + n.val | 0, _M0MPC15array5Array6lengthGcE(line)));
+  if (c === 96) {
+    const _bind = info.len;
+    const _bind$2 = info.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind) {
+        const ch = _bind$2[_];
+        if (ch === 96) {
+          return undefined;
+        }
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return { _0: c, _1: n.val, _2: _M0FP212yuxuan_2dfan8moonmark16unescape__string(_M0FP212yuxuan_2dfan8moonmark17chars__to__string(info)) };
+}
+function _M0FP212yuxuan_2dfan8moonmark25can__interrupt__paragraph(line, indent) {
+  if (indent > 3) {
+    return false;
+  }
+  if (indent < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, indent) === 62) {
+    return true;
+  }
+  const _bind = _M0FP212yuxuan_2dfan8moonmark8try__atx(line, indent);
+  if (_bind === undefined) {
+  } else {
+    return true;
+  }
+  const _bind$2 = _M0FP212yuxuan_2dfan8moonmark11try__fenced(line, indent);
+  if (_bind$2 === undefined) {
+  } else {
+    return true;
+  }
+  const ht = _M0FP212yuxuan_2dfan8moonmark17html__block__type(line, indent);
+  if (ht >= 1 && ht <= 6) {
+    return true;
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark19is__thematic__break(line, indent)) {
+    return true;
+  }
+  let m;
+  _L: {
+    const _bind$3 = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(line, indent, true);
+    if (_bind$3 === undefined) {
+      return false;
+    } else {
+      const _Some = _bind$3;
+      const _m = _Some;
+      m = _m;
+      break _L;
+    }
+  }
+  return m.is_ordered ? m.number === 1 : true;
+}
+function _M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(line, off, col) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const c = new _M0TPB8MutLocalGiE(col);
+  const i = new _M0TPB8MutLocalGiE(off);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(line) && (_M0MPC15array5Array2atGcE(line, i.val) === 32 || _M0MPC15array5Array2atGcE(line, i.val) === 9)) {
+      if (_M0MPC15array5Array2atGcE(line, i.val) === 32) {
+        _M0MPC15array5Array4pushGcE(out, 32);
+        c.val = c.val + 1 | 0;
+        i.val = i.val + 1 | 0;
+      } else {
+        if (4 === 0) {
+          $panic();
+        }
+        const w = 4 - (c.val % 4 | 0) | 0;
+        const k = new _M0TPB8MutLocalGiE(0);
+        while (true) {
+          if (k.val < w) {
+            _M0MPC15array5Array4pushGcE(out, 32);
+            k.val = k.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        c.val = c.val + w | 0;
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(line)) {
+      _M0MPC15array5Array4pushGcE(out, _M0MPC15array5Array2atGcE(line, i.val));
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP212yuxuan_2dfan8moonmark13setext__level(line, indent) {
+  if (indent > 3 || indent >= _M0MPC15array5Array6lengthGcE(line)) {
+    return 0;
+  }
+  const c = _M0MPC15array5Array2atGcE(line, indent);
+  if (c !== 61 && c !== 45) {
+    return 0;
+  }
+  const i = new _M0TPB8MutLocalGiE(indent);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, i.val) === c) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(line)) {
+      if (_M0MPC15array5Array2atGcE(line, i.val) !== 32 && _M0MPC15array5Array2atGcE(line, i.val) !== 9) {
+        return 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return c === 61 ? 1 : 2;
+}
+function _M0FP212yuxuan_2dfan8moonmark15paragraph__open(lines) {
+  if (_M0MPC15array5Array6lengthGUiiEE(lines) > 0 && _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, _M0MPC15array5Array6lengthGUiiEE(lines) - 1 | 0))) {
+    return false;
+  }
+  const last = new _M0TPB8MutLocalGiE(-1);
+  const k = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGUiiEE(lines) - 1 | 0);
+  while (true) {
+    if (k.val >= 0) {
+      if (!_M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, k.val))) {
+        last.val = k.val;
+        break;
+      }
+      k.val = k.val - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (last.val < 0) {
+    return false;
+  }
+  return _M0FP212yuxuan_2dfan8moonmark21paragraph__open__upto(lines, last.val);
+}
+function _M0FP212yuxuan_2dfan8moonmark21paragraph__open__upto(lines, last) {
+  let _tmp = lines;
+  let _tmp$2 = last;
+  while (true) {
+    const lines$2 = _tmp;
+    const last$2 = _tmp$2;
+    const line = _M0MPC15array5Array2atGUiiEE(lines$2, last$2);
+    const indent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line);
+    if (indent >= 4) {
+      if (last$2 === 0) {
+        return false;
+      }
+      _tmp$2 = last$2 - 1 | 0;
+      continue;
+    }
+    if (indent <= 3 && indent < _M0MPC15array5Array6lengthGcE(line)) {
+      if (_M0MPC15array5Array2atGcE(line, indent) === 62) {
+        const qlines = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+        const k = new _M0TPB8MutLocalGiE(last$2);
+        while (true) {
+          if (k.val >= 0) {
+            const l = _M0MPC15array5Array2atGUiiEE(lines$2, k.val);
+            const ind = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(l);
+            if (ind <= 3 && (ind < _M0MPC15array5Array6lengthGcE(l) && _M0MPC15array5Array2atGcE(l, ind) === 62)) {
+              const s = new _M0TPB8MutLocalGiE(ind + 1 | 0);
+              if (s.val < _M0MPC15array5Array6lengthGcE(l) && _M0MPC15array5Array2atGcE(l, s.val) === 32) {
+                s.val = s.val + 1 | 0;
+              }
+              _M0MPC15array5Array6insertGRP212yuxuan_2dfan8moonmark6InlineE(qlines, 0, _M0FP212yuxuan_2dfan8moonmark10sub__chars(l, s.val, _M0MPC15array5Array6lengthGcE(l)));
+              k.val = k.val - 1 | 0;
+            } else {
+              break;
+            }
+            continue;
+          } else {
+            break;
+          }
+        }
+        return _M0FP212yuxuan_2dfan8moonmark15paragraph__open(qlines);
+      }
+      const _bind = _M0FP212yuxuan_2dfan8moonmark8try__atx(line, indent);
+      if (_bind === undefined) {
+      } else {
+        return false;
+      }
+      const _bind$2 = _M0FP212yuxuan_2dfan8moonmark11try__fenced(line, indent);
+      if (_bind$2 === undefined) {
+      } else {
+        return false;
+      }
+      const ht = _M0FP212yuxuan_2dfan8moonmark17html__block__type(line, indent);
+      if (ht >= 1 && ht <= 6) {
+        return false;
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark19is__thematic__break(line, indent)) {
+        return false;
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark13setext__level(line, indent) > 0) {
+        return false;
+      }
+      let m;
+      _L: {
+        _L$2: {
+          const _bind$3 = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(line, indent, true);
+          if (_bind$3 === undefined) {
+          } else {
+            const _Some = _bind$3;
+            const _m = _Some;
+            m = _m;
+            break _L$2;
+          }
+          break _L;
+        }
+        const inner = _M0MPC15array5Array6lengthGcE(line) > m.content_off ? new _M0TPB5ArrayGRPB5ArrayGcEE([_M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(line, m.content_off, m.content_col)], 1) : new _M0TPB5ArrayGRPB5ArrayGcEE([new _M0TPB5ArrayGcE([], 0)], 1);
+        return _M0FP212yuxuan_2dfan8moonmark15paragraph__open(inner);
+      }
+    }
+    return true;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark18gather__blockquote(lines, i, end) {
+  const qlines = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+  const qlazy = new _M0TPB5ArrayGbE([], 0);
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val < end) {
+      const line = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+      const indent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line);
+      if (indent <= 3 && (indent < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, indent) === 62)) {
+        const after = indent + 1 | 0;
+        if (after < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, after) === 32) {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(qlines, _M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(line, after + 1 | 0, after + 1 | 0));
+        } else {
+          if (after < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, after) === 9) {
+            if (4 === 0) {
+              $panic();
+            }
+            const chars_to_tab = 4 - (after % 4 | 0) | 0;
+            if (chars_to_tab > 1) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(qlines, _M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(line, after, after + 1 | 0));
+            } else {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(qlines, _M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(line, after + 1 | 0, after + 1 | 0));
+            }
+          } else {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(qlines, _M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(line, after, after));
+          }
+        }
+        _M0MPC15array5Array4pushGbE(qlazy, false);
+        j.val = j.val + 1 | 0;
+      } else {
+        if (_M0FP212yuxuan_2dfan8moonmark15is__blank__line(line)) {
+          break;
+        } else {
+          if (_M0FP212yuxuan_2dfan8moonmark15paragraph__open(qlines) && !_M0FP212yuxuan_2dfan8moonmark25can__interrupt__paragraph(line, indent)) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(qlines, line);
+            _M0MPC15array5Array4pushGbE(qlazy, true);
+            j.val = j.val + 1 | 0;
+          } else {
+            break;
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: qlines, _1: qlazy, _2: j.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark13parse__fenced(lines, i, end, indent, fence_char, fence_len, info) {
+  const content = new _M0TPB5ArrayGcE([], 0);
+  const j = new _M0TPB8MutLocalGiE(i + 1 | 0);
+  while (true) {
+    if (j.val < end) {
+      const line = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+      const li = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line);
+      if (li <= 3) {
+        const rest = _M0FP212yuxuan_2dfan8moonmark10sub__chars(line, li, _M0MPC15array5Array6lengthGcE(line));
+        const n = new _M0TPB8MutLocalGiE(0);
+        while (true) {
+          if (n.val < _M0MPC15array5Array6lengthGcE(rest) && _M0MPC15array5Array2atGcE(rest, n.val) === fence_char) {
+            n.val = n.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (n.val >= fence_len) {
+          const only_spaces = new _M0TPB8MutLocalGbE(true);
+          const k = new _M0TPB8MutLocalGiE(n.val);
+          while (true) {
+            if (k.val < _M0MPC15array5Array6lengthGcE(rest)) {
+              if (_M0MPC15array5Array2atGcE(rest, k.val) !== 32 && _M0MPC15array5Array2atGcE(rest, k.val) !== 9) {
+                only_spaces.val = false;
+              }
+              k.val = k.val + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          if (only_spaces.val && n.val > 0) {
+            j.val = j.val + 1 | 0;
+            return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block9CodeBlock(content, info), _1: j.val };
+          }
+        }
+      }
+      const strip = li < indent ? li : indent;
+      _M0FP212yuxuan_2dfan8moonmark11push__chars(content, _M0FP212yuxuan_2dfan8moonmark10sub__chars(line, strip, _M0MPC15array5Array6lengthGcE(line)));
+      _M0MPC15array5Array4pushGcE(content, 10);
+      j.val = j.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block9CodeBlock(content, info), _1: j.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(chars, needle, start) {
+  const n = _M0MPC16string6String9to__array(needle);
+  if (_M0MPC15array5Array6lengthGcE(n) === 0) {
+    return start;
+  }
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  const i = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if ((i.val + _M0MPC15array5Array6lengthGcE(n) | 0) <= len) {
+      const ok = new _M0TPB8MutLocalGbE(true);
+      const k = new _M0TPB8MutLocalGiE(0);
+      while (true) {
+        if (k.val < _M0MPC15array5Array6lengthGcE(n)) {
+          const a = _M0MPC15array5Array2atGcE(chars, i.val + k.val | 0);
+          const b = _M0MPC15array5Array2atGcE(n, k.val);
+          const al = a >= 65 && a <= 90 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(a + 32 | 0) : a;
+          const bl = b >= 65 && b <= 90 ? _M0FP212yuxuan_2dfan8moonmark13int__to__char(b + 32 | 0) : b;
+          if (al !== bl) {
+            ok.val = false;
+            break;
+          }
+          k.val = k.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (ok.val) {
+        return i.val;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark17html__block__ends(line, htype) {
+  switch (htype) {
+    case 1: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "</script", 0);
+      if (_bind === undefined) {
+        const _bind$2 = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "</pre", 0);
+        if (_bind$2 === undefined) {
+          const _bind$3 = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "</style", 0);
+          if (_bind$3 === undefined) {
+            const _bind$4 = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "</textarea", 0);
+            return !(_bind$4 === undefined);
+          } else {
+            return true;
+          }
+        } else {
+          return true;
+        }
+      } else {
+        return true;
+      }
+    }
+    case 2: {
+      const _bind$2 = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "-->", 0);
+      return !(_bind$2 === undefined);
+    }
+    case 3: {
+      const _bind$3 = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "?>", 0);
+      return !(_bind$3 === undefined);
+    }
+    case 4: {
+      const found = new _M0TPB8MutLocalGbE(false);
+      const _bind$4 = line.len;
+      const _bind$5 = line.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind$4) {
+          const c = _bind$5[_];
+          if (c === 62) {
+            found.val = true;
+          }
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return found.val;
+    }
+    case 5: {
+      const _bind$6 = _M0FP212yuxuan_2dfan8moonmark18find__ignore__case(line, "]]>", 0);
+      return !(_bind$6 === undefined);
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark18parse__html__block(lines, i, end, htype) {
+  const content = new _M0TPB5ArrayGcE([], 0);
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val < end) {
+      const line = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+      _M0FP212yuxuan_2dfan8moonmark11push__chars(content, line);
+      _M0MPC15array5Array4pushGcE(content, 10);
+      j.val = j.val + 1 | 0;
+      if (_M0FP212yuxuan_2dfan8moonmark17html__block__ends(line, htype)) {
+        break;
+      }
+      if ((htype === 6 || htype === 7) && (j.val < end && _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, j.val)))) {
+        break;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block9HtmlBlock(content), _1: j.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark21parse__indented__code(lines, i, end) {
+  const content = new _M0TPB5ArrayGcE([], 0);
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val < end) {
+      const line = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+      if (_M0FP212yuxuan_2dfan8moonmark15is__blank__line(line)) {
+        const k = new _M0TPB8MutLocalGiE(j.val + 1 | 0);
+        while (true) {
+          if (k.val < end && _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, k.val))) {
+            k.val = k.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (k.val < end && _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(_M0MPC15array5Array2atGUiiEE(lines, k.val)) >= 4) {
+          while (true) {
+            if (j.val < k.val) {
+              const blank = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+              if (_M0MPC15array5Array6lengthGcE(blank) > 4) {
+                _M0FP212yuxuan_2dfan8moonmark11push__chars(content, _M0FP212yuxuan_2dfan8moonmark10sub__chars(blank, 4, _M0MPC15array5Array6lengthGcE(blank)));
+              }
+              _M0MPC15array5Array4pushGcE(content, 10);
+              j.val = j.val + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          continue;
+        }
+        break;
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line) >= 4) {
+        _M0FP212yuxuan_2dfan8moonmark11push__chars(content, _M0FP212yuxuan_2dfan8moonmark10sub__chars(line, 4, _M0MPC15array5Array6lengthGcE(line)));
+        _M0MPC15array5Array4pushGcE(content, 10);
+        j.val = j.val + 1 | 0;
+      } else {
+        break;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block9CodeBlock(content, ""), _1: j.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark8is__lazy(lazy_lines, k) {
+  let arr;
+  _L: {
+    if (lazy_lines === undefined) {
+      return false;
+    } else {
+      const _Some = lazy_lines;
+      const _arr = _Some;
+      if (k < _M0MPC15array5Array6lengthGbE(_arr)) {
+        arr = _arr;
+        break _L;
+      } else {
+        return false;
+      }
+    }
+  }
+  return _M0MPC15array5Array2atGbE(arr, k);
+}
+function _M0FP212yuxuan_2dfan8moonmark16same__list__type(a, b) {
+  return _M0IP016_24default__implPB2Eq10not__equalGbE(a.is_ordered, b.is_ordered) ? false : a.is_ordered ? a.delimiter === b.delimiter : a.bullet === b.bullet;
+}
+function _M0FP212yuxuan_2dfan8moonmark24parse__link__destination(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if (pos >= len) {
+    return undefined;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, pos) === 60) {
+    const dest = new _M0TPB5ArrayGcE([], 0);
+    const i = new _M0TPB8MutLocalGiE(pos + 1 | 0);
+    while (true) {
+      if (i.val < len) {
+        const c = _M0MPC15array5Array2atGcE(chars, i.val);
+        if (c === 10 || c === 60) {
+          return undefined;
+        }
+        if (c < 32 || c === 127) {
+          return undefined;
+        }
+        if (c === 62) {
+          return { _0: _M0FP212yuxuan_2dfan8moonmark17chars__to__string(dest), _1: i.val + 1 | 0 };
+        }
+        if (c === 92 && ((i.val + 1 | 0) < len && _M0FP212yuxuan_2dfan8moonmark16is__ascii__punct(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)))) {
+          _M0MPC15array5Array4pushGcE(dest, _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0));
+          i.val = i.val + 2 | 0;
+        } else {
+          _M0MPC15array5Array4pushGcE(dest, c);
+          i.val = i.val + 1 | 0;
+        }
+        continue;
+      } else {
+        break;
+      }
+    }
+    return undefined;
+  } else {
+    const dest = new _M0TPB5ArrayGcE([], 0);
+    const i = new _M0TPB8MutLocalGiE(pos);
+    const depth = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if (i.val < len) {
+        const c = _M0MPC15array5Array2atGcE(chars, i.val);
+        if (c === 32 || (c === 9 || c === 10)) {
+          break;
+        }
+        if (c < 32 || c === 127) {
+          return undefined;
+        }
+        if (c === 92 && ((i.val + 1 | 0) < len && _M0FP212yuxuan_2dfan8moonmark16is__ascii__punct(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)))) {
+          _M0MPC15array5Array4pushGcE(dest, _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0));
+          i.val = i.val + 2 | 0;
+        } else {
+          if (c === 40) {
+            depth.val = depth.val + 1 | 0;
+            _M0MPC15array5Array4pushGcE(dest, c);
+            i.val = i.val + 1 | 0;
+          } else {
+            if (c === 41) {
+              if (depth.val === 0) {
+                break;
+              }
+              depth.val = depth.val - 1 | 0;
+              _M0MPC15array5Array4pushGcE(dest, c);
+              i.val = i.val + 1 | 0;
+            } else {
+              _M0MPC15array5Array4pushGcE(dest, c);
+              i.val = i.val + 1 | 0;
+            }
+          }
+        }
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (_M0MPC15array5Array6lengthGcE(dest) === 0 || depth.val !== 0) {
+      return undefined;
+    }
+    return { _0: _M0FP212yuxuan_2dfan8moonmark17chars__to__string(dest), _1: i.val };
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark18parse__link__label(chars, pos) {
+  if (pos >= _M0MPC15array5Array6lengthGcE(chars) || _M0MPC15array5Array2atGcE(chars, pos) !== 91) {
+    return undefined;
+  }
+  const label = new _M0TPB5ArrayGcE([], 0);
+  const i = new _M0TPB8MutLocalGiE(pos + 1 | 0);
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  while (true) {
+    if (i.val < len) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 92 && (i.val + 1 | 0) < len) {
+        _M0MPC15array5Array4pushGcE(label, c);
+        _M0MPC15array5Array4pushGcE(label, _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0));
+        i.val = i.val + 2 | 0;
+      } else {
+        if (c === 91) {
+          return undefined;
+        } else {
+          if (c === 93) {
+            if (_M0MPC15array5Array6lengthGcE(label) > 999) {
+              return undefined;
+            }
+            return { _0: label, _1: i.val + 1 | 0 };
+          } else {
+            _M0MPC15array5Array4pushGcE(label, c);
+            i.val = i.val + 1 | 0;
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark18parse__link__title(chars, pos) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if (pos >= len) {
+    return undefined;
+  }
+  const open = _M0MPC15array5Array2atGcE(chars, pos);
+  let close;
+  switch (open) {
+    case 34: {
+      close = 34;
+      break;
+    }
+    case 39: {
+      close = 39;
+      break;
+    }
+    case 40: {
+      close = 41;
+      break;
+    }
+    default: {
+      return undefined;
+    }
+  }
+  const title = new _M0TPB5ArrayGcE([], 0);
+  const i = new _M0TPB8MutLocalGiE(pos + 1 | 0);
+  while (true) {
+    if (i.val < len) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 10) {
+        const j = new _M0TPB8MutLocalGiE(i.val + 1 | 0);
+        while (true) {
+          if (j.val < len && (_M0MPC15array5Array2atGcE(chars, j.val) === 32 || _M0MPC15array5Array2atGcE(chars, j.val) === 9)) {
+            j.val = j.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (j.val < len && _M0MPC15array5Array2atGcE(chars, j.val) === 10) {
+          return undefined;
+        }
+        _M0MPC15array5Array4pushGcE(title, c);
+        i.val = i.val + 1 | 0;
+        continue;
+      }
+      if (c === close) {
+        return { _0: _M0FP212yuxuan_2dfan8moonmark17chars__to__string(title), _1: i.val + 1 | 0 };
+      }
+      if (open === 40 && c === 40) {
+        return undefined;
+      }
+      if (c === 92 && ((i.val + 1 | 0) < len && _M0FP212yuxuan_2dfan8moonmark16is__ascii__punct(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)))) {
+        _M0MPC15array5Array4pushGcE(title, _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0));
+        i.val = i.val + 2 | 0;
+      } else {
+        _M0MPC15array5Array4pushGcE(title, c);
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark12skip__spaces(chars, pos) {
+  const i = new _M0TPB8MutLocalGiE(pos);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, i.val) === 32 || _M0MPC15array5Array2atGcE(chars, i.val) === 9)) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return i.val;
+}
+function _M0FP212yuxuan_2dfan8moonmark19skip__ws__no__blank(chars, pos) {
+  const i = new _M0TPB8MutLocalGiE(_M0FP212yuxuan_2dfan8moonmark12skip__spaces(chars, pos));
+  if (i.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, i.val) === 10) {
+    const j = _M0FP212yuxuan_2dfan8moonmark12skip__spaces(chars, i.val + 1 | 0);
+    if (j < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, j) === 10) {
+      return undefined;
+    }
+    i.val = j;
+  }
+  return i.val;
+}
+function _M0FP212yuxuan_2dfan8moonmark21parse__link__ref__def(lines, i, end) {
+  const text = new _M0TPB5ArrayGcE([], 0);
+  const line_starts = new _M0TPB5ArrayGiE([], 0);
+  const nlines = new _M0TPB8MutLocalGiE(0);
+  const l = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (l.val < end && nlines.val < 12) {
+      if (_M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, l.val))) {
+        break;
+      }
+      if (nlines.val > 0) {
+        _M0MPC15array5Array4pushGcE(text, 10);
+      }
+      _M0MPC15array5Array4pushGiE(line_starts, _M0MPC15array5Array6lengthGcE(text));
+      _M0FP212yuxuan_2dfan8moonmark11push__chars(text, _M0MPC15array5Array2atGUiiEE(lines, l.val));
+      nlines.val = nlines.val + 1 | 0;
+      l.val = l.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (_M0MPC15array5Array6lengthGcE(text) === 0) {
+    return undefined;
+  }
+  const pos = new _M0TPB8MutLocalGiE(0);
+  const spaces = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (pos.val < _M0MPC15array5Array6lengthGcE(text) && (_M0MPC15array5Array2atGcE(text, pos.val) === 32 && spaces.val < 4)) {
+      spaces.val = spaces.val + 1 | 0;
+      pos.val = pos.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (spaces.val >= 4) {
+    return undefined;
+  }
+  const label_res = _M0FP212yuxuan_2dfan8moonmark18parse__link__label(text, pos.val);
+  let label;
+  let after_label;
+  _L: {
+    let _bind;
+    if (label_res === undefined) {
+      return undefined;
+    } else {
+      const _Some = label_res;
+      const _r = _Some;
+      _bind = _r;
+    }
+    const _label = _bind._0;
+    const _after_label = _bind._1;
+    label = _label;
+    after_label = _after_label;
+    break _L;
+  }
+  if (_M0MPC15array5Array6lengthGcE(_M0FP212yuxuan_2dfan8moonmark16normalize__label(label)) === 0) {
+    return undefined;
+  }
+  if (after_label >= _M0MPC15array5Array6lengthGcE(text) || _M0MPC15array5Array2atGcE(text, after_label) !== 58) {
+    return undefined;
+  }
+  const p = new _M0TPB8MutLocalGiE(after_label + 1 | 0);
+  let np;
+  _L$2: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark19skip__ws__no__blank(text, p.val);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _np = _Some;
+      np = _np;
+      break _L$2;
+    }
+  }
+  p.val = np;
+  const dest_res = _M0FP212yuxuan_2dfan8moonmark24parse__link__destination(text, p.val);
+  let dest;
+  let after_dest;
+  _L$3: {
+    let _bind;
+    if (dest_res === undefined) {
+      return undefined;
+    } else {
+      const _Some = dest_res;
+      const _r = _Some;
+      _bind = _r;
+    }
+    const _dest = _bind._0;
+    const _after_dest = _bind._1;
+    dest = _dest;
+    after_dest = _after_dest;
+    break _L$3;
+  }
+  p.val = after_dest;
+  const beforetitle = after_dest;
+  const title = new _M0TPB8MutLocalGsE("");
+  const after_title = new _M0TPB8MutLocalGiE(after_dest);
+  let np$2;
+  _L$4: {
+    _L$5: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark19skip__ws__no__blank(text, after_dest);
+      if (_bind === undefined) {
+      } else {
+        const _Some = _bind;
+        const _np = _Some;
+        if (_np > beforetitle) {
+          np$2 = _np;
+          break _L$5;
+        }
+      }
+      break _L$4;
+    }
+    if (np$2 < _M0MPC15array5Array6lengthGcE(text) && (_M0MPC15array5Array2atGcE(text, np$2) === 34 || (_M0MPC15array5Array2atGcE(text, np$2) === 39 || _M0MPC15array5Array2atGcE(text, np$2) === 40))) {
+      let t;
+      let at;
+      _L$6: {
+        _L$7: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark18parse__link__title(text, np$2);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            const _t = _x._0;
+            const _at = _x._1;
+            t = _t;
+            at = _at;
+            break _L$7;
+          }
+          break _L$6;
+        }
+        title.val = t;
+        after_title.val = at;
+      }
+    }
+  }
+  const end_pos = new _M0TPB8MutLocalGiE(after_title.val);
+  const final_title = new _M0TPB8MutLocalGsE(title.val);
+  if (_M0IP016_24default__implPB2Eq10not__equalGsE(title.val, "")) {
+    const q = _M0FP212yuxuan_2dfan8moonmark12skip__spaces(text, after_title.val);
+    if (q < _M0MPC15array5Array6lengthGcE(text) && _M0MPC15array5Array2atGcE(text, q) !== 10) {
+      final_title.val = "";
+      end_pos.val = beforetitle;
+    }
+  }
+  const q = _M0FP212yuxuan_2dfan8moonmark12skip__spaces(text, end_pos.val);
+  if (q < _M0MPC15array5Array6lengthGcE(text) && _M0MPC15array5Array2atGcE(text, q) !== 10) {
+    return undefined;
+  }
+  const consumed = new _M0TPB8MutLocalGiE(1);
+  const idx = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (idx.val < _M0MPC15array5Array6lengthGiE(line_starts)) {
+      if (_M0MPC15array5Array2atGiE(line_starts, idx.val) <= q) {
+        consumed.val = idx.val + 1 | 0;
+      }
+      idx.val = idx.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if ((i + consumed.val | 0) > end) {
+    return undefined;
+  }
+  return { _0: label, _1: _M0FP212yuxuan_2dfan8moonmark16decode__entities(dest), _2: _M0FP212yuxuan_2dfan8moonmark16decode__entities(final_title.val), _3: consumed.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark16parse__paragraph(lines, i, end, refs, lazy_lines) {
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val >= end) {
+      break;
+    }
+    let title;
+    let label;
+    let dest;
+    let consumed;
+    _L: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark21parse__link__ref__def(lines, j.val, end);
+      if (_bind === undefined) {
+        break;
+      } else {
+        const _Some = _bind;
+        const _x = _Some;
+        const _label = _x._0;
+        const _dest = _x._1;
+        const _title = _x._2;
+        const _consumed = _x._3;
+        title = _title;
+        label = _label;
+        dest = _dest;
+        consumed = _consumed;
+        break _L;
+      }
+    }
+    const key = _M0FP212yuxuan_2dfan8moonmark17chars__to__string(_M0FP212yuxuan_2dfan8moonmark16normalize__label(label));
+    if (!_M0MPB3Map8containsGsRP212yuxuan_2dfan8moonmark7LinkRefE(refs, key)) {
+      _M0MPB3Map3setGsRP212yuxuan_2dfan8moonmark7LinkRefE(refs, key, new _M0TP212yuxuan_2dfan8moonmark7LinkRef(dest, title));
+    }
+    j.val = j.val + consumed | 0;
+    continue;
+  }
+  if (j.val >= end || _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, j.val))) {
+    return { _0: undefined, _1: j.val };
+  }
+  const indent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(_M0MPC15array5Array2atGUiiEE(lines, j.val));
+  if (indent <= 3) {
+    const line = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+    if (indent < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, indent) === 62) {
+      return { _0: undefined, _1: j.val };
+    }
+    const _bind = _M0FP212yuxuan_2dfan8moonmark8try__atx(line, indent);
+    if (_bind === undefined) {
+    } else {
+      return { _0: undefined, _1: j.val };
+    }
+    const _bind$2 = _M0FP212yuxuan_2dfan8moonmark11try__fenced(line, indent);
+    if (_bind$2 === undefined) {
+    } else {
+      return { _0: undefined, _1: j.val };
+    }
+    if (_M0FP212yuxuan_2dfan8moonmark17html__block__type(line, indent) > 0) {
+      return { _0: undefined, _1: j.val };
+    }
+    if (_M0FP212yuxuan_2dfan8moonmark19is__thematic__break(line, indent)) {
+      return { _0: undefined, _1: j.val };
+    }
+    const _bind$3 = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(line, indent, false);
+    if (_bind$3 === undefined) {
+    } else {
+      return { _0: undefined, _1: j.val };
+    }
+  }
+  if (indent >= 4) {
+    return { _0: undefined, _1: j.val };
+  }
+  const content = new _M0TPB5ArrayGcE([], 0);
+  _M0FP212yuxuan_2dfan8moonmark11push__chars(content, _M0FP212yuxuan_2dfan8moonmark18trim__start__chars(_M0MPC15array5Array2atGUiiEE(lines, j.val)));
+  const k = new _M0TPB8MutLocalGiE(j.val + 1 | 0);
+  while (true) {
+    if (k.val < end) {
+      const next = _M0MPC15array5Array2atGUiiEE(lines, k.val);
+      if (_M0FP212yuxuan_2dfan8moonmark15is__blank__line(next)) {
+        break;
+      }
+      const nindent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(next);
+      const level = _M0FP212yuxuan_2dfan8moonmark8is__lazy(lazy_lines, k.val) ? 0 : _M0FP212yuxuan_2dfan8moonmark13setext__level(next, nindent);
+      if (level > 0) {
+        return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block7Heading(level, _M0FP212yuxuan_2dfan8moonmark16trim__end__chars(content)), _1: k.val + 1 | 0 };
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark25can__interrupt__paragraph(next, nindent)) {
+        break;
+      }
+      _M0MPC15array5Array4pushGcE(content, 10);
+      _M0FP212yuxuan_2dfan8moonmark11push__chars(content, _M0FP212yuxuan_2dfan8moonmark18trim__start__chars(next));
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block9Paragraph(_M0FP212yuxuan_2dfan8moonmark16trim__end__chars(content)), _1: k.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark13parse__blocks(lines, start, end, refs, lazy_lines) {
+  const blocks = new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockE([], 0);
+  const had_blank_between = new _M0TPB8MutLocalGbE(false);
+  const prev_end = new _M0TPB8MutLocalGiE(start);
+  const i = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (i.val < end) {
+      const line = _M0MPC15array5Array2atGUiiEE(lines, i.val);
+      if (_M0FP212yuxuan_2dfan8moonmark15is__blank__line(line)) {
+        i.val = i.val + 1 | 0;
+        continue;
+      }
+      if (_M0MPC15array5Array6lengthGUiiEE(blocks) > 0 && i.val > prev_end.val) {
+        had_blank_between.val = true;
+      }
+      const indent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line);
+      if (indent <= 3 && (indent < _M0MPC15array5Array6lengthGcE(line) && _M0MPC15array5Array2atGcE(line, indent) === 62)) {
+        const res = _M0FP212yuxuan_2dfan8moonmark18gather__blockquote(lines, i.val, end);
+        let inner;
+        _L: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark13parse__blocks(res._0, 0, _M0MPC15array5Array6lengthGUiiEE(res._0), refs, res._1);
+          const _inner = _bind._0;
+          inner = _inner;
+          break _L;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, new _M0DTP212yuxuan_2dfan8moonmark5Block10BlockQuote(inner));
+        i.val = res._2;
+        prev_end.val = i.val;
+        continue;
+      }
+      let level;
+      let content;
+      _L: {
+        _L$2: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark8try__atx(line, indent);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            const _level = _x._0;
+            const _content = _x._1;
+            level = _level;
+            content = _content;
+            break _L$2;
+          }
+          break _L;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, new _M0DTP212yuxuan_2dfan8moonmark5Block7Heading(level, content));
+        i.val = i.val + 1 | 0;
+        prev_end.val = i.val;
+        continue;
+      }
+      let fence_len;
+      let fence_char;
+      let info;
+      _L$2: {
+        _L$3: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark11try__fenced(line, indent);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            const _fence_char = _x._0;
+            const _fence_len = _x._1;
+            const _info = _x._2;
+            fence_len = _fence_len;
+            fence_char = _fence_char;
+            info = _info;
+            break _L$3;
+          }
+          break _L$2;
+        }
+        const res = _M0FP212yuxuan_2dfan8moonmark13parse__fenced(lines, i.val, end, indent, fence_char, fence_len, info);
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, res._0);
+        i.val = res._1;
+        prev_end.val = i.val;
+        continue;
+      }
+      const ht = _M0FP212yuxuan_2dfan8moonmark17html__block__type(line, indent);
+      if (ht > 0) {
+        const res = _M0FP212yuxuan_2dfan8moonmark18parse__html__block(lines, i.val, end, ht);
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, res._0);
+        i.val = res._1;
+        prev_end.val = i.val;
+        continue;
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark19is__thematic__break(line, indent)) {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, _M0DTP212yuxuan_2dfan8moonmark5Block13ThematicBreak__);
+        i.val = i.val + 1 | 0;
+        prev_end.val = i.val;
+        continue;
+      }
+      let marker;
+      _L$3: {
+        _L$4: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(line, indent, false);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _marker = _Some;
+            marker = _marker;
+            break _L$4;
+          }
+          break _L$3;
+        }
+        const res = _M0FP212yuxuan_2dfan8moonmark11parse__list(lines, i.val, end, marker, refs, lazy_lines);
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, res._0);
+        i.val = res._1;
+        prev_end.val = i.val;
+        continue;
+      }
+      if (indent >= 4) {
+        const res = _M0FP212yuxuan_2dfan8moonmark21parse__indented__code(lines, i.val, end);
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, res._0);
+        i.val = res._1;
+        prev_end.val = i.val;
+        continue;
+      }
+      const res = _M0FP212yuxuan_2dfan8moonmark16parse__paragraph(lines, i.val, end, refs, lazy_lines);
+      let b;
+      _L$4: {
+        _L$5: {
+          const _bind = res._0;
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _b = _Some;
+            b = _b;
+            break _L$5;
+          }
+          break _L$4;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(blocks, b);
+      }
+      i.val = res._1;
+      prev_end.val = i.val;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: blocks, _1: had_blank_between.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark11parse__list(lines, i, end, first_marker, refs, lazy_lines) {
+  const items = new _M0TPB5ArrayGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE([], 0);
+  const loose = new _M0TPB8MutLocalGbE(false);
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val < end) {
+      const indent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(_M0MPC15array5Array2atGUiiEE(lines, j.val));
+      let marker;
+      const _bind = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(_M0MPC15array5Array2atGUiiEE(lines, j.val), indent, false);
+      if (_bind === undefined) {
+        break;
+      } else {
+        const _Some = _bind;
+        const _m = _Some;
+        marker = _m;
+      }
+      const content_indent = indent + marker.content_offset | 0;
+      const res = _M0FP212yuxuan_2dfan8moonmark17parse__list__item(lines, j.val, end, content_indent, marker, refs, lazy_lines);
+      _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(items, res._0);
+      if (res._2) {
+        loose.val = true;
+      }
+      j.val = res._1;
+      const blank_start = j.val;
+      const skipped_blank = new _M0TPB8MutLocalGbE(false);
+      while (true) {
+        if (j.val < end && _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, j.val))) {
+          skipped_blank.val = true;
+          j.val = j.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (j.val >= end) {
+        break;
+      }
+      const nindent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(_M0MPC15array5Array2atGUiiEE(lines, j.val));
+      if (_M0FP212yuxuan_2dfan8moonmark19is__thematic__break(_M0MPC15array5Array2atGUiiEE(lines, j.val), nindent)) {
+        j.val = blank_start;
+        break;
+      }
+      _L: {
+        let m;
+        _L$2: {
+          const _bind$2 = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(_M0MPC15array5Array2atGUiiEE(lines, j.val), nindent, false);
+          if (_bind$2 === undefined) {
+            break _L;
+          } else {
+            const _Some = _bind$2;
+            const _m = _Some;
+            if (_M0FP212yuxuan_2dfan8moonmark16same__list__type(_m, first_marker)) {
+              m = _m;
+              break _L$2;
+            } else {
+              break _L;
+            }
+          }
+        }
+        if (skipped_blank.val) {
+          loose.val = true;
+        }
+        continue;
+      }
+      j.val = blank_start;
+      break;
+    } else {
+      break;
+    }
+  }
+  return { _0: new _M0DTP212yuxuan_2dfan8moonmark5Block4List(first_marker.is_ordered, first_marker.number, items, loose.val), _1: j.val };
+}
+function _M0FP212yuxuan_2dfan8moonmark17parse__list__item(lines, i, end, content_indent, marker, refs, lazy_lines) {
+  const first = _M0MPC15array5Array2atGUiiEE(lines, i);
+  const item_lines = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+  const item_lazy = new _M0TPB5ArrayGbE([], 0);
+  if (_M0MPC15array5Array6lengthGcE(first) > marker.content_off) {
+    _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(item_lines, _M0FP212yuxuan_2dfan8moonmark19expand__leading__ws(first, marker.content_off, marker.content_col));
+  } else {
+    _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(item_lines, new _M0TPB5ArrayGcE([], 0));
+  }
+  _M0MPC15array5Array4pushGbE(item_lazy, false);
+  const j = new _M0TPB8MutLocalGiE(i + 1 | 0);
+  while (true) {
+    if (j.val < end) {
+      const line = _M0MPC15array5Array2atGUiiEE(lines, j.val);
+      if (_M0FP212yuxuan_2dfan8moonmark15is__blank__line(line)) {
+        const k = new _M0TPB8MutLocalGiE(j.val + 1 | 0);
+        while (true) {
+          if (k.val < end && _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(lines, k.val))) {
+            k.val = k.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (k.val >= end) {
+          break;
+        }
+        const nline = _M0MPC15array5Array2atGUiiEE(lines, k.val);
+        const nindent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(nline);
+        const hc = new _M0TPB8MutLocalGbE(false);
+        const _bind = item_lines.len;
+        const _bind$2 = item_lines.buf;
+        let _tmp = 0;
+        while (true) {
+          const _ = _tmp;
+          if (_ < _bind) {
+            const l = _bind$2[_];
+            if (!_M0FP212yuxuan_2dfan8moonmark15is__blank__line(l)) {
+              hc.val = true;
+            }
+            _tmp = _ + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        const has_content = hc.val;
+        if (has_content && nindent >= content_indent) {
+          while (true) {
+            if (j.val < k.val) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(item_lines, new _M0TPB5ArrayGcE([], 0));
+              _M0MPC15array5Array4pushGbE(item_lazy, false);
+              j.val = j.val + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          continue;
+        }
+        break;
+      }
+      const indent = _M0FP212yuxuan_2dfan8moonmark22count__leading__spaces(line);
+      if (indent >= content_indent) {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(item_lines, _M0FP212yuxuan_2dfan8moonmark10sub__chars(line, content_indent, _M0MPC15array5Array6lengthGcE(line)));
+        _M0MPC15array5Array4pushGbE(item_lazy, _M0FP212yuxuan_2dfan8moonmark8is__lazy(lazy_lines, j.val));
+        j.val = j.val + 1 | 0;
+        continue;
+      }
+      const _bind = _M0FP212yuxuan_2dfan8moonmark19parse__list__marker(line, indent, false);
+      if (_bind === undefined) {
+      } else {
+        break;
+      }
+      if (_M0FP212yuxuan_2dfan8moonmark15paragraph__open(item_lines) && !_M0FP212yuxuan_2dfan8moonmark25can__interrupt__paragraph(line, indent)) {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(item_lines, line);
+        _M0MPC15array5Array4pushGbE(item_lazy, true);
+        j.val = j.val + 1 | 0;
+        continue;
+      }
+      break;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (_M0MPC15array5Array6lengthGUiiEE(item_lines) > 0 && _M0FP212yuxuan_2dfan8moonmark15is__blank__line(_M0MPC15array5Array2atGUiiEE(item_lines, _M0MPC15array5Array6lengthGUiiEE(item_lines) - 1 | 0))) {
+      _M0MPC15array5Array3popGRPC14json10WriteFrameE(item_lines);
+      _M0MPC15array5Array3popGbE(item_lazy);
+      continue;
+    } else {
+      break;
+    }
+  }
+  let blocks;
+  let blank_between;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark13parse__blocks(item_lines, 0, _M0MPC15array5Array6lengthGUiiEE(item_lines), refs, item_lazy);
+    const _blocks = _bind._0;
+    const _blank_between = _bind._1;
+    blocks = _blocks;
+    blank_between = _blank_between;
+    break _L;
+  }
+  return { _0: blocks, _1: j.val, _2: blank_between };
+}
+function _M0FP212yuxuan_2dfan8moonmark12split__lines(input) {
+  const chars = _M0MPC16string6String9to__array(input);
+  const start = new _M0TPB8MutLocalGiE(0);
+  if (_M0MPC15array5Array6lengthGcE(chars) > 0 && _M0MPC15array5Array2atGcE(chars, 0) === 65279) {
+    start.val = 1;
+  }
+  const lines = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+  const line = new _M0TPB8MutLocalGRPB5ArrayGcEE(new _M0TPB5ArrayGcE([], 0));
+  const col = new _M0TPB8MutLocalGiE(0);
+  const leading = new _M0TPB8MutLocalGbE(true);
+  const i = new _M0TPB8MutLocalGiE(start.val);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 10) {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(lines, line.val);
+        line.val = new _M0TPB5ArrayGcE([], 0);
+        col.val = 0;
+        leading.val = true;
+      } else {
+        if (c === 13) {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(lines, line.val);
+          line.val = new _M0TPB5ArrayGcE([], 0);
+          col.val = 0;
+          leading.val = true;
+          if ((i.val + 1 | 0) < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 10) {
+            i.val = i.val + 1 | 0;
+          }
+        } else {
+          if (c === 9 && leading.val) {
+            if (4 === 0) {
+              $panic();
+            }
+            const spaces = 4 - (col.val % 4 | 0) | 0;
+            const k = new _M0TPB8MutLocalGiE(0);
+            while (true) {
+              if (k.val < spaces) {
+                _M0MPC15array5Array4pushGcE(line.val, 32);
+                k.val = k.val + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+            col.val = col.val + spaces | 0;
+          } else {
+            if (c === 0) {
+              _M0MPC15array5Array4pushGcE(line.val, 65533);
+              col.val = col.val + 1 | 0;
+              leading.val = false;
+            } else {
+              if (c !== 32) {
+                leading.val = false;
+              }
+              _M0MPC15array5Array4pushGcE(line.val, c);
+              col.val = col.val + 1 | 0;
+            }
+          }
+        }
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(lines, line.val);
+  if (_M0MPC15array5Array6lengthGUiiEE(lines) > 1 && _M0MPC15array5Array6lengthGcE(_M0MPC15array5Array2atGUiiEE(lines, _M0MPC15array5Array6lengthGUiiEE(lines) - 1 | 0)) === 0) {
+    _M0MPC15array5Array3popGRPC14json10WriteFrameE(lines);
+  }
+  return lines;
+}
+function _M0FP212yuxuan_2dfan8moonmark15parse__document(input) {
+  const _bind = [];
+  const refs = _M0MPB3Map3MapGsRP212yuxuan_2dfan8moonmark7LinkRefE(new _M0TPB9ArrayViewGUsRP212yuxuan_2dfan8moonmark7LinkRefEE(_bind, 0, 0), undefined);
+  const lines = _M0FP212yuxuan_2dfan8moonmark12split__lines(input);
+  let blocks;
+  _L: {
+    const _bind$2 = _M0FP212yuxuan_2dfan8moonmark13parse__blocks(lines, 0, _M0MPC15array5Array6lengthGUiiEE(lines), refs, undefined);
+    const _blocks = _bind$2._0;
+    blocks = _blocks;
+    break _L;
+  }
+  return { _0: blocks, _1: refs };
+}
+function _M0FP212yuxuan_2dfan8moonmark19escape__text__chars(chars) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (c === 38) {
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, "&amp;");
+      } else {
+        if (c === 60) {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "&lt;");
+        } else {
+          if (c === 62) {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "&gt;");
+          } else {
+            if (c === 34) {
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, "&quot;");
+            } else {
+              _M0IPB13StringBuilderPB6Logger11write__char(sb, c);
+            }
+          }
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP212yuxuan_2dfan8moonmark17escape__text__str(s) {
+  return _M0FP212yuxuan_2dfan8moonmark19escape__text__chars(_M0MPC16string6String9to__array(s));
+}
+function _M0FP212yuxuan_2dfan8moonmark17info__first__word(info) {
+  const chars = _M0MPC16string6String9to__array(info);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, i.val) !== 32 && _M0MPC15array5Array2atGcE(chars, i.val) !== 9)) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP212yuxuan_2dfan8moonmark17chars__to__string(_M0FP212yuxuan_2dfan8moonmark10sub__chars(chars, 0, i.val));
+}
+function _M0FP212yuxuan_2dfan8moonmark22is__email__local__char(c) {
+  if (_M0FP212yuxuan_2dfan8moonmark9is__alnum(c)) {
+    return true;
+  } else {
+    const _bind = c;
+    let _tmp;
+    switch (_bind) {
+      case 46: {
+        _tmp = true;
+        break;
+      }
+      case 33: {
+        _tmp = true;
+        break;
+      }
+      case 35: {
+        _tmp = true;
+        break;
+      }
+      case 36: {
+        _tmp = true;
+        break;
+      }
+      case 37: {
+        _tmp = true;
+        break;
+      }
+      case 38: {
+        _tmp = true;
+        break;
+      }
+      case 39: {
+        _tmp = true;
+        break;
+      }
+      case 42: {
+        _tmp = true;
+        break;
+      }
+      case 43: {
+        _tmp = true;
+        break;
+      }
+      case 47: {
+        _tmp = true;
+        break;
+      }
+      case 61: {
+        _tmp = true;
+        break;
+      }
+      case 63: {
+        _tmp = true;
+        break;
+      }
+      case 94: {
+        _tmp = true;
+        break;
+      }
+      case 95: {
+        _tmp = true;
+        break;
+      }
+      case 96: {
+        _tmp = true;
+        break;
+      }
+      case 123: {
+        _tmp = true;
+        break;
+      }
+      case 124: {
+        _tmp = true;
+        break;
+      }
+      case 125: {
+        _tmp = true;
+        break;
+      }
+      case 126: {
+        _tmp = true;
+        break;
+      }
+      case 45: {
+        _tmp = true;
+        break;
+      }
+      default: {
+        _tmp = false;
+      }
+    }
+    return _tmp;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark19is__email__autolink(inner) {
+  const len = _M0MPC15array5Array6lengthGcE(inner);
+  const i = new _M0TPB8MutLocalGiE(0);
+  const local_len = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < len && _M0FP212yuxuan_2dfan8moonmark22is__email__local__char(_M0MPC15array5Array2atGcE(inner, i.val))) {
+      local_len.val = local_len.val + 1 | 0;
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (local_len.val === 0 || (i.val >= len || _M0MPC15array5Array2atGcE(inner, i.val) !== 64)) {
+    return false;
+  }
+  i.val = i.val + 1 | 0;
+  if (i.val >= len) {
+    return false;
+  }
+  const valid = new _M0TPB8MutLocalGbE(false);
+  const done = new _M0TPB8MutLocalGbE(false);
+  while (true) {
+    if (!done.val) {
+      if (!_M0FP212yuxuan_2dfan8moonmark9is__alnum(_M0MPC15array5Array2atGcE(inner, i.val))) {
+        done.val = true;
+        continue;
+      }
+      const label_start = i.val;
+      i.val = i.val + 1 | 0;
+      while (true) {
+        if (i.val < len && (_M0FP212yuxuan_2dfan8moonmark9is__alnum(_M0MPC15array5Array2atGcE(inner, i.val)) || _M0MPC15array5Array2atGcE(inner, i.val) === 45)) {
+          i.val = i.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const label_len = i.val - label_start | 0;
+      if (label_len > 63 || _M0MPC15array5Array2atGcE(inner, i.val - 1 | 0) === 45) {
+        done.val = true;
+        continue;
+      }
+      if (i.val >= len) {
+        valid.val = true;
+        done.val = true;
+        continue;
+      }
+      if (_M0MPC15array5Array2atGcE(inner, i.val) !== 46) {
+        done.val = true;
+        continue;
+      }
+      i.val = i.val + 1 | 0;
+      if (i.val >= len) {
+        done.val = true;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return valid.val;
+}
+function _M0FP212yuxuan_2dfan8moonmark13parse__scheme(inner) {
+  if (_M0MPC15array5Array6lengthGcE(inner) < 3) {
+    return undefined;
+  }
+  if (!_M0FP212yuxuan_2dfan8moonmark9is__alpha(_M0MPC15array5Array2atGcE(inner, 0))) {
+    return undefined;
+  }
+  const i = new _M0TPB8MutLocalGiE(1);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(inner) && i.val < 32) {
+      const c = _M0MPC15array5Array2atGcE(inner, i.val);
+      if (c === 58) {
+        if (i.val >= 2 && (i.val + 1 | 0) < _M0MPC15array5Array6lengthGcE(inner)) {
+          return _M0FP212yuxuan_2dfan8moonmark17chars__to__string(inner);
+        }
+        return undefined;
+      }
+      if (!(_M0FP212yuxuan_2dfan8moonmark9is__alnum(c) || (c === 43 || (c === 46 || c === 45)))) {
+        return undefined;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP212yuxuan_2dfan8moonmark15parse__autolink(text, i) {
+  const len = _M0MPC15array5Array6lengthGcE(text);
+  const j = new _M0TPB8MutLocalGiE(i + 1 | 0);
+  while (true) {
+    if (j.val < len) {
+      const c = _M0MPC15array5Array2atGcE(text, j.val);
+      if (c === 62) {
+        break;
+      }
+      if (c === 32 || (c === 10 || (c === 60 || (c < 32 || c === 127)))) {
+        return undefined;
+      }
+      j.val = j.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (j.val >= len || _M0MPC15array5Array2atGcE(text, j.val) !== 62) {
+    return undefined;
+  }
+  const inner = _M0FP212yuxuan_2dfan8moonmark10sub__chars(text, i + 1 | 0, j.val);
+  if (_M0MPC15array5Array6lengthGcE(inner) === 0) {
+    return undefined;
+  }
+  let dest;
+  _L: {
+    _L$2: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark13parse__scheme(inner);
+      if (_bind === undefined) {
+      } else {
+        const _Some = _bind;
+        const _dest = _Some;
+        dest = _dest;
+        break _L$2;
+      }
+      break _L;
+    }
+    return { _0: new _M0DTP212yuxuan_2dfan8moonmark6Inline4Link(new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark6InlineE([new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(inner)], 1), dest, ""), _1: j.val + 1 | 0 };
+  }
+  if (_M0FP212yuxuan_2dfan8moonmark19is__email__autolink(inner)) {
+    const addr = _M0FP212yuxuan_2dfan8moonmark17chars__to__string(inner);
+    return { _0: new _M0DTP212yuxuan_2dfan8moonmark6Inline4Link(new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark6InlineE([new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(inner)], 1), `mailto:${addr}`, ""), _1: j.val + 1 | 0 };
+  }
+  return undefined;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(self) {
+  if (_M0MPC15array5Array6lengthGcE(self.buf) > 0) {
+    const b = self.buf;
+    self.buf = new _M0TPB5ArrayGcE([], 0);
+    _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self.nodes, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(b));
+    return;
+  } else {
+    return;
+  }
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser4emit(self, node) {
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(self);
+  _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self.nodes, node);
+}
+function _M0FP212yuxuan_2dfan8moonmark19find__backtick__run(chars, start, n) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  const i = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (i.val < len) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 96) {
+        const j = new _M0TPB8MutLocalGiE(i.val);
+        while (true) {
+          if (j.val < len && _M0MPC15array5Array2atGcE(chars, j.val) === 96) {
+            j.val = j.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if ((j.val - i.val | 0) === n) {
+          return i.val;
+        }
+        i.val = j.val;
+      } else {
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser17handle__backticks(self, i) {
+  const text = self.text;
+  const len = _M0MPC15array5Array6lengthGcE(text);
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val < len && _M0MPC15array5Array2atGcE(text, j.val) === 96) {
+      j.val = j.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const n = j.val - i | 0;
+  let end;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark19find__backtick__run(text, j.val, n);
+    if (_bind === undefined) {
+      const k = new _M0TPB8MutLocalGiE(0);
+      while (true) {
+        if (k.val < n) {
+          _M0MPC15array5Array4pushGcE(self.buf, 96);
+          k.val = k.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return j.val;
+    } else {
+      const _Some = _bind;
+      const _end = _Some;
+      end = _end;
+      break _L;
+    }
+  }
+  const content = new _M0TPB8MutLocalGRPB5ArrayGcEE(_M0FP212yuxuan_2dfan8moonmark10sub__chars(text, j.val, end));
+  const k = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (k.val < _M0MPC15array5Array6lengthGcE(content.val)) {
+      if (_M0MPC15array5Array2atGcE(content.val, k.val) === 10) {
+        _M0MPC15array5Array3setGcE(content.val, k.val, 32);
+      }
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (_M0MPC15array5Array6lengthGcE(content.val) >= 2 && (_M0MPC15array5Array2atGcE(content.val, 0) === 32 && _M0MPC15array5Array2atGcE(content.val, _M0MPC15array5Array6lengthGcE(content.val) - 1 | 0) === 32)) {
+    const all_spaces = new _M0TPB8MutLocalGbE(true);
+    const _bind = content.val;
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind$2) {
+        const ch = _bind$3[_];
+        if (ch !== 32) {
+          all_spaces.val = false;
+        }
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (!all_spaces.val) {
+      content.val = _M0FP212yuxuan_2dfan8moonmark10sub__chars(content.val, 1, _M0MPC15array5Array6lengthGcE(content.val) - 1 | 0);
+    }
+  }
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser4emit(self, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Code(content.val));
+  return end + n | 0;
+}
+function _M0FP212yuxuan_2dfan8moonmark10run__chars(c, n) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < n) {
+      _M0MPC15array5Array4pushGcE(out, c);
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser12insert__node(self, pos, node) {
+  _M0MPC15array5Array6insertGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, pos, node);
+  const d = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (d.val < _M0MPC15array5Array6lengthGUiiEE(self.delims)) {
+      if (_M0MPC15array5Array2atGUiiEE(self.delims, d.val).node_idx >= pos) {
+        const _bind = _M0MPC15array5Array2atGUiiEE(self.delims, d.val);
+        _bind.node_idx = _bind.node_idx + 1 | 0;
+      }
+      if (_M0MPC15array5Array2atGUiiEE(self.delims, d.val).bang_idx >= pos) {
+        const _bind = _M0MPC15array5Array2atGUiiEE(self.delims, d.val);
+        _bind.bang_idx = _bind.bang_idx + 1 | 0;
+      }
+      d.val = d.val + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser14form__emphasis(self, found, current) {
+  const opener = _M0MPC15array5Array2atGUiiEE(self.delims, found);
+  const closer = _M0MPC15array5Array2atGUiiEE(self.delims, current);
+  const used = opener.length >= 2 && closer.length >= 2 ? 2 : 1;
+  const k = new _M0TPB8MutLocalGiE(found + 1 | 0);
+  while (true) {
+    if (k.val < current) {
+      _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, found + 1 | 0);
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const o_idx = opener.node_idx;
+  const c_idx = closer.node_idx;
+  const children = new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark6InlineE([], 0);
+  const n = new _M0TPB8MutLocalGiE(o_idx + 1 | 0);
+  while (true) {
+    if (n.val < c_idx) {
+      let x;
+      _L: {
+        _L$2: {
+          const _bind = _M0MPC15array5Array2atGUiiEE(self.nodes, n.val);
+          if (_bind.$tag === 9) {
+          } else {
+            x = _bind;
+            break _L$2;
+          }
+          break _L;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(children, x);
+      }
+      n.val = n.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const node = used === 2 ? new _M0DTP212yuxuan_2dfan8moonmark6Inline6Strong(children) : new _M0DTP212yuxuan_2dfan8moonmark6Inline4Emph(children);
+  const m = new _M0TPB8MutLocalGiE(o_idx + 1 | 0);
+  while (true) {
+    if (m.val < c_idx) {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, m.val, _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed__);
+      m.val = m.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const open_rem = opener.length - used | 0;
+  const close_rem = closer.length - used | 0;
+  if (open_rem > 0) {
+    _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, o_idx, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(_M0FP212yuxuan_2dfan8moonmark10run__chars(opener.kind, open_rem)));
+    _M0MP212yuxuan_2dfan8moonmark12InlineParser12insert__node(self, o_idx + 1 | 0, node);
+    if (close_rem > 0) {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, c_idx + 1 | 0, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(_M0FP212yuxuan_2dfan8moonmark10run__chars(closer.kind, close_rem)));
+    } else {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, c_idx + 1 | 0, _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed__);
+    }
+  } else {
+    _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, o_idx, node);
+    if (close_rem > 0) {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, c_idx, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(_M0FP212yuxuan_2dfan8moonmark10run__chars(closer.kind, close_rem)));
+    } else {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, c_idx, _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed__);
+    }
+  }
+  _M0MPC15array5Array2atGUiiEE(self.delims, found).length = open_rem;
+  _M0MPC15array5Array2atGUiiEE(self.delims, found + 1 | 0).length = close_rem;
+  const closer_idx = new _M0TPB8MutLocalGiE(found + 1 | 0);
+  if (open_rem === 0) {
+    _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, found);
+    closer_idx.val = found;
+  }
+  if (close_rem === 0) {
+    _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, closer_idx.val);
+  }
+  return closer_idx.val;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser17process__emphasis(self, stack_bottom) {
+  const _bind = [];
+  const openers_bottom = new _M0TPB8MutLocalGRPB3MapGUcibEiEE(_M0MPB3Map3MapGUcibEiE(new _M0TPB9ArrayViewGUUcibEiEE(_bind, 0, 0), undefined));
+  const current = new _M0TPB8MutLocalGiE(stack_bottom + 1 | 0);
+  while (true) {
+    if (current.val < _M0MPC15array5Array6lengthGUiiEE(self.delims)) {
+      const closer = _M0MPC15array5Array2atGUiiEE(self.delims, current.val);
+      if (closer.kind === 91 || !closer.can_close) {
+        current.val = current.val + 1 | 0;
+        continue;
+      }
+      const _tmp = closer.kind;
+      if (3 === 0) {
+        $panic();
+      }
+      const key = { _0: _tmp, _1: closer.orig_length % 3 | 0, _2: closer.can_open };
+      const bound = new _M0TPB8MutLocalGiE(stack_bottom);
+      let b;
+      _L: {
+        _L$2: {
+          const _bind$2 = _M0MPB3Map3getGUcibEiE(openers_bottom.val, key);
+          if (_bind$2 === undefined) {
+          } else {
+            const _Some = _bind$2;
+            const _b = _Some;
+            b = _b;
+            break _L$2;
+          }
+          break _L;
+        }
+        if (b > bound.val) {
+          bound.val = b;
+        }
+      }
+      const j = new _M0TPB8MutLocalGiE(current.val - 1 | 0);
+      const found = new _M0TPB8MutLocalGiE(-1);
+      while (true) {
+        if (j.val > bound.val) {
+          const opener = _M0MPC15array5Array2atGUiiEE(self.delims, j.val);
+          if (opener.kind === closer.kind && opener.can_open) {
+            let valid;
+            if (!closer.can_open && !opener.can_close) {
+              valid = true;
+            } else {
+              let _tmp$2;
+              if (3 === 0) {
+                $panic();
+              }
+              if ((closer.orig_length % 3 | 0) === 0) {
+                _tmp$2 = true;
+              } else {
+                if (3 === 0) {
+                  $panic();
+                }
+                _tmp$2 = ((opener.orig_length + closer.orig_length | 0) % 3 | 0) !== 0;
+              }
+              valid = _tmp$2;
+            }
+            if (valid) {
+              found.val = j.val;
+              break;
+            }
+          }
+          j.val = j.val - 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (found.val < 0) {
+        _M0MPB3Map3setGUcibEiE(openers_bottom.val, key, current.val - 1 | 0);
+        if (!closer.can_open) {
+          _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, current.val);
+        } else {
+          current.val = current.val + 1 | 0;
+        }
+        continue;
+      }
+      current.val = _M0MP212yuxuan_2dfan8moonmark12InlineParser14form__emphasis(self, found.val, current.val);
+      const _bind$2 = [];
+      openers_bottom.val = _M0MPB3Map3MapGUcibEiE(new _M0TPB9ArrayViewGUUcibEiEE(_bind$2, 0, 0), undefined);
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (stack_bottom >= 0) {
+    while (true) {
+      if (_M0MPC15array5Array6lengthGUiiEE(self.delims) > (stack_bottom + 1 | 0)) {
+        _M0MPC15array5Array3popGRPC14json10WriteFrameE(self.delims);
+        continue;
+      } else {
+        return;
+      }
+    }
+  } else {
+    return;
+  }
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser12finish__link(self, opener_idx, dest, title, end_pos, is_image) {
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(self);
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser17process__emphasis(self, opener_idx);
+  const opener = _M0MPC15array5Array2atGUiiEE(self.delims, opener_idx);
+  const children = new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark6InlineE([], 0);
+  const k = new _M0TPB8MutLocalGiE(opener.node_idx + 1 | 0);
+  while (true) {
+    if (k.val < _M0MPC15array5Array6lengthGUiiEE(self.nodes)) {
+      let n;
+      _L: {
+        _L$2: {
+          const _bind = _M0MPC15array5Array2atGUiiEE(self.nodes, k.val);
+          if (_bind.$tag === 9) {
+          } else {
+            n = _bind;
+            break _L$2;
+          }
+          break _L;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(children, n);
+      }
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const node = is_image ? new _M0DTP212yuxuan_2dfan8moonmark6Inline5Image(children, dest, title) : new _M0DTP212yuxuan_2dfan8moonmark6Inline4Link(children, dest, title);
+  const m = new _M0TPB8MutLocalGiE(opener.node_idx + 1 | 0);
+  while (true) {
+    if (m.val < _M0MPC15array5Array6lengthGUiiEE(self.nodes)) {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, m.val, _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed__);
+      m.val = m.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, opener.node_idx, node);
+  if (is_image) {
+    if (opener.bang_idx >= 0) {
+      _M0MPC15array5Array3setGRP212yuxuan_2dfan8moonmark6InlineE(self.nodes, opener.bang_idx, _M0DTP212yuxuan_2dfan8moonmark6Inline7Removed__);
+    }
+  } else {
+    const d = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if (d.val < opener_idx) {
+        if (_M0MPC15array5Array2atGUiiEE(self.delims, d.val).kind === 91 && !_M0MPC15array5Array2atGUiiEE(self.delims, d.val).is_image) {
+          _M0MPC15array5Array2atGUiiEE(self.delims, d.val).active = false;
+        }
+        d.val = d.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, opener_idx);
+  return end_pos;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser19parse__inline__link(self, open_paren) {
+  const text = self.text;
+  const p = new _M0TPB8MutLocalGiE(open_paren + 1 | 0);
+  let np;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark19skip__ws__no__blank(text, p.val);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _np = _Some;
+      np = _np;
+      break _L;
+    }
+  }
+  p.val = np;
+  if (p.val < _M0MPC15array5Array6lengthGcE(text) && _M0MPC15array5Array2atGcE(text, p.val) === 41) {
+    return { _0: "", _1: "", _2: p.val + 1 | 0 };
+  }
+  const dest_res = _M0FP212yuxuan_2dfan8moonmark24parse__link__destination(text, p.val);
+  let dest;
+  let after_dest;
+  _L$2: {
+    let _bind;
+    if (dest_res === undefined) {
+      return undefined;
+    } else {
+      const _Some = dest_res;
+      const _r = _Some;
+      _bind = _r;
+    }
+    const _dest = _bind._0;
+    const _after_dest = _bind._1;
+    dest = _dest;
+    after_dest = _after_dest;
+    break _L$2;
+  }
+  const beforetitle = after_dest;
+  const title = new _M0TPB8MutLocalGsE("");
+  const after_title = new _M0TPB8MutLocalGiE(after_dest);
+  let np$2;
+  _L$3: {
+    _L$4: {
+      const _bind = _M0FP212yuxuan_2dfan8moonmark19skip__ws__no__blank(text, after_dest);
+      if (_bind === undefined) {
+      } else {
+        const _Some = _bind;
+        const _np = _Some;
+        if (_np > beforetitle) {
+          np$2 = _np;
+          break _L$4;
+        }
+      }
+      break _L$3;
+    }
+    if (np$2 < _M0MPC15array5Array6lengthGcE(text) && (_M0MPC15array5Array2atGcE(text, np$2) === 34 || (_M0MPC15array5Array2atGcE(text, np$2) === 39 || _M0MPC15array5Array2atGcE(text, np$2) === 40))) {
+      let t;
+      let at;
+      _L$5: {
+        _L$6: {
+          const _bind = _M0FP212yuxuan_2dfan8moonmark18parse__link__title(text, np$2);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            const _t = _x._0;
+            const _at = _x._1;
+            t = _t;
+            at = _at;
+            break _L$6;
+          }
+          break _L$5;
+        }
+        title.val = t;
+        after_title.val = at;
+      }
+    }
+  }
+  const start = _M0IP016_24default__implPB2Eq10not__equalGsE(title.val, "") ? after_title.val : beforetitle;
+  let np$3;
+  _L$4: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark19skip__ws__no__blank(text, start);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _np = _Some;
+      np$3 = _np;
+      break _L$4;
+    }
+  }
+  return np$3 < _M0MPC15array5Array6lengthGcE(text) && _M0MPC15array5Array2atGcE(text, np$3) === 41 ? { _0: _M0FP212yuxuan_2dfan8moonmark16decode__entities(dest), _1: _M0FP212yuxuan_2dfan8moonmark16decode__entities(title.val), _2: np$3 + 1 | 0 } : undefined;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser9try__link(self, close_pos, opener_idx) {
+  const opener = _M0MPC15array5Array2atGUiiEE(self.delims, opener_idx);
+  const text = self.text;
+  const after = close_pos + 1 | 0;
+  if (after < _M0MPC15array5Array6lengthGcE(text) && _M0MPC15array5Array2atGcE(text, after) === 40) {
+    let title;
+    let dest;
+    let end_pos;
+    _L: {
+      _L$2: {
+        const _bind = _M0MP212yuxuan_2dfan8moonmark12InlineParser19parse__inline__link(self, after);
+        if (_bind === undefined) {
+        } else {
+          const _Some = _bind;
+          const _x = _Some;
+          const _dest = _x._0;
+          const _title = _x._1;
+          const _end_pos = _x._2;
+          title = _title;
+          dest = _dest;
+          end_pos = _end_pos;
+          break _L$2;
+        }
+        break _L;
+      }
+      return _M0MP212yuxuan_2dfan8moonmark12InlineParser12finish__link(self, opener_idx, dest, title, end_pos, opener.is_image);
+    }
+  }
+  if (after < _M0MPC15array5Array6lengthGcE(text) && _M0MPC15array5Array2atGcE(text, after) === 91) {
+    let label;
+    let end_pos;
+    _L: {
+      _L$2: {
+        const _bind = _M0FP212yuxuan_2dfan8moonmark18parse__link__label(text, after);
+        if (_bind === undefined) {
+        } else {
+          const _Some = _bind;
+          const _x = _Some;
+          const _label = _x._0;
+          const _end_pos = _x._1;
+          label = _label;
+          end_pos = _end_pos;
+          break _L$2;
+        }
+        break _L;
+      }
+      if ((end_pos - after | 0) > 2) {
+        const key = _M0FP212yuxuan_2dfan8moonmark17chars__to__string(_M0FP212yuxuan_2dfan8moonmark16normalize__label(label));
+        let r;
+        _L$3: {
+          const _bind = _M0MPB3Map3getGsRP212yuxuan_2dfan8moonmark7LinkRefE(self.refs, key);
+          if (_bind === undefined) {
+            return undefined;
+          } else {
+            const _Some = _bind;
+            const _r = _Some;
+            r = _r;
+            break _L$3;
+          }
+        }
+        return _M0MP212yuxuan_2dfan8moonmark12InlineParser12finish__link(self, opener_idx, r.dest, r.title, end_pos, opener.is_image);
+      }
+    }
+  }
+  if ((after + 1 | 0) < _M0MPC15array5Array6lengthGcE(text) && (_M0MPC15array5Array2atGcE(text, after) === 91 && _M0MPC15array5Array2atGcE(text, after + 1 | 0) === 93)) {
+    const label = _M0FP212yuxuan_2dfan8moonmark10sub__chars(text, opener.char_pos + 1 | 0, close_pos);
+    const key = _M0FP212yuxuan_2dfan8moonmark17chars__to__string(_M0FP212yuxuan_2dfan8moonmark16normalize__label(label));
+    let r;
+    _L: {
+      _L$2: {
+        const _bind = _M0MPB3Map3getGsRP212yuxuan_2dfan8moonmark7LinkRefE(self.refs, key);
+        if (_bind === undefined) {
+        } else {
+          const _Some = _bind;
+          const _r = _Some;
+          r = _r;
+          break _L$2;
+        }
+        break _L;
+      }
+      return _M0MP212yuxuan_2dfan8moonmark12InlineParser12finish__link(self, opener_idx, r.dest, r.title, after + 2 | 0, opener.is_image);
+    }
+  }
+  if (opener.bracket_after) {
+    return undefined;
+  }
+  const label = _M0FP212yuxuan_2dfan8moonmark10sub__chars(text, opener.char_pos + 1 | 0, close_pos);
+  const key = _M0FP212yuxuan_2dfan8moonmark17chars__to__string(_M0FP212yuxuan_2dfan8moonmark16normalize__label(label));
+  let r;
+  _L: {
+    const _bind = _M0MPB3Map3getGsRP212yuxuan_2dfan8moonmark7LinkRefE(self.refs, key);
+    if (_bind === undefined) {
+      return undefined;
+    } else {
+      const _Some = _bind;
+      const _r = _Some;
+      r = _r;
+      break _L;
+    }
+  }
+  return _M0MP212yuxuan_2dfan8moonmark12InlineParser12finish__link(self, opener_idx, r.dest, r.title, after, opener.is_image);
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser22handle__close__bracket(self, i) {
+  const d = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGUiiEE(self.delims) - 1 | 0);
+  const opener_idx = new _M0TPB8MutLocalGiE(-1);
+  while (true) {
+    if (d.val >= 0) {
+      if (_M0MPC15array5Array2atGUiiEE(self.delims, d.val).kind === 91) {
+        opener_idx.val = d.val;
+        break;
+      }
+      d.val = d.val - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (opener_idx.val < 0) {
+    _M0MPC15array5Array4pushGcE(self.buf, 93);
+    return i + 1 | 0;
+  }
+  if (!_M0MPC15array5Array2atGUiiEE(self.delims, opener_idx.val).active) {
+    _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, opener_idx.val);
+    _M0MPC15array5Array4pushGcE(self.buf, 93);
+    return i + 1 | 0;
+  }
+  const _bind = _M0MP212yuxuan_2dfan8moonmark12InlineParser9try__link(self, i, opener_idx.val);
+  if (_bind === undefined) {
+    _M0MPC15array5Array6removeGRP212yuxuan_2dfan8moonmark5DelimE(self.delims, opener_idx.val);
+    _M0MPC15array5Array4pushGcE(self.buf, 93);
+    return i + 1 | 0;
+  } else {
+    const _Some = _bind;
+    const _end_pos = _Some;
+    return _end_pos;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark15delim__flanking(text, start, end, kind) {
+  const before_ws = start > 0 ? _M0FP212yuxuan_2dfan8moonmark15is__unicode__ws(_M0MPC15array5Array2atGcE(text, start - 1 | 0)) : true;
+  const before_punct = start > 0 ? _M0FP212yuxuan_2dfan8moonmark9is__punct(_M0MPC15array5Array2atGcE(text, start - 1 | 0)) : false;
+  const after_ws = end < _M0MPC15array5Array6lengthGcE(text) ? _M0FP212yuxuan_2dfan8moonmark15is__unicode__ws(_M0MPC15array5Array2atGcE(text, end)) : true;
+  const after_punct = end < _M0MPC15array5Array6lengthGcE(text) ? _M0FP212yuxuan_2dfan8moonmark9is__punct(_M0MPC15array5Array2atGcE(text, end)) : false;
+  const left_flanking = !after_ws && (!after_punct || (before_ws || before_punct));
+  const right_flanking = !before_ws && (!before_punct || (after_ws || after_punct));
+  return kind === 42 ? { _0: left_flanking, _1: right_flanking } : { _0: left_flanking && (!right_flanking || before_punct), _1: right_flanking && (!left_flanking || after_punct) };
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser18handle__delim__run(self, i, kind) {
+  const text = self.text;
+  const len = _M0MPC15array5Array6lengthGcE(text);
+  const j = new _M0TPB8MutLocalGiE(i);
+  while (true) {
+    if (j.val < len && _M0MPC15array5Array2atGcE(text, j.val) === kind) {
+      j.val = j.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const n = j.val - i | 0;
+  let can_open;
+  let can_close;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark15delim__flanking(text, i, j.val, kind);
+    const _can_open = _bind._0;
+    const _can_close = _bind._1;
+    can_open = _can_open;
+    can_close = _can_close;
+    break _L;
+  }
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(self);
+  const idx = _M0MPC15array5Array6lengthGUiiEE(self.nodes);
+  _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self.nodes, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(_M0FP212yuxuan_2dfan8moonmark10sub__chars(text, i, j.val)));
+  _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(self.delims, new _M0TP212yuxuan_2dfan8moonmark5Delim(kind, idx, i, n, n, can_open, can_close, true, false, -1, false));
+  return j.val;
+}
+function _M0MP212yuxuan_2dfan8moonmark12InlineParser20mark__bracket__after(self) {
+  const d = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGUiiEE(self.delims) - 1 | 0);
+  while (true) {
+    if (d.val >= 0) {
+      if (_M0MPC15array5Array2atGUiiEE(self.delims, d.val).kind === 91) {
+        _M0MPC15array5Array2atGUiiEE(self.delims, d.val).bracket_after = true;
+        return undefined;
+      }
+      d.val = d.val - 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark13parse__inline(text, refs) {
+  const p = new _M0TP212yuxuan_2dfan8moonmark12InlineParser(text, refs, new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark6InlineE([], 0), new _M0TPB5ArrayGRP212yuxuan_2dfan8moonmark5DelimE([], 0), new _M0TPB5ArrayGcE([], 0));
+  const len = _M0MPC15array5Array6lengthGcE(text);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < len) {
+      const c = _M0MPC15array5Array2atGcE(text, i.val);
+      if (c === 10) {
+        const trailing = new _M0TPB8MutLocalGiE(0);
+        const k = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(p.buf));
+        while (true) {
+          if (k.val > 0 && _M0MPC15array5Array2atGcE(p.buf, k.val - 1 | 0) === 32) {
+            trailing.val = trailing.val + 1 | 0;
+            k.val = k.val - 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        while (true) {
+          if (_M0MPC15array5Array6lengthGcE(p.buf) > k.val) {
+            _M0MPC15array5Array3popGcE(p.buf);
+            continue;
+          } else {
+            break;
+          }
+        }
+        _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(p);
+        if (trailing.val >= 2) {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.nodes, _M0DTP212yuxuan_2dfan8moonmark6Inline9HardBreak__);
+        } else {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.nodes, _M0DTP212yuxuan_2dfan8moonmark6Inline9SoftBreak__);
+        }
+        i.val = i.val + 1 | 0;
+      } else {
+        if (c === 92) {
+          if ((i.val + 1 | 0) < len && _M0FP212yuxuan_2dfan8moonmark16is__ascii__punct(_M0MPC15array5Array2atGcE(text, i.val + 1 | 0))) {
+            _M0MPC15array5Array4pushGcE(p.buf, _M0MPC15array5Array2atGcE(text, i.val + 1 | 0));
+            i.val = i.val + 2 | 0;
+          } else {
+            if ((i.val + 1 | 0) < len && _M0MPC15array5Array2atGcE(text, i.val + 1 | 0) === 10) {
+              _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(p);
+              _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.nodes, _M0DTP212yuxuan_2dfan8moonmark6Inline9HardBreak__);
+              i.val = i.val + 2 | 0;
+            } else {
+              _M0MPC15array5Array4pushGcE(p.buf, 92);
+              i.val = i.val + 1 | 0;
+            }
+          }
+        } else {
+          if (c === 96) {
+            i.val = _M0MP212yuxuan_2dfan8moonmark12InlineParser17handle__backticks(p, i.val);
+          } else {
+            if (c === 42 || c === 95) {
+              i.val = _M0MP212yuxuan_2dfan8moonmark12InlineParser18handle__delim__run(p, i.val, c);
+            } else {
+              if (c === 91) {
+                _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(p);
+                const idx = _M0MPC15array5Array6lengthGUiiEE(p.nodes);
+                _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.nodes, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(new _M0TPB5ArrayGcE([91], 1)));
+                _M0MP212yuxuan_2dfan8moonmark12InlineParser20mark__bracket__after(p);
+                _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.delims, new _M0TP212yuxuan_2dfan8moonmark5Delim(91, idx, i.val, 1, 1, false, false, true, false, -1, false));
+                i.val = i.val + 1 | 0;
+              } else {
+                if (c === 33) {
+                  if ((i.val + 1 | 0) < len && _M0MPC15array5Array2atGcE(text, i.val + 1 | 0) === 91) {
+                    _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(p);
+                    const bang_idx = _M0MPC15array5Array6lengthGUiiEE(p.nodes);
+                    _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.nodes, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(new _M0TPB5ArrayGcE([33], 1)));
+                    const idx = _M0MPC15array5Array6lengthGUiiEE(p.nodes);
+                    _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.nodes, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(new _M0TPB5ArrayGcE([91], 1)));
+                    _M0MP212yuxuan_2dfan8moonmark12InlineParser20mark__bracket__after(p);
+                    _M0MPC15array5Array4pushGRPB5ArrayGRP212yuxuan_2dfan8moonmark5BlockEE(p.delims, new _M0TP212yuxuan_2dfan8moonmark5Delim(91, idx, i.val + 1 | 0, 1, 1, false, false, true, true, bang_idx, false));
+                    i.val = i.val + 2 | 0;
+                  } else {
+                    _M0MPC15array5Array4pushGcE(p.buf, 33);
+                    i.val = i.val + 1 | 0;
+                  }
+                } else {
+                  if (c === 93) {
+                    i.val = _M0MP212yuxuan_2dfan8moonmark12InlineParser22handle__close__bracket(p, i.val);
+                  } else {
+                    if (c === 60) {
+                      let node;
+                      let end_pos;
+                      _L: {
+                        _L$2: {
+                          const _bind = _M0FP212yuxuan_2dfan8moonmark15parse__autolink(text, i.val);
+                          if (_bind === undefined) {
+                            let end_pos$2;
+                            _L$3: {
+                              _L$4: {
+                                const _bind$2 = _M0FP212yuxuan_2dfan8moonmark16parse__html__tag(text, i.val);
+                                if (_bind$2 === undefined) {
+                                  _M0MPC15array5Array4pushGcE(p.buf, 60);
+                                  i.val = i.val + 1 | 0;
+                                } else {
+                                  const _Some = _bind$2;
+                                  const _end_pos = _Some;
+                                  end_pos$2 = _end_pos;
+                                  break _L$4;
+                                }
+                                break _L$3;
+                              }
+                              _M0MP212yuxuan_2dfan8moonmark12InlineParser4emit(p, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Html(_M0FP212yuxuan_2dfan8moonmark10sub__chars(text, i.val, end_pos$2)));
+                              i.val = end_pos$2;
+                            }
+                          } else {
+                            const _Some = _bind;
+                            const _x = _Some;
+                            const _node = _x._0;
+                            const _end_pos = _x._1;
+                            node = _node;
+                            end_pos = _end_pos;
+                            break _L$2;
+                          }
+                          break _L;
+                        }
+                        _M0MP212yuxuan_2dfan8moonmark12InlineParser4emit(p, node);
+                        i.val = end_pos;
+                      }
+                    } else {
+                      if (c === 38) {
+                        let decoded;
+                        let end_pos;
+                        _L: {
+                          _L$2: {
+                            const _bind = _M0FP212yuxuan_2dfan8moonmark13parse__entity(text, i.val);
+                            if (_bind === undefined) {
+                              _M0MPC15array5Array4pushGcE(p.buf, 38);
+                              i.val = i.val + 1 | 0;
+                            } else {
+                              const _Some = _bind;
+                              const _x = _Some;
+                              const _decoded = _x._0;
+                              const _end_pos = _x._1;
+                              decoded = _decoded;
+                              end_pos = _end_pos;
+                              break _L$2;
+                            }
+                            break _L;
+                          }
+                          _M0MP212yuxuan_2dfan8moonmark12InlineParser4emit(p, new _M0DTP212yuxuan_2dfan8moonmark6Inline4Text(decoded));
+                          i.val = end_pos;
+                        }
+                      } else {
+                        _M0MPC15array5Array4pushGcE(p.buf, c);
+                        i.val = i.val + 1 | 0;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser10flush__buf(p);
+  _M0MP212yuxuan_2dfan8moonmark12InlineParser17process__emphasis(p, -1);
+  return p.nodes;
+}
+function _M0FP212yuxuan_2dfan8moonmark4hex2(n) {
+  const digits = _M0MPC16string6String9to__array("0123456789ABCDEF");
+  const hi = _M0MPC15array5Array2atGcE(digits, n >> 4 & 15);
+  const lo = _M0MPC15array5Array2atGcE(digits, n & 15);
+  const _bind = [hi, lo];
+  return _M0MPC16string6String11from__array(new _M0TPB9ArrayViewGcE(_bind, 0, 2));
+}
+function _M0FP212yuxuan_2dfan8moonmark19is__ascii__hexdigit(c) {
+  return c >= 48 && c <= 57 || (c >= 97 && c <= 102 || c >= 65 && c <= 70);
+}
+function _M0FP212yuxuan_2dfan8moonmark13is__url__safe(c) {
+  if (_M0FP212yuxuan_2dfan8moonmark9is__alnum(c)) {
+    return true;
+  } else {
+    let _tmp;
+    switch (c) {
+      case 45: {
+        _tmp = true;
+        break;
+      }
+      case 95: {
+        _tmp = true;
+        break;
+      }
+      case 46: {
+        _tmp = true;
+        break;
+      }
+      case 33: {
+        _tmp = true;
+        break;
+      }
+      case 126: {
+        _tmp = true;
+        break;
+      }
+      case 42: {
+        _tmp = true;
+        break;
+      }
+      case 39: {
+        _tmp = true;
+        break;
+      }
+      case 40: {
+        _tmp = true;
+        break;
+      }
+      case 41: {
+        _tmp = true;
+        break;
+      }
+      case 59: {
+        _tmp = true;
+        break;
+      }
+      case 47: {
+        _tmp = true;
+        break;
+      }
+      case 63: {
+        _tmp = true;
+        break;
+      }
+      case 58: {
+        _tmp = true;
+        break;
+      }
+      case 64: {
+        _tmp = true;
+        break;
+      }
+      case 38: {
+        _tmp = true;
+        break;
+      }
+      case 61: {
+        _tmp = true;
+        break;
+      }
+      case 43: {
+        _tmp = true;
+        break;
+      }
+      case 36: {
+        _tmp = true;
+        break;
+      }
+      case 44: {
+        _tmp = true;
+        break;
+      }
+      case 35: {
+        _tmp = true;
+        break;
+      }
+      default: {
+        _tmp = false;
+      }
+    }
+    return _tmp;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark11escape__url(dest) {
+  const chars = _M0MPC16string6String9to__array(dest);
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 37 && ((i.val + 2 | 0) < _M0MPC15array5Array6lengthGcE(chars) && (_M0FP212yuxuan_2dfan8moonmark19is__ascii__hexdigit(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)) && _M0FP212yuxuan_2dfan8moonmark19is__ascii__hexdigit(_M0MPC15array5Array2atGcE(chars, i.val + 2 | 0))))) {
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, 37);
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0));
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, _M0MPC15array5Array2atGcE(chars, i.val + 2 | 0));
+        i.val = i.val + 3 | 0;
+      } else {
+        if (_M0FP212yuxuan_2dfan8moonmark13is__url__safe(c)) {
+          _M0IPB13StringBuilderPB6Logger11write__char(sb, c);
+          i.val = i.val + 1 | 0;
+        } else {
+          const cp = c;
+          if (cp < 128) {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(cp)}`);
+          } else {
+            if (cp < 2048) {
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(192 | cp >> 6)}`);
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(128 | cp & 63)}`);
+            } else {
+              if (cp < 65536) {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(224 | cp >> 12)}`);
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(128 | cp >> 6 & 63)}`);
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(128 | cp & 63)}`);
+              } else {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(240 | cp >> 18)}`);
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(128 | cp >> 12 & 63)}`);
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(128 | cp >> 6 & 63)}`);
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP212yuxuan_2dfan8moonmark4hex2(128 | cp & 63)}`);
+              }
+            }
+          }
+          i.val = i.val + 1 | 0;
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  const encoded = _M0MPB13StringBuilder10to__string(sb);
+  const out = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = _M0MPC16string6String9to__array(encoded);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const c = _bind$3[_];
+      if (c === 38) {
+        _M0IPB13StringBuilderPB6Logger13write__string(out, "&amp;");
+      } else {
+        _M0IPB13StringBuilderPB6Logger11write__char(out, c);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(out);
+}
+function _M0FP212yuxuan_2dfan8moonmark19label__string__into(node, out) {
+  let chars;
+  _L: {
+    _L$2: {
+      let children;
+      _L$3: {
+        let chars$2;
+        _L$4: {
+          let chars$3;
+          _L$5: {
+            switch (node.$tag) {
+              case 0: {
+                const _Text = node;
+                const _chars = _Text._0;
+                chars$3 = _chars;
+                break _L$5;
+              }
+              case 1: {
+                const _Code = node;
+                const _chars$2 = _Code._0;
+                chars$2 = _chars$2;
+                break _L$4;
+              }
+              case 4: {
+                const _Link = node;
+                const _children = _Link._0;
+                children = _children;
+                break _L$3;
+              }
+              case 5: {
+                const _Image = node;
+                const _children$2 = _Image._0;
+                children = _children$2;
+                break _L$3;
+              }
+              case 2: {
+                const _Emph = node;
+                const _children$3 = _Emph._0;
+                children = _children$3;
+                break _L$3;
+              }
+              case 3: {
+                const _Strong = node;
+                const _children$4 = _Strong._0;
+                children = _children$4;
+                break _L$3;
+              }
+              case 6: {
+                break _L$2;
+              }
+              case 7: {
+                break _L$2;
+              }
+              case 8: {
+                const _Html = node;
+                const _chars$3 = _Html._0;
+                chars = _chars$3;
+                break _L;
+              }
+              default: {
+                return;
+              }
+            }
+          }
+          _M0FP212yuxuan_2dfan8moonmark11push__chars(out, chars$3);
+          return;
+        }
+        _M0FP212yuxuan_2dfan8moonmark11push__chars(out, chars$2);
+        return;
+      }
+      const _bind = children.len;
+      const _bind$2 = children.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind) {
+          const child = _bind$2[_];
+          _M0FP212yuxuan_2dfan8moonmark19label__string__into(child, out);
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    }
+    _M0MPC15array5Array4pushGcE(out, 10);
+    return;
+  }
+  _M0FP212yuxuan_2dfan8moonmark11push__chars(out, chars);
+}
+function _M0FP212yuxuan_2dfan8moonmark13label__string(nodes, start_idx) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const k = new _M0TPB8MutLocalGiE(start_idx);
+  while (true) {
+    if (k.val < _M0MPC15array5Array6lengthGUiiEE(nodes)) {
+      _M0FP212yuxuan_2dfan8moonmark19label__string__into(_M0MPC15array5Array2atGUiiEE(nodes, k.val), out);
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP212yuxuan_2dfan8moonmark14render__inline(nodes, r) {
+  const _bind = nodes.len;
+  const _bind$2 = nodes.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const n = _bind$2[_];
+      let chars;
+      _L: {
+        _L$2: {
+          let dest;
+          let children;
+          let title;
+          _L$3: {
+            _L$4: {
+              let dest$2;
+              let children$2;
+              let title$2;
+              _L$5: {
+                _L$6: {
+                  let children$3;
+                  _L$7: {
+                    _L$8: {
+                      let children$4;
+                      _L$9: {
+                        _L$10: {
+                          let chars$2;
+                          _L$11: {
+                            _L$12: {
+                              let chars$3;
+                              _L$13: {
+                                _L$14: {
+                                  switch (n.$tag) {
+                                    case 0: {
+                                      const _Text = n;
+                                      const _chars = _Text._0;
+                                      chars$3 = _chars;
+                                      break _L$14;
+                                    }
+                                    case 1: {
+                                      const _Code = n;
+                                      const _chars$2 = _Code._0;
+                                      chars$2 = _chars$2;
+                                      break _L$12;
+                                    }
+                                    case 2: {
+                                      const _Emph = n;
+                                      const _children = _Emph._0;
+                                      children$4 = _children;
+                                      break _L$10;
+                                    }
+                                    case 3: {
+                                      const _Strong = n;
+                                      const _children$2 = _Strong._0;
+                                      children$3 = _children$2;
+                                      break _L$8;
+                                    }
+                                    case 4: {
+                                      const _Link = n;
+                                      const _children$3 = _Link._0;
+                                      const _dest = _Link._1;
+                                      const _title = _Link._2;
+                                      dest$2 = _dest;
+                                      children$2 = _children$3;
+                                      title$2 = _title;
+                                      break _L$6;
+                                    }
+                                    case 5: {
+                                      const _Image = n;
+                                      const _children$4 = _Image._0;
+                                      const _dest$2 = _Image._1;
+                                      const _title$2 = _Image._2;
+                                      dest = _dest$2;
+                                      children = _children$4;
+                                      title = _title$2;
+                                      break _L$4;
+                                    }
+                                    case 6: {
+                                      _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<br />\n");
+                                      break;
+                                    }
+                                    case 7: {
+                                      _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "\n");
+                                      break;
+                                    }
+                                    case 8: {
+                                      const _Html = n;
+                                      const _chars$3 = _Html._0;
+                                      chars = _chars$3;
+                                      break _L$2;
+                                    }
+                                  }
+                                  break _L$13;
+                                }
+                                _M0IPB13StringBuilderPB6Logger13write__string(r.sb, _M0FP212yuxuan_2dfan8moonmark19escape__text__chars(chars$3));
+                              }
+                              break _L$11;
+                            }
+                            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<code>");
+                            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, _M0FP212yuxuan_2dfan8moonmark19escape__text__chars(chars$2));
+                            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</code>");
+                          }
+                          break _L$9;
+                        }
+                        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<em>");
+                        _M0FP212yuxuan_2dfan8moonmark14render__inline(children$4, r);
+                        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</em>");
+                      }
+                      break _L$7;
+                    }
+                    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<strong>");
+                    _M0FP212yuxuan_2dfan8moonmark14render__inline(children$3, r);
+                    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</strong>");
+                  }
+                  break _L$5;
+                }
+                const _bind$3 = r.stats;
+                _bind$3.links = _bind$3.links + 1 | 0;
+                _M0IPB13StringBuilderPB6Logger13write__string(r.sb, `<a href=\"${_M0FP212yuxuan_2dfan8moonmark11escape__url(dest$2)}\"`);
+                if (_M0IP016_24default__implPB2Eq10not__equalGsE(title$2, "")) {
+                  _M0IPB13StringBuilderPB6Logger13write__string(r.sb, ` title=\"${_M0FP212yuxuan_2dfan8moonmark17escape__text__str(title$2)}\"`);
+                }
+                _M0IPB13StringBuilderPB6Logger13write__string(r.sb, ">");
+                _M0FP212yuxuan_2dfan8moonmark14render__inline(children$2, r);
+                _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</a>");
+              }
+              break _L$3;
+            }
+            const _bind$3 = r.stats;
+            _bind$3.images = _bind$3.images + 1 | 0;
+            const alt = _M0FP212yuxuan_2dfan8moonmark13label__string(children, 0);
+            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, `<img src=\"${_M0FP212yuxuan_2dfan8moonmark11escape__url(dest)}\" alt=\"${_M0FP212yuxuan_2dfan8moonmark19escape__text__chars(alt)}\"`);
+            if (_M0IP016_24default__implPB2Eq10not__equalGsE(title, "")) {
+              _M0IPB13StringBuilderPB6Logger13write__string(r.sb, ` title=\"${_M0FP212yuxuan_2dfan8moonmark17escape__text__str(title)}\"`);
+            }
+            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, " />");
+          }
+          break _L;
+        }
+        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, _M0FP212yuxuan_2dfan8moonmark17chars__to__string(chars));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark14render__blocks(blocks, r) {
+  const _bind = blocks.len;
+  const _bind$2 = blocks.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const b = _bind$2[_];
+      _M0FP212yuxuan_2dfan8moonmark13render__block(b, r);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark13render__block(b, r) {
+  const _bind = r.stats;
+  _bind.blocks = _bind.blocks + 1 | 0;
+  let items;
+  let ordered;
+  let start;
+  let loose;
+  _L: {
+    let inner;
+    _L$2: {
+      let content;
+      _L$3: {
+        let content$2;
+        let info;
+        _L$4: {
+          let text;
+          _L$5: {
+            let level;
+            let text$2;
+            _L$6: {
+              switch (b.$tag) {
+                case 0: {
+                  const _Heading = b;
+                  const _level = _Heading._0;
+                  const _text = _Heading._1;
+                  level = _level;
+                  text$2 = _text;
+                  break _L$6;
+                }
+                case 1: {
+                  const _Paragraph = b;
+                  const _text$2 = _Paragraph._0;
+                  text = _text$2;
+                  break _L$5;
+                }
+                case 2: {
+                  const _CodeBlock = b;
+                  const _content = _CodeBlock._0;
+                  const _info = _CodeBlock._1;
+                  content$2 = _content;
+                  info = _info;
+                  break _L$4;
+                }
+                case 3: {
+                  const _HtmlBlock = b;
+                  const _content$2 = _HtmlBlock._0;
+                  content = _content$2;
+                  break _L$3;
+                }
+                case 4: {
+                  _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<hr />\n");
+                  return;
+                }
+                case 5: {
+                  const _BlockQuote = b;
+                  const _inner = _BlockQuote._0;
+                  inner = _inner;
+                  break _L$2;
+                }
+                default: {
+                  const _List = b;
+                  const _ordered = _List._0;
+                  const _start = _List._1;
+                  const _items = _List._2;
+                  const _loose = _List._3;
+                  items = _items;
+                  ordered = _ordered;
+                  start = _start;
+                  loose = _loose;
+                  break _L;
+                }
+              }
+            }
+            const _bind$2 = r.stats;
+            _bind$2.headings = _bind$2.headings + 1 | 0;
+            const l = _M0MPC13int3Int18to__string_2einner(level, 10);
+            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, `<h${l}>`);
+            _M0FP212yuxuan_2dfan8moonmark14render__inline(_M0FP212yuxuan_2dfan8moonmark13parse__inline(text$2, r.refs), r);
+            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, `</h${l}>\n`);
+            return;
+          }
+          if (r.tight) {
+            _M0FP212yuxuan_2dfan8moonmark14render__inline(_M0FP212yuxuan_2dfan8moonmark13parse__inline(text, r.refs), r);
+            return;
+          } else {
+            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<p>");
+            _M0FP212yuxuan_2dfan8moonmark14render__inline(_M0FP212yuxuan_2dfan8moonmark13parse__inline(text, r.refs), r);
+            _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</p>\n");
+            return;
+          }
+        }
+        const _bind$2 = r.stats;
+        _bind$2.code_blocks = _bind$2.code_blocks + 1 | 0;
+        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<pre><code");
+        const first_word = _M0FP212yuxuan_2dfan8moonmark17info__first__word(info);
+        if (_M0IP016_24default__implPB2Eq10not__equalGsE(first_word, "")) {
+          _M0IPB13StringBuilderPB6Logger13write__string(r.sb, ` class=\"language-${_M0FP212yuxuan_2dfan8moonmark17escape__text__str(first_word)}\"`);
+        }
+        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, ">");
+        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, _M0FP212yuxuan_2dfan8moonmark19escape__text__chars(content$2));
+        _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</code></pre>\n");
+        return;
+      }
+      _M0IPB13StringBuilderPB6Logger13write__string(r.sb, _M0FP212yuxuan_2dfan8moonmark17chars__to__string(content));
+      return;
+    }
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<blockquote>\n");
+    const saved_tight = r.tight;
+    r.tight = false;
+    _M0FP212yuxuan_2dfan8moonmark14render__blocks(inner, r);
+    r.tight = saved_tight;
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</blockquote>\n");
+    return;
+  }
+  if (ordered) {
+    if (start !== 1) {
+      _M0IPB13StringBuilderPB6Logger13write__string(r.sb, `<ol start=\"${_M0MPC13int3Int18to__string_2einner(start, 10)}\">\n`);
+    } else {
+      _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<ol>\n");
+    }
+  } else {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<ul>\n");
+  }
+  const saved_tight = r.tight;
+  r.tight = !loose;
+  const _bind$2 = items.len;
+  const _bind$3 = items.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const item = _bind$3[_];
+      const _bind$4 = r.stats;
+      _bind$4.list_items = _bind$4.list_items + 1 | 0;
+      _M0FP212yuxuan_2dfan8moonmark18render__list__item(item, loose, r);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  r.tight = saved_tight;
+  if (ordered) {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</ol>\n");
+    return;
+  } else {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</ul>\n");
+    return;
+  }
+}
+function _M0FP212yuxuan_2dfan8moonmark18render__list__item(item, loose, r) {
+  if (_M0MPC15array5Array6lengthGUiiEE(item) === 0) {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<li></li>\n");
+    return undefined;
+  }
+  if (loose) {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<li>\n");
+    const saved_tight = r.tight;
+    r.tight = false;
+    _M0FP212yuxuan_2dfan8moonmark14render__blocks(item, r);
+    r.tight = saved_tight;
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</li>\n");
+    return undefined;
+  }
+  const _bind = _M0MPC15array5Array2atGUiiEE(item, 0);
+  let first_is_para;
+  if (_bind.$tag === 1) {
+    first_is_para = true;
+  } else {
+    first_is_para = false;
+  }
+  if (first_is_para) {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<li>");
+  } else {
+    _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "<li>\n");
+  }
+  const saved_tight = r.tight;
+  r.tight = true;
+  const idx = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (idx.val < _M0MPC15array5Array6lengthGUiiEE(item)) {
+      const b = _M0MPC15array5Array2atGUiiEE(item, idx.val);
+      let text;
+      _L: {
+        _L$2: {
+          if (b.$tag === 1) {
+            const _Paragraph = b;
+            const _text = _Paragraph._0;
+            text = _text;
+            break _L$2;
+          } else {
+            _M0FP212yuxuan_2dfan8moonmark13render__block(b, r);
+          }
+          break _L;
+        }
+        _M0FP212yuxuan_2dfan8moonmark14render__inline(_M0FP212yuxuan_2dfan8moonmark13parse__inline(text, r.refs), r);
+        if (idx.val < (_M0MPC15array5Array6lengthGUiiEE(item) - 1 | 0)) {
+          _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "\n");
+        }
+      }
+      idx.val = idx.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  r.tight = saved_tight;
+  _M0IPB13StringBuilderPB6Logger13write__string(r.sb, "</li>\n");
+}
+function _M0FP212yuxuan_2dfan8moonmark16render__document(blocks, refs) {
+  const stats = new _M0TP212yuxuan_2dfan8moonmark5Stats(0, 0, 0, 0, 0, 0);
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const r = new _M0TP212yuxuan_2dfan8moonmark8Renderer(refs, sb, stats, false);
+  _M0FP212yuxuan_2dfan8moonmark14render__blocks(blocks, r);
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP212yuxuan_2dfan8moonmark6render(input) {
+  let blocks;
+  let refs;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark15parse__document(input);
+    const _blocks = _bind._0;
+    const _refs = _bind._1;
+    blocks = _blocks;
+    refs = _refs;
+    break _L;
+  }
+  return _M0FP212yuxuan_2dfan8moonmark16render__document(blocks, refs);
+}
+function _M0FP212yuxuan_2dfan8moonmark23render__document__stats(blocks, refs) {
+  const stats = new _M0TP212yuxuan_2dfan8moonmark5Stats(0, 0, 0, 0, 0, 0);
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const r = new _M0TP212yuxuan_2dfan8moonmark8Renderer(refs, sb, stats, false);
+  _M0FP212yuxuan_2dfan8moonmark14render__blocks(blocks, r);
+  return { _0: _M0MPB13StringBuilder10to__string(sb), _1: stats };
+}
+function _M0FP212yuxuan_2dfan8moonmark19render__with__stats(input) {
+  let blocks;
+  let refs;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark15parse__document(input);
+    const _blocks = _bind._0;
+    const _refs = _bind._1;
+    blocks = _blocks;
+    refs = _refs;
+    break _L;
+  }
+  return _M0FP212yuxuan_2dfan8moonmark23render__document__stats(blocks, refs);
+}
+function _M0FP212yuxuan_2dfan8moonmark7version() {
+  return "0.1.0";
+}
+function _M0FP212yuxuan_2dfan8moonmark13spec__version() {
+  return "0.31.2";
+}
+function _M0FP312yuxuan_2dfan8moonmark4demo12render__html(md) {
+  return _M0FP212yuxuan_2dfan8moonmark6render(md);
+}
+function _M0FP312yuxuan_2dfan8moonmark4demo11stats__json(md) {
+  let html;
+  let stats;
+  _L: {
+    const _bind = _M0FP212yuxuan_2dfan8moonmark19render__with__stats(md);
+    const _html = _bind._0;
+    const _stats = _bind._1;
+    html = _html;
+    stats = _stats;
+    break _L;
+  }
+  const _bind = [{ _0: "html", _1: _M0IPC16string6StringPC14json6ToJson8to__json(html) }, { _0: "blocks", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(stats.blocks + 0) }, { _0: "headings", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(stats.headings + 0) }, { _0: "links", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(stats.links + 0) }, { _0: "images", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(stats.images + 0) }, { _0: "code_blocks", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(stats.code_blocks + 0) }, { _0: "list_items", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(stats.list_items + 0) }, { _0: "chars", _1: _M0IPC16double6DoublePC14json6ToJson8to__json(md.length + 0) }, { _0: "spec_passed", _1: _M0MPC14json4Json6number(655, undefined) }, { _0: "spec_total", _1: _M0MPC14json4Json6number(655, undefined) }, { _0: "version", _1: _M0IPC16string6StringPC14json6ToJson8to__json(_M0FP212yuxuan_2dfan8moonmark7version()) }, { _0: "spec_version", _1: _M0IPC16string6StringPC14json6ToJson8to__json(_M0FP212yuxuan_2dfan8moonmark13spec__version()) }];
+  const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 12), undefined));
+  return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
+}
+export { _M0FP312yuxuan_2dfan8moonmark4demo12render__html as moonmark_render, _M0FP312yuxuan_2dfan8moonmark4demo11stats__json as moonmark_stats }
+//# sourceMappingURL=demo.js.map

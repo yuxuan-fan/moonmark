@@ -1,0 +1,8 @@
+import {
+  "yuxuan-fan/moonmark" @lib,
+  "moonbitlang/core/json",
+}
+
+pkgtype(kind: "foreign_library")
+
+supported_targets = "js"
