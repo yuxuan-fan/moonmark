@@ -8,6 +8,7 @@
 ///   moon run cmd/main -- --stats "# Hi"               also print statistics
 ///   moon run cmd/main -- --page "# Hi"                full HTML document
 ///   moon run cmd/main -- --bench "# Hi"               time 100 renders
+///   moon run cmd/main -- --lint "# Hi"                lint the Markdown
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -22,6 +23,7 @@ fn main {
   let mut gfm = false
   let mut page = false
   let mut bench = false
+  let mut lint_only = false
   let mut show_help = false
   let mut show_version = false
   let inputs = []
@@ -44,6 +46,7 @@ fn main {
       "--gfm" => gfm = true
       "--page" => page = true
       "--bench" => bench = true
+      "--lint" => lint_only = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -81,6 +84,10 @@ fn main {
     "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
   } else {
     join_inputs(inputs)
+  }
+  if lint_only {
+    println(@lib.lint_report_with_options(md, opts))
+    return
   }
   if bench {
     let ms = @lib.bench_render_ms(md, opts, 100)
@@ -154,6 +161,7 @@ fn usage_text() -> String {
   "  --stats      print document statistics after the HTML\n" +
   "  --page       wrap the output in a full HTML document\n" +
   "  --bench      time 100 renders and print the result\n" +
+  "  --lint       lint the input instead of rendering it\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

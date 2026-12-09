@@ -56,6 +56,14 @@ pub fn is_space(Char) -> Bool
 
 pub fn is_unicode_ws(Char) -> Bool
 
+pub fn lint(String) -> Array[LintIssue]
+
+pub fn lint_report(String) -> String
+
+pub fn lint_report_with_options(String, Options) -> String
+
+pub fn lint_with_options(String, Options) -> Array[LintIssue]
+
 pub fn lookup_entity(String) -> String?
 
 pub fn normalize_label(Array[Char]) -> Array[Char]
@@ -188,6 +196,12 @@ pub enum Inline {
 pub struct LinkRef {
   dest : String
   title : String
+}
+
+pub(all) struct LintIssue {
+  line : Int32
+  rule : String
+  message : String
 }
 
 pub(all) struct Options {
