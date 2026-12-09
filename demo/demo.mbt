@@ -120,6 +120,20 @@ pub fn toml_parse_json(toml : String) -> String {
 }
 
 ///|
+/// Parse TOML (v1.1) text and return the document as normalized
+/// JSON, the same shape as `toml_parse_json` but with the v1.1
+/// additions (`\e` / `\xHH` escapes, optional seconds, newlines
+/// and a trailing comma in inline tables). On a parse error it
+/// returns "error: ..." instead.
+#export_name("moonmark_toml_parse_11")
+pub fn toml_parse_json_11(toml : String) -> String {
+  match @lib.toml_parse_11(toml) {
+    Ok(table) => @lib.toml_table_to_json(table)
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Render Markdown to HTML with the extra extensions on
 /// (GFM + definition lists + superscript).
 #export_name("moonmark_render_extra")

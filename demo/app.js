@@ -26,7 +26,28 @@ import {
   moonmark_analyze,
   moonmark_doc_site,
   moonmark_toml_parse,
+  moonmark_toml_parse_11,
 } from "./moonmark.js";
+
+// TOML 1.1 showcase samples for the playground (each exercises
+// one 1.1 addition; the v1.0 parser rejects all three).
+const toml11Samples = {
+  转义: `esc = "\\e There is no escape! \\e"
+hex = "\\x48\\x65\\x6c\\x6c\\x6f"
+nul = "\\x00"
+`,
+  无秒时间: `# 秒数在 TOML 1.1 里可选（输出会补上 :00）
+t1 = 13:37
+t2 = 1979-05-27 07:32Z
+t3 = 1979-05-27T07:32
+`,
+  多行内联表: `# 内联表里可以换行、写注释、留尾随逗号
+point = {
+  x = 1, # 注释
+  y = 2,
+}
+`,
+};
 
 const samples = {
   入门: `# moonmark
@@ -612,16 +633,32 @@ function runDiff() {
 
 function runToml() {
   const src = $("toml-input").value;
-  const result = moonmark_toml_parse(src);
+  const version = $("toml-version").value;
+  const parse = version === "1.1" ? moonmark_toml_parse_11 : moonmark_toml_parse;
+  const t0 = performance.now();
+  const result = parse(src);
+  const ms = performance.now() - t0;
   const out = $("toml-output");
   out.hidden = false;
   out.textContent = result;
+  const timing = `（解析耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 解析）`;
   if (result.startsWith("error:")) {
-    $("toml-status").textContent = "解析失败：输入不是合法的 TOML v1.0";
+    $("toml-status").textContent = `解析失败：输入不是合法的 TOML v${version}${timing}`;
   } else {
     const keys = Object.keys(JSON.parse(result)).length;
-    $("toml-status").textContent = `解析成功：顶层 ${keys} 个键（规范化 JSON，键已排序）`;
+    $("toml-status").textContent =
+      `解析成功（TOML v${version}）：顶层 ${keys} 个键` +
+      `（规范化 JSON，键已排序）${timing}`;
   }
+}
+
+function loadToml11Sample(name) {
+  document
+    .querySelectorAll("#toml-samples button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
+  $("toml-version").value = "1.1";
+  $("toml-input").value = toml11Samples[name];
+  runToml();
 }
 
 // ---------- documentation-site generator showcase ----------
@@ -686,6 +723,10 @@ $("analyze-run").addEventListener("click", runAnalyze);
 $("stream-run").addEventListener("click", runStream);
 $("diff-run").addEventListener("click", runDiff);
 $("toml-run").addEventListener("click", runToml);
+$("toml-version").addEventListener("change", runToml);
+document.querySelectorAll("#toml-samples button").forEach((b) =>
+  b.addEventListener("click", () => loadToml11Sample(b.dataset.sample)),
+);
 $("highlight-sample").addEventListener("click", loadHighlightSample);
 $("export-html").addEventListener("click", exportHtml);
 $("copy-html").addEventListener("click", copyHtml);
@@ -733,6 +774,14 @@ console.assert(
   JSON.parse(moonmark_toml_parse('a = 1\n')).a.value === "1" &&
     moonmark_toml_parse("a = \n").startsWith("error:"),
   "moonmark_toml_parse smoke check failed",
+);
+console.assert(
+  // TOML 1.1: \e escape, no-seconds time, multi-line inline table.
+  JSON.parse(moonmark_toml_parse_11('a = "\\e"\nb = 13:37\nc = { d = 1,\n}\n'))
+    .b.value === "13:37:00" &&
+    moonmark_toml_parse_11('a = "\\e"\n').startsWith('{"a"') &&
+    moonmark_toml_parse('a = "\\e"\n').startsWith("error:"),
+  "moonmark_toml_parse_11 smoke check failed",
 );
 
 loadSample("入门");

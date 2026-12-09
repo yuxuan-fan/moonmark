@@ -312,7 +312,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">306</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">346</div><div class="label">moon test 全部通过（含 655 示例一致性测试与 TOML 1.0/1.1 对照）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -418,7 +418,13 @@
   </section>
 
   <section class="tools" aria-label="TOML 解析试用">
-    <div class="tools-head">TOML 解析试用 <span>输入 TOML v1.0 文本，MoonBit 现场解析并输出规范化 JSON · 与 <code>moon run cmd/main -- --toml</code> 相同</span></div>
+    <div class="tools-head">TOML 解析试用 <span>输入 TOML 文本，MoonBit 现场解析并输出规范化 JSON · 与 <code>moon run cmd/main -- --toml</code> 相同；v1.1 加 <code>--toml11</code></span></div>
+    <p class="samples-label">TOML 1.1 示例（点一下就载入，v1.0 下会解析失败）</p>
+    <div class="samples" id="toml-samples">
+      <button class="chip" type="button" data-sample="转义">\e 与 \x 转义</button>
+      <button class="chip" type="button" data-sample="无秒时间">无秒时间</button>
+      <button class="chip" type="button" data-sample="多行内联表">多行内联表</button>
+    </div>
     <div class="diff-inputs" style="grid-template-columns: 1fr">
       <label>TOML 输入
         <textarea id="toml-input" spellcheck="false">title = "moonmark"
@@ -432,6 +438,12 @@ moonbit = "0.1.0"</textarea>
       </label>
     </div>
     <div class="tools-buttons">
+      <label class="switch">版本
+        <select id="toml-version" aria-label="TOML 版本">
+          <option value="1.0" selected>v1.0</option>
+          <option value="1.1">v1.1</option>
+        </select>
+      </label>
       <button class="btn primary" id="toml-run" type="button">解析 TOML</button>
       <span class="hint" id="toml-status"></span>
     </div>
