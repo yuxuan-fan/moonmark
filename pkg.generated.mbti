@@ -1,6 +1,10 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "yuxuan-fan/moonmark"
 
+import {
+  "moonbitlang/core/debug",
+}
+
 // Values
 pub fn analyze_document(String) -> DocAnalysis
 
@@ -248,6 +252,14 @@ pub fn to_plain_text(String) -> String
 
 pub fn to_plain_text_with_options(String, Options) -> String
 
+pub fn toml_parse(String) -> Result[Map[String, TomlValue], String]
+
+pub fn toml_spec_cases() -> Array[TomlCase]
+
+pub fn toml_table_to_json(Map[String, TomlValue]) -> String
+
+pub fn toml_to_json(TomlValue) -> String
+
 pub fn trim_chars(Array[Char]) -> Array[Char]
 
 pub fn trim_end_chars(Array[Char]) -> Array[Char]
@@ -422,6 +434,24 @@ pub(all) struct TocEntry {
   level : Int32
   text : String
   anchor : String
+}
+
+pub(all) struct TomlCase {
+  name : String
+  input : String
+  expected : String
+  valid : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TomlValue {
+  String(String)
+  Integer(Int64)
+  Float(Double)
+  Boolean(Bool)
+  Datetime(String)
+  Array(Array[TomlValue])
+  Table(Map[String, TomlValue])
 }
 
 // Type aliases
