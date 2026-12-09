@@ -432,12 +432,15 @@ test "r16: empty schema accepts everything" {
 }
 
 ///|
-test "r16: pattern and format are ignored, as documented" {
-  assert_true(
-    r16_ok("{\"type\": \"string\", \"pattern\": \"^a+$\"}", "\"bbb\""),
-  )
+test "r16: format is ignored, as documented; pattern is enforced since r17" {
   assert_true(
     r16_ok("{\"type\": \"string\", \"format\": \"email\"}", "\"not-an-email\""),
+  )
+  assert_true(
+    r16_ok("{\"type\": \"string\", \"pattern\": \"^a+$\"}", "\"aaa\""),
+  )
+  assert_true(
+    !r16_ok("{\"type\": \"string\", \"pattern\": \"^a+$\"}", "\"bbb\""),
   )
 }
 

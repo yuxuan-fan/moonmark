@@ -13,29 +13,44 @@
 /// `minimum` / `maximum` / `exclusiveMinimum` /
 /// `exclusiveMaximum` (numeric form only — the pre-2019-09
 /// boolean form is ignored, see below), `multipleOf`,
-/// `minLength` / `maxLength`, `minItems` / `maxItems`,
+/// `minLength` / `maxLength`, `pattern` (see `pattern.mbt`
+/// for the supported regex subset), `minItems` / `maxItems`,
 /// `uniqueItems`, `items`, `prefixItems`, `contains` (+
 /// `minContains` / `maxContains`), `minProperties` /
 /// `maxProperties`, `required`, `properties`,
-/// `additionalProperties` (boolean or schema),
-/// `dependentRequired`, `dependentSchemas`.
+/// `patternProperties`, `additionalProperties` (boolean or
+/// schema — a property matched by `properties` or by a
+/// `patternProperties` pattern is not "additional"),
+/// `dependentRequired`, `dependentSchemas`, `$ref` /
+/// `$defs` (local references only: `#` and `#/...` JSON
+/// Pointers into the root schema; a `$ref`'s sibling
+/// keywords still apply; reference chains deeper than 32
+/// are reported as a circular `$ref`).
 ///
 /// Deliberately NOT supported, and ignored when present
 /// (documented, not silent — a schema that relies on them
 /// is validated as if they were absent):
-/// - `pattern` / `patternProperties` — JSON Schema patterns
-///   are ECMA-262 regular expressions; moonmark has no regex
-///   engine, and a half-correct pattern matcher would be
-///   worse than none. Use `minLength` / `maxLength` / `enum`
-///   for the constraints that matter, or check the pattern
-///   in the calling code.
 /// - `format` — annotations only in draft 2020-12, never
 ///   assertions by default.
-/// - `$ref` / `$defs` / `$schema` / `$id` / `$comment` —
-///   reference resolution is out of scope for this subset;
-///   inline the schema instead.
+/// - `$dynamicRef` / `$anchor` / `$schema` / `$id` /
+///   `$comment` — dynamic references and anchors are out
+///   of scope for this subset; `$schema`, `$id` and
+///   `$comment` carry no assertion.
 /// - `propertyNames`, `contentEncoding`, `contentMediaType`,
 ///   `contentSchema` — ignored, same reason as `format`.
+/// - External `$ref`s (`http://...`, file paths) are not
+///   ignored — they are a schema error, because silently
+///   passing a document against an unfetched schema would
+///   be worse than reporting it. A `$ref` that cannot be
+///   resolved, or an invalid `pattern`, is likewise a
+///   schema error.
+///
+/// `pattern` is NOT the full ECMA-262 syntax: the engine
+/// in `pattern.mbt` supports literals, escapes, `.`,
+/// character classes, `^` / `$`, `\b` / `\B`, groups,
+/// alternation and quantifiers, but not backreferences,
+/// lookaround, named groups, Unicode property escapes or
+/// flags. A pattern using those is a schema error.
 ///
 /// Other deliberate choices:
 /// - `type: "integer"` matches `JsonValue::Int` and a
@@ -242,19 +257,238 @@ fn schema_value_text(value : JsonValue) -> String {
 }
 
 ///|
-/// The core validator: check `value` against `schema` at
-/// `path`, appending every violation to `errors`.
+/// The core validator without a reference context: the
+/// schema itself is the root, and no `$ref` has been
+/// followed yet.
 fn schema_validate_into(
   value : JsonValue,
   schema : JsonValue,
   path : String,
   errors : Array[String],
 ) -> Unit {
+  schema_validate_ctx(value, schema, path, errors, schema, 0)
+}
+
+///|
+/// Maximum number of `$ref` follows in one validation
+/// chain. A self-referencing schema (for example a tree
+/// node whose `children` are `$ref: "#"` again) follows
+/// one reference per document level, so real documents
+/// stay far below this; only a genuine reference cycle
+/// (a schema that references itself without consuming any
+/// document depth) can reach it.
+let schema_max_ref_depth : Int32 = 32
+
+///|
+/// Resolve a local `$ref` against the root schema.
+/// `"#"` is the whole root; `"#/..."` is a JSON Pointer
+/// into it (`~1` decodes to `/`, `~0` to `~`; object keys
+/// and array indices both work). Anything else is an
+/// error: external references (`http://...`, file paths)
+/// are not supported, and a plain-name fragment (`#foo`,
+/// the `$anchor` form) is not supported either. An
+/// unresolvable pointer is an error too — a dangling
+/// `$ref` is a broken schema, not a silent pass.
+fn resolve_schema_ref(
+  root : JsonValue,
+  ref_text : String,
+) -> Result[JsonValue, String] {
+  if ref_text == "#" {
+    return Ok(root)
+  }
+  if !ref_text.has_prefix("#/") {
+    if ref_text.has_prefix("#") {
+      return Err(
+        "schema \"$ref\" \"" +
+        ref_text +
+        "\" is a plain-name fragment; $anchor is not supported",
+      )
+    }
+    return Err(
+      "schema \"$ref\" \"" +
+      ref_text +
+      "\" is not a local reference; external references are not supported",
+    )
+  }
+  let ref_chars = ref_text.to_array()
+  let pointer = chars_to_string(sub_chars(ref_chars, 2, ref_chars.length()))
+  // Split the pointer on '/' by hand: `String::split`
+  // returns `StringView`s here, and the walker below
+  // wants plain `String` segments.
+  let segments = []
+  let pointer_chars = pointer.to_array()
+  let mut start = 0
+  let mut i = 0
+  while i <= pointer_chars.length() {
+    if i == pointer_chars.length() || pointer_chars[i] == '/' {
+      segments.push(
+        chars_to_string(sub_chars(pointer_chars, start, i)),
+      )
+      start = i + 1
+    }
+    i += 1
+  }
+  let mut current = root
+  for raw in segments {
+    let segment = json_pointer_unescape(raw)
+    match segment {
+      Err(msg) => return Err(msg)
+      Ok(key) =>
+        match current {
+          JsonValue::Object(table) =>
+            match table.get(key) {
+              Some(next) => current = next
+              None =>
+                return Err(
+                  "schema \"$ref\" \"" +
+                  ref_text +
+                  "\" cannot be resolved: no such key \"" +
+                  key +
+                  "\"",
+                )
+            }
+          JsonValue::Array(items) =>
+            match json_pointer_index(key) {
+              Some(idx) =>
+                if idx < items.length() {
+                  current = items[idx]
+                } else {
+                  return Err(
+                    "schema \"$ref\" \"" +
+                    ref_text +
+                    "\" cannot be resolved: array index " +
+                    idx.to_string() +
+                    " is out of range",
+                  )
+                }
+              None =>
+                return Err(
+                  "schema \"$ref\" \"" +
+                  ref_text +
+                  "\" cannot be resolved: \"" +
+                  key +
+                  "\" is not an array index",
+                )
+            }
+          _ =>
+            return Err(
+              "schema \"$ref\" \"" +
+              ref_text +
+              "\" cannot be resolved: \"" +
+              key +
+              "\" does not point into an object or array",
+            )
+        }
+    }
+  }
+  Ok(current)
+}
+
+///|
+/// Decode one JSON Pointer segment: `~1` is `/`,
+/// `~0` is `~`; any other `~` escape is an error.
+fn json_pointer_unescape(segment : String) -> Result[String, String] {
+  let chars = segment.to_array()
+  let out = []
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '~' {
+      if i + 1 >= chars.length() {
+        return Err(
+          "schema \"$ref\" has an invalid JSON Pointer escape: trailing '~'",
+        )
+      }
+      match chars[i + 1] {
+        '0' => out.push('~')
+        '1' => out.push('/')
+        _ =>
+          return Err(
+            "schema \"$ref\" has an invalid JSON Pointer escape: \"~" +
+            String::from_array([chars[i + 1]]) +
+            "\"",
+          )
+      }
+      i += 2
+    } else {
+      out.push(chars[i])
+      i += 1
+    }
+  }
+  Ok(String::from_array(out))
+}
+
+///|
+/// Parse a JSON Pointer array index: all digits, no sign.
+/// `None` when the segment is not a plain index.
+fn json_pointer_index(segment : String) -> Int32? {
+  let chars = segment.to_array()
+  if chars.length() == 0 {
+    return None
+  }
+  let mut value = 0
+  for c in chars {
+    if c < '0' || c > '9' {
+      return None
+    }
+    value = value * 10 + (c.to_int() - '0'.to_int())
+    if value > 1000000 {
+      return None
+    }
+  }
+  Some(value)
+}
+
+///|
+/// The core validator: check `value` against `schema` at
+/// `path`, appending every violation to `errors`.
+fn schema_validate_ctx(
+  value : JsonValue,
+  schema : JsonValue,
+  path : String,
+  errors : Array[String],
+  root : JsonValue,
+  ref_depth : Int32,
+) -> Unit {
   match schema {
     JsonValue::Bool(true) => ()
     JsonValue::Bool(false) =>
       errors.push(path + ": value is not allowed (false schema)")
     JsonValue::Object(_) => {
+      // $ref: resolve a local reference against the root
+      // schema and validate against the target too. The
+      // sibling keywords below still apply (draft 2020-12
+      // semantics: `$ref` does not swallow its siblings).
+      // `ref_depth` counts only `$ref` follows, so deeply
+      // nested documents are not limited by it; a
+      // reference chain deeper than 32 is reported as a
+      // circular `$ref` instead of recursing forever.
+      match schema_field(schema, "$ref") {
+        Some(JsonValue::String(ref_text)) =>
+          match resolve_schema_ref(root, ref_text) {
+            Ok(target) =>
+              if ref_depth >= schema_max_ref_depth {
+                errors.push(
+                  path +
+                  ": circular $ref: reference depth exceeds 32 at \"" +
+                  ref_text +
+                  "\"",
+                )
+              } else {
+                schema_validate_ctx(
+                  value,
+                  target,
+                  path,
+                  errors,
+                  root,
+                  ref_depth + 1,
+                )
+              }
+            Err(msg) => errors.push(path + ": " + msg)
+          }
+        Some(_) =>
+          errors.push(path + ": schema \"$ref\" must be a string")
+        None => ()
+      }
       // type
       match schema_field(schema, "type") {
         Some(JsonValue::String(name)) =>
@@ -333,7 +567,7 @@ fn schema_validate_into(
       match schema_field(schema, "allOf") {
         Some(JsonValue::Array(subs)) =>
           for s in subs {
-            schema_validate_into(value, s, path, errors)
+            schema_validate_ctx(value, s, path, errors, root, ref_depth)
           }
         Some(_) =>
           errors.push(path + ": schema \"allOf\" must be an array of schemas")
@@ -344,7 +578,7 @@ fn schema_validate_into(
           let mut ok = false
           for s in subs {
             let trial = []
-            schema_validate_into(value, s, path, trial)
+            schema_validate_ctx(value, s, path, trial, root, ref_depth)
             if trial.length() == 0 {
               ok = true
             }
@@ -364,7 +598,7 @@ fn schema_validate_into(
           let mut count = 0
           for s in subs {
             let trial = []
-            schema_validate_into(value, s, path, trial)
+            schema_validate_ctx(value, s, path, trial, root, ref_depth)
             if trial.length() == 0 {
               count += 1
             }
@@ -385,7 +619,7 @@ fn schema_validate_into(
       match schema_field(schema, "not") {
         Some(sub) => {
           let trial = []
-          schema_validate_into(value, sub, path, trial)
+          schema_validate_ctx(value, sub, path, trial, root, ref_depth)
           if trial.length() == 0 {
             errors.push(path + ": value matches the \"not\" schema")
           }
@@ -396,17 +630,17 @@ fn schema_validate_into(
       match schema_field(schema, "if") {
         Some(cond) => {
           let trial = []
-          schema_validate_into(value, cond, path, trial)
+          schema_validate_ctx(value, cond, path, trial, root, ref_depth)
           if trial.length() == 0 {
             match schema_field(schema, "then") {
               Some(then_schema) =>
-                schema_validate_into(value, then_schema, path, errors)
+                schema_validate_ctx(value, then_schema, path, errors, root, ref_depth)
               None => ()
             }
           } else {
             match schema_field(schema, "else") {
               Some(else_schema) =>
-                schema_validate_into(value, else_schema, path, errors)
+                schema_validate_ctx(value, else_schema, path, errors, root, ref_depth)
               None => ()
             }
           }
@@ -551,6 +785,33 @@ fn schema_validate_into(
               }
             None => ()
           }
+          // pattern: unanchored search, JSON Schema
+          // semantics (see `pattern.mbt`). An invalid
+          // pattern is a schema error, not a silent pass.
+          match schema_field(schema, "pattern") {
+            Some(JsonValue::String(pattern)) =>
+              match regex_search(pattern, s) {
+                Ok(true) => ()
+                Ok(false) =>
+                  errors.push(
+                    path +
+                    ": \"" +
+                    s +
+                    "\" does not match pattern \"" +
+                    pattern +
+                    "\"",
+                  )
+                Err(msg) =>
+                  errors.push(
+                    path +
+                    ": schema \"pattern\" is not a valid regular expression: " +
+                    msg,
+                  )
+              }
+            Some(_) =>
+              errors.push(path + ": schema \"pattern\" must be a string")
+            None => ()
+          }
         }
         _ => ()
       }
@@ -625,11 +886,13 @@ fn schema_validate_into(
             Some(JsonValue::Array(subs)) => {
               let mut i = 0
               while i < subs.length() && i < items.length() {
-                schema_validate_into(
+                schema_validate_ctx(
                   items[i],
                   subs[i],
                   path + "[" + i.to_string() + "]",
                   errors,
+                  root,
+                  ref_depth,
                 )
                 i += 1
               }
@@ -647,11 +910,13 @@ fn schema_validate_into(
             Some(item_schema) => {
               let mut i = prefix_len
               while i < items.length() {
-                schema_validate_into(
+                schema_validate_ctx(
                   items[i],
                   item_schema,
                   path + "[" + i.to_string() + "]",
                   errors,
+                  root,
+                  ref_depth,
                 )
                 i += 1
               }
@@ -663,7 +928,7 @@ fn schema_validate_into(
               let mut count = 0
               for item in items {
                 let trial = []
-                schema_validate_into(item, item_schema, path, trial)
+                schema_validate_ctx(item, item_schema, path, trial, root, ref_depth)
                 if trial.length() == 0 {
                   count += 1
                 }
@@ -783,23 +1048,81 @@ fn schema_validate_into(
           for k in props.keys() {
             match (props.get(k), table.get(k)) {
               (Some(sub), Some(v)) =>
-                schema_validate_into(v, sub, path + "." + k, errors)
+                schema_validate_ctx(v, sub, path + "." + k, errors, root, ref_depth)
               _ => ()
             }
           }
-          // additionalProperties: false rejects, a schema validates, true/absent allows
+          // patternProperties: a property whose name matches
+          // a pattern is validated against that pattern's
+          // subschema (a property may match several
+          // patterns, and then every matching subschema
+          // applies). Matched names are recorded so the
+          // additionalProperties check below does not count
+          // them as extra. An invalid pattern is a schema
+          // error, not a silent pass.
+          let matched_by_pattern : Map[String, Bool] = Map([])
+          match schema_field(schema, "patternProperties") {
+            Some(JsonValue::Object(patterns)) =>
+              for key in table.keys() {
+                match table.get(key) {
+                  Some(v) =>
+                    for pat in patterns.keys() {
+                      match patterns.get(pat) {
+                        Some(sub) =>
+                          match regex_search(pat, key) {
+                            Ok(true) => {
+                              matched_by_pattern[key] = true
+                              schema_validate_ctx(
+                                v,
+                                sub,
+                                path + "." + key,
+                                errors,
+                                root,
+                                ref_depth,
+                              )
+                            }
+                            Ok(false) => ()
+                            Err(msg) =>
+                              errors.push(
+                                path +
+                                ": schema \"patternProperties\" pattern \"" +
+                                pat +
+                                "\" is not a valid regular expression: " +
+                                msg,
+                              )
+                          }
+                        None => ()
+                      }
+                    }
+                  None => ()
+                }
+              }
+            Some(_) =>
+              errors.push(
+                path + ": schema \"patternProperties\" must be an object",
+              )
+            None => ()
+          }
+          // additionalProperties: false rejects, a schema validates, true/absent allows.
+          // A property counts as "additional" only when
+          // neither `properties` nor `patternProperties`
+          // matched it.
           match schema_field(schema, "additionalProperties") {
             Some(JsonValue::Bool(false)) =>
               for k in table.keys() {
                 match props.get(k) {
                   Some(_) => ()
                   None =>
-                    errors.push(
-                      path +
-                      ": additional property \"" +
-                      k +
-                      "\" is not allowed",
-                    )
+                    match matched_by_pattern.get(k) {
+                      Some(_) => ()
+                      None =>
+                        errors.push(
+                          path +
+                          ": additional property \"" +
+                          k +
+                          "\" is not allowed",
+                        )
+                    }
                 }
               }
             Some(JsonValue::Bool(true)) => ()
@@ -808,10 +1131,21 @@ fn schema_validate_into(
                 match props.get(k) {
                   Some(_) => ()
                   None =>
-                    match table.get(k) {
-                      Some(v) =>
-                        schema_validate_into(v, sub, path + "." + k, errors)
-                      None => ()
+                    match matched_by_pattern.get(k) {
+                      Some(_) => ()
+                      None =>
+                        match table.get(k) {
+                          Some(v) =>
+                            schema_validate_ctx(
+                              v,
+                              sub,
+                              path + "." + k,
+                              errors,
+                              root,
+                              ref_depth,
+                            )
+                          None => ()
+                        }
                     }
                 }
               }
@@ -860,7 +1194,7 @@ fn schema_validate_into(
             match table.get(k) {
               Some(_) =>
                 match dep_schemas.get(k) {
-                  Some(sub) => schema_validate_into(value, sub, path, errors)
+                  Some(sub) => schema_validate_ctx(value, sub, path, errors, root, ref_depth)
                   None => ()
                 }
               None => ()

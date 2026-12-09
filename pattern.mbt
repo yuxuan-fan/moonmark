@@ -230,22 +230,20 @@ fn RegexParser::parse_quantified(self : RegexParser) -> RegexNode raise {
       self.eat_lazy_marker()
       RegexNode::Repeat(atom, 0, 1)
     }
-    Some('{') => {
+    Some('{') =>
       // Only a '{' followed by a digit (or a comma, the
       // start of a malformed `{,m}`) starts a counted
       // quantifier; otherwise it is a literal '{' handled
       // by the next atom. A digit-led '{...}' that does
       // not close, or has min > max, is an error.
       if self.pos + 1 < self.chars.length() &&
-        (is_digit(self.chars[self.pos + 1]) ||
-        self.chars[self.pos + 1] == ',') {
+        (is_digit(self.chars[self.pos + 1]) || self.chars[self.pos + 1] == ',') {
         let (min, max) = self.parse_counted()
         self.eat_lazy_marker()
         RegexNode::Repeat(atom, min, max)
       } else {
         atom
       }
-    }
     _ => atom
   }
 }
@@ -395,7 +393,7 @@ fn RegexParser::parse_class(self : RegexParser) -> RegexNode raise {
       // A kind escape (\d, \w, \s, ...) can never be one
       // end of a range.
       None => items.push(ClassItem::Kind(self.class_kind_char()))
-      Some(a) => {
+      Some(a) =>
         // A '-' followed by something other than ']' (or
         // the end) makes a range; otherwise the '-' is a
         // literal, handled on the next loop pass.
@@ -412,14 +410,11 @@ fn RegexParser::parse_class(self : RegexParser) -> RegexNode raise {
               items.push(ClassItem::Range(a, b))
             }
             None =>
-              self.fail(
-                "character class range cannot end with a class escape",
-              )
+              self.fail("character class range cannot end with a class escape")
           }
         } else {
           items.push(ClassItem::Single(a))
         }
-      }
     }
     first = false
   }
@@ -504,7 +499,10 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Char? raise {
 /// Parse an escape outside a character class, after the
 /// backslash has been consumed. Returns the node the escape
 /// stands for (a literal, a class, or a word boundary).
-fn RegexParser::parse_escape(self : RegexParser, _in_class : Bool) -> RegexNode raise {
+fn RegexParser::parse_escape(
+  self : RegexParser,
+  _in_class : Bool,
+) -> RegexNode raise {
   if self.eof() {
     self.fail("trailing backslash in pattern")
   }
@@ -676,10 +674,13 @@ fn RegexMatcher::match_node(
         []
       }
     RegexNode::Start => if pos == 0 { [pos] } else { [] }
-    RegexNode::End =>
-      if pos == self.text.length() { [pos] } else { [] }
+    RegexNode::End => if pos == self.text.length() { [pos] } else { [] }
     RegexNode::WordBoundary(want) =>
-      if is_word_boundary(self.text, pos) == want { [pos] } else { [] }
+      if is_word_boundary(self.text, pos) == want {
+        [pos]
+      } else {
+        []
+      }
     RegexNode::Seq(parts) => {
       let mut current = [pos]
       for part in parts {
@@ -705,7 +706,8 @@ fn RegexMatcher::match_node(
       }
       out
     }
-    RegexNode::Repeat(inner, min, max) => self.match_repeat(inner, min, max, pos)
+    RegexNode::Repeat(inner, min, max) =>
+      self.match_repeat(inner, min, max, pos)
   }
 }
 

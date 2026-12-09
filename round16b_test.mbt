@@ -88,16 +88,32 @@ test "r16b: exclusiveMinimum boolean form is ignored, as documented" {
 }
 
 ///|
-test "r16b: $ref and $defs are ignored, as documented" {
-  assert_true(r16b_ok("{\"$ref\": \"#/definitions/missing\"}", "1"))
+test "r16b: $defs alone is a definition container; $ref resolves since r17" {
   assert_true(r16b_ok("{\"$defs\": {\"x\": {\"type\": \"string\"}}}", "1"))
+  assert_true(
+    r16b_ok(
+      "{\"$defs\": {\"positive\": {\"type\": \"integer\", \"minimum\": 1}}, \"$ref\": \"#/$defs/positive\"}",
+      "5",
+    ),
+  )
+  assert_true(
+    !r16b_ok(
+      "{\"$defs\": {\"positive\": {\"type\": \"integer\", \"minimum\": 1}}, \"$ref\": \"#/$defs/positive\"}",
+      "0",
+    ),
+  )
 }
 
 ///|
-test "r16b: patternProperties is ignored, as documented" {
+test "r16b: patternProperties is enforced since r17" {
+  assert_true(
+    !r16b_ok(
+      "{\"patternProperties\": {\"^a\": {\"type\": \"integer\"}}}", "{\"abc\": \"not-an-int\"}",
+    ),
+  )
   assert_true(
     r16b_ok(
-      "{\"patternProperties\": {\"^a\": {\"type\": \"integer\"}}}", "{\"abc\": \"not-an-int\"}",
+      "{\"patternProperties\": {\"^a\": {\"type\": \"integer\"}}}", "{\"abc\": 1}",
     ),
   )
 }

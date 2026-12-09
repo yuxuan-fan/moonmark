@@ -192,6 +192,10 @@ pub fn parse_with_options(String, Options) -> (Array[Block], Map[String, LinkRef
 
 pub fn push_chars(Array[Char], Array[Char]) -> Unit
 
+pub fn regex_is_valid(String) -> Bool
+
+pub fn regex_search(String, String) -> Result[Bool, String]
+
 pub fn render(String) -> String
 
 pub fn render_ast(Array[Block], Map[String, LinkRef]) -> String
