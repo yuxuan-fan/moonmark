@@ -413,6 +413,103 @@ pub fn doc_site_json() -> String {
 }
 
 ///|
+/// Run the one-click documentation-site workflow in the
+/// browser and return it as JSON: `{ "files": [{ "path",
+/// "content" }], "report_md", "ok", "pages",
+/// "broken_links", "lint_issues", "external_links" }`.
+/// The site is the six-page sample from
+/// `examples/docs-workflow/` (the same pages as
+/// `examples/docs-repo/`), built by
+/// `generate_doc_site_with_validation`, so the demo page can
+/// show the validation report catching the troubleshooting
+/// page's two deliberate problems live — one broken internal
+/// link, one heading jump — while the other five pages pass.
+#export_name("moonmark_doc_site_workflow")
+pub fn doc_site_workflow_json() -> String {
+  let config = @lib.DocSiteConfig::{
+    title: "示例文档站",
+    base_url: "",
+    gfm: true,
+    highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
+  }
+  let pages = [
+    @lib.DocPage::{
+      slug: "intro",
+      section: "入门",
+      order: 1,
+      markdown: "# 介绍\n\n这是一份示例文档仓库，用来演示 moonmark 的一键文档站工作流：把一个 Markdown 文件集合变成带导航、搜索、站点地图和校验报告的静态文档站。\n\n## 它能做什么\n\n- 解析 Markdown，输出 HTML\n- 生成文档站、博客、幻灯片\n- 检查、对比、导出文档\n\n先看[快速开始](quickstart.md)，再读[指南](guide.md#安装)。\n",
+    },
+    @lib.DocPage::{
+      slug: "quickstart",
+      section: "入门",
+      order: 2,
+      markdown: "# 快速开始\n\n安装 MoonBit 工具链，然后运行：\n\n```sh\nmoon add yuxuan-fan/moonmark\n```\n\n然后调用 `render`：\n\n```moonbit\nmoonmark.render(\"# Hello\")\n```\n\n装好之后按[安装](install.md)继续。\n",
+    },
+    @lib.DocPage::{
+      slug: "install",
+      section: "入门",
+      order: 3,
+      markdown: "# 安装\n\n需要 MoonBit 工具链。安装后运行 `moon test`，655 个官方示例应该全部通过。\n\n| 步骤 | 命令 |\n| --- | --- |\n| 安装工具链 | 见 MoonBit 官网 |\n| 添加依赖 | `moon add yuxuan-fan/moonmark` |\n| 跑测试 | `moon test` |\n",
+    },
+    @lib.DocPage::{
+      slug: "api",
+      section: "参考",
+      order: 1,
+      markdown: "# API 参考\n\n`render` 是最常用的入口。\n\n| 函数 | 用途 |\n| --- | --- |\n| `render` | CommonMark 渲染 |\n| `render_gfm` | GFM 渲染 |\n| `generate_doc_site` | 生成文档站 |\n| `validate_doc_site` | 校验文档站 |\n| `parse_site_manifest` | 解析建站清单 |\n\n细节见[指南](guide.md)。\n",
+    },
+    @lib.DocPage::{
+      slug: "guide",
+      section: "参考",
+      order: 2,
+      markdown: "# 使用指南\n\n## 安装\n\n先完成[安装](install.md)。\n\n## 用法\n\n- [ ] 写 Markdown\n- [x] 运行一键建站\n- [ ] 打开生成的 `index.html`\n\n渲染、校验、建站都由同一个库完成，不需要再写解析器。\n",
+    },
+    @lib.DocPage::{
+      slug: "troubleshooting",
+      section: "参考",
+      order: 3,
+      markdown: "# 故障排查\n\n### 常见问题\n\n如果页面打不开，先确认输出目录里有 `index.html`。\n\n更多背景见[缺失页](missing-page.md)，也可以去 [MoonBit 官网](https://moonbitlang.com) 查工具链文档。\n",
+    },
+  ]
+  let files = @lib.generate_doc_site_with_validation(pages, config)
+  let report = @lib.validate_doc_site(pages, config)
+  let sb = StringBuilder()
+  sb.write_string("{\"files\":[")
+  let mut first = true
+  for (path, content) in files {
+    if !first {
+      sb.write_string(",")
+    }
+    first = false
+    sb.write_string(
+      "{\"path\":\"" +
+      json_escape_str(path) +
+      "\",\"content\":\"" +
+      json_escape_str(content) +
+      "\"}",
+    )
+  }
+  sb.write_string(
+    "],\"report_md\":\"" +
+    json_escape_str(@lib.site_validation_report_md(report)) +
+    "\",\"ok\":" +
+    (if report.ok { "true" } else { "false" }) +
+    ",\"pages\":" +
+    report.total_pages.to_string() +
+    ",\"broken_links\":" +
+    report.total_broken_links.to_string() +
+    ",\"lint_issues\":" +
+    report.total_lint_issues.to_string() +
+    ",\"external_links\":" +
+    report.total_external_links.to_string() +
+    "}",
+  )
+  sb.to_string()
+}
+
+///|
 /// Run the incremental renderer (`Stream`) on `md` and return
 /// a JSON object proving the streaming contract:
 /// `{ "chunks": [html per feed...], "finish": html,

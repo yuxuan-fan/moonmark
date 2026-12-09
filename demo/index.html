@@ -579,13 +579,16 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义<
   <section class="tools" aria-label="下游项目：文档站生成器">
     <div class="tools-head">下游项目：文档站生成器 <span>多页 Markdown → 带导航、搜索、站点地图的静态站 · 由 MoonBit 现场生成</span></div>
     <p class="hint" style="margin:0 0 10px">点「生成文档站」，MoonBit 会现场生成一个 3 页的示例站（首页、3 个文档页、搜索页、搜索索引、站点地图）。生成的文件列在下面，点文件名可以在下方预览；站内链接在 iframe 预览里无法跳转（没有真实的服务器路径），想看完整站点可以运行 <code>moon run examples/docs-site</code>。</p>
+    <p class="hint" style="margin:0 0 10px">点「一键生成并校验」，MoonBit 会现场跑完整的一键工作流：6 页示例站（<code>examples/docs-repo/</code> 的内容）+ 校验报告。示例站的故障排查页故意留了一个断链和一个跳级标题，报告会当场把它们抓出来；本地跑同样的工作流用 <code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code>。</p>
     <div class="tools-buttons">
       <button class="btn primary" id="docsite-run" type="button">生成文档站</button>
+      <button class="btn" id="docsite-workflow-run" type="button">一键生成并校验</button>
       <span class="hint" id="docsite-status"></span>
     </div>
     <div class="samples" id="docsite-files" style="margin-top:12px"></div>
     <iframe class="docsite-frame" id="docsite-frame" hidden sandbox="allow-scripts" title="文档站预览"></iframe>
     <pre class="tools-output" id="docsite-source" hidden></pre>
+    <pre class="tools-output" id="docsite-report" hidden></pre>
   </section>
 
   <div class="panes">
@@ -601,7 +604,7 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义<
 
   <footer>
     <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
-    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code> · 导出 LaTeX：<code>sh scripts/moonmark --latex notes.md</code> · 导出纯文本：<code>sh scripts/moonmark --text notes.md</code></p>
+    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 一键文档站（含校验报告）：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code> · 导出 LaTeX：<code>sh scripts/moonmark --latex notes.md</code> · 导出纯文本：<code>sh scripts/moonmark --text notes.md</code></p>
   </footer>
 </div>
 <script type="module" src="./app.js"></script>

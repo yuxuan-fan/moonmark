@@ -991,9 +991,34 @@ function runDocSite() {
     btn.addEventListener("click", () => showDocSiteFile(f.path));
     chips.appendChild(btn);
   });
+  $("docsite-report").hidden = true;
   $("docsite-status").textContent =
     `已生成 ${data.files.length} 个文件（首页、3 个文档页、搜索页、搜索索引、站点地图），全部由 MoonBit 的 generate_doc_site 现场生成。`;
   showDocSiteFile("index.html");
+}
+
+function runDocSiteWorkflow() {
+  const data = JSON.parse(moonmark_doc_site_workflow());
+  docSiteFiles = data.files;
+  const chips = $("docsite-files");
+  chips.innerHTML = "";
+  docSiteFiles.forEach((f) => {
+    const btn = document.createElement("button");
+    btn.textContent = f.path;
+    btn.className = "chip";
+    btn.dataset.path = f.path;
+    btn.addEventListener("click", () => showDocSiteFile(f.path));
+    chips.appendChild(btn);
+  });
+  const report = $("docsite-report");
+  report.hidden = false;
+  report.textContent = data.report_md;
+  $("docsite-status").textContent =
+    `一键工作流：${data.pages} 个页面，${data.files.length} 个文件，` +
+    `Lint 问题 ${data.lint_issues} 个，断链 ${data.broken_links} 个，外链 ${data.external_links} 个，` +
+    `结论：${data.ok ? "通过" : "未通过（故障排查页的断链和跳级标题被抓出来了）"}。` +
+    `校验报告见下方，点 validation-report.md 也能看。`;
+  showDocSiteFile("validation-report.md");
 }
 
 for (const name of Object.keys(samples)) {
@@ -1011,6 +1036,7 @@ highlightToggle.addEventListener("change", render);
 extraToggle.addEventListener("change", render);
 mathToggle.addEventListener("change", render);
 $("docsite-run").addEventListener("click", runDocSite);
+$("docsite-workflow-run").addEventListener("click", runDocSiteWorkflow);
 $("lint-run").addEventListener("click", runLint);
 $("toc-run").addEventListener("click", runToc);
 $("analyze-run").addEventListener("click", runAnalyze);
