@@ -14,14 +14,31 @@
 #   sh scripts/moonmark --stats a.md             HTML + statistics
 #   cat a.md | sh scripts/moonmark --gfm -       read from stdin
 #   sh scripts/moonmark --help                   CLI help
+#   sh scripts/moonmark --check-links a.md       HEAD-check every http(s)
+#                                                link (curl); exit 1 if any
+#                                                is dead, 0 otherwise.
+#                                                Redirects and unreachable
+#                                                links only warn.
 #
 # Flags are passed through to the CLI: --gfm --stats --page
-# --bench --help --version. Run from anywhere; the script cds
-# to the project root first.
+# --bench --help --version --links. --check-links is handled by
+# this script (it needs curl; the MoonBit CLI cannot do HTTP).
+# Run from anywhere; the script cds to the project root first.
 
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
+
+# `moon` is usually on PATH; fall back to the standard install
+# location so the script also works from a bare shell.
+if command -v moon >/dev/null 2>&1; then
+  MOON=moon
+elif [ -x "$HOME/.moon/bin/moon" ]; then
+  MOON="$HOME/.moon/bin/moon"
+else
+  echo "moonmark: moon not found (install MoonBit or add it to PATH)" >&2
+  exit 2
+fi
 
 # Save the original stdin on fd 3: the render loop below reads its
 # file list from a pipe, so `-` (read from stdin) must use fd 3.
@@ -29,9 +46,12 @@ exec 3<&0
 
 flags=""
 files=""
+check_links=0
 for arg in "$@"; do
   case "$arg" in
-    --gfm|--stats|--page|--bench|--lint|--toc|--search-index|--help|-h|--version|-v)
+    --check-links)
+      check_links=1 ;;
+    --gfm|--stats|--page|--bench|--lint|--links|--toc|--search-index|--help|-h|--version|-v)
       flags="$flags $arg" ;;
     *)
       files="$files
@@ -39,14 +59,99 @@ $arg" ;;
   esac
 done
 
+# Dead-link check: list each file's http(s) links with the MoonBit
+# CLI, HEAD each one with curl (8s timeout; servers that reject
+# HEAD get a GET retry), and report. Mirrors the classification in
+# linkcheck.mbt (2xx ok, 3xx redirect, 4xx/5xx dead, anything else
+# unchecked). Exit 1 only for dead links; redirects and unreachable
+# links warn but do not fail, so a flaky network cannot break a build.
+if [ "$check_links" = 1 ]; then
+  if ! command -v curl >/dev/null 2>&1; then
+    echo "moonmark: --check-links needs curl, which is not installed" >&2
+    exit 2
+  fi
+  check_one_file() {
+    # $1 = display name, $2 = content
+    name="$1"
+    content="$2"
+    # shellcheck disable=SC2086
+    links=$("$MOON" run cmd/main -- --links -- "$content")
+    [ -z "$links" ] && return 0
+    printf '%s\n' "$links" | while IFS="$(printf '\t')" read -r line url; do
+      [ -z "$url" ] && continue
+      code=$(head_code "$url")
+      if [ "$code" = "405" ] || [ "$code" = "501" ]; then
+        code=$(get_code "$url")
+      fi
+      case "$code" in
+        2*) echo "line $line OK ($code) $url"; echo x >> "$STATE/checked" ;;
+        3*) echo "line $line REDIRECT ($code) $url — update it to the final URL"; echo x >> "$STATE/checked"; echo x >> "$STATE/redir" ;;
+        4*|5*) echo "line $line DEAD ($code) $url"; echo x >> "$STATE/checked"; echo x >> "$STATE/dead" ;;
+        *) echo "line $line UNCHECKED (no HTTP status) $url — curl failed or timed out"; echo x >> "$STATE/unchecked" ;;
+      esac
+    done
+  }
+  # Print the HTTP status code for $1 via HEAD (or 000 when curl
+  # fails: curl still prints 000 itself on failure, so normalise
+  # anything that is not a 3-digit code).
+  head_code() {
+    code=$(curl -s -o /dev/null -w '%{http_code}' --head --max-time 8 "$1" 2>/dev/null || true)
+    case "$code" in ???) echo "$code" ;; *) echo 000 ;; esac
+  }
+  # Same, but with a GET (for servers that reject HEAD).
+  get_code() {
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 8 "$1" 2>/dev/null || true)
+    case "$code" in ???) echo "$code" ;; *) echo 000 ;; esac
+  }
+  # Count the lines of a state file, or 0 when it does not exist.
+  count_file() {
+    if [ -f "$1" ]; then wc -l < "$1" | tr -d ' '; else echo 0; fi
+  }
+  STATE=$(mktemp -d)
+  trap 'rm -rf "$STATE"' EXIT
+  # No files at all: read stdin (or show help if stdin is a terminal).
+  if [ -z "$files" ]; then
+    if [ -t 0 ]; then
+      echo "moonmark: --check-links needs a file (or Markdown on stdin)" >&2
+      exit 2
+    fi
+    check_one_file "(stdin)" "$(cat)"
+  else
+    printf '%s\n' "$files" | while IFS= read -r f; do
+      [ -z "$f" ] && continue
+      if [ "$f" = "-" ]; then
+        check_one_file "(stdin)" "$(cat <&3)"
+      else
+        if [ ! -f "$f" ]; then
+          echo "moonmark: no such file: $f" >&2
+          echo x >> "$STATE/error"
+          continue
+        fi
+        check_one_file "$f" "$(cat "$f")"
+      fi
+    done
+  fi
+  # The loop above runs in a subshell (pipeline), so counts and the
+  # missing-file flag come back through files in $STATE.
+  checked=$(count_file "$STATE/checked")
+  dead=$(count_file "$STATE/dead")
+  redirects=$(count_file "$STATE/redir")
+  unchecked=$(count_file "$STATE/unchecked")
+  echo "moonmark link check: $checked checked, $dead dead, $redirects redirect(s), $unchecked unchecked"
+  if [ -e "$STATE/error" ] || [ "$dead" -gt 0 ]; then
+    exit 1
+  fi
+  exit 0
+fi
+
 # No files at all: read stdin (or show help if stdin is a terminal).
 if [ -z "$files" ]; then
   if [ -t 0 ]; then
-    exec moon run cmd/main -- --help
+    exec "$MOON" run cmd/main -- --help
   fi
   content=$(cat)
   # shellcheck disable=SC2086
-  exec moon run cmd/main -- $flags "$content"
+  exec "$MOON" run cmd/main -- $flags "$content"
 fi
 
 # Render each file on its own; outputs are separated by a comment.
@@ -70,5 +175,5 @@ printf '%s\n' "$files" | while IFS= read -r f; do
   first=0
   # `--` before the content: file contents often start with `---`.
   # shellcheck disable=SC2086
-  moon run cmd/main -- $flags -- "$content"
+  "$MOON" run cmd/main -- $flags -- "$content"
 done

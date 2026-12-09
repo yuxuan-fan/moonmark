@@ -12,6 +12,10 @@ pub fn chars_equal(Array[Char], Array[Char]) -> Bool
 
 pub fn chars_to_string(Array[Char]) -> String
 
+pub fn check_links_with_statuses(String, Map[String, Int32]) -> Array[LintIssue]
+
+pub fn collect_http_links(String) -> Array[LinkCheck]
+
 pub fn commonmark_options() -> Options
 
 pub fn count_leading_spaces(Array[Char]) -> Int32
@@ -38,6 +42,8 @@ pub fn gfm_spec_cases() -> Array[(String, String, String)]
 
 pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
 
+pub fn http_links_report(String) -> String
+
 pub fn int_to_char(Int32) -> Char
 
 pub fn is_alnum(Char) -> Bool
@@ -59,6 +65,10 @@ pub fn is_punct(Char) -> Bool
 pub fn is_space(Char) -> Bool
 
 pub fn is_unicode_ws(Char) -> Bool
+
+pub fn link_check_report(String, Map[String, Int32]) -> String
+
+pub fn link_status_label(Int32) -> String
 
 pub fn lint(String) -> Array[LintIssue]
 
@@ -217,6 +227,11 @@ pub enum Inline {
   Removed
   Strikethrough(Array[Inline])
   FootnoteRef(String)
+}
+
+pub(all) struct LinkCheck {
+  url : String
+  line : Int32
 }
 
 pub struct LinkRef {
