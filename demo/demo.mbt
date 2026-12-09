@@ -170,6 +170,45 @@ pub fn json_parse_text(json : String) -> String {
 }
 
 ///|
+/// Convert JSON text to normalised TOML text (sorted keys,
+/// canonical layout — the same text `moon run cmd/main --
+/// --json-to-toml` prints). On an error it returns "error: ..."
+/// instead: invalid JSON, or a `null` value, which has no TOML
+/// spelling.
+#export_name("moonmark_json_to_toml")
+pub fn json_to_toml_text(json : String) -> String {
+  match @lib.json_to_toml_text(json) {
+    Ok(toml) => toml
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
+/// Convert TOML (v1.0) text to plain JSON (compact, keys
+/// sorted — the same text `moon run cmd/main -- --toml-to-json`
+/// prints). Datetimes become strings; a non-finite float
+/// (`inf` / `-inf` / `nan`) has no JSON spelling and returns
+/// "error: ..." instead. On a parse error it returns
+/// "error: ..." as well.
+#export_name("moonmark_toml_to_json")
+pub fn toml_to_json_text(toml : String) -> String {
+  match @lib.toml_to_json_text(toml, @lib.TomlVersion::V10) {
+    Ok(json) => json
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
+/// Same as `toml_to_json_text`, but for TOML v1.1.
+#export_name("moonmark_toml_to_json_11")
+pub fn toml_to_json_text_11(toml : String) -> String {
+  match @lib.toml_to_json_text(toml, @lib.TomlVersion::V11) {
+    Ok(json) => json
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Render Markdown to HTML with the extra extensions on
 /// (GFM + definition lists + superscript).
 #export_name("moonmark_render_extra")

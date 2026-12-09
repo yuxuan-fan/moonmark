@@ -471,6 +471,39 @@ moonbit = "0.1.0"</textarea>
     <pre class="tools-output" id="json-output" hidden></pre>
   </section>
 
+  <section class="tools" aria-label="JSON 与 TOML 互转">
+    <div class="tools-head">JSON ↔ TOML 互转 <span>两种配置格式来回转换，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --json-to-toml</code> / <code>--toml-to-json</code> 相同</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="convert-samples">
+      <button class="chip" type="button" data-sample="JSON 配置">JSON 配置</button>
+      <button class="chip" type="button" data-sample="TOML 配置">TOML 配置</button>
+      <button class="chip" type="button" data-sample="含 null">含 null（会失败）</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>输入
+        <textarea id="convert-input" spellcheck="false">{
+  "title": "moonmark",
+  "version": 14,
+  "tags": ["markdown", "toml"],
+  "owner": { "name": "fan", "admin": true }
+}</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <label class="switch">方向
+        <select id="convert-direction" aria-label="转换方向">
+          <option value="json-to-toml" selected>JSON → TOML</option>
+          <option value="toml-to-json">TOML → JSON（v1.0）</option>
+          <option value="toml-to-json-11">TOML → JSON（v1.1）</option>
+        </select>
+      </label>
+      <button class="btn primary" id="convert-run" type="button">转换</button>
+      <button class="btn" id="convert-roundtrip" type="button">双向往返验证</button>
+      <span class="hint" id="convert-status"></span>
+    </div>
+    <pre class="tools-output" id="convert-output" hidden></pre>
+  </section>
+
   <section class="tools" aria-label="下游项目">
     <div class="tools-head">下游项目：博客引擎 <span>一个真正用 moonmark 当库的项目 · 不是演示用的假数据</span></div>
     <p class="hint" style="margin:0 0 10px">博客引擎在 <code>examples/blog-engine/</code>：它自己不解析 Markdown，只调用 moonmark 的公开 API（<code>render_page</code>、<code>analyze_document</code>、<code>to_plain_text</code>），把 3 篇示例文章变成首页、文章页、标签页和 RSS 订阅源。运行它：</p>

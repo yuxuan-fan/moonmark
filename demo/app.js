@@ -30,6 +30,9 @@ import {
   moonmark_toml_serialize,
   moonmark_toml_serialize_11,
   moonmark_json_parse,
+  moonmark_json_to_toml,
+  moonmark_toml_to_json,
+  moonmark_toml_to_json_11,
 } from "./moonmark.js";
 
 // TOML 1.1 showcase samples for the playground (each exercises
@@ -714,6 +717,120 @@ function loadJsonSample(name) {
   runJson();
 }
 
+// JSON <-> TOML conversion samples for the playground.
+const convertSamples = {
+  "JSON 配置": `{
+  "title": "moonmark",
+  "version": 14,
+  "tags": ["markdown", "toml"],
+  "owner": { "name": "fan", "admin": true }
+}`,
+  "TOML 配置": `title = "moonmark"
+version = 14
+tags = ["markdown", "toml"]
+
+[owner]
+name = "fan"
+admin = true
+`,
+  "含 null": `{"a": null, "b": 1}`,
+};
+
+function convertFn() {
+  const dir = $("convert-direction").value;
+  if (dir === "json-to-toml") return moonmark_json_to_toml;
+  if (dir === "toml-to-json-11") return moonmark_toml_to_json_11;
+  return moonmark_toml_to_json;
+}
+
+function convertLabel() {
+  const dir = $("convert-direction").value;
+  if (dir === "json-to-toml") return "JSON → TOML";
+  if (dir === "toml-to-json-11") return "TOML v1.1 → JSON";
+  return "TOML v1.0 → JSON";
+}
+
+function runConvert() {
+  const src = $("convert-input").value;
+  const t0 = performance.now();
+  const result = convertFn()(src);
+  const ms = performance.now() - t0;
+  const out = $("convert-output");
+  out.hidden = false;
+  out.textContent = result;
+  const timing = `（转换耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+  if (result.startsWith("error:")) {
+    $("convert-status").textContent =
+      `转换失败：${convertLabel()}，${result.slice(7)}${timing}`;
+  } else {
+    $("convert-status").textContent =
+      `转换成功：${convertLabel()}（规范化输出，键已排序）${timing}`;
+  }
+}
+
+function runConvertRoundtrip() {
+  const src = $("convert-input").value;
+  const dir = $("convert-direction").value;
+  const t0 = performance.now();
+  const first = convertFn()(src);
+  const out = $("convert-output");
+  out.hidden = false;
+  if (first.startsWith("error:")) {
+    out.textContent = first;
+    $("convert-status").textContent =
+      `往返验证：第一次转换就失败了，${first.slice(7)}`;
+    return;
+  }
+  // Convert back the other way.
+  let back;
+  let backLabel;
+  if (dir === "json-to-toml") {
+    back = moonmark_toml_to_json(first);
+    backLabel = "TOML → JSON";
+  } else {
+    back = moonmark_json_to_toml(first);
+    backLabel = "JSON → TOML";
+  }
+  const ms = performance.now() - t0;
+  const timing = `（耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+  if (back.startsWith("error:")) {
+    out.textContent = first + "\n\n# 往返的第二步失败了：" + back;
+    $("convert-status").textContent =
+      `往返不一致：${backLabel} 失败，${back.slice(7)}` +
+      `（日期时间、无穷大在 JSON 里没有对应写法，见 README 的已知局限）${timing}`;
+    return;
+  }
+  // Compare the round-tripped value with the normalised input:
+  // normalised JSON on the JSON side, normalised TOML on the
+  // TOML side (both computed by MoonBit, so the comparison
+  // itself is value equality, not text equality of the raw input).
+  let same;
+  if (dir === "json-to-toml") {
+    same = moonmark_json_parse(back) === moonmark_json_parse(src);
+  } else {
+    const norm =
+      dir === "toml-to-json-11"
+        ? moonmark_toml_serialize_11(src)
+        : moonmark_toml_serialize(src);
+    same = !norm.startsWith("error:") && back === norm;
+  }
+  out.textContent = first + "\n\n# 往返结果：\n" + back;
+  $("convert-status").textContent = same
+    ? `往返一致：转过去再转回来，值完全相同${timing}`
+    : `往返不一致：转回来之后值变了` +
+      `（日期时间在 JSON 里只是字符串，类型不保留）${timing}`;
+}
+
+function loadConvertSample(name) {
+  document
+    .querySelectorAll("#convert-samples button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
+  $("convert-input").value = convertSamples[name];
+  $("convert-direction").value =
+    name === "TOML 配置" ? "toml-to-json" : "json-to-toml";
+  runConvert();
+}
+
 function loadToml11Sample(name) {
   document
     .querySelectorAll("#toml-samples button")
@@ -790,6 +907,12 @@ $("json-run").addEventListener("click", runJson);
 document.querySelectorAll("#json-samples button").forEach((b) =>
   b.addEventListener("click", () => loadJsonSample(b.dataset.sample)),
 );
+$("convert-run").addEventListener("click", runConvert);
+$("convert-roundtrip").addEventListener("click", runConvertRoundtrip);
+document.querySelectorAll("#convert-samples button").forEach((b) =>
+  b.addEventListener("click", () => loadConvertSample(b.dataset.sample)),
+);
+$("convert-direction").addEventListener("change", runConvert);
 $("toml-version").addEventListener("change", runToml);
 document.querySelectorAll("#toml-samples button").forEach((b) =>
   b.addEventListener("click", () => loadToml11Sample(b.dataset.sample)),
@@ -863,6 +986,14 @@ console.assert(
     moonmark_json_parse('{"a": 1,}').startsWith("error:") &&
     moonmark_json_parse('"\\uD83D\\uDE00"') === '"\U0001F600"',
   "moonmark_json_parse smoke check failed",
+);
+console.assert(
+  moonmark_json_to_toml('{"b": 1, "a": "x"}') === 'a = "x"\nb = 1\n' &&
+    moonmark_json_to_toml('{"a": null}').startsWith("error:") &&
+    moonmark_toml_to_json("a = 1\n") === '{"a":1}' &&
+    moonmark_toml_to_json_11('a = "\\e"\n') === '{"a":"\\u001b"}' &&
+    moonmark_toml_to_json("x = inf\n").startsWith("error:"),
+  "moonmark convert smoke check failed",
 );
 
 loadSample("入门");
