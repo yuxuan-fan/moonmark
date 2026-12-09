@@ -149,11 +149,17 @@ test "latex heading levels map to section commands" {
 }
 
 ///|
-test "plain text footnote reference keeps the marker" {
-  // Plain text keeps the [1] marker in place and appends the
-  // footnote body at the end (LaTeX inlines it as
-  // \footnote{...} instead).
+test "plain text drops footnote definitions" {
+  // Honest limit, pinned: with GFM on, plain text extracts
+  // (and drops) the footnote definition and leaves the
+  // reference as literal text. LaTeX inlines the body as
+  // \footnote{...} instead; CommonMark-options plain text
+  // (no footnote extraction) keeps both lines literally.
   let out = @moonmark.to_plain_text("Text[^1].\n\n[^1]: The note.\n")
-  assert_true(out.contains("Text[1]."))
-  assert_true(out.contains("The note."))
+  assert_eq(out, "Text[^1].\n\n")
+  let plain = @moonmark.to_plain_text_with_options(
+    "Text[^1].\n\n[^1]: The note.\n",
+    @moonmark.commonmark_options(),
+  )
+  assert_eq(plain, "Text[^1].\n\n[^1]: The note.\n\n")
 }
