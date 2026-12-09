@@ -84,6 +84,8 @@ pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
 
 pub fn generate_doc_site(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
 
+pub fn generate_doc_site_with_validation(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
+
 pub fn gfm_options() -> Options
 
 pub fn gfm_spec_cases() -> Array[(String, String, String)]
@@ -186,6 +188,8 @@ pub fn parse_link_label(Array[Char], Int32) -> (Array[Char], Int32)?
 
 pub fn parse_link_title(Array[Char], Int32) -> (String, Int32)?
 
+pub fn parse_site_manifest(String) -> Result[SiteManifest, String]
+
 pub fn parse_task_marker(Array[Char]) -> (Bool, Array[Char])?
 
 pub fn parse_with_options(String, Options) -> (Array[Block], Map[String, LinkRef])
@@ -243,6 +247,10 @@ pub fn render_with_options_and_stats(String, Options) -> (String, Stats)
 pub fn render_with_stats(String) -> (String, Stats)
 
 pub fn search_index(String) -> Array[TocEntry]
+
+pub fn site_validation_report_json(SiteValidationReport) -> String
+
+pub fn site_validation_report_md(SiteValidationReport) -> String
 
 pub fn skip_spaces(Array[Char], Int32) -> Int32
 
@@ -322,6 +330,8 @@ pub fn unescape_string(String) -> String
 
 pub fn unicode_lowercase(Char) -> Char
 
+pub fn validate_doc_site(Array[DocPage], DocSiteConfig) -> SiteValidationReport
+
 pub fn version() -> String
 
 pub fn with_definition_lists(Options) -> Options
@@ -352,6 +362,12 @@ pub enum Block {
   Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
   DefinitionList(Array[Array[Char]], Array[Array[Char]])
   MathBlock(Array[Char])
+}
+
+pub(all) struct BrokenLink {
+  url : String
+  line : Int32
+  reason : String
 }
 
 pub(all) struct DiffEntry {
@@ -472,10 +488,37 @@ pub(all) struct Options {
   math : Bool
 }
 
+pub(all) struct SiteManifest {
+  title : String
+  pages : Array[DocPage]
+}
+
 pub(all) struct SitePage {
   slug : String
   title : String
   markdown : String
+}
+
+pub(all) struct SitePageReport {
+  slug : String
+  title : String
+  words : Int32
+  reading_minutes : Int32
+  headings : Int32
+  lint_issues : Array[LintIssue]
+  broken_links : Array[BrokenLink]
+  external_links : Array[String]
+  heading_issues : Array[String]
+}
+
+pub(all) struct SiteValidationReport {
+  pages : Array[SitePageReport]
+  total_pages : Int32
+  total_words : Int32
+  total_lint_issues : Int32
+  total_broken_links : Int32
+  total_external_links : Int32
+  ok : Bool
 }
 
 pub(all) struct Stats {

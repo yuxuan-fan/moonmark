@@ -346,7 +346,11 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[\"\\uDBFF\\uDFFF\"]",
       kind: "must_parse",
     },
-    JsonCase::{ name: "n_array_comma_and_number", input: "[,1]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_array_comma_and_number",
+      input: "[,1]",
+      kind: "must_fail",
+    },
     JsonCase::{ name: "n_array_just_comma", input: "[,]", kind: "must_fail", },
     JsonCase::{ name: "n_array_just_minus", input: "[-]", kind: "must_fail", },
     JsonCase::{
@@ -379,7 +383,11 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "{\"a\" b}",
       kind: "must_fail",
     },
-    JsonCase::{ name: "n_object_missing_key", input: "{:\"b\"}", kind: "must_fail", },
+    JsonCase::{
+      name: "n_object_missing_key",
+      input: "{:\"b\"}",
+      kind: "must_fail",
+    },
     JsonCase::{
       name: "n_object_missing_value",
       input: "{\"a\":",
@@ -395,15 +403,27 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "{\"id\":0,}",
       kind: "must_fail",
     },
-    JsonCase::{ name: "n_object_unquoted_key", input: "{a: \"b\"}", kind: "must_fail", },
-    JsonCase::{ name: "n_string_escape_x", input: "[\"\\x00\"]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_object_unquoted_key",
+      input: "{a: \"b\"}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_string_escape_x",
+      input: "[\"\\x00\"]",
+      kind: "must_fail",
+    },
     JsonCase::{
       name: "n_string_incomplete_surrogate",
       input: "[\"\\uD834\\uDd\"]",
       kind: "must_fail",
     },
     JsonCase::{ name: "n_incomplete_true", input: "[tru]", kind: "must_fail", },
-    JsonCase::{ name: "y_array_arraysWithSpaces", input: "[[] ]", kind: "must_parse", },
+    JsonCase::{
+      name: "y_array_arraysWithSpaces",
+      input: "[[] ]",
+      kind: "must_parse",
+    },
     JsonCase::{ name: "y_array_null", input: "[null]", kind: "must_parse", },
     JsonCase::{
       name: "y_number_real_neg_exp",
@@ -415,17 +435,33 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "{\"a\":\"b\",\"a\":\"b\"}",
       kind: "must_parse",
     },
-    JsonCase::{ name: "y_string_null_escape", input: "[\"\\u0000\"]", kind: "must_parse", },
+    JsonCase::{
+      name: "y_string_null_escape",
+      input: "[\"\\u0000\"]",
+      kind: "must_parse",
+    },
     JsonCase::{
       name: "y_string_uEscape",
       input: "[\"\\u0061\\u30af\\u30EA\\u30b9\"]",
       kind: "must_parse",
     },
-    JsonCase::{ name: "n_array_inner_array_no_comma", input: "[3[4]]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_array_inner_array_no_comma",
+      input: "[3[4]]",
+      kind: "must_fail",
+    },
     JsonCase::{ name: "n_number_0e", input: "[0e]", kind: "must_fail", },
     JsonCase::{ name: "n_number_0e+", input: "[0e+]", kind: "must_fail", },
     JsonCase::{ name: "n_number_1.0e+", input: "[1.0e+]", kind: "must_fail", },
-    JsonCase::{ name: "n_array_colon_instead_of_comma", input: "[\"\": 1]", kind: "must_fail", },
-    JsonCase::{ name: "n_array_double_extra_comma", input: "[\"x\",,]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_array_colon_instead_of_comma",
+      input: "[\"\": 1]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_double_extra_comma",
+      input: "[\"x\",,]",
+      kind: "must_fail",
+    },
   ]
 }

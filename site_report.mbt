@@ -87,30 +87,49 @@ fn collect_block_dests(
 ) -> Unit {
   for b in blocks {
     match b {
-      Heading(_, text) => collect_inline_dests(parse_inline_with_options(text, refs, opts, []), out)
-      Paragraph(text) => collect_inline_dests(parse_inline_with_options(text, refs, opts, []), out)
+      Heading(_, text) =>
+        collect_inline_dests(
+          parse_inline_with_options(text, refs, opts, []),
+          out,
+        )
+      Paragraph(text) =>
+        collect_inline_dests(
+          parse_inline_with_options(text, refs, opts, []),
+          out,
+        )
       BlockQuote(inner) => collect_block_dests(inner, refs, opts, out)
-      List(_, _, items, _) => {
+      List(_, _, items, _) =>
         for item in items {
           collect_block_dests(item, refs, opts, out)
         }
-      }
       Table(header, _, rows) => {
         for cell in header {
-          collect_inline_dests(parse_inline_with_options(cell, refs, opts, []), out)
+          collect_inline_dests(
+            parse_inline_with_options(cell, refs, opts, []),
+            out,
+          )
         }
         for row in rows {
           for cell in row {
-            collect_inline_dests(parse_inline_with_options(cell, refs, opts, []), out)
+            collect_inline_dests(
+              parse_inline_with_options(cell, refs, opts, []),
+              out,
+            )
           }
         }
       }
       DefinitionList(terms, defs) => {
         for t in terms {
-          collect_inline_dests(parse_inline_with_options(t, refs, opts, []), out)
+          collect_inline_dests(
+            parse_inline_with_options(t, refs, opts, []),
+            out,
+          )
         }
         for d in defs {
-          collect_inline_dests(parse_inline_with_options(d, refs, opts, []), out)
+          collect_inline_dests(
+            parse_inline_with_options(d, refs, opts, []),
+            out,
+          )
         }
       }
       _ => ()
@@ -160,6 +179,7 @@ fn find_dest_line(body : String, dest : String) -> Int32 {
 ///|
 /// True when `dest` names an asset file the site generator does
 /// not copy (image, PDF, archive, stylesheet, script).
+
 ///|
 /// Strip a `?query` suffix from a link path
 /// (`guide.md?x=1` → `guide.md`); the query does not change
@@ -183,7 +203,11 @@ fn is_asset_dest(dest : String) -> Bool {
     break
   }
   path = strip_query(path)
-  for ext in [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".pdf", ".zip", ".css", ".js"] {
+  for
+    ext in [
+      ".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".pdf", ".zip", ".css",
+      ".js",
+    ] {
     if path.has_suffix(ext) {
       return true
     }
@@ -402,7 +426,11 @@ fn site_report_json_escape(s : String) -> String {
 /// rule. A clean site says so explicitly instead of printing
 /// an empty section.
 pub fn site_validation_report_md(report : SiteValidationReport) -> String {
-  let verdict = if report.ok { "通过" } else { "未通过，见下方问题清单" }
+  let verdict = if report.ok {
+    "通过"
+  } else {
+    "未通过，见下方问题清单"
+  }
   let sb = StringBuilder()
   sb.write_string("# 文档站校验报告\n\n")
   sb.write_string(
@@ -509,9 +537,7 @@ pub fn site_validation_report_json(report : SiteValidationReport) -> String {
       sb.write_string(",")
     }
     first_page = false
-    sb.write_string(
-      "{\"broken_links\":[",
-    )
+    sb.write_string("{\"broken_links\":[")
     let mut first = true
     for b in p.broken_links {
       if !first {
@@ -537,7 +563,9 @@ pub fn site_validation_report_json(report : SiteValidationReport) -> String {
       first = false
       sb.write_string("\"" + site_report_json_escape(url) + "\"")
     }
-    sb.write_string("],\"headings\":" + p.headings.to_string() + ",\"lint_issues\":[")
+    sb.write_string(
+      "],\"headings\":" + p.headings.to_string() + ",\"lint_issues\":[",
+    )
     first = true
     for issue in p.lint_issues {
       if !first {
@@ -660,19 +688,26 @@ pub fn parse_site_manifest(json : String) -> Result[SiteManifest, String] {
     }
     let section = match page_obj.get("section") {
       Some(String(s)) => s
-      Some(_) => return Err("清单第 " + pos.to_string() + " 页的 section 必须是字符串")
+      Some(_) =>
+        return Err(
+          "清单第 " + pos.to_string() + " 页的 section 必须是字符串",
+        )
       None => "文档"
     }
     let order = match page_obj.get("order") {
-      Some(v) => match manifest_order(v) {
-        Some(n) => n
-        None => return Err("清单第 " + pos.to_string() + " 页的 order 必须是整数")
-      }
+      Some(v) =>
+        match manifest_order(v) {
+          Some(n) => n
+          None =>
+            return Err(
+              "清单第 " + pos.to_string() + " 页的 order 必须是整数",
+            )
+        }
       None => pos
     }
-    pages.push(DocPage::{ slug, section, order, markdown })
+    pages.push(DocPage::{ slug, section, order, markdown, })
   }
-  Ok(SiteManifest::{ title, pages })
+  Ok(SiteManifest::{ title, pages, })
 }
 
 ///|

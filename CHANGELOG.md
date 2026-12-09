@@ -1,3 +1,25 @@
+## 0.18.0
+
+- One-click documentation-site workflow: site validation report
+  (`site_report.mbt`: per-page lint + internal-link + heading
+  checks, Markdown + JSON report, `generate_doc_site_with_validation`),
+  JSON site manifest (`parse_site_manifest`), example repo
+  (`examples/docs-repo/`, six pages), workflow program
+  (`examples/docs-workflow/`) and shell script
+  (`scripts/moonmark-docs.sh`, exit 1 when validation fails).
+  Demo page: "一键生成并校验" runs the same workflow live
+  (Node smoke check passes).
+- JSONTestSuite sample 92 -> 104 (49 must-parse + 55 must-fail,
+  each fetched one at a time via the browser and embedded verbatim).
+- Fix: internal links with a query string (`guide.md?x=1`) no
+  longer count as broken.
+- Performance re-measured (parsers untouched this round): no
+  regression, all numbers inside the existing ranges; see README.
+- `scripts/check_readme.py` now pins 49/49 + 55/55.
+- `y_structure_whitespace_array` re-verified one at a time via
+  the browser (official file is exactly `[]`).
+- 49 new tests, test total 701 -> 750 (debug and release both pass).
+
 # Changelog
 
 ## 0.17.0 — 2026-12-10

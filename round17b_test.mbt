@@ -324,7 +324,13 @@ test "r17b: new JSONTestSuite y cases round-trip through serialise" {
     Err(_) => assert_true(false)
   }
   match @moonmark.json_parse("[\"\\uDBFF\\uDFFF\"]") {
-    Ok(v) => assert_true(@moonmark.json_equal(v, @moonmark.json_parse(@moonmark.json_serialize(v)).unwrap()))
+    Ok(v) =>
+      assert_true(
+        @moonmark.json_equal(
+          v,
+          @moonmark.json_parse(@moonmark.json_serialize(v)).unwrap(),
+        ),
+      )
     Err(_) => assert_true(false)
   }
 }

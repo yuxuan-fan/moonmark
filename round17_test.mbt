@@ -122,9 +122,7 @@ test "r17: dangling ref is a schema error" {
     ),
   )
   assert_true(
-    r17_has_error(
-      "{\"$ref\": \"#/a/b/c\"}", "1", "cannot be resolved",
-    ),
+    r17_has_error("{\"$ref\": \"#/a/b/c\"}", "1", "cannot be resolved"),
   )
   assert_true(
     r17_has_error("{\"$ref\": \"#/allOf/9\"}", "1", "cannot be resolved"),
@@ -155,7 +153,9 @@ test "r17: plain-name fragment ref is a schema error" {
 ///|
 test "r17: invalid pointer escape in ref is a schema error" {
   assert_true(
-    r17_has_error("{\"$defs\": {}, \"$ref\": \"#/$defs/a~2b\"}", "1", "invalid JSON Pointer escape"),
+    r17_has_error(
+      "{\"$defs\": {}, \"$ref\": \"#/$defs/a~2b\"}", "1", "invalid JSON Pointer escape",
+    ),
   )
 }
 
@@ -168,8 +168,13 @@ test "r17: non-string ref is a schema error" {
 
 ///|
 test "r17: ref to a boolean subschema" {
-  assert_true(r17_ok("{\"$defs\": {\"never\": false}, \"$ref\": \"#/$defs/never\"}", "1") == false)
-  assert_true(r17_ok("{\"$defs\": {\"any\": true}, \"$ref\": \"#/$defs/any\"}", "1"))
+  assert_true(
+    r17_ok("{\"$defs\": {\"never\": false}, \"$ref\": \"#/$defs/never\"}", "1") ==
+    false,
+  )
+  assert_true(
+    r17_ok("{\"$defs\": {\"any\": true}, \"$ref\": \"#/$defs/any\"}", "1"),
+  )
 }
 
 ///|
@@ -179,9 +184,7 @@ test "r17: recursive tree schema validates nested documents" {
   assert_true(
     r17_ok(schema, "{\"v\": 1, \"next\": {\"v\": 2, \"next\": {\"v\": 3}}}"),
   )
-  assert_true(
-    !r17_ok(schema, "{\"v\": 1, \"next\": {\"v\": \"not-an-int\"}}"),
-  )
+  assert_true(!r17_ok(schema, "{\"v\": 1, \"next\": {\"v\": \"not-an-int\"}}"))
   assert_true(!r17_ok(schema, "{\"v\": 1, \"next\": {}}"))
 }
 
@@ -203,11 +206,11 @@ test "r17: self-referencing schema reports circular ref and ends" {
   // consuming any document depth; the depth cap must
   // stop it with a schema error, and this test finishing
   // proves it terminates.
+  assert_true(r17_has_error("{\"$ref\": \"#\"}", "1", "circular $ref"))
   assert_true(
-    r17_has_error("{\"$ref\": \"#\"}", "1", "circular $ref"),
-  )
-  assert_true(
-    r17_has_error("{\"type\": \"integer\", \"$ref\": \"#\"}", "1", "circular $ref"),
+    r17_has_error(
+      "{\"type\": \"integer\", \"$ref\": \"#\"}", "1", "circular $ref",
+    ),
   )
 }
 
@@ -266,15 +269,13 @@ test "r17: pattern is a search, not an implicit full match" {
 test "r17: pattern mismatch error names the path and the pattern" {
   assert_true(
     r17_has_error(
-      "{\"properties\": {\"name\": {\"pattern\": \"^a+$\"}}}",
-      "{\"name\": \"bbb\"}",
+      "{\"properties\": {\"name\": {\"pattern\": \"^a+$\"}}}", "{\"name\": \"bbb\"}",
       "$.name",
     ),
   )
   assert_true(
     r17_has_error(
-      "{\"properties\": {\"name\": {\"pattern\": \"^a+$\"}}}",
-      "{\"name\": \"bbb\"}",
+      "{\"properties\": {\"name\": {\"pattern\": \"^a+$\"}}}", "{\"name\": \"bbb\"}",
       "^a+$",
     ),
   )
@@ -297,7 +298,9 @@ test "r17: invalid pattern is a schema error" {
 ///|
 test "r17: pattern that is not a string is a schema error" {
   assert_true(
-    r17_has_error("{\"pattern\": 3}", "\"x\"", "schema \"pattern\" must be a string"),
+    r17_has_error(
+      "{\"pattern\": 3}", "\"x\"", "schema \"pattern\" must be a string",
+    ),
   )
 }
 
@@ -330,9 +333,7 @@ test "r17: additionalProperties ignores patternProperties matches" {
   let schema = "{\"properties\": {\"a\": {}}, \"patternProperties\": {\"^x-\": {}}, \"additionalProperties\": false}"
   assert_true(r17_ok(schema, "{\"a\": 1, \"x-1\": 2}"))
   assert_true(!r17_ok(schema, "{\"a\": 1, \"y\": 2}"))
-  assert_true(
-    r17_has_error(schema, "{\"y\": 2}", "additional property \"y\""),
-  )
+  assert_true(r17_has_error(schema, "{\"y\": 2}", "additional property \"y\""))
 }
 
 ///|
@@ -409,31 +410,15 @@ fn r17_pick(rng : R17Rng, options : Array[String]) -> String {
 /// combinators, and nested `properties` / `items`.
 fn r17_gen_schema(rng : R17Rng, depth : Int32) -> String {
   if depth <= 0 {
-    return r17_pick(
-      rng,
-      [
-        "{\"type\": \"string\"}",
-        "{\"type\": \"integer\"}",
-        "{\"type\": \"number\", \"minimum\": 0}",
-        "{\"type\": \"boolean\"}",
-        "{\"type\": \"null\"}",
-        "{\"type\": \"array\"}",
-        "{\"type\": \"object\"}",
-        "{\"const\": 1}",
-        "{\"enum\": [1, \"a\", null]}",
-        "{\"minLength\": 2}",
-        "{\"pattern\": \"^[a-z]+$\"}",
-        "{\"pattern\": \"\\\\d+\"}",
-        "{\"pattern\": \"(\"}",
-        "{\"pattern\": \"a{3,2}\"}",
-        "{\"$ref\": \"#/$defs/x\"}",
-        "{\"$ref\": \"#/nope\"}",
-        "{\"$ref\": \"https://example.com/s.json\"}",
-        "true",
-        "false",
-        "{}",
-      ],
-    )
+    return r17_pick(rng, [
+      "{\"type\": \"string\"}", "{\"type\": \"integer\"}", "{\"type\": \"number\", \"minimum\": 0}",
+      "{\"type\": \"boolean\"}", "{\"type\": \"null\"}", "{\"type\": \"array\"}",
+      "{\"type\": \"object\"}", "{\"const\": 1}", "{\"enum\": [1, \"a\", null]}",
+      "{\"minLength\": 2}", "{\"pattern\": \"^[a-z]+$\"}", "{\"pattern\": \"\\\\d+\"}",
+      "{\"pattern\": \"(\"}", "{\"pattern\": \"a{3,2}\"}", "{\"$ref\": \"#/$defs/x\"}",
+      "{\"$ref\": \"#/nope\"}", "{\"$ref\": \"https://example.com/s.json\"}", "true",
+      "false", "{}",
+    ])
   }
   match rng.below(8) {
     0 =>
@@ -454,8 +439,7 @@ fn r17_gen_schema(rng : R17Rng, depth : Int32) -> String {
       ", " +
       r17_gen_schema(rng, depth - 1) +
       "]}"
-    3 =>
-      "{\"not\": " + r17_gen_schema(rng, depth - 1) + "}"
+    3 => "{\"not\": " + r17_gen_schema(rng, depth - 1) + "}"
     4 =>
       "{\"type\": \"object\", \"properties\": {\"a\": " +
       r17_gen_schema(rng, depth - 1) +
@@ -494,27 +478,10 @@ fn r17_gen_schema(rng : R17Rng, depth : Int32) -> String {
 /// patterns actually meet the document sometimes.
 fn r17_gen_doc(rng : R17Rng, depth : Int32) -> String {
   if depth <= 0 {
-    return r17_pick(
-      rng,
-      [
-        "null",
-        "true",
-        "false",
-        "0",
-        "1",
-        "42",
-        "3.5",
-        "-7",
-        "\"\"",
-        "\"a\"",
-        "\"abc\"",
-        "\"ABC\"",
-        "\"a1\"",
-        "\"hello world\"",
-        "\"123\"",
-        "\"x-1\"",
-      ],
-    )
+    return r17_pick(rng, [
+      "null", "true", "false", "0", "1", "42", "3.5", "-7", "\"\"", "\"a\"", "\"abc\"",
+      "\"ABC\"", "\"a1\"", "\"hello world\"", "\"123\"", "\"x-1\"",
+    ])
   }
   match rng.below(3) {
     0 => {
@@ -604,11 +571,8 @@ test "r17 fuzz: self-referencing schemas terminate" {
   // Schemas that reference themselves through $defs:
   // validation must end at the depth cap, never loop.
   let schemas = [
-    "{\"$defs\": {\"a\": {\"$ref\": \"#/$defs/a\"}}, \"$ref\": \"#/$defs/a\"}",
-    "{\"$defs\": {\"a\": {\"allOf\": [{\"$ref\": \"#/$defs/a\"}]}}, \"$ref\": \"#/$defs/a\"}",
-    "{\"$ref\": \"#\"}",
-    "{\"type\": \"integer\", \"$ref\": \"#\"}",
-    "{\"$defs\": {\"a\": {\"$ref\": \"#/$defs/b\"}, \"b\": {\"$ref\": \"#/$defs/a\"}}, \"$ref\": \"#/$defs/a\"}",
+    "{\"$defs\": {\"a\": {\"$ref\": \"#/$defs/a\"}}, \"$ref\": \"#/$defs/a\"}", "{\"$defs\": {\"a\": {\"allOf\": [{\"$ref\": \"#/$defs/a\"}]}}, \"$ref\": \"#/$defs/a\"}",
+    "{\"$ref\": \"#\"}", "{\"type\": \"integer\", \"$ref\": \"#\"}", "{\"$defs\": {\"a\": {\"$ref\": \"#/$defs/b\"}, \"b\": {\"$ref\": \"#/$defs/a\"}}, \"$ref\": \"#/$defs/a\"}",
   ]
   for schema in schemas {
     let errors = r17_errors(schema, "{\"x\": 1}")

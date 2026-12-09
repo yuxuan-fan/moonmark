@@ -321,9 +321,7 @@ fn resolve_schema_ref(
   let mut i = 0
   while i <= pointer_chars.length() {
     if i == pointer_chars.length() || pointer_chars[i] == '/' {
-      segments.push(
-        chars_to_string(sub_chars(pointer_chars, start, i)),
-      )
+      segments.push(chars_to_string(sub_chars(pointer_chars, start, i)))
       start = i + 1
     }
     i += 1
@@ -485,8 +483,7 @@ fn schema_validate_ctx(
               }
             Err(msg) => errors.push(path + ": " + msg)
           }
-        Some(_) =>
-          errors.push(path + ": schema \"$ref\" must be a string")
+        Some(_) => errors.push(path + ": schema \"$ref\" must be a string")
         None => ()
       }
       // type
@@ -634,13 +631,17 @@ fn schema_validate_ctx(
           if trial.length() == 0 {
             match schema_field(schema, "then") {
               Some(then_schema) =>
-                schema_validate_ctx(value, then_schema, path, errors, root, ref_depth)
+                schema_validate_ctx(
+                  value, then_schema, path, errors, root, ref_depth,
+                )
               None => ()
             }
           } else {
             match schema_field(schema, "else") {
               Some(else_schema) =>
-                schema_validate_ctx(value, else_schema, path, errors, root, ref_depth)
+                schema_validate_ctx(
+                  value, else_schema, path, errors, root, ref_depth,
+                )
               None => ()
             }
           }
@@ -928,7 +929,9 @@ fn schema_validate_ctx(
               let mut count = 0
               for item in items {
                 let trial = []
-                schema_validate_ctx(item, item_schema, path, trial, root, ref_depth)
+                schema_validate_ctx(
+                  item, item_schema, path, trial, root, ref_depth,
+                )
                 if trial.length() == 0 {
                   count += 1
                 }
@@ -1048,7 +1051,14 @@ fn schema_validate_ctx(
           for k in props.keys() {
             match (props.get(k), table.get(k)) {
               (Some(sub), Some(v)) =>
-                schema_validate_ctx(v, sub, path + "." + k, errors, root, ref_depth)
+                schema_validate_ctx(
+                  v,
+                  sub,
+                  path + "." + k,
+                  errors,
+                  root,
+                  ref_depth,
+                )
               _ => ()
             }
           }
@@ -1194,7 +1204,10 @@ fn schema_validate_ctx(
             match table.get(k) {
               Some(_) =>
                 match dep_schemas.get(k) {
-                  Some(sub) => schema_validate_ctx(value, sub, path, errors, root, ref_depth)
+                  Some(sub) =>
+                    schema_validate_ctx(
+                      value, sub, path, errors, root, ref_depth,
+                    )
                   None => ()
                 }
               None => ()

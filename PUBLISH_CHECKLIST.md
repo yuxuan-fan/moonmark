@@ -3,7 +3,7 @@
 > 只准备、不发布。发布本身（`moon publish`）需要 fan 确认，并
 > 且要求先把仓库推送到 GitHub 公开仓库（见第 3 步）。
 
-当前版本：`0.17.0`；`moon test` 共 701 个测试，全部通过；
+当前版本：`0.18.0`；`moon test` 共 750 个测试，全部通过；
 CommonMark 655/655、GFM 57/59、TOML v1.0 208/208 valid +
 489/489 invalid、TOML v1.1 218/218 valid + 487/487 invalid、
 TOML 序列化往返 208/208（v1.0）+ 218/218（v1.1）、JSON
@@ -14,11 +14,11 @@ JSON Schema 校验 160 个测试 + 正则引擎 24 个测试。
 
 ## 发布前检查（本地可完成）
 
-- [ ] `moon test` 全部通过（CommonMark 655/655，当前 701 个测试）
+- [ ] `moon test` 全部通过（CommonMark 655/655，当前 750 个测试）
 - [ ] `moon check --deny-warn` 干净（0 错误，0 警告）
 - [ ] `moon fmt` 已跑过，`moon info` 已更新 `.mbti`
 - [ ] `moon.mod` 的 `version` 与 `moonmark.mbt` 的 `version()`
-  一致（当前 `0.17.0`）
+  一致（当前 `0.18.0`）
 - [ ] `CHANGELOG.md` 有新版本的条目
 - [ ] `README.mbt.md` 里的数字是最新的（测试数、性能数字、
   版本号），且与 `README.md` 完全一致（`python3

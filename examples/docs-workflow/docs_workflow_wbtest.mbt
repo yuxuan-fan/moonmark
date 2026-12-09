@@ -50,7 +50,9 @@ test "docs workflow manifest builds a clean site" {
     "{\"slug\": \"b\", \"markdown\": \"# B\\n\"}]}"
   match generated_files_from_manifest(json) {
     Ok(files) => {
-      assert_true(find_file(files, "validation-report.json").contains("\"ok\":true"))
+      assert_true(
+        find_file(files, "validation-report.json").contains("\"ok\":true"),
+      )
       assert_true(find_file(files, "index.html").contains("小站"))
     }
     Err(_) => assert_true(false)
@@ -85,7 +87,10 @@ test "docs workflow manifest with a broken anchor is caught" {
 test "docs workflow sample search index covers all six slugs" {
   let files = generated_files()
   let index = find_file(files, "search-index.json")
-  for slug in ["intro", "quickstart", "install", "api", "guide", "troubleshooting"] {
+  for
+    slug in [
+      "intro", "quickstart", "install", "api", "guide", "troubleshooting",
+    ] {
     assert_true(index.contains("\"slug\":\"" + slug + "\""))
   }
   assert_true(find_file(files, "search.html").contains("搜索"))
@@ -97,9 +102,10 @@ test "docs workflow manifest duplicate slugs dedup to one page" {
     "{\"slug\": \"same\", \"markdown\": \"# 一\\n\"}, " +
     "{\"slug\": \"same\", \"markdown\": \"# 二\\n\"}]}"
   match generated_files_from_manifest(json) {
-    Ok(files) => {
-      assert_true(find_file(files, "validation-report.json").contains("\"total_pages\":1"))
-    }
+    Ok(files) =>
+      assert_true(
+        find_file(files, "validation-report.json").contains("\"total_pages\":1"),
+      )
     Err(_) => assert_true(false)
   }
 }
@@ -107,10 +113,11 @@ test "docs workflow manifest duplicate slugs dedup to one page" {
 ///|
 test "docs workflow manifest error is reported, not a crash" {
   match generated_files_from_manifest("{\"pages\": []}") {
-    Ok(files) => {
+    Ok(files) =>
       // An empty manifest is valid: an empty site with a clean report.
-      assert_true(find_file(files, "validation-report.json").contains("\"ok\":true"))
-    }
+      assert_true(
+        find_file(files, "validation-report.json").contains("\"ok\":true"),
+      )
     Err(_) => assert_true(false)
   }
   match generated_files_from_manifest("not json") {

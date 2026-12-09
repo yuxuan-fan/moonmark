@@ -79,7 +79,9 @@ test "round18: link to a missing page is broken" {
   assert_eq(report.total_broken_links, 1)
   assert_eq(report.pages[0].broken_links[0].url, "missing.md")
   assert_eq(report.pages[0].broken_links[0].line, 3)
-  assert_true(report.pages[0].broken_links[0].reason.contains("不在本站中"))
+  assert_true(
+    report.pages[0].broken_links[0].reason.contains("不在本站中"),
+  )
   assert_true(
     @moonmark.site_validation_report_md(report).contains("结论：未通过"),
   )
@@ -103,7 +105,9 @@ test "round18: missing anchors are broken, on the page and cross-page" {
   ]
   let report = @moonmark.validate_doc_site(pages, r18_config())
   assert_eq(report.total_broken_links, 2)
-  assert_true(report.pages[0].broken_links[0].reason.contains("在本页不存在"))
+  assert_true(
+    report.pages[0].broken_links[0].reason.contains("在本页不存在"),
+  )
   assert_true(report.pages[0].broken_links[1].reason.contains("没有锚点"))
 }
 
@@ -184,7 +188,9 @@ test "round18: empty site validates ok, duplicate slugs dedup" {
   let empty = @moonmark.validate_doc_site([], r18_config())
   assert_true(empty.ok)
   assert_eq(empty.total_pages, 0)
-  assert_true(@moonmark.site_validation_report_md(empty).contains("未发现问题。"))
+  assert_true(
+    @moonmark.site_validation_report_md(empty).contains("未发现问题。"),
+  )
   let dup = [
     @moonmark.DocPage::{
       slug: "same",
@@ -210,7 +216,10 @@ test "round18: generate_doc_site_with_validation adds both reports" {
     r18_pages(),
     r18_config(),
   )
-  assert_eq(files.length(), @moonmark.generate_doc_site(r18_pages(), r18_config()).length() + 2)
+  assert_eq(
+    files.length(),
+    @moonmark.generate_doc_site(r18_pages(), r18_config()).length() + 2,
+  )
   let mut found_md = false
   let mut found_json = false
   for (path, content) in files {
@@ -256,7 +265,10 @@ test "round18: manifest errors are specific" {
     ("{\"pages\": [{\"markdown\": \"# A\\n\"}]}", "缺少 slug"),
     ("{\"pages\": [{\"slug\": \"\", \"markdown\": \"# A\\n\"}]}", "slug 为空"),
     ("{\"pages\": [{\"slug\": \"a\"}]}", "缺少 markdown"),
-    ("{\"pages\": [{\"slug\": \"a\", \"markdown\": \"# A\\n\", \"order\": 1.5}]}", "order 必须是整数"),
+    (
+      "{\"pages\": [{\"slug\": \"a\", \"markdown\": \"# A\\n\", \"order\": 1.5}]}",
+      "order 必须是整数",
+    ),
     ("{\"title\": 3, \"pages\": []}", "title 必须是字符串"),
   ]
   for (input, needle) in bad {
@@ -266,7 +278,8 @@ test "round18: manifest errors are specific" {
     }
   }
   // An empty page list is valid: an empty site.
-  match @moonmark.parse_site_manifest("{\"title\": \"空站\", \"pages\": []}") {
+  match
+    @moonmark.parse_site_manifest("{\"title\": \"空站\", \"pages\": []}") {
     Ok(m) => {
       assert_eq(m.title, "空站")
       assert_eq(m.pages.length(), 0)
@@ -288,11 +301,14 @@ test "round18: manifest to validated site end to end" {
     Ok(m) => m
     Err(_) => {
       assert_true(false)
-      @moonmark.SiteManifest::{ title: "", pages: [] }
+      @moonmark.SiteManifest::{ title: "", pages: [], }
     }
   }
   let config = @moonmark.doc_site_config(manifest.title, "")
-  let files = @moonmark.generate_doc_site_with_validation(manifest.pages, config)
+  let files = @moonmark.generate_doc_site_with_validation(
+    manifest.pages,
+    config,
+  )
   let mut report = ""
   for (path, content) in files {
     if path == "validation-report.json" {
@@ -337,7 +353,8 @@ test "round18: json y_number_real_neg_exp parses" {
 test "round18: json y_object_duplicated_key_and_value parses" {
   // Duplicate keys keep the last value (documented in json.mbt).
   match @moonmark.json_parse("{\"a\":\"b\",\"a\":\"b\"}") {
-    Ok(@moonmark.JsonValue::Object(m)) => assert_eq(m.get("a"), Some(@moonmark.JsonValue::String("b")))
+    Ok(@moonmark.JsonValue::Object(m)) =>
+      assert_eq(m.get("a"), Some(@moonmark.JsonValue::String("b")))
     _ => assert_true(false)
   }
 }
@@ -456,7 +473,9 @@ test "round18: percent-encoded anchor is reported broken" {
   ]
   let report = @moonmark.validate_doc_site(pages, r18_config())
   assert_eq(report.total_broken_links, 1)
-  assert_true(report.pages[0].broken_links[0].reason.contains("在本页不存在"))
+  assert_true(
+    report.pages[0].broken_links[0].reason.contains("在本页不存在"),
+  )
 }
 
 ///|
@@ -528,7 +547,7 @@ test "round18: same external link twice is listed once" {
 test "round18: bad table row is flagged only with GFM on" {
   let md = "# 表格\n\n| A | B |\n| --- | --- |\n| 只有一格 |\n"
   let pages = [
-    @moonmark.DocPage::{ slug: "t", section: "入门", order: 1, markdown: md },
+    @moonmark.DocPage::{ slug: "t", section: "入门", order: 1, markdown: md, },
   ]
   let gfm = @moonmark.validate_doc_site(pages, r18_config())
   assert_true(gfm.total_lint_issues >= 1)
@@ -575,12 +594,11 @@ test "round18: report md lists every page, json parses back" {
   assert_true(md.contains("| `guide` | 指南 |"))
   assert_true(md.contains("## 页面总览"))
   match @moonmark.json_parse(@moonmark.site_validation_report_json(report)) {
-    Ok(@moonmark.JsonValue::Object(m)) => {
+    Ok(@moonmark.JsonValue::Object(m)) =>
       match m.get("total_words") {
         Some(@moonmark.JsonValue::Int(_)) => ()
         _ => assert_true(false)
       }
-    }
     _ => assert_true(false)
   }
 }
