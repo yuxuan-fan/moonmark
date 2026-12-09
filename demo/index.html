@@ -312,7 +312,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">351</div><div class="label">moon test 全部通过（含 655 示例一致性测试与 TOML 1.0/1.1 对照）</div></div>
+    <div class="card"><div class="num">402</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -449,6 +449,26 @@ moonbit = "0.1.0"</textarea>
       <span class="hint" id="toml-status"></span>
     </div>
     <pre class="tools-output" id="toml-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="JSON 解析试用">
+    <div class="tools-head">JSON 解析试用 <span>输入 JSON 文本，MoonBit 现场解析并输出规范化 JSON（键已排序） · 与 <code>moon run cmd/main -- --json</code> 相同</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="json-samples">
+      <button class="chip" type="button" data-sample="对象">对象与数组</button>
+      <button class="chip" type="button" data-sample="转义">转义与 Unicode</button>
+      <button class="chip" type="button" data-sample="非法">非法 JSON</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>JSON 输入
+        <textarea id="json-input" spellcheck="false">{"title": "moonmark", "tags": ["markdown", "toml", "json"], "version": 0.13}</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="json-run" type="button">解析 JSON</button>
+      <span class="hint" id="json-status"></span>
+    </div>
+    <pre class="tools-output" id="json-output" hidden></pre>
   </section>
 
   <section class="tools" aria-label="下游项目">

@@ -29,6 +29,7 @@ import {
   moonmark_toml_parse_11,
   moonmark_toml_serialize,
   moonmark_toml_serialize_11,
+  moonmark_json_parse,
 } from "./moonmark.js";
 
 // TOML 1.1 showcase samples for the playground (each exercises
@@ -678,6 +679,41 @@ function runTomlSerialize() {
     `序列化成功（TOML v${version}）：规范化 TOML，键已排序，${roundtrip}${timing}`;
 }
 
+// JSON showcase samples for the playground.
+const jsonSamples = {
+  对象: `{
+  "title": "moonmark",
+  "tags": ["markdown", "toml", "json"],
+  "stats": { "spec": 655, "tests": 402 }
+}`,
+  转义: `"\\uD83D\\uDE00 \\"hi\\" \\n \\u0041"`,
+  非法: `{"a": 1,}`,
+};
+
+function runJson() {
+  const src = $("json-input").value;
+  const t0 = performance.now();
+  const result = moonmark_json_parse(src);
+  const ms = performance.now() - t0;
+  const out = $("json-output");
+  out.hidden = false;
+  out.textContent = result;
+  const timing = `（解析耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 解析）`;
+  if (result.startsWith("error:")) {
+    $("json-status").textContent = `解析失败：输入不是合法的 JSON${timing}`;
+  } else {
+    $("json-status").textContent = `解析成功：规范化 JSON，键已排序${timing}`;
+  }
+}
+
+function loadJsonSample(name) {
+  document
+    .querySelectorAll("#json-samples button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
+  $("json-input").value = jsonSamples[name];
+  runJson();
+}
+
 function loadToml11Sample(name) {
   document
     .querySelectorAll("#toml-samples button")
@@ -750,6 +786,10 @@ $("stream-run").addEventListener("click", runStream);
 $("diff-run").addEventListener("click", runDiff);
 $("toml-run").addEventListener("click", runToml);
 $("toml-serialize").addEventListener("click", runTomlSerialize);
+$("json-run").addEventListener("click", runJson);
+document.querySelectorAll("#json-samples button").forEach((b) =>
+  b.addEventListener("click", () => loadJsonSample(b.dataset.sample)),
+);
 $("toml-version").addEventListener("change", runToml);
 document.querySelectorAll("#toml-samples button").forEach((b) =>
   b.addEventListener("click", () => loadToml11Sample(b.dataset.sample)),
@@ -816,6 +856,13 @@ console.assert(
     moonmark_toml_serialize_11('a = { b = 1,\n}') === "[a]\nb = 1\n" &&
     moonmark_toml_serialize("a = \n").startsWith("error:"),
   "moonmark_toml_serialize smoke check failed",
+);
+console.assert(
+  moonmark_json_parse('{"b": 1, "a": [true, null]}') ===
+    '{"a":[true,null],"b":1}' &&
+    moonmark_json_parse('{"a": 1,}').startsWith("error:") &&
+    moonmark_json_parse('"\\uD83D\\uDE00"') === '"\U0001F600"',
+  "moonmark_json_parse smoke check failed",
 );
 
 loadSample("入门");

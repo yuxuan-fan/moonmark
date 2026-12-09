@@ -157,6 +157,19 @@ pub fn toml_serialize_text_11(toml : String) -> String {
 }
 
 ///|
+/// Parse JSON text and return it as normalised compact JSON
+/// (keys sorted — the same text `moon run cmd/main -- --json`
+/// prints). On a parse error it returns "error: ..." instead,
+/// so the demo page can show it.
+#export_name("moonmark_json_parse")
+pub fn json_parse_text(json : String) -> String {
+  match @lib.json_parse(json) {
+    Ok(v) => @lib.json_serialize(v)
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Render Markdown to HTML with the extra extensions on
 /// (GFM + definition lists + superscript).
 #export_name("moonmark_render_extra")
