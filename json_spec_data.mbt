@@ -2,8 +2,8 @@
 /// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
 /// `test_parsing`) — SAMPLED SUBSET, not the full set.
 ///
-/// 164 y/n cases: 77 must-parse (y_*) and 87 must-fail
-/// (n_*), plus 21 impl-defined (i_*) = 185 total,
+/// 190 y/n cases: 90 must-parse (y_*) and 100 must-fail
+/// (n_*), plus 21 impl-defined (i_*) = 211 total,
 /// each fetched live from raw.githubusercontent.com
 /// (2026-12-09: first 25; 2026-12-10: 12 more, one at a
 /// time via the browser; 2026-12-10 round 16: 26 more, one at
@@ -11,7 +11,8 @@
 /// at a time via the browser; 2026-12-10 round 18: 12 more,
 /// one at a time via the browser; 2026-12-10 round 20: 28
 /// more, one at a time via the browser; 2026-12-10 round 22:
-/// 32 more, one at a time via the browser) and embedded
+/// 32 more, one at a time via the browser; 2026-12-10 round 24:
+/// 26 more, one at a time via the browser) and embedded
 /// verbatim below
 /// (file names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
@@ -59,7 +60,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 185).
+/// All embedded JSONTestSuite cases (sampled subset, 211).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -846,5 +847,140 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "\u{FEFF}{}",
       kind: "impl_defined",
     },
+    // Round 24 (2026-12-10): 26 more, one at a time via the
+    // browser (raw.githubusercontent.com). 13 must-parse
+    // (y_string_* — the last 13 missing y_* files: escaped
+    // noncharacter, nbsp escape, raw noncharacters U+FFFF /
+    // U+10FFFF / U+1BFFF, \u002c, surrogate pair for U+1D11E,
+    // U+2028 / U+2029 line/paragraph separators, DEL 0x7F
+    // unescaped, \u005C, \u200B) and 13 must-fail
+    // (n_structure_* unclosed / truncated / bad-whitespace
+    // inputs). Raw non-ASCII characters are embedded as
+    // \u{...} escapes (same code points, byte-identical
+    // content); the two DEL bytes are \u{7F}. n_structure
+    // _no_data is the empty file (API size 0, raw fetch
+    // returned an empty body, HTTP 200).
+    JsonCase::{
+      name: "y_string_escaped_noncharacter",
+      input: "[\"\\uFFFF\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_nbsp_uescaped",
+      input: "[\"new\\u00A0line\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_nonCharacterInUTF-8_U+10FFFF",
+      input: "[\"\u{10FFFF}\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_nonCharacterInUTF-8_U+FFFF",
+      input: "[\"\u{FFFF}\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_one-byte-utf-8",
+      input: "[\"\\u002c\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_reservedCharacterInUTF-8_U+1BFFF",
+      input: "[\"\u{1BFFF}\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_surrogates_U+1D11E_MUSICAL_SYMBOL_G_CLEF",
+      input: "[\"\\uD834\\uDd1e\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_u+2028_line_sep",
+      input: "[\"\u{2028}\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_u+2029_par_sep",
+      input: "[\"\u{2029}\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unescaped_char_delete",
+      input: "[\"\u{7F}\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicodeEscapedBackslash",
+      input: "[\"\\u005C\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_U+200B_ZERO_WIDTH_SPACE",
+      input: "[\"\\u200B\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_with_del_character",
+      input: "[\"a\u{7F}a\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "n_structure_open_array_open_object",
+      input: "[{",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_unclosed_array",
+      input: "[1",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_unclosed_array_partial_null",
+      input: "[ false, nul",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_unclosed_array_unfinished_false",
+      input: "[ true, fals",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_unclosed_array_unfinished_true",
+      input: "[ false, tru",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_unclosed_object",
+      input: "{\"asd\":\"asd\"",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_unicode-identifier",
+      input: "\u{E5}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_whitespace_U+2060_word_joiner",
+      input: "[\u{2060}]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_whitespace_formfeed",
+      input: "[\u{C}]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_comma_instead_of_closing_brace",
+      input: "{\"x\": true,",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_structure_end_array", input: "]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_structure_lone-open-bracket",
+      input: "[",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_structure_no_data", input: "", kind: "must_fail", },
   ]
 }
