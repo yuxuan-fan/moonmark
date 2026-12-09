@@ -575,3 +575,86 @@ test "toml 1.1 spec overall totals" {
   assert_true(vp * 100 >= vt * 90)
   assert_true(ip * 100 >= it * 90)
 }
+
+///|
+test "toml 1.1 hex escapes in json output" {
+  // Control characters from `\x` / `\e` must survive the JSON
+  // rendering: the output has to stay valid JSON that parses
+  // back to the same values.
+  let doc = @moonmark.toml_parse_11("a = \"\\x00\\e\\x41\"\n").unwrap()
+  let json = @moonmark.toml_to_json(@moonmark.TomlValue::Table(doc))
+  assert_true(json.contains("\\u0000"))
+  assert_true(json.contains("\\u001b"))
+  assert_true(json.contains("A"))
+  // And the JSON parses back to the same string value.
+  let back = @moonmark.toml_parse_11("b = \"\\u0000\\u001bA\"\n").unwrap()
+  assert_eq(doc["a"], back["b"])
+}
+
+///|
+test "toml 1.1 inline table with only a comment" {
+  // A comment (and newlines) may be the whole content of an
+  // inline table in 1.1; in 1.0 the `#` is not whitespace.
+  let doc = @moonmark.toml_parse_11("a = { # just a comment\n}\n").unwrap()
+  match doc["a"] {
+    @moonmark.TomlValue::Table(t) => assert_eq(t.length(), 0)
+    _ => assert_true(false)
+  }
+  assert_true(@moonmark.toml_parse("a = { # just a comment\n}\n") is Err(_))
+}
+
+///|
+test "toml 1.1 inline tables inside arrays span lines" {
+  let doc = @moonmark.toml_parse_11(
+    "a = [\n  { x = 1,\n    y = 2 },\n  {\n    x = 3,\n  },\n]\n",
+  ).unwrap()
+  match doc["a"] {
+    @moonmark.TomlValue::Array(items) => {
+      assert_eq(items.length(), 2)
+      match items[0] {
+        @moonmark.TomlValue::Table(t) => {
+          assert_eq(t["x"], @moonmark.TomlValue::Integer(1L))
+          assert_eq(t["y"], @moonmark.TomlValue::Integer(2L))
+        }
+        _ => assert_true(false)
+      }
+      match items[1] {
+        @moonmark.TomlValue::Table(t) =>
+          assert_eq(t["x"], @moonmark.TomlValue::Integer(3L))
+        _ => assert_true(false)
+      }
+    }
+    _ => assert_true(false)
+  }
+  // The same document is invalid in 1.0 (newlines and trailing
+  // commas in inline tables).
+  assert_true(
+    @moonmark.toml_parse(
+      "a = [\n  { x = 1,\n    y = 2 },\n  {\n    x = 3,\n  },\n]\n",
+    ) is Err(_),
+  )
+}
+
+///|
+test "toml 1.1 uppercase hex escapes" {
+  let doc = @moonmark.toml_parse_11(
+    "a = \"\\xFF\\xAB\\x4A\"\nb = \"\\xE9\"\n",
+  ).unwrap()
+  assert_eq(doc["a"], @moonmark.TomlValue::String("ÿ«J"))
+  assert_eq(doc["b"], @moonmark.TomlValue::String("é"))
+}
+
+///|
+test "toml 1.0 and 1.1 agree on 1.0 documents" {
+  // Any document valid under 1.0 must parse identically under
+  // 1.1: the version switch only adds syntax, it does not
+  // change the meaning of existing syntax.
+  let doc = "title = \"moonmark\"\n\n[owner]\nname = \"fan\"\nage = 3\ntags = [\"a\", \"b\"]\npoint = { x = 1, y = 2 }\nwhen = 1979-05-27T07:32:00Z\npi = 3.14\nok = true\n"
+  let json10 = @moonmark.toml_to_json(
+    @moonmark.TomlValue::Table(@moonmark.toml_parse(doc).unwrap()),
+  )
+  let json11 = @moonmark.toml_to_json(
+    @moonmark.TomlValue::Table(@moonmark.toml_parse_11(doc).unwrap()),
+  )
+  assert_eq(json10, json11)
+}

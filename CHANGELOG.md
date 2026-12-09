@@ -32,8 +32,11 @@ the CommonMark spec target stays 0.31.2 unless stated otherwise.
   structurally like the 1.0 suite. The 15 invalid-UTF-8
   encoding cases are skipped in both versions (they cannot
   live in a MoonBit string literal). 10 unit tests + 27
-  per-category conformance tests lock the numbers in;
-  total 346 tests, debug and release.
+  per-category conformance tests + 5 boundary tests
+  (JSON escaping of \x/\e control characters, comment-only
+  and array-nested multi-line inline tables, uppercase hex,
+  1.0/1.1 agreement on 1.0 documents) lock the numbers in;
+  total 351 tests, debug and release.
 - **TOML parse benchmarks** (`toml.mbt`, `bench_test.mbt`):
   `bench_toml_parse_ms(input, version, count)` measures
   parsing only; bench tests cover a 105,397-byte /
@@ -54,7 +57,7 @@ the CommonMark spec target stays 0.31.2 unless stated otherwise.
   multi-line inline tables; each loads the sample, switches
   to v1.1 and parses), and the parse time in milliseconds
   shown in the status line (browser timing around the WASM
-  call). Showcase card updated to 346 tests.
+  call). Showcase card updated to 351 tests.
 
 ### Fixed
 
