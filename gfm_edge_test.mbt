@@ -15,10 +15,10 @@ test "gfm footnotes nested blocks" {
       "Text[^1].\n\n[^1]: First line\n  - item a\n  - item b\n",
     ),
     "<p>Text" +
-    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\">1</a></sup>.</p>\n" +
-    "<section class=\"footnotes\">\n<hr />\n<ol>\n" +
-    "<li id=\"fn-1\"><p>First line</p>\n<ul>\n<li>item a</li>\n<li>item b</li>\n</ul>\n" +
-    " <a href=\"#fnref-1\" class=\"footnote-backref\">↩</a></li>\n" +
+    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>.</p>\n" +
+    "<section class=\"footnotes\" data-footnotes>\n<ol>\n" +
+    "<li id=\"fn-1\">\n<p>First line</p>\n<ul>\n<li>item a</li>\n<li>item b</li>\n</ul>\n" +
+    "<a href=\"#fnref-1\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"1\" aria-label=\"Back to reference 1\">↩</a>\n</li>\n" +
     "</ol>\n</section>\n",
   )
   // A fenced code block after a blank line inside the body: the
@@ -28,17 +28,17 @@ test "gfm footnotes nested blocks" {
     "Text[^1].\n\n[^1]: First line\n\n  ```\n  code here\n  ```\n",
   )
   assert_true(code_note.contains("<pre><code>code here\n</code></pre>"))
-  assert_true(code_note.contains("<li id=\"fn-1\"><p>First line</p>"))
+  assert_true(code_note.contains("<li id=\"fn-1\">\n<p>First line</p>"))
   assert_true(!code_note.contains("</section>\n<pre>"))
   // Two paragraphs in one footnote: the backref lands at the end
   // of the last paragraph.
   assert_eq(
     @moonmark.render_gfm("Text[^1].\n\n[^1]: Para one.\n\n  Para two.\n"),
     "<p>Text" +
-    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\">1</a></sup>.</p>\n" +
-    "<section class=\"footnotes\">\n<hr />\n<ol>\n" +
-    "<li id=\"fn-1\"><p>Para one.</p>\n<p>Para two. " +
-    "<a href=\"#fnref-1\" class=\"footnote-backref\">↩</a></p>\n</li>\n" +
+    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>.</p>\n" +
+    "<section class=\"footnotes\" data-footnotes>\n<ol>\n" +
+    "<li id=\"fn-1\">\n<p>Para one.</p>\n<p>Para two. " +
+    "<a href=\"#fnref-1\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"1\" aria-label=\"Back to reference 1\">↩</a></p>\n</li>\n" +
     "</ol>\n</section>\n",
   )
   // A blank line after a definition still separates the following
@@ -46,11 +46,11 @@ test "gfm footnotes nested blocks" {
   assert_eq(
     @moonmark.render_gfm("Para one.[^1]\n\n[^1]: The note.\n\nPara two.\n"),
     "<p>Para one." +
-    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\">1</a></sup></p>\n" +
+    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup></p>\n" +
     "<p>Para two.</p>\n" +
-    "<section class=\"footnotes\">\n<hr />\n<ol>\n" +
-    "<li id=\"fn-1\">The note. " +
-    "<a href=\"#fnref-1\" class=\"footnote-backref\">↩</a></li>\n" +
+    "<section class=\"footnotes\" data-footnotes>\n<ol>\n" +
+    "<li id=\"fn-1\">\n<p>The note. " +
+    "<a href=\"#fnref-1\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"1\" aria-label=\"Back to reference 1\">↩</a></p>\n</li>\n" +
     "</ol>\n</section>\n",
   )
   // GFM works inside a footnote body (strikethrough, code span).
@@ -128,12 +128,15 @@ test "gfm strikethrough boundaries" {
   // or more tildes is never a delimiter (cmark-gfm
   // strikethrough.c), so `~~~x~~~` stays fully literal, and a
   // single tilde works too (`~a~` is a strikethrough).
+  // Flanking follows the `*` rules (verified against the
+  // cmark-gfm 0.29.0 binary): `~~a~~b` is `<del>a</del>b`, and
+  // `~~a ~~b~~ c~~` nests as `<del>a <del>b</del> c</del>`.
   assert_eq(
     @moonmark.render_gfm(
       "~~ ~~ and ~~~~ and ~~a~~b and ~~a~~ c and ~~~x~~~ and ~~a ~~b~~ c~~",
     ),
-    "<p>~~ ~~ and ~~~~ and <del>a~~b and ~~a</del> c and " +
-    "~~~x~~~ and <del>a ~~b</del> c~~</p>\n",
+    "<p>~~ ~~ and ~~~~ and <del>a</del>b and <del>a</del> c and " +
+    "~~~x~~~ and <del>a <del>b</del> c</del></p>\n",
   )
   assert_eq(
     @moonmark.render_gfm("A proper ~strikethrough~ and ~~both~~."),
@@ -200,7 +203,7 @@ test "gfm footnotes first definition wins" {
   )
   assert_true(got.contains("First."))
   assert_true(!got.contains("Second."))
-  assert_true(got.contains("<li id=\"fn-b\">Bee."))
+  assert_true(got.contains("<li id=\"fn-b\">\n<p>Bee."))
 }
 
 ///|
@@ -210,8 +213,12 @@ test "gfm footnotes numbering follows first use" {
   )
   // `b` is referenced first, so it is number 1 even though its
   // definition comes second.
-  assert_true(got.contains("<a href=\"#fn-b\" id=\"fnref-b\">1</a>"))
-  assert_true(got.contains("<a href=\"#fn-a\" id=\"fnref-a\">2</a>"))
+  assert_true(
+    got.contains("<a href=\"#fn-b\" id=\"fnref-b\" data-footnote-ref>1</a>"),
+  )
+  assert_true(
+    got.contains("<a href=\"#fn-a\" id=\"fnref-a\" data-footnote-ref>2</a>"),
+  )
   // The footnotes section lists them in first-use order too.
-  assert_true(got.contains("<li id=\"fn-b\">Bee."))
+  assert_true(got.contains("<li id=\"fn-b\">\n<p>Bee."))
 }

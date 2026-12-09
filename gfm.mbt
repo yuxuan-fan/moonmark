@@ -320,11 +320,15 @@ pub fn try_table(
 ///
 /// The body may span several blocks: continuation lines indented by
 /// at least 2 spaces belong to the definition (2 spaces are
-/// stripped), and blank lines belong to it too when an indented
-/// line follows them — so a footnote can hold a nested list, a
-/// fenced code block or a second paragraph. Definitions inside
-/// code blocks are not recognised specially (documented
-/// limitation: put footnote definitions at the top level).
+/// stripped, or 4 when the line is indented by 6 or more, so an
+/// 8-space line becomes an indented code block with exact
+/// content, as in cmark-gfm), and blank lines belong to it too
+/// when an indented line follows them — so a footnote can hold a
+/// nested list, a fenced code block or a second paragraph. The
+/// spaces after the colon on the definition line itself are all
+/// stripped. Definitions inside code blocks are not recognised
+/// specially (documented limitation: put footnote definitions at
+/// the top level).
 pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   let lines = split_lines(input)
   let defs = Map([])
@@ -358,8 +362,18 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
               b += 1
             }
             pending_blanks = 0
+            // Strip the footnote container indent from the
+            // continuation line: 4 spaces when the line is
+            // indented by 6 or more (so an 8-space line becomes
+            // an indented code block with exact content, as in
+            // cmark-gfm), otherwise 2 spaces (so a 2-space
+            // nested list item keeps its relative indent and
+            // stays nested — moonmark's documented 2-space
+            // continuation extension).
+            let indent = count_leading_spaces(next)
+            let strip = if indent >= 6 { 4 } else { 2 }
             full_body += "\n" +
-              chars_to_string(sub_chars(next, 2, next.length()))
+              chars_to_string(sub_chars(next, strip, next.length()))
             j += 1
           } else {
             break
@@ -424,8 +438,11 @@ fn try_footnote_def(
   if q + 1 >= line.length() || line[q + 1] != ':' {
     return None
   }
+  // All spaces after the colon are stripped (cmark-gfm: the
+  // definition's first line is never an indented code block, so
+  // `[^x]:       text` is a plain paragraph, not code).
   let mut r = q + 2
-  if r < line.length() && line[r] == ' ' {
+  while r < line.length() && line[r] == ' ' {
     r += 1
   }
   Some((label, chars_to_string(sub_chars(line, r, line.length()))))
@@ -537,7 +554,8 @@ pub fn apply_gfm_inline(
 /// autolinks and email addresses must not be recognised there,
 /// or an angle-bracket autolink `<http://x>` would be re-linked
 /// inside itself (`<a href="..."><a href="...">...</a></a>`).
-/// Strikethrough and footnotes still apply inside links.
+/// Footnotes still apply inside links (strikethrough is a
+/// delimiter, already resolved by the inline parser).
 fn apply_gfm_inline_in_link(
   nodes : Array[Inline],
   opts : Options,
@@ -598,9 +616,10 @@ fn apply_gfm_inline_in_link(
 }
 
 ///|
-/// Split one raw text run into GFM inline nodes: strikethrough,
-/// footnote references and extended autolinks. Anything that does
-/// not match an extension stays plain text.
+/// Split one raw text run into GFM inline nodes: footnote
+/// references and extended autolinks. (Strikethrough is handled
+/// by the delimiter stack in the inline parser, not here.)
+/// Anything that does not match an extension stays plain text.
 fn gfm_split_text(
   chars : Array[Char],
   opts : Options,
@@ -613,72 +632,12 @@ fn gfm_split_text(
   // Flush the accumulated plain text as one Text node.
   // (Implemented inline at each emission point below via flush().)
   while i < chars.length() {
-    // Strikethrough, exactly as cmark-gfm's strikethrough
-    // extension does it (extensions/strikethrough.c): a tilde run
-    // is a delimiter only when it is exactly 1 or 2 tildes long
-    // (a run of 3+ is literal text, so `~~~x~~~` and `~~~~` stay
-    // literal), and the opener and closer must have the SAME
-    // length (`~a~` and `~~a~~` both work; `~a~~` does not).
-    // Delimiter runs follow the same open/close (flanking) rules
-    // as `_` emphasis: a run can open only when it can be an
-    // opener, and only a run that can close ends the span — so
-    // `~~ ~~` and `~~a~~b` stay literal text.
-    if opts.strikethrough && chars[i] == '~' {
-      let mut run_end = i
-      while run_end < chars.length() && chars[run_end] == '~' {
-        run_end += 1
-      }
-      let run_len = run_end - i
-      let mut close_start = -1
-      if run_len == 1 || run_len == 2 {
-        let (can_open, _) = delim_flanking(chars, i, run_end, '_')
-        if can_open {
-          // Find a closing run of the same length that can close.
-          let mut k = run_end
-          while k < chars.length() {
-            if chars[k] == '~' {
-              let mut l = k
-              while l < chars.length() && chars[l] == '~' {
-                l += 1
-              }
-              if l - k == run_len {
-                let (_, can_close) = delim_flanking(chars, k, l, '_')
-                if can_close {
-                  close_start = k
-                  break
-                }
-              }
-              k = l
-            } else {
-              k += 1
-            }
-          }
-        }
-      }
-      if close_start > 0 {
-        if buf.length() > 0 {
-          out.push(Text(buf))
-          buf = []
-        }
-        let inner = sub_chars(chars, run_end, close_start)
-        let inner_nodes = gfm_split_text(inner, opts, known_footnotes, in_link)
-        out.push(Strikethrough(inner_nodes))
-        i = close_start + run_len
-        continue
-      }
-      // Not a delimiter (run of 3+), not an opener, or no closing
-      // run: the whole run is literal text. A run is atomic —
-      // cmark-gfm scans it as one text node, so a run of 3 must
-      // not be re-split into `~` + `~~` on the next iterations
-      // (that would wrongly match `~~~x~~` as `~<del>x</del>`).
-      let mut t = i
-      while t < run_end {
-        buf.push('~')
-        t += 1
-      }
-      i = run_end
-      continue
-    }
+    // Strikethrough is NOT handled here: `~` runs are delimiters
+    // on the inline parser's delimiter stack (see
+    // `handle_tilde_run` in inline.mbt), so they match across
+    // already-parsed emphasis/code nodes exactly as cmark-gfm
+    // does. A run this post-pass sees is one the stack left
+    // unmatched, and it stays literal text.
     // Footnote reference: `[^label]`.
     if opts.footnotes &&
       i + 2 < chars.length() &&

@@ -84,6 +84,9 @@ pub fn render_document_stats_with_options(
     footnote_defs,
     footnote_labels: labels,
     footnote_order: [],
+    footnote_counts: Map([]),
+    footnote_ref_labels: [],
+    footnote_ref_occs: [],
     strip_html: false,
   }
   render_blocks(blocks, r)
@@ -122,6 +125,9 @@ pub fn render_document_sanitized(
     footnote_defs,
     footnote_labels: footnote_defs.keys().to_array(),
     footnote_order: [],
+    footnote_counts: Map([]),
+    footnote_ref_labels: [],
+    footnote_ref_occs: [],
     strip_html: true,
   }
   render_blocks(blocks, r)
@@ -154,6 +160,9 @@ pub fn render_inline_nodes(
     footnote_defs: Map([]),
     footnote_labels: [],
     footnote_order: [],
+    footnote_counts: Map([]),
+    footnote_ref_labels: [],
+    footnote_ref_occs: [],
     strip_html: false,
   }
   render_inline(nodes, r)
@@ -170,20 +179,127 @@ priv struct Renderer {
   footnote_defs : Map[String, String]
   footnote_labels : Array[String]
   footnote_order : Array[String]
+  // How many times each footnote label has been referenced so
+  // far (for the `-2`, `-3` suffixes on repeated references).
+  footnote_counts : Map[String, Int32]
+  // Every footnote reference in render order: (label, occurrence
+  // number), so the section can emit one backref per reference.
+  footnote_ref_labels : Array[String]
+  footnote_ref_occs : Array[Int32]
   strip_html : Bool
 }
 
 ///|
-/// Append the footnotes section (`<section class="footnotes">`)
-/// for every footnote referenced while rendering, in first-use
-/// order. Definition bodies are full Markdown (they may hold a
-/// nested list, a fenced code block or several paragraphs) and are
-/// rendered with the same GFM options — except footnotes
-/// themselves, so a reference inside a footnote cannot recurse.
+/// Percent-encode a footnote label for use in `href` / `id`
+/// attributes, the cmark-gfm way: characters outside the URL
+/// safe set are replaced by their UTF-8 bytes as `%XX`
+/// (`"><script>alert(1)</script>` becomes
+/// `%22%3E%3Cscript%3Ealert(1)%3C/script%3E`). Unlike
+/// `escape_url`, `&` is percent-encoded (`%26`) rather than
+/// turned into `&amp;`, because the label is an identifier, not
+/// a link destination.
+fn footnote_label_encoded(label : String) -> String {
+  let sb = StringBuilder()
+  for c in label.to_array() {
+    if is_url_safe(c) && c != '&' {
+      sb.write_char(c)
+    } else {
+      let cp = c.to_int()
+      if cp < 0x80 {
+        sb.write_string("%" + hex2(cp))
+      } else if cp < 0x800 {
+        sb.write_string("%" + hex2(0xC0 | (cp >> 6)))
+        sb.write_string("%" + hex2(0x80 | (cp & 0x3F)))
+      } else if cp < 0x10000 {
+        sb.write_string("%" + hex2(0xE0 | (cp >> 12)))
+        sb.write_string("%" + hex2(0x80 | ((cp >> 6) & 0x3F)))
+        sb.write_string("%" + hex2(0x80 | (cp & 0x3F)))
+      } else {
+        sb.write_string("%" + hex2(0xF0 | (cp >> 18)))
+        sb.write_string("%" + hex2(0x80 | ((cp >> 12) & 0x3F)))
+        sb.write_string("%" + hex2(0x80 | ((cp >> 6) & 0x3F)))
+        sb.write_string("%" + hex2(0x80 | (cp & 0x3F)))
+      }
+    }
+  }
+  sb.to_string()
+}
+
+///|
+/// The backref anchors for one footnote label, one per reference
+/// occurrence, in render order (no leading space — the caller
+/// adds it when the backref goes inside a paragraph). The first
+/// is `<a ...>↩</a>`; later ones carry the occurrence number:
+/// `<a ... data-footnote-backref-idx="1-2" ...>↩<sup
+/// class="footnote-ref">2</sup></a>`, exactly as cmark-gfm emits
+/// them.
+fn footnote_backrefs(r : Renderer, label : String) -> Array[String] {
+  let enc = footnote_label_encoded(label)
+  // The footnote's number is its first-use position (1-based).
+  let mut num = 0
+  let mut k = 0
+  while k < r.footnote_order.length() {
+    if r.footnote_order[k] == label {
+      num = k + 1
+    }
+    k += 1
+  }
+  let out = []
+  let mut i = 0
+  while i < r.footnote_ref_labels.length() {
+    if r.footnote_ref_labels[i] == label {
+      let occ = r.footnote_ref_occs[i]
+      let ref_id = "fnref-" +
+        enc +
+        (if occ > 1 { "-" + occ.to_string() } else { "" })
+      let idx = num.to_string() +
+        (if occ > 1 { "-" + occ.to_string() } else { "" })
+      let inner = "↩" +
+        (if occ > 1 {
+          "<sup class=\"footnote-ref\">" + occ.to_string() + "</sup>"
+        } else {
+          ""
+        })
+      out.push(
+        "<a href=\"#" +
+        ref_id +
+        "\" class=\"footnote-backref\" data-footnote-backref " +
+        "data-footnote-backref-idx=\"" +
+        idx +
+        "\" aria-label=\"Back to reference " +
+        idx +
+        "\">" +
+        inner +
+        "</a>",
+      )
+    }
+    i += 1
+  }
+  out
+}
+
+///|
+/// Append the footnotes section (`<section class="footnotes"
+/// data-footnotes>`) for every footnote referenced while
+/// rendering, in first-use order — the cmark-gfm layout:
+/// each `<li id="fn-<label>">` holds the definition body as
+/// full Markdown (its paragraphs keep their `<p>` wrappers),
+/// and one backref anchor per reference occurrence.
+///
+/// Definition bodies are rendered through the *same* renderer
+/// state (a sub-renderer sharing `footnote_order`,
+/// `footnote_counts` and the reference lists), so a reference
+/// inside a footnote body is numbered in the same sequence and
+/// its definition is appended to the section as a later `<li>`
+/// — which is why the section loop is index-based: bodies may
+/// extend the order while it runs.
 fn render_footnotes_section(r : Renderer) -> Unit {
-  r.sb.write_string("<section class=\"footnotes\">\n<hr />\n<ol>\n")
-  for label in r.footnote_order {
-    r.sb.write_string("<li id=\"fn-" + escape_text_str(label) + "\">")
+  r.sb.write_string("<section class=\"footnotes\" data-footnotes>\n<ol>\n")
+  let mut idx = 0
+  while idx < r.footnote_order.length() {
+    let label = r.footnote_order[idx]
+    let enc = footnote_label_encoded(label)
+    r.sb.write_string("<li id=\"fn-" + enc + "\">\n")
     match r.footnote_defs.get(label) {
       Some(body) => {
         let body_opts = Options::{
@@ -192,67 +308,81 @@ fn render_footnotes_section(r : Renderer) -> Unit {
           strikethrough: r.opts.strikethrough,
           task_lists: r.opts.task_lists,
           autolinks: r.opts.autolinks,
-          footnotes: false,
+          footnotes: true,
           tagfilter: r.opts.tagfilter,
           highlight: r.opts.highlight,
         }
-        let body_html = render_with_options(body, body_opts)
-        let backref = " <a href=\"#fnref-" +
-          escape_text_str(label) +
-          "\" class=\"footnote-backref\">↩</a>"
-        // Single paragraph: strip the <p> wrapper, cmark-gfm style.
-        // (A multi-paragraph body also starts with <p> and ends
-        // with </p>, so single-paragraph means the only </p> is the
-        // final one.)
-        let only_para_end = match index_of_str(body_html, "</p>\n") {
-          Some(pos) => pos + 5 == body_html.length()
-          None => false
+        let (body_blocks, body_refs) = parse_document_with_options(
+          body, body_opts,
+        )
+        let body_sb = StringBuilder()
+        let body_stats = Stats::{
+          blocks: 0,
+          headings: 0,
+          links: 0,
+          images: 0,
+          code_blocks: 0,
+          list_items: 0,
+          tables: 0,
         }
-        let single_para = body_html.has_prefix("<p>") && only_para_end
-        if single_para {
-          r.sb.write_string(body_html[3:body_html.length() - 5].to_owned())
-          r.sb.write_string(backref)
-        } else if body_html.has_suffix("</p>\n") {
-          // Multi-block body ending in a paragraph: put the backref
-          // at the end of that paragraph.
+        let sub = Renderer::{
+          refs: body_refs,
+          sb: body_sb,
+          stats: body_stats,
+          tight: false,
+          opts: body_opts,
+          footnote_defs: r.footnote_defs,
+          footnote_labels: r.footnote_labels,
+          footnote_order: r.footnote_order,
+          footnote_counts: r.footnote_counts,
+          footnote_ref_labels: r.footnote_ref_labels,
+          footnote_ref_occs: r.footnote_ref_occs,
+          strip_html: r.strip_html,
+        }
+        render_blocks(body_blocks, sub)
+        let body_html = body_sb.to_string()
+        // Re-collect the backrefs now: rendering the body may
+        // have added references (including to this label).
+        let backrefs = footnote_backrefs(r, label)
+        let joined = join_strings(backrefs, " ")
+        if body_html.has_suffix("</p>\n") {
+          // Body ending in a paragraph: the backrefs go inside
+          // that paragraph, after a space.
           r.sb.write_string(
-            body_html[0:body_html.length() - 5].to_owned() + backref + "</p>\n",
+            body_html[0:body_html.length() - 5].to_owned() +
+            " " +
+            joined +
+            "</p>\n",
           )
+        } else if body_html == "" {
+          r.sb.write_string(joined + "\n")
         } else {
           // Body ending in a list, code block or similar: the
-          // backref goes after the last block.
-          r.sb.write_string(body_html)
-          r.sb.write_string(backref)
+          // backrefs go after the last block, on their own line.
+          r.sb.write_string(body_html + joined + "\n")
         }
       }
       None => ()
     }
     r.sb.write_string("</li>\n")
+    idx += 1
   }
   r.sb.write_string("</ol>\n</section>\n")
 }
 
 ///|
-/// Index of the first occurrence of `needle` in `haystack`, or
-/// None. (String has no index-of in the core library.)
-fn index_of_str(haystack : String, needle : String) -> Int32? {
-  let h = haystack.to_array()
-  let n = needle.to_array()
-  if n.length() == 0 || h.length() < n.length() {
-    return None
-  }
+/// Join strings with a separator.
+fn join_strings(parts : Array[String], sep : String) -> String {
+  let sb = StringBuilder()
   let mut i = 0
-  while i + n.length() <= h.length() {
-    let mut k = 0
-    while k < n.length() && h[i + k] == n[k] {
-      k += 1
+  while i < parts.length() {
+    if i > 0 {
+      sb.write_string(sep)
     }
-    if k == n.length() {
-      return Some(i)
-    }
+    sb.write_string(parts[i])
     i += 1
   }
-  None
+  sb.to_string()
 }
 
 ///|
@@ -646,7 +776,10 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
         r.sb.write_string("</del>")
       }
       FootnoteRef(label) => {
-        // Number footnotes in first-use order.
+        // Number footnotes in first-use order; repeated
+        // references to the same label share the number but get
+        // their own reference id (`fnref-<label>-2`, `-3`, ...),
+        // exactly as cmark-gfm emits them.
         let mut num = -1
         let mut k = 0
         while k < r.footnote_order.length() {
@@ -659,12 +792,24 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
           r.footnote_order.push(label)
           num = r.footnote_order.length()
         }
+        let mut occ = 1
+        match r.footnote_counts.get(label) {
+          Some(c) => occ = c + 1
+          None => ()
+        }
+        r.footnote_counts.set(label, occ)
+        r.footnote_ref_labels.push(label)
+        r.footnote_ref_occs.push(occ)
+        let enc = footnote_label_encoded(label)
+        let ref_id = "fnref-" +
+          enc +
+          (if occ > 1 { "-" + occ.to_string() } else { "" })
         r.sb.write_string(
           "<sup class=\"footnote-ref\"><a href=\"#fn-" +
-          escape_text_str(label) +
-          "\" id=\"fnref-" +
-          escape_text_str(label) +
-          "\">" +
+          enc +
+          "\" id=\"" +
+          ref_id +
+          "\" data-footnote-ref>" +
           num.to_string() +
           "</a></sup>",
         )

@@ -49,11 +49,12 @@ pub fn parse_inline(
 }
 
 ///|
-/// Parse inline text with render options. GFM inline extensions
-/// (strikethrough, extended autolinks, footnote references) are
-/// applied as a post-pass over the CommonMark nodes, so the
-/// CommonMark path is unchanged when no GFM flag is on.
-/// `known_footnotes` lists the footnote labels defined in the
+/// Parse inline text with render options. GFM strikethrough is a
+/// delimiter on the stack (see `handle_tilde_run`), so it matches
+/// across emphasis/code nodes; extended autolinks and footnote
+/// references are applied as a post-pass over the CommonMark
+/// nodes, so the CommonMark path is unchanged when no GFM flag is
+/// on. `known_footnotes` lists the footnote labels defined in the
 /// document; only references to defined labels become links.
 pub fn parse_inline_with_options(
   text : Array[Char],
@@ -100,7 +101,30 @@ pub fn parse_inline_with_options(
       i = p.handle_backticks(i)
     } else if c == '*' || c == '_' {
       i = p.handle_delim_run(i, c)
+    } else if c == '~' && opts.strikethrough {
+      i = p.handle_tilde_run(i)
     } else if c == '[' {
+      // Footnote reference `[^label]`: when the label is a defined
+      // footnote, emit it directly here. The label may contain
+      // characters (e.g. `<script>`) that the scanner would
+      // otherwise parse as an HTML tag and split the reference
+      // apart, so it must be recognised before the `<` branch can
+      // see it. An unknown label falls through to the normal `[`
+      // handling (it may still be a link reference).
+      if opts.footnotes && i + 1 < len && text[i + 1] == '^' {
+        let mut q = i + 2
+        while q < len && text[q] != ']' && text[q] != '\n' {
+          q += 1
+        }
+        if q < len && text[q] == ']' && q > i + 2 {
+          let label = chars_to_string(sub_chars(text, i + 2, q))
+          if footnote_known(known_footnotes, label) {
+            p.emit(FootnoteRef(label))
+            i = q + 1
+            continue
+          }
+        }
+      }
       p.flush_buf()
       let idx = p.nodes.length()
       p.nodes.push(Text(['[']))
@@ -287,6 +311,57 @@ fn InlineParser::handle_delim_run(
     bracket_after: false,
   })
   j
+}
+
+///|
+/// Handle a run of `~` at `i` (GFM strikethrough). A run of 1 or
+/// 2 tildes is a delimiter: it goes on the delimiter stack, so it
+/// can match across already-parsed emphasis/code nodes, exactly
+/// as cmark-gfm does it (its `~~**_`this`_**~~` regression case
+/// only works this way). A run of 3 or more tildes is literal
+/// text and never a delimiter.
+///
+/// Flanking follows the `*` rules, not the `_` rules — verified
+/// against the cmark-gfm 0.29.0 binary: `~~a~~b` becomes
+/// `<del>a</del>b` (a `~~` after `a` can close even though it is
+/// flanked by letters on both sides), and `~~a ~~b~~ c~~` nests
+/// (`<del>a <del>b</del> c</del>`). With `_` rules both would
+/// stay literal, which is wrong.
+fn InlineParser::handle_tilde_run(self : InlineParser, i : Int32) -> Int32 {
+  let text = self.text
+  let len = text.length()
+  let mut j = i
+  while j < len && text[j] == '~' {
+    j += 1
+  }
+  if j - i == 1 || j - i == 2 {
+    let n = j - i
+    let (can_open, can_close) = delim_flanking(text, i, j, '*')
+    self.flush_buf()
+    let idx = self.nodes.length()
+    self.nodes.push(Text(sub_chars(text, i, j)))
+    self.delims.push(Delim::{
+      kind: '~',
+      node_idx: idx,
+      char_pos: i,
+      length: n,
+      orig_length: n,
+      can_open,
+      can_close,
+      active: true,
+      is_image: false,
+      bang_idx: -1,
+      bracket_after: false,
+    })
+    j
+  } else {
+    let mut k = i
+    while k < j {
+      self.buf.push('~')
+      k += 1
+    }
+    j
+  }
 }
 
 ///|
@@ -621,7 +696,12 @@ fn InlineParser::process_emphasis(
     let mut found = -1
     while j > bound {
       let opener = self.delims[j]
-      if opener.kind == closer.kind && opener.can_open {
+      // Strikethrough delimiters only match a closer of the same
+      // length (`~a~~` and `~~a~` stay literal), unlike `*`/`_`
+      // where a run of 2 can close a run of 1.
+      if opener.kind == closer.kind &&
+        opener.can_open &&
+        (opener.kind != '~' || opener.length == closer.length) {
         let valid = (!closer.can_open && !opener.can_close) ||
           closer.orig_length % 3 == 0 ||
           (opener.orig_length + closer.orig_length) % 3 != 0
@@ -664,7 +744,16 @@ fn InlineParser::form_emphasis(
 ) -> Int32 {
   let opener = self.delims[found]
   let closer = self.delims[current]
-  let used = if opener.length >= 2 && closer.length >= 2 { 2 } else { 1 }
+  // Strikethrough uses the whole run (1 or 2 tildes); the match
+  // only happens when opener and closer have equal length, so
+  // `used` is the full run either way.
+  let used = if opener.kind == '~' {
+    opener.length
+  } else if opener.length >= 2 && closer.length >= 2 {
+    2
+  } else {
+    1
+  }
   // Remove delimiters between the opener and the closer.
   let mut k = found + 1
   while k < current {
@@ -682,7 +771,13 @@ fn InlineParser::form_emphasis(
     }
     n += 1
   }
-  let node = if used == 2 { Strong(children) } else { Emph(children) }
+  let node = if opener.kind == '~' {
+    Strikethrough(children)
+  } else if used == 2 {
+    Strong(children)
+  } else {
+    Emph(children)
+  }
   let mut m = o_idx + 1
   while m < c_idx {
     self.nodes[m] = Removed

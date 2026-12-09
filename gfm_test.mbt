@@ -123,14 +123,14 @@ test "gfm footnotes" {
   assert_eq(
     got,
     "<p>Here is a footnote reference," +
-    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\">1</a></sup>" +
+    "<sup class=\"footnote-ref\"><a href=\"#fn-1\" id=\"fnref-1\" data-footnote-ref>1</a></sup>" +
     " and another." +
-    "<sup class=\"footnote-ref\"><a href=\"#fn-longnote\" id=\"fnref-longnote\">2</a></sup></p>\n" +
-    "<section class=\"footnotes\">\n<hr />\n<ol>\n" +
-    "<li id=\"fn-1\">Here is the footnote. " +
-    "<a href=\"#fnref-1\" class=\"footnote-backref\">↩</a></li>\n" +
-    "<li id=\"fn-longnote\">Here's one with multiple blocks. " +
-    "<a href=\"#fnref-longnote\" class=\"footnote-backref\">↩</a></li>\n" +
+    "<sup class=\"footnote-ref\"><a href=\"#fn-longnote\" id=\"fnref-longnote\" data-footnote-ref>2</a></sup></p>\n" +
+    "<section class=\"footnotes\" data-footnotes>\n<ol>\n" +
+    "<li id=\"fn-1\">\n<p>Here is the footnote. " +
+    "<a href=\"#fnref-1\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"1\" aria-label=\"Back to reference 1\">↩</a></p>\n</li>\n" +
+    "<li id=\"fn-longnote\">\n<p>Here's one with multiple blocks. " +
+    "<a href=\"#fnref-longnote\" class=\"footnote-backref\" data-footnote-backref data-footnote-backref-idx=\"2\" aria-label=\"Back to reference 2\">↩</a></p>\n</li>\n" +
     "</ol>\n</section>\n",
   )
   // A reference to an undefined footnote stays literal text.

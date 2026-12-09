@@ -8,12 +8,6 @@
 /// the pass count per section and the failing indexes, and the
 /// regression floor below is the measured value, not 100%.
 /// Known divergences (deliberate, documented in the README):
-/// - Footnotes: moonmark renders a simpler footnote section than
-///   cmark-gfm (no `data-footnote-*` attributes, no backref index
-///   / aria-label, definition bodies are not wrapped in `<p>`,
-///   footnote labels are not percent-encoded in hrefs, repeated
-///   references share one backref); the cmark-gfm footnote
-///   examples therefore fail on exact byte comparison.
 /// - Task-list checkboxes in spec.txt: the GFM spec text shows
 ///   `<input disabled="" type="checkbox">` (attributes in that
 ///   order, no self-closing slash), while the cmark-gfm binary
@@ -21,14 +15,17 @@
 ///   what moonmark renders, and what the extensions.txt task-list
 ///   examples assert. Those 2 spec.txt examples fail only on
 ///   attribute order and the trailing `/>`; cmark-gfm's own test
-///   harness normalises both differences away.
-/// - Strikethrough across parsed nodes: `~~**_`this`_**~~`
-///   (a strikethrough span whose inside is already emphasis /
-///   code) is not recognised, because moonmark applies GFM
-///   strikethrough to plain-text runs after CommonMark inline
-///   parsing, and the two `~~` end up in different text runs
-///   separated by a Strong node. cmark-gfm handles `~` in its
-///   delimiter stack, so it matches across the emphasis.
+///   harness normalises both differences away. The two forms
+///   contradict each other, so no renderer can pass both sets:
+///   57/59 is the ceiling for this suite as written.
+/// - Footnotes and cross-node strikethrough used to fail here
+///   too (simpler footnote section; `~` handled as a
+///   post-pass); both are fixed as of v0.5.0 — footnotes now
+///   render the cmark-gfm section layout with `data-footnote-*`
+///   attributes, per-reference backrefs and percent-encoded
+///   hrefs, and `~` is a delimiter on the inline parser's
+///   delimiter stack (with `*` flanking rules, verified against
+///   the cmark-gfm 0.29.0 binary).
 ///
 /// `render_gfm` is used for every case (all GFM extensions on),
 /// exactly as a GFM user would call it. The 648 CommonMark
@@ -103,11 +100,11 @@ test "gfm conformance vs cmark-gfm test suite" {
     shown += 1
   }
   assert_eq(cases.length(), 59)
-  // Regression guard: measured floor is 51/59 (86%). The 8
-  // failures are the documented divergences above (2 spec.txt
-  // task-list examples, 5 footnote-format examples, 1
-  // cross-node strikethrough). Raise the floor only when the
+  // Regression guard: measured floor is 57/59 (96%). The only
+  // 2 failures are the documented task-list contradiction above
+  // (spec.txt vs extensions.txt expect different attribute
+  // orders for the same input). Raise the floor only when the
   // parser genuinely improves; never lower it to hide a
   // regression.
-  assert_true(passed * 100 / cases.length() >= 86)
+  assert_true(passed * 100 / cases.length() >= 96)
 }
