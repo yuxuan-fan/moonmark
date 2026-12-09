@@ -3,6 +3,77 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.12.0 — 2026-12-09
+
+### Added
+
+- **TOML serialiser** (`toml_encode.mbt`, `toml_encode_test.mbt`):
+  `toml_serialize(table)` and `toml_serialize_value(value)` —
+  deterministic normalised TOML (keys sorted lexicographically,
+  scalars first, then `[table]` headers, then `[[array-of-tables]]`
+  headers; bare keys when possible, quoted basic strings otherwise;
+  canonical floats: `inf` / `-inf` / `nan` / `-0.0`). Round-trip
+  property tested against every embedded toml-test valid case:
+  **208/208 (v1.0) and 218/218 (v1.1)** — parse, serialise,
+  re-parse reproduces the same value. CLI `--toml-serialize`
+  (combine with `--toml11`) and `--toml-serialize-bench`;
+  `scripts/moonmark` passes the TOML flags through; demo
+  playground gains a “序列化为 TOML” button that re-parses the
+  output in-page and reports whether the round-trip agrees.
+  Honest limits (documented in `toml_encode.mbt` and the README):
+  inline tables become `[table]` headers (the parser stores them
+  as plain tables, so the distinction is lost — value preserved,
+  layout changes); an empty array of tables has no TOML syntax
+  and serialises as `key = []`; radix (`0xFF`) and exponent
+  (`1.0e6`) spellings are not preserved, only their values.
+- **Deterministic mutation fuzz** (`fuzz_test.mbt`,
+  `scripts/fuzz_cli.py`): fixed-seed xorshift mutator; 2000
+  mutated Markdown inputs (plain + GFM, determinism and an
+  output-size bound), 2000 mutated TOML inputs (v1.0-valid
+  implies v1.1-valid; every valid parse must survive
+  serialise/re-parse), 200 generated TOML documents, deep
+  nesting (200x block quotes, 100x lists, 50-deep TOML) and
+  long inputs (100 KB strings, 5000 keys); plus an
+  out-of-process driver feeding 1000 mutated Markdown + 1000
+  mutated TOML inputs to the native release binary. No crash,
+  hang, or non-determinism found in either layer.
+- **MB-scale benchmarks** (`bench_test.mbt`, CLI `--bench-mb`):
+  1.2 MB CommonMark render, 1.2 MB TOML parse (v1.0/v1.1) and
+  1.2 MB TOML serialise, 3 reps in `moon test`, 10 reps via
+  `--bench-mb`. Measured: WASM debug render 412 ms / TOML v1.1
+  parse 397 ms / serialise 190 ms; WASM release 253 / 278 /
+  152 ms; native release render ~95 ms, TOML parse ~115–125 ms,
+  serialise ~61–69 ms per 1.2 MB document. `--bench-mb`
+  generates the docs in process because a 1.2 MB argv exceeds
+  the Linux 128 KB per-argument limit (found while measuring).
+- **Cross-check against Python `tomllib`**
+  (`scripts/toml_crosscheck.py`): 40 generated valid documents
+  agree 40/40, serialise round-trip via tomllib 40/40, both
+  implementations reject 23/23 invalid documents; 6 TOML
+  1.1-only documents round-trip moonmark-only (tomllib is 1.0
+  only). Known divergence documented in the script: tomllib
+  accepts integers beyond int64 (Python big ints); moonmark
+  enforces the spec's 64-bit range.
+- **TOML serialise benchmark helper**
+  (`bench_toml_serialize_ms`) and CLI `--toml-serialize-bench`.
+
+### Changed
+
+- Test count 351 -> 368 (9 serialiser + 4 fuzz + 4 MB bench
+  tests); debug and release both pass. `moon check --deny-warn`
+  clean.
+- README: v0.12.0 summary, conformance table (serialiser,
+  cross-check, fuzz rows), MB performance rows and re-measure
+  notes, new “TOML 解析与序列化” section, demo serialize
+  button, CLI quick-start.
+
+### Known gaps (not fixed this round)
+
+- `README.mbt.md` (the mooncakes readme named in `moon.mod`)
+  has lagged behind `README.md` since v0.8.0 (it still says
+  161 tests in the demo section); sync it before publishing.
+- GFM对照 still 57/59 (the ceiling); CommonMark still 655/655.
+
 ## 0.11.0 — 2026-12-09
 
 ### Added
