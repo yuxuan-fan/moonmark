@@ -14,6 +14,8 @@
 ///   moon run cmd/main -- --diff "# A" "# B"           diff two documents (block-level)
 ///   moon run cmd/main -- --latex "# Hi"              export to LaTeX
 ///   moon run cmd/main -- --text "# Hi"               export to plain text
+///   moon run cmd/main -- --analyze "# Hi"           outline + reading stats
+///   moon run cmd/main -- --analyze-json "# Hi"      same, as JSON
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -36,6 +38,8 @@ fn main {
   let mut diff_mode = false
   let mut latex_only = false
   let mut text_only = false
+  let mut analyze_only = false
+  let mut analyze_json_only = false
   let mut show_help = false
   let mut show_version = false
   let inputs = []
@@ -66,6 +70,8 @@ fn main {
       "--diff" => diff_mode = true
       "--latex" => latex_only = true
       "--text" => text_only = true
+      "--analyze" => analyze_only = true
+      "--analyze-json" => analyze_json_only = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -121,6 +127,16 @@ fn main {
   }
   if text_only {
     println(@lib.to_plain_text_with_options(md, opts))
+    return
+  }
+  if analyze_only {
+    println(@lib.analyze_report(@lib.analyze_document_with_options(md, opts)))
+    return
+  }
+  if analyze_json_only {
+    println(
+      @lib.analyze_report_json(@lib.analyze_document_with_options(md, opts)),
+    )
     return
   }
   if lint_only {
@@ -226,6 +242,10 @@ fn usage_text() -> String {
   "               '- ' removed, '~ ' changed, '  ' unchanged\n" +
   "  --latex      export to LaTeX instead of rendering HTML\n" +
   "  --text       export to plain text instead of HTML\n" +
+  "  --analyze    print outline + reading statistics instead\\n" +
+  "               of rendering (word count, reading time,\\n" +
+  "               heading levels, heading-structure issues)\\n" +
+  "  --analyze-json  same analysis, as JSON\\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

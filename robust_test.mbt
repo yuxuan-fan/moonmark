@@ -135,3 +135,60 @@ test "robust many links and refs" {
   assert_true(html.contains("link199"))
   assert_true(html.contains("https://example.com/199"))
 }
+
+///|
+test "robust deeply nested lists" {
+  // 20 levels of nested lists must complete and render.
+  let mut md = "- level 0\n"
+  let mut level = 1
+  while level < 20 {
+    let mut spaces = ""
+    let mut s = 0
+    while s < level * 2 {
+      spaces += " "
+      s += 1
+    }
+    md += spaces + "- level " + level.to_string() + "\n"
+    level += 1
+  }
+  let html = @moonmark.render(md)
+  assert_true(html.contains("level 19"))
+  assert_true(html.contains("<ul>"))
+}
+
+///|
+test "robust empty link and image destinations" {
+  assert_eq(@moonmark.render("[x]()"), "<p><a href=\"\">x</a></p>\n")
+  assert_eq(
+    @moonmark.render("![alt]()"),
+    "<p><img src=\"\" alt=\"alt\" /></p>\n",
+  )
+  // A link whose "destination" is a quoted string is parsed as
+  // a link to that (percent-encoded) destination.
+  assert_eq(
+    @moonmark.render("[x]( \"t\")"),
+    "<p><a href=\"%22t%22\">x</a></p>\n",
+  )
+}
+
+///|
+test "robust crlf and mixed line endings" {
+  assert_eq(
+    @moonmark.render("# A\r\n\r\ntext\r\n"),
+    "<h1>A</h1>\n<p>text</p>\n",
+  )
+  assert_eq(@moonmark.render("one\r\ntwo\r\n"), "<p>one\ntwo</p>\n")
+}
+
+///|
+test "robust emphasis across unicode punctuation" {
+  // Emphasis delimited by CJK punctuation must still parse.
+  assert_eq(
+    @moonmark.render("你好，*世界*！"),
+    "<p>你好，<em>世界</em>！</p>\n",
+  )
+  assert_eq(
+    @moonmark.render("（**加粗**）"),
+    "<p>（<strong>加粗</strong>）</p>\n",
+  )
+}

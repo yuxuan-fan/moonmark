@@ -210,3 +210,43 @@ test "render highlights go rust java css html fences" {
   let html = @moonmark.render_with_options("```html\n<div>x</div>\n```\n", opts)
   assert_true(html.contains("<span class=\"tok-k\">div</span>"))
 }
+
+///|
+test "highlight unknown language falls back to plain code" {
+  assert_eq(@moonmark.highlight_language("brainfuck"), None)
+  // highlight_code_block (not highlight_code) is the fallback:
+  // unknown languages render as plain escaped text, no spans.
+  let html = @moonmark.highlight_code_block("x = 1\n".to_array(), "brainfuck")
+  assert_eq(html, "x = 1\n")
+  assert_true(!html.contains("tok-"))
+}
+
+///|
+test "highlight empty code block" {
+  let html = @moonmark.highlight_code("".to_array(), "moonbit")
+  assert_eq(html, "")
+}
+
+///|
+test "highlight inline code is not highlighted" {
+  // Inline code spans render as plain <code>, never tok-* spans.
+  let html = @moonmark.render_with_options(
+    "`fn main()`",
+    @moonmark.with_highlight(@moonmark.commonmark_options()),
+  )
+  assert_eq(html, "<p><code>fn main()</code></p>\n")
+}
+
+///|
+test "highlight languages list is complete" {
+  let langs = @moonmark.highlight_languages()
+  assert_true(langs.contains("moonbit"))
+  assert_true(langs.contains("javascript"))
+  assert_true(langs.contains("python"))
+  assert_true(langs.contains("go"))
+  assert_true(langs.contains("rust"))
+  assert_true(langs.contains("java"))
+  assert_true(langs.contains("css"))
+  assert_true(langs.contains("html"))
+  assert_eq(langs.length(), 8)
+}

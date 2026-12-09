@@ -130,3 +130,29 @@ test "export empty and plain documents" {
   assert_eq(@moonmark.to_latex("Just text.\n"), "Just text.\n\n")
   assert_eq(@moonmark.to_plain_text("Just text.\n"), "Just text.\n\n")
 }
+
+///|
+test "latex nested emphasis and code" {
+  let out = @moonmark.to_latex("***bold italic*** and `code`.\n")
+  // ***...*** parses as emphasis around strong.
+  assert_true(out.contains("\\emph{\\textbf{bold italic}}"))
+  assert_true(out.contains("\\texttt{code}"))
+}
+
+///|
+test "latex heading levels map to section commands" {
+  let out = @moonmark.to_latex("# H1\n\n## H2\n\n### H3\n\n#### H4\n")
+  assert_true(out.contains("\\section{H1}"))
+  assert_true(out.contains("\\subsection{H2}"))
+  assert_true(out.contains("\\subsubsection{H3}"))
+  assert_true(out.contains("\\paragraph{H4}"))
+}
+
+///|
+test "plain text footnote reference keeps the marker" {
+  // Plain text keeps the [1] marker; the footnote body is not
+  // inlined (LaTeX inlines it as \footnote{...} instead).
+  let out = @moonmark.to_plain_text("Text[^1].\n\n[^1]: The note.\n")
+  assert_true(out.contains("Text[1]."))
+  assert_true(!out.contains("The note."))
+}

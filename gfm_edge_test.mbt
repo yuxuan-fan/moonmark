@@ -222,3 +222,24 @@ test "gfm footnotes numbering follows first use" {
   // The footnotes section lists them in first-use order too.
   assert_true(got.contains("<li id=\"fn-b\">\n<p>Bee."))
 }
+
+///|
+test "gfm table with escaped pipe in cell" {
+  let html = @moonmark.render_gfm("| a |\n| --- |\n| x \\| y |\n")
+  assert_true(html.contains("x | y"))
+  assert_true(html.contains("<table>"))
+}
+
+///|
+test "gfm strikethrough inside emphasis" {
+  let html = @moonmark.render_gfm("*a ~~b~~ c*")
+  assert_true(html.contains("<em>a <del>b</del> c</em>"))
+}
+
+///|
+test "gfm task list in ordered list" {
+  let html = @moonmark.render_gfm("1. [x] done\n2. [ ] todo\n")
+  assert_true(html.contains("checked=\"\""))
+  assert_true(html.contains("done"))
+  assert_true(html.contains("todo"))
+}
