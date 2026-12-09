@@ -2,11 +2,15 @@
 package "yuxuan-fan/moonmark"
 
 // Values
+pub fn apply_gfm_inline(Array[Inline], Options, Array[String]) -> Array[Inline]
+
 pub fn ascii_lower(Array[Char]) -> Array[Char]
 
 pub fn chars_equal(Array[Char], Array[Char]) -> Bool
 
 pub fn chars_to_string(Array[Char]) -> String
+
+pub fn commonmark_options() -> Options
 
 pub fn count_leading_spaces(Array[Char]) -> Int32
 
@@ -18,7 +22,13 @@ pub fn escape_text_str(String) -> String
 
 pub fn escape_url(String) -> String
 
+pub fn extract_footnotes(String) -> (String, Map[String, String])
+
+pub fn extract_front_matter(String) -> (Map[String, String], String)
+
 pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
+
+pub fn gfm_options() -> Options
 
 pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
 
@@ -48,13 +58,23 @@ pub fn lookup_entity(String) -> String?
 
 pub fn normalize_label(Array[Char]) -> Array[Char]
 
+pub fn parse(String) -> (Array[Block], Map[String, LinkRef])
+
 pub fn parse_blocks(Array[Array[Char]], Int32, Int32, Map[String, LinkRef], Array[Bool]?) -> (Array[Block], Bool)
 
+pub fn parse_blocks_with_options(Array[Array[Char]], Int32, Int32, Map[String, LinkRef], Array[Bool]?, Options) -> (Array[Block], Bool)
+
 pub fn parse_document(String) -> (Array[Block], Map[String, LinkRef])
+
+pub fn parse_document_with_options(String, Options) -> (Array[Block], Map[String, LinkRef])
 
 pub fn parse_html_tag(Array[Char], Int32) -> Int32?
 
 pub fn parse_inline(Array[Char], Map[String, LinkRef]) -> Array[Inline]
+
+pub fn parse_inline_text(String) -> Array[Inline]
+
+pub fn parse_inline_with_options(Array[Char], Map[String, LinkRef], Options, Array[String]) -> Array[Inline]
 
 pub fn parse_link_destination(Array[Char], Int32) -> (String, Int32)?
 
@@ -62,13 +82,47 @@ pub fn parse_link_label(Array[Char], Int32) -> (Array[Char], Int32)?
 
 pub fn parse_link_title(Array[Char], Int32) -> (String, Int32)?
 
+pub fn parse_task_marker(Array[Char]) -> (Bool, Array[Char])?
+
+pub fn parse_with_options(String, Options) -> (Array[Block], Map[String, LinkRef])
+
 pub fn push_chars(Array[Char], Array[Char]) -> Unit
 
 pub fn render(String) -> String
 
+pub fn render_ast(Array[Block], Map[String, LinkRef]) -> String
+
+pub fn render_chat(String) -> String
+
 pub fn render_document(Array[Block], Map[String, LinkRef]) -> String
 
+pub fn render_document_sanitized(Array[Block], Map[String, LinkRef], Options, Map[String, String]) -> String
+
 pub fn render_document_stats(Array[Block], Map[String, LinkRef]) -> (String, Stats)
+
+pub fn render_document_stats_with_options(Array[Block], Map[String, LinkRef], Options, Map[String, String]) -> (String, Stats)
+
+pub fn render_document_with_options(Array[Block], Map[String, LinkRef], Options, Map[String, String]) -> String
+
+pub fn render_gfm(String) -> String
+
+pub fn render_inline_html(Array[Inline]) -> String
+
+pub fn render_inline_nodes(Array[Inline], Map[String, LinkRef]) -> String
+
+pub fn render_page(String, String) -> String
+
+pub fn render_page_with_options(String, String, Options) -> String
+
+pub fn render_site(Array[SitePage]) -> Array[(String, String)]
+
+pub fn render_site_with_options(Array[SitePage], Options) -> Array[(String, String)]
+
+pub fn render_slides(String, Options) -> Array[String]
+
+pub fn render_with_options(String, Options) -> String
+
+pub fn render_with_options_and_stats(String, Options) -> (String, Stats)
 
 pub fn render_with_stats(String) -> (String, Stats)
 
@@ -92,6 +146,8 @@ pub fn trim_end_chars(Array[Char]) -> Array[Char]
 
 pub fn trim_start_chars(Array[Char]) -> Array[Char]
 
+pub fn try_table(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
+
 pub fn unescape_string(String) -> String
 
 pub fn unicode_lowercase(Char) -> Char
@@ -109,6 +165,7 @@ pub enum Block {
   ThematicBreak
   BlockQuote(Array[Block])
   List(Bool, Int32, Array[Array[Block]], Bool)
+  Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
 }
 
 pub enum Inline {
@@ -122,11 +179,28 @@ pub enum Inline {
   SoftBreak
   Html(Array[Char])
   Removed
+  Strikethrough(Array[Inline])
+  FootnoteRef(String)
 }
 
 pub struct LinkRef {
   dest : String
   title : String
+}
+
+pub(all) struct Options {
+  gfm : Bool
+  tables : Bool
+  strikethrough : Bool
+  task_lists : Bool
+  autolinks : Bool
+  footnotes : Bool
+}
+
+pub(all) struct SitePage {
+  slug : String
+  title : String
+  markdown : String
 }
 
 pub(all) struct Stats {
@@ -136,6 +210,7 @@ pub(all) struct Stats {
   mut images : Int32
   mut code_blocks : Int32
   mut list_items : Int32
+  mut tables : Int32
 }
 
 // Type aliases

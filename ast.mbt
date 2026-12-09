@@ -25,6 +25,10 @@ pub enum Block {
   ThematicBreak
   BlockQuote(Array[Block])
   List(Bool, Int32, Array[Array[Block]], Bool)
+  // GFM table (only produced when the GFM option is on):
+  // header cells, per-column alignment (0 none, 1 left, 2 center,
+  // 3 right), and body rows. Every cell keeps its raw inline text.
+  Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
 }
 
 ///|
@@ -40,4 +44,7 @@ pub enum Inline {
   SoftBreak
   Html(Array[Char])
   Removed
+  // GFM extensions (only produced when the GFM option is on).
+  Strikethrough(Array[Inline])
+  FootnoteRef(String)
 }

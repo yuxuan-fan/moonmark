@@ -14,12 +14,125 @@ pub(all) struct Stats {
   mut images : Int32
   mut code_blocks : Int32
   mut list_items : Int32
+  mut tables : Int32
 }
 
 ///|
 /// Render a parsed document to HTML.
 pub fn render_document(
   blocks : Array[Block],
+  refs : Map[String, LinkRef],
+) -> String {
+  render_document_with_options(blocks, refs, commonmark_options(), Map([]))
+}
+
+///|
+/// Render a document and also return statistics.
+pub fn render_document_stats(
+  blocks : Array[Block],
+  refs : Map[String, LinkRef],
+) -> (String, Stats) {
+  render_document_stats_with_options(
+    blocks,
+    refs,
+    commonmark_options(),
+    Map([]),
+  )
+}
+
+///|
+/// Render a parsed document with options and footnote definitions.
+/// `footnote_defs` maps footnote labels to their (raw Markdown)
+/// definition bodies; only used when the footnotes option is on.
+pub fn render_document_with_options(
+  blocks : Array[Block],
+  refs : Map[String, LinkRef],
+  opts : Options,
+  footnote_defs : Map[String, String],
+) -> String {
+  let (html, _) = render_document_stats_with_options(
+    blocks, refs, opts, footnote_defs,
+  )
+  html
+}
+
+///|
+/// Render a document with options and also return statistics.
+pub fn render_document_stats_with_options(
+  blocks : Array[Block],
+  refs : Map[String, LinkRef],
+  opts : Options,
+  footnote_defs : Map[String, String],
+) -> (String, Stats) {
+  let stats = Stats::{
+    blocks: 0,
+    headings: 0,
+    links: 0,
+    images: 0,
+    code_blocks: 0,
+    list_items: 0,
+    tables: 0,
+  }
+  let sb = StringBuilder()
+  let labels = footnote_defs.keys().to_array()
+  let r = Renderer::{
+    refs,
+    sb,
+    stats,
+    tight: false,
+    opts,
+    footnote_defs,
+    footnote_labels: labels,
+    footnote_order: [],
+    strip_html: false,
+  }
+  render_blocks(blocks, r)
+  if opts.footnotes && r.footnote_order.length() > 0 {
+    render_footnotes_section(r)
+  }
+  (sb.to_string(), stats)
+}
+
+///|
+/// Render a parsed document with raw HTML stripped (HTML blocks
+/// are dropped, inline HTML is escaped). Used by `render_chat`
+/// for untrusted message content.
+pub fn render_document_sanitized(
+  blocks : Array[Block],
+  refs : Map[String, LinkRef],
+  opts : Options,
+  footnote_defs : Map[String, String],
+) -> String {
+  let stats = Stats::{
+    blocks: 0,
+    headings: 0,
+    links: 0,
+    images: 0,
+    code_blocks: 0,
+    list_items: 0,
+    tables: 0,
+  }
+  let sb = StringBuilder()
+  let r = Renderer::{
+    refs,
+    sb,
+    stats,
+    tight: false,
+    opts,
+    footnote_defs,
+    footnote_labels: footnote_defs.keys().to_array(),
+    footnote_order: [],
+    strip_html: true,
+  }
+  render_blocks(blocks, r)
+  sb.to_string()
+}
+
+///|
+/// Render inline nodes to HTML (public, for custom renderers and
+/// the AST API in `moonmark.mbt`).
+pub fn render_inline_nodes(
+  nodes : Array[Inline],
   refs : Map[String, LinkRef],
 ) -> String {
   let stats = Stats::{
@@ -29,31 +142,22 @@ pub fn render_document(
     images: 0,
     code_blocks: 0,
     list_items: 0,
+    tables: 0,
   }
   let sb = StringBuilder()
-  let r = Renderer::{ refs, sb, stats, tight: false, }
-  render_blocks(blocks, r)
+  let r = Renderer::{
+    refs,
+    sb,
+    stats,
+    tight: false,
+    opts: commonmark_options(),
+    footnote_defs: Map([]),
+    footnote_labels: [],
+    footnote_order: [],
+    strip_html: false,
+  }
+  render_inline(nodes, r)
   sb.to_string()
-}
-
-///|
-/// Render a document and also return statistics.
-pub fn render_document_stats(
-  blocks : Array[Block],
-  refs : Map[String, LinkRef],
-) -> (String, Stats) {
-  let stats = Stats::{
-    blocks: 0,
-    headings: 0,
-    links: 0,
-    images: 0,
-    code_blocks: 0,
-    list_items: 0,
-  }
-  let sb = StringBuilder()
-  let r = Renderer::{ refs, sb, stats, tight: false, }
-  render_blocks(blocks, r)
-  (sb.to_string(), stats)
 }
 
 ///|
@@ -62,6 +166,43 @@ priv struct Renderer {
   sb : StringBuilder
   stats : Stats
   mut tight : Bool
+  opts : Options
+  footnote_defs : Map[String, String]
+  footnote_labels : Array[String]
+  footnote_order : Array[String]
+  strip_html : Bool
+}
+
+///|
+/// Append the footnotes section (`<section class="footnotes">`)
+/// for every footnote referenced while rendering, in first-use
+/// order. Definition bodies are rendered as CommonMark.
+fn render_footnotes_section(r : Renderer) -> Unit {
+  r.sb.write_string("<section class=\"footnotes\">\n<hr />\n<ol>\n")
+  for label in r.footnote_order {
+    r.sb.write_string("<li id=\"fn-" + escape_text_str(label) + "\">")
+    match r.footnote_defs.get(label) {
+      Some(body) => {
+        let body_html = render(body)
+        // Strip a surrounding <p>...</p> when the body is a single
+        // paragraph, so the list item reads like cmark-gfm output.
+        let inner = if body_html.has_prefix("<p>") &&
+          body_html.has_suffix("</p>\n") {
+          body_html[3:body_html.length() - 5].to_owned()
+        } else {
+          body_html
+        }
+        r.sb.write_string(inner)
+      }
+      None => ()
+    }
+    r.sb.write_string(
+      " <a href=\"#fnref-" +
+      escape_text_str(label) +
+      "\" class=\"footnote-backref\">↩</a></li>\n",
+    )
+  }
+  r.sb.write_string("</ol>\n</section>\n")
 }
 
 ///|
@@ -81,15 +222,24 @@ fn render_block(b : Block, r : Renderer) -> Unit {
       r.stats.headings += 1
       let l = level.to_string()
       r.sb.write_string("<h" + l + ">")
-      render_inline(parse_inline(text, r.refs), r)
+      render_inline(
+        parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
+        r,
+      )
       r.sb.write_string("</h" + l + ">\n")
     }
     Paragraph(text) =>
       if r.tight {
-        render_inline(parse_inline(text, r.refs), r)
+        render_inline(
+          parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
+          r,
+        )
       } else {
         r.sb.write_string("<p>")
-        render_inline(parse_inline(text, r.refs), r)
+        render_inline(
+          parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
+          r,
+        )
         r.sb.write_string("</p>\n")
       }
     CodeBlock(content, info) => {
@@ -105,7 +255,50 @@ fn render_block(b : Block, r : Renderer) -> Unit {
       r.sb.write_string(escape_text_chars(content))
       r.sb.write_string("</code></pre>\n")
     }
-    HtmlBlock(content) => r.sb.write_string(chars_to_string(content))
+    HtmlBlock(content) =>
+      if !r.strip_html {
+        r.sb.write_string(chars_to_string(content))
+      }
+    Table(headers, aligns, rows) => {
+      r.stats.tables += 1
+      r.sb.write_string("<table>\n<thead>\n<tr>\n")
+      let mut ci = 0
+      while ci < headers.length() {
+        r.sb.write_string("<th" + align_attr(aligns[ci]) + ">")
+        render_inline(
+          parse_inline_with_options(
+            headers[ci],
+            r.refs,
+            r.opts,
+            r.footnote_labels,
+          ),
+          r,
+        )
+        r.sb.write_string("</th>\n")
+        ci += 1
+      }
+      r.sb.write_string("</tr>\n</thead>\n<tbody>\n")
+      for row in rows {
+        r.sb.write_string("<tr>\n")
+        let mut ri = 0
+        while ri < row.length() {
+          r.sb.write_string("<td" + align_attr(aligns[ri]) + ">")
+          render_inline(
+            parse_inline_with_options(
+              row[ri],
+              r.refs,
+              r.opts,
+              r.footnote_labels,
+            ),
+            r,
+          )
+          r.sb.write_string("</td>\n")
+          ri += 1
+        }
+        r.sb.write_string("</tr>\n")
+      }
+      r.sb.write_string("</tbody>\n</table>\n")
+    }
     ThematicBreak => r.sb.write_string("<hr />\n")
     BlockQuote(inner) => {
       r.sb.write_string("<blockquote>\n")
@@ -144,26 +337,93 @@ fn render_block(b : Block, r : Renderer) -> Unit {
 }
 
 ///|
+/// `align` HTML attribute for a GFM table column (0 none, 1 left,
+/// 2 center, 3 right).
+fn align_attr(align : Int32) -> String {
+  match align {
+    1 => " align=\"left\""
+    2 => " align=\"center\""
+    3 => " align=\"right\""
+    _ => ""
+  }
+}
+
+///|
+/// GFM task-list checkbox, exactly as cmark-gfm renders it.
+fn write_task_checkbox(r : Renderer, checked : Bool) -> Unit {
+  if checked {
+    r.sb.write_string("<input disabled=\"\" type=\"checkbox\" checked=\"\" /> ")
+  } else {
+    r.sb.write_string("<input disabled=\"\" type=\"checkbox\" /> ")
+  }
+}
+
+///|
 /// Render one list item. In a tight list, paragraphs render as bare
 /// inline content (no `<p>` tags); in a loose list they render as
-/// `<p>...</p>` and the item opens with a newline.
+/// `<p>...</p>` and the item opens with a newline. With the GFM
+/// task-list option on, an item whose first paragraph starts with
+/// `[ ] ` / `[x] ` renders a disabled checkbox instead.
 fn render_list_item(item : Array[Block], loose : Bool, r : Renderer) -> Unit {
   if item.length() == 0 {
     r.sb.write_string("<li></li>\n")
     return
   }
+  // Detect a task marker on the first paragraph and strip it; the
+  // remaining blocks render normally afterwards.
+  let blocks = []
+  for b in item {
+    blocks.push(b)
+  }
+  let mut is_task = false
+  let mut task_checked = false
+  if r.opts.task_lists && blocks.length() > 0 {
+    match blocks[0] {
+      Paragraph(text) =>
+        match parse_task_marker(text) {
+          Some((checked, rest)) => {
+            is_task = true
+            task_checked = checked
+            blocks[0] = Paragraph(rest)
+          }
+          None => ()
+        }
+      _ => ()
+    }
+  }
   if loose {
     r.sb.write_string("<li>\n")
+    if is_task {
+      match blocks[0] {
+        Paragraph(text) => {
+          r.sb.write_string("<p>")
+          write_task_checkbox(r, task_checked)
+          render_inline(
+            parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
+            r,
+          )
+          r.sb.write_string("</p>\n")
+        }
+        _ => ()
+      }
+      let mut k = 1
+      while k < blocks.length() {
+        render_block(blocks[k], r)
+        k += 1
+      }
+      r.sb.write_string("</li>\n")
+      return
+    }
     let saved_tight = r.tight
     r.tight = false
-    render_blocks(item, r)
+    render_blocks(blocks, r)
     r.tight = saved_tight
     r.sb.write_string("</li>\n")
     return
   }
   // Tight list: `<li>` is followed by a newline unless the first
   // child is a paragraph (which renders inline, without `<p>`).
-  let first_is_para = match item[0] {
+  let first_is_para = match blocks[0] {
     Paragraph(_) => true
     _ => false
   }
@@ -172,15 +432,21 @@ fn render_list_item(item : Array[Block], loose : Bool, r : Renderer) -> Unit {
   } else {
     r.sb.write_string("<li>\n")
   }
+  if is_task {
+    write_task_checkbox(r, task_checked)
+  }
   let saved_tight = r.tight
   r.tight = true
   let mut idx = 0
-  while idx < item.length() {
-    let b = item[idx]
+  while idx < blocks.length() {
+    let b = blocks[idx]
     match b {
       Paragraph(text) => {
-        render_inline(parse_inline(text, r.refs), r)
-        if idx < item.length() - 1 {
+        render_inline(
+          parse_inline_with_options(text, r.refs, r.opts, r.footnote_labels),
+          r,
+        )
+        if idx < blocks.length() - 1 {
           r.sb.write_string("\n")
         }
       }
@@ -251,7 +517,42 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
       }
       HardBreak => r.sb.write_string("<br />\n")
       SoftBreak => r.sb.write_string("\n")
-      Html(chars) => r.sb.write_string(chars_to_string(chars))
+      Html(chars) =>
+        if r.strip_html {
+          // Chat rendering: raw HTML is escaped, never emitted.
+          r.sb.write_string(escape_text_chars(chars))
+        } else {
+          r.sb.write_string(chars_to_string(chars))
+        }
+      Strikethrough(children) => {
+        r.sb.write_string("<del>")
+        render_inline(children, r)
+        r.sb.write_string("</del>")
+      }
+      FootnoteRef(label) => {
+        // Number footnotes in first-use order.
+        let mut num = -1
+        let mut k = 0
+        while k < r.footnote_order.length() {
+          if r.footnote_order[k] == label {
+            num = k + 1
+          }
+          k += 1
+        }
+        if num < 0 {
+          r.footnote_order.push(label)
+          num = r.footnote_order.length()
+        }
+        r.sb.write_string(
+          "<sup class=\"footnote-ref\"><a href=\"#fn-" +
+          escape_text_str(label) +
+          "\" id=\"fnref-" +
+          escape_text_str(label) +
+          "\">" +
+          num.to_string() +
+          "</a></sup>",
+        )
+      }
       Removed => ()
     }
   }

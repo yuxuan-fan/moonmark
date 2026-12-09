@@ -45,6 +45,22 @@ pub fn parse_inline(
   text : Array[Char],
   refs : Map[String, LinkRef],
 ) -> Array[Inline] {
+  parse_inline_with_options(text, refs, commonmark_options(), [])
+}
+
+///|
+/// Parse inline text with render options. GFM inline extensions
+/// (strikethrough, extended autolinks, footnote references) are
+/// applied as a post-pass over the CommonMark nodes, so the
+/// CommonMark path is unchanged when no GFM flag is on.
+/// `known_footnotes` lists the footnote labels defined in the
+/// document; only references to defined labels become links.
+pub fn parse_inline_with_options(
+  text : Array[Char],
+  refs : Map[String, LinkRef],
+  opts : Options,
+  known_footnotes : Array[String],
+) -> Array[Inline] {
   let p = InlineParser::{ text, refs, nodes: [], delims: [], buf: [], }
   let len = text.length()
   let mut i = 0
@@ -167,7 +183,7 @@ pub fn parse_inline(
   }
   p.flush_buf()
   p.process_emphasis(-1)
-  p.nodes
+  apply_gfm_inline(p.nodes, opts, known_footnotes)
 }
 
 ///|
@@ -566,10 +582,12 @@ fn label_string_into(node : Inline, out : Array[Char]) -> Unit {
     Link(children, _, _)
     | Image(children, _, _)
     | Emph(children)
-    | Strong(children) =>
+    | Strong(children)
+    | Strikethrough(children) =>
       for child in children {
         label_string_into(child, out)
       }
+    FootnoteRef(label) => push_chars(out, label.to_array())
     HardBreak | SoftBreak => out.push('\n')
     Html(chars) => push_chars(out, chars)
     Removed => ()

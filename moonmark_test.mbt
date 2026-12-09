@@ -144,6 +144,6 @@ test "render_with_stats" {
 
 ///|
 test "version and spec_version" {
-  assert_eq(@moonmark.version(), "0.1.0")
+  assert_eq(@moonmark.version(), "0.2.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }

@@ -151,9 +151,26 @@ pub fn split_lines(input : String) -> Array[Array[Char]] {
 /// Parse the whole document: returns the block tree and the map of
 /// link reference definitions (keyed by normalized label).
 pub fn parse_document(input : String) -> (Array[Block], Map[String, LinkRef]) {
+  parse_document_with_options(input, commonmark_options())
+}
+
+///|
+/// Parse the whole document with render options (GFM extensions
+/// are only active when the matching option is on).
+pub fn parse_document_with_options(
+  input : String,
+  opts : Options,
+) -> (Array[Block], Map[String, LinkRef]) {
   let refs = Map([])
   let lines = split_lines(input)
-  let (blocks, _) = parse_blocks(lines, 0, lines.length(), refs, None)
+  let (blocks, _) = parse_blocks_with_options(
+    lines,
+    0,
+    lines.length(),
+    refs,
+    None,
+    opts,
+  )
   (blocks, refs)
 }
 
@@ -177,6 +194,27 @@ pub fn parse_blocks(
   refs : Map[String, LinkRef],
   lazy_lines : Array[Bool]?,
 ) -> (Array[Block], Bool) {
+  parse_blocks_with_options(
+    lines,
+    start,
+    end,
+    refs,
+    lazy_lines,
+    commonmark_options(),
+  )
+}
+
+///|
+/// Parse blocks with render options. When the GFM option is off
+/// this behaves exactly like `parse_blocks`.
+pub fn parse_blocks_with_options(
+  lines : Array[Array[Char]],
+  start : Int32,
+  end : Int32,
+  refs : Map[String, LinkRef],
+  lazy_lines : Array[Bool]?,
+  opts : Options,
+) -> (Array[Block], Bool) {
   // The Bool reports whether a blank line separated two blocks at
   // this level (used to decide list looseness).
   let blocks = []
@@ -199,7 +237,14 @@ pub fn parse_blocks(
     // Block quote.
     if indent <= 3 && indent < line.length() && line[indent] == '>' {
       let res = gather_blockquote(lines, i, end)
-      let (inner, _) = parse_blocks(res.0, 0, res.0.length(), refs, Some(res.1))
+      let (inner, _) = parse_blocks_with_options(
+        res.0,
+        0,
+        res.0.length(),
+        refs,
+        Some(res.1),
+        opts,
+      )
       blocks.push(BlockQuote(inner))
       i = res.2
       prev_end = i
@@ -247,13 +292,27 @@ pub fn parse_blocks(
     // List.
     match parse_list_marker(line, indent, false) {
       Some(marker) => {
-        let res = parse_list(lines, i, end, marker, refs, lazy_lines)
+        let res = parse_list(lines, i, end, marker, refs, lazy_lines, opts)
         blocks.push(res.0)
         i = res.1
         prev_end = i
         continue
       }
       None => ()
+    }
+    // GFM table (only at a block boundary: a table cannot
+    // interrupt a paragraph, so this is checked before the
+    // paragraph fallback and never inside one).
+    if opts.tables {
+      match try_table(lines, i, end) {
+        Some((table, next_i)) => {
+          blocks.push(table)
+          i = next_i
+          prev_end = i
+          continue
+        }
+        None => ()
+      }
     }
     // Indented code block.
     if indent >= 4 {
@@ -950,6 +1009,7 @@ fn parse_list(
   first_marker : ListMarker,
   refs : Map[String, LinkRef],
   lazy_lines : Array[Bool]?,
+  opts : Options,
 ) -> (Block, Int32) {
   let items = []
   let mut loose = false
@@ -964,7 +1024,7 @@ fn parse_list(
     }
     let content_indent = indent + marker.content_offset
     let res = parse_list_item(
-      lines, j, end, content_indent, marker, refs, lazy_lines,
+      lines, j, end, content_indent, marker, refs, lazy_lines, opts,
     )
     items.push(res.0)
     if res.2 {
@@ -1020,6 +1080,7 @@ fn parse_list_item(
   marker : ListMarker,
   refs : Map[String, LinkRef],
   lazy_lines : Array[Bool]?,
+  opts : Options,
 ) -> (Array[Block], Int32, Bool) {
   let first = lines[i]
   let item_lines = []
@@ -1102,12 +1163,13 @@ fn parse_list_item(
     ignore(item_lines.pop())
     ignore(item_lazy.pop())
   }
-  let (blocks, blank_between) = parse_blocks(
+  let (blocks, blank_between) = parse_blocks_with_options(
     item_lines,
     0,
     item_lines.length(),
     refs,
     Some(item_lazy),
+    opts,
   )
   (blocks, j, blank_between)
 }
