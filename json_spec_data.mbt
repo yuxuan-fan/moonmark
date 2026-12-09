@@ -60,14 +60,15 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 283 entries: 95 must-parse + 167 must-fail + 21
+/// 286 entries: 95 must-parse + 170 must-fail + 21
 /// impl_defined (after round-30 dedup; see above.
 /// Round 31 added 27 more must-fail cases, one at a
 /// time via the browser; see the Round 31 block at the
 /// end of the list. Round 33 added 10 more must-fail
 /// cases the same way; see the Round 33 block. Round 34
 /// added 10 more must-fail cases the same way; see the
-/// Round 34 block.
+/// Round 34 block. Round 35 added 3 more must-fail
+/// cases the same way; see the Round 35 block.
 /// end of the list).
 ///
 /// Sampled cases were chosen to span every category the
@@ -87,7 +88,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 283 unique).
+/// All embedded JSONTestSuite cases (sampled subset, 286 unique).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1404,6 +1405,43 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     JsonCase::{
       name: "n_structure_single_star",
       input: "*",
+      kind: "must_fail",
+    },
+    // Round 35 (2026-12-10): 3 more must-fail cases, each
+    // fetched one at a time via the browser from
+    // raw.githubusercontent.com (all n_structure).
+    // n_structure_single_eacute is a single bare `é`
+    // (crawler showed a replacement glyph; the file is one
+    // UTF-8 é, 2 bytes). n_structure_uescaped_LF_before_string
+    // is the literal text `[\u000A""]` (a backslash-u escape
+    // outside any string). n_structure_open_open is 16 bytes
+    // (GitHub blob page confirms 16 Bytes, 1 line):
+    // `["\{["\{["\{["\{`.
+    // Not embedded: n_structure_trailing_hash and
+    // n_structure_null_byte_outside_string (both 404 on
+    // master — upstream no longer has them, although an
+    // older snapshot lists them); n_structure_open_array_object
+    // (250001 bytes, noted too large since round 23) and
+    // n_structure_100000_opening_arrays (100000 `[`);
+    // the remaining unembedded n_* cases contain invalid
+    // UTF-8 or NUL/control bytes and cannot be represented
+    // as a MoonBit `String` (same as the 13 i_* cases
+    // recorded by name only in `json_impl_wbtest.mbt`).
+    // New totals: 95 must-parse + 170 must-fail +
+    // 21 impl-defined = 286 unique cases.
+    JsonCase::{
+      name: "n_structure_single_eacute",
+      input: "é",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_uescaped_LF_before_string",
+      input: "[\\u000A\"\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_open",
+      input: "[\"\\{[\"\\{[\"\\{[\"\\{",
       kind: "must_fail",
     },
   ]
