@@ -3,6 +3,52 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.7.0 — 2026-12-09
+
+### Added
+
+- **Document analysis** (`analyze.mbt`, `analyze_test.mbt`):
+  `analyze_document` returns word count (English tokens split on
+  whitespace, each CJK/kana/hangul character one word), reading
+  time (200 words/minute, rounded up), per-level heading counts,
+  paragraph/link/image/code-block/table/list-item counts, and
+  heading-structure issues (multiple H1, first heading not H1,
+  skipped levels, empty headings). Words are counted from the
+  AST's own text, so list markers, link URLs and raw HTML never
+  inflate the count. `analyze_report` (Chinese) and
+  `analyze_report_json` render it; CLI `--analyze` /
+  `--analyze-json`; demo "文档分析" button + a sample document
+  with a deliberately skipped heading level. 20 new tests.
+- **Downstream blog engine** (`examples/blog-engine/`): a real
+  consumer of moonmark as a library — it parses no Markdown
+  itself, only calls `render_page`, `analyze_document` and
+  `to_plain_text`. Sorts posts by date, renders an index page
+  (with per-post reading time from analysis), one page per post,
+  one page per tag, and an RSS 2.0 feed (XML-escaped). 10 tests
+  (whitebox, since the package is an executable).
+- **More tests**: 13 new boundary/regression tests (deep nested
+  lists, empty link destinations, CRLF, CJK emphasis, LaTeX
+  nesting, footnote plain-text behaviour, highlight fallback and
+  language list, GFM table pipes / strikethrough-in-emphasis /
+  ordered task lists). Total 161 tests, debug and release.
+
+### Changed
+
+- Performance numbers re-measured for v0.7.0 (see README):
+  WASM release ~35 ms for both benchmark documents; native
+  release CommonMark 8.2–9.3 ms, GFM 9.3–9.7 ms. The old GFM
+  native range (7.9–8.8 ms) no longer reproduces.
+- Demo showcase now shows 161 tests and 15 sample documents
+  (the previous "18" was stale — the page actually had 14
+  samples before this round's new one).
+
+### Fixed
+
+- Pinned the real plain-text footnote behaviour in a test:
+  with GFM on, `to_plain_text` drops the footnote definition
+  and leaves the reference literal; with CommonMark options
+  both lines survive literally.
+
 ## 0.6.0 — 2026-12-09
 
 ### Added

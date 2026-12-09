@@ -104,7 +104,11 @@ fn post_excerpt(post : Post, max_chars : Int32) -> String {
   // in whitespace (plain text ends with "\n\n").
   let mut end = chars.length()
   while end > 0 &&
-    (chars[end - 1] == '\n' || chars[end - 1] == ' ' || chars[end - 1] == '\t') {
+        (
+          chars[end - 1] == '\n' ||
+          chars[end - 1] == ' ' ||
+          chars[end - 1] == '\t'
+        ) {
     end -= 1
   }
   // Excerpts are one line: newlines become spaces, so the

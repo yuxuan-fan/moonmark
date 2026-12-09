@@ -3,7 +3,7 @@
 
 name = "yuxuan-fan/moonmark"
 
-version = "0.6.0"
+version = "0.7.0"
 
 readme = "README.mbt.md"
 
@@ -22,6 +22,7 @@ keywords = [
   "toc",
   "streaming",
   "syntax-highlighting",
+  "analysis",
 ]
 
 preferred_target = "wasm"
