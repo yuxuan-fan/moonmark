@@ -2,15 +2,16 @@
 /// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
 /// `test_parsing`) — SAMPLED SUBSET, not the full set.
 ///
-/// 131 y/n cases: 63 must-parse (y_*) and 69 must-fail
-/// (n_*), plus 21 impl-defined (i_*) = 153 total,
+/// 164 y/n cases: 77 must-parse (y_*) and 87 must-fail
+/// (n_*), plus 21 impl-defined (i_*) = 185 total,
 /// each fetched live from raw.githubusercontent.com
 /// (2026-12-09: first 25; 2026-12-10: 12 more, one at a
 /// time via the browser; 2026-12-10 round 16: 26 more, one at
 /// a time via the browser; 2026-12-10 round 17: 29 more, one
 /// at a time via the browser; 2026-12-10 round 18: 12 more,
 /// one at a time via the browser; 2026-12-10 round 20: 28
-/// more, one at a time via the browser) and embedded
+/// more, one at a time via the browser; 2026-12-10 round 22:
+/// 32 more, one at a time via the browser) and embedded
 /// verbatim below
 /// (file names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
@@ -58,7 +59,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 153).
+/// All embedded JSONTestSuite cases (sampled subset, 185).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -598,6 +599,138 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     JsonCase::{ name: "n_number_.2e-3", input: "[.2e-3]", kind: "must_fail", },
     JsonCase::{ name: "n_number_0.3e+", input: "[0.3e+]", kind: "must_fail", },
     JsonCase::{ name: "n_number_0.3e", input: "[0.3e]", kind: "must_fail", },
+    // Round 22 (2026-12-10): 32 more y/n cases, fetched one
+    // at a time via the browser and embedded verbatim:
+    // 14 must-parse (y_object_string_unicode, y_string_*
+    // backslash/escapes/UTF-8, y_structure_* empty/trailing
+    // newline/true-in-array) and 18 must-fail (n_number_*
+    // bad exponents/fullwidth/hex/Infinity/leading dot,
+    // n_object_* bad value/comma/double colon/no colon).
+    // n_multidigit_number_then_00 was NOT retried: its
+    // browser fetch returned no readable text in round 20
+    // and again this round, so it stays unembedded (see
+    // README history). New totals: 77 must-parse + 87
+    // must-fail = 164 y/n, plus 21 impl-defined = 185.
+    JsonCase::{
+      name: "y_object_string_unicode",
+      input: "{\"title\":\"\\u041f\\u043e\\u043b\\u0442\\u043e\\u0440\\u0430 \\u0417\\u0435\\u043c\\u043b\\u0435\\u043a\\u043e\\u043f\\u0430\" }",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_backslash_doublequotes",
+      input: "[\"\\\"\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_comments",
+      input: "[\"a/*b*/c/*d//e\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_double_escape_a",
+      input: "[\"\\\\a\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_backslash_and_u_escaped_zero",
+      input: "[\"\\\\u0000\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_in_array_with_leading_space",
+      input: "[ \"asd\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{ name: "y_string_space", input: "\" \"", kind: "must_parse", },
+    JsonCase::{
+      name: "y_string_two-byte-utf-8",
+      input: "[\"\\u0123\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_three-byte-utf-8",
+      input: "[\"\\u0821\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_uescaped_newline",
+      input: "[\"new\\u000Aline\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_2",
+      input: "[\"⍂㈴⍂\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_string_empty",
+      input: "\"\"",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_trailing_newline",
+      input: "[\"a\"]\n",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_true_in_array",
+      input: "[true]",
+      kind: "must_parse",
+    },
+    JsonCase::{ name: "n_number_-1.0.", input: "[-1.0.]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-2.", input: "[-2.]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-NaN", input: "[-NaN]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_number_0_capital_E",
+      input: "[0E]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_0_capital_E+",
+      input: "[0E+]",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_number_1.0e", input: "[1.0e]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_1.0e-", input: "[1.0e-]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_1eE2", input: "[1eE2]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_2.e-3", input: "[2.e-3]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_9.e+", input: "[9.e+]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_number_U+FF11_fullwidth_digit_one",
+      input: "[１]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_hex_2_digits",
+      input: "[0x42]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_infinity",
+      input: "[Infinity]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_starting_with_dot",
+      input: "[.123]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_bad_value",
+      input: "[\"x\", truth]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_comma_instead_of_colon",
+      input: "{\"x\", null}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_double_colon",
+      input: "{\"x\"::\"b\"}",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_object_no-colon", input: "{\"a\"", kind: "must_fail", },
     // Round 19: i_* (implementation-defined) cases, fetched
     // one at a time via the browser and embedded verbatim.
     // Behaviour is recorded (not asserted as y/n) in
