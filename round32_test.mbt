@@ -1251,9 +1251,9 @@ test "round32: front matter is extracted and body kept" {
 }
 
 ///|
-test "round32: json spec suite still 263 unique cases" {
+test "round32: json spec suite still 273 unique cases" {
   let cases = @moonmark.json_spec_cases()
-  assert_eq(cases.length(), 263)
+  assert_eq(cases.length(), 273)
 }
 
 ///|

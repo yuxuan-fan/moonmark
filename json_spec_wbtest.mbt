@@ -3,7 +3,7 @@
 /// embedded JSONTestSuite cases (`json_spec_data.mbt`).
 ///
 /// The embedded set is a sampled subset (263 unique cases:
-/// 95 must-parse, 147 must-fail, 21 impl-defined — see the
+/// 95 must-parse, 157 must-fail, 21 impl-defined — see the
 /// header of `json_spec_data.mbt` for why the full 329-file
 /// set is not embedded yet; round 30 removed 21 duplicate
 /// entries that round 29 had re-added, round 31 added 27
@@ -54,14 +54,14 @@ test "json spec: JSONTestSuite sampled conformance" {
 
 ///|
 test "json spec: case totals locked" {
-  // Sampled subset: 95 must-parse + 147 must-fail = 242,
-  // plus 21 impl-defined (round 19) = 263 unique cases
+  // Sampled subset: 95 must-parse + 157 must-fail = 252,
+  // plus 21 impl-defined (round 19) = 273 unique cases
   // (round 30 dedup removed 21 identical duplicates that
   // round 29 had re-added; round 31 added 27 must-fail
-  // cases). The impl-defined cases are
+  // cases; round 33 added 10 more must-fail cases). The impl-defined cases are
   // ignored by the conformance test above (they lock no y/n
   // threshold) and are covered by `json_impl_wbtest.mbt`.
   // Raise these numbers when the full 329-file set is
   // embedded.
-  assert_eq(json_spec_cases().length(), 263)
+  assert_eq(json_spec_cases().length(), 273)
 }

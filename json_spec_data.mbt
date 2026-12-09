@@ -60,10 +60,12 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 263 entries: 95 must-parse + 147 must-fail + 21
+/// 273 entries: 95 must-parse + 157 must-fail + 21
 /// impl_defined (after round-30 dedup; see above.
 /// Round 31 added 27 more must-fail cases, one at a
 /// time via the browser; see the Round 31 block at the
+/// end of the list. Round 33 added 10 more must-fail
+/// cases the same way; see the Round 33 block.
 /// end of the list).
 ///
 /// Sampled cases were chosen to span every category the
@@ -83,7 +85,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 263 unique).
+/// All embedded JSONTestSuite cases (sampled subset, 273 unique).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1281,6 +1283,66 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     JsonCase::{
       name: "n_structure_object_unclosed_no_value",
       input: "{\u{22}\u{22}:",
+      kind: "must_fail",
+    },
+    // Round 33 (2026-12-10): 10 more must-fail cases, each
+    // fetched one at a time via the browser from
+    // raw.githubusercontent.com (n_number 6, n_object 3,
+    // n_structure 1). Not embedded: n_multidigit_number_then_00
+    // (fetch returned no readable text again, as in round 29)
+    // and n_structure_no_data (empty response, HTTP 200, API
+    // tree size 0 — content is the empty string, but it was
+    // left out rather than embedded from size alone). New
+    // totals: 95 must-parse + 157 must-fail + 21 impl-defined
+    // = 273 unique cases.
+    JsonCase::{
+      name: "n_number_minus_infinity",
+      input: "[-Infinity]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_minus_sign_with_trailing_garbage",
+      input: "[-foo]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_neg_int_starting_with_zero",
+      input: "[-012]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_neg_with_garbage_at_end",
+      input: "[-1x]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_real_garbage_after_e",
+      input: "[1ea]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_with_alpha_char",
+      input: "[1.8011670033376514H-308]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_emoji",
+      input: "{🇨🇭}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_garbage_at_end",
+      input: "{\"a\":\"a\" 123}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_key_with_single_quotes",
+      input: "{key: 'value'}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_object",
+      input: "{",
       kind: "must_fail",
     },
   ]
