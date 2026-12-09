@@ -24,6 +24,15 @@
 /// 140 must-fail + 21 impl-defined; n_multidigit_number_then_00
 /// again failed to fetch readable text, not retried, not
 /// embedded, as in earlier rounds)
+///
+/// 2026-12-10 round 30: dedup — round 29 had re-added 21
+/// cases that were already embedded verbatim (the 20
+/// n_number_* must-fail cases above, plus
+/// y_array_arraysWithSpaces from round 18). The second copy
+/// of each was removed, so the unique total is now 236:
+/// 95 must-parse + 120 must-fail + 21 impl-defined.
+/// No case was lost: every removed entry was byte-identical
+/// (same name, input and kind) to an earlier entry.
 /// and embedded verbatim below
 /// (file names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
@@ -51,8 +60,8 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 231 entries: 90 must-parse + 120 must-fail + 21
-/// impl_defined.
+/// 236 entries: 95 must-parse + 120 must-fail + 21
+/// impl_defined (after round-30 dedup; see above).
 ///
 /// Sampled cases were chosen to span every category the
 /// suite tests: arrays, objects, numbers (exponents,
@@ -71,7 +80,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 257).
+/// All embedded JSONTestSuite cases (sampled subset, 236 unique).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -454,11 +463,6 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       kind: "must_fail",
     },
     JsonCase::{ name: "n_incomplete_true", input: "[tru]", kind: "must_fail", },
-    JsonCase::{
-      name: "y_array_arraysWithSpaces",
-      input: "[[] ]",
-      kind: "must_parse",
-    },
     JsonCase::{ name: "y_array_null", input: "[null]", kind: "must_parse", },
     JsonCase::{
       name: "y_number_real_neg_exp",
@@ -1129,29 +1133,5 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[\"\\u0022\"]",
       kind: "must_parse",
     },
-    JsonCase::{ name: "n_number_++", input: "[++1234]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_+1", input: "[+1]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_+Inf", input: "[+Inf]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_-01", input: "[-01]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_-1.0.", input: "[-1.0.]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_-2.", input: "[-2.]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_-NaN", input: "[-NaN]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_.-1", input: "[.-1]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_.2e-3", input: "[.2e-3]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_0.1.2", input: "[0.1.2]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_0.3e+", input: "[0.3e+]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_0.3e", input: "[0.3e]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_0.e1", input: "[0.e1]", kind: "must_fail", },
-    JsonCase::{
-      name: "n_number_0_capital_E+",
-      input: "[0E+]",
-      kind: "must_fail",
-    },
-    JsonCase::{ name: "n_number_0e+", input: "[0e+]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_1.0e+", input: "[1.0e+]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_1.0e-", input: "[1.0e-]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_1.0e", input: "[1.0e]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_2.e+3", input: "[2.e+3]", kind: "must_fail", },
-    JsonCase::{ name: "n_number_2.e-3", input: "[2.e-3]", kind: "must_fail", },
   ]
 }
