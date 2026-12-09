@@ -161,3 +161,20 @@ test "lint report format" {
   let report2 = @moonmark.lint_report("```\n[a]()\n")
   assert_true(report2.contains("line 1 [unclosed-code-fence]"))
 }
+
+///|
+test "lint counts and ordering" {
+  // Issues come out in document order, with the unclosed-fence
+  // issue (only known at the end of the scan) sorted by line.
+  let issues = @moonmark.lint("[a]()\n# H\n### J\n\n```\n")
+  assert_eq(issues.length(), 3)
+  assert_eq(issues[0].line, 1)
+  assert_eq(issues[0].rule, "empty-link")
+  assert_eq(issues[1].line, 3)
+  assert_eq(issues[1].rule, "heading-jump")
+  assert_eq(issues[2].line, 5)
+  assert_eq(issues[2].rule, "unclosed-code-fence")
+  // Empty input is clean.
+  assert_eq(@moonmark.lint("").length(), 0)
+  assert_eq(@moonmark.lint("\n\n").length(), 0)
+}

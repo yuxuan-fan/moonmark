@@ -178,3 +178,26 @@ test "gfm autolinks boundaries" {
     "<p>(<a href=\"mailto:foo@bar.baz\">foo@bar.baz</a>)</p>\n",
   )
 }
+
+///|
+test "gfm footnotes first definition wins" {
+  let got = @moonmark.render_gfm(
+    "Text[^a] and [^b].\n\n[^a]: First.\n\n[^a]: Second.\n\n[^b]: Bee.\n",
+  )
+  assert_true(got.contains("First."))
+  assert_true(!got.contains("Second."))
+  assert_true(got.contains("<li id=\"fn-b\">Bee."))
+}
+
+///|
+test "gfm footnotes numbering follows first use" {
+  let got = @moonmark.render_gfm(
+    "B[^b] then A[^a].\n\n[^a]: Aye.\n\n[^b]: Bee.\n",
+  )
+  // `b` is referenced first, so it is number 1 even though its
+  // definition comes second.
+  assert_true(got.contains("<a href=\"#fn-b\" id=\"fnref-b\">1</a>"))
+  assert_true(got.contains("<a href=\"#fn-a\" id=\"fnref-a\">2</a>"))
+  // The footnotes section lists them in first-use order too.
+  assert_true(got.contains("<li id=\"fn-b\">Bee."))
+}

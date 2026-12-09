@@ -125,3 +125,15 @@ test "search index json" {
   assert_eq(idx.length(), toc.length())
   assert_eq(idx[2].anchor, toc[2].anchor)
 }
+
+///|
+test "toc slugify edge cases" {
+  // Every space becomes one hyphen (GitHub's rule).
+  assert_eq(@moonmark.slugify("Hello   World"), "hello---world")
+  assert_eq(@moonmark.slugify("a_b-c d"), "a_b-c-d")
+  assert_eq(@moonmark.slugify(""), "")
+  // Non-ASCII letters are kept and lowercased.
+  assert_eq(@moonmark.slugify("Café au lait"), "café-au-lait")
+  // Punctuation is dropped, digits are kept.
+  assert_eq(@moonmark.slugify("v2.0 (beta)!"), "v20-beta")
+}
