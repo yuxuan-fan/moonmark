@@ -238,9 +238,15 @@ pub fn try_table(
 /// Extract footnote definitions (`[^label]: body`) from the input.
 /// Returns the input with definition lines removed, plus a map from
 /// label to the (raw Markdown) definition body. The first definition
-/// of a label wins. Definitions inside code blocks are not
-/// recognised specially (documented limitation: put footnote
-/// definitions at the top level).
+/// of a label wins.
+///
+/// The body may span several blocks: continuation lines indented by
+/// at least 2 spaces belong to the definition (2 spaces are
+/// stripped), and blank lines belong to it too when an indented
+/// line follows them — so a footnote can hold a nested list, a
+/// fenced code block or a second paragraph. Definitions inside
+/// code blocks are not recognised specially (documented
+/// limitation: put footnote definitions at the top level).
 pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   let lines = split_lines(input)
   let defs = Map([])
@@ -253,14 +259,27 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
     match def {
       Some((label, body)) => {
         // Continuation lines: indented by at least 2 spaces.
+        // Blank lines are part of the definition when an indented
+        // line follows them; blank lines that turn out to separate
+        // the definition from the next top-level block are left in
+        // the document (they still separate blocks there).
         let mut full_body = body
         let mut j = i + 1
+        let mut pending_blanks = 0
         while j < lines.length() {
           let next = lines[j]
           if is_blank_line(next) {
-            break
+            pending_blanks += 1
+            j += 1
+            continue
           }
           if count_leading_spaces(next) >= 2 {
+            let mut b = 0
+            while b < pending_blanks {
+              full_body += "\n"
+              b += 1
+            }
+            pending_blanks = 0
             full_body += "\n" +
               chars_to_string(sub_chars(next, 2, next.length()))
             j += 1
@@ -272,7 +291,8 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
         if !defs.contains(key) {
           defs.set(key, full_body)
         }
-        i = j
+        // Uncommitted blank lines stay in the document.
+        i = j - pending_blanks
       }
       None => {
         keep.push(line)
@@ -474,32 +494,69 @@ fn gfm_split_text(
   // Flush the accumulated plain text as one Text node.
   // (Implemented inline at each emission point below via flush().)
   while i < chars.length() {
-    // Strikethrough: `~~inner~~`.
+    // Strikethrough: `~~inner~~`. Delimiter runs follow the same
+    // open/close (flanking) rules as `_` emphasis in cmark-gfm: a
+    // run can open only when it can be an opener, and only a run
+    // that can close ends the span — so `~~ ~~`, `~~~~` and
+    // `~~a~~b` stay literal text. A run longer than two tildes
+    // keeps its spare tildes as literal text (`~~~a~~~` renders
+    // as `~<del>a</del>~`).
     if opts.strikethrough &&
       i + 1 < chars.length() &&
       chars[i] == '~' &&
       chars[i + 1] == '~' {
-      let mut close = -1
-      let mut k = i + 2
-      while k + 1 < chars.length() {
-        if chars[k] == '~' && chars[k + 1] == '~' {
-          close = k
-          break
-        }
-        k += 1
+      let mut run_end = i + 2
+      while run_end < chars.length() && chars[run_end] == '~' {
+        run_end += 1
       }
-      if close > i + 2 {
-        if buf.length() > 0 {
-          out.push(Text(buf))
-          buf = []
+      let (can_open, _) = delim_flanking(chars, i, run_end, '_')
+      if can_open {
+        // Find a closing run that can close.
+        let mut close_start = -1
+        let mut close_end = -1
+        let mut k = run_end
+        while k + 1 < chars.length() {
+          if chars[k] == '~' && chars[k + 1] == '~' {
+            let mut l = k + 2
+            while l < chars.length() && chars[l] == '~' {
+              l += 1
+            }
+            let (_, can_close) = delim_flanking(chars, k, l, '_')
+            if can_close {
+              close_start = k
+              close_end = l
+              break
+            }
+            k = l
+          } else {
+            k += 1
+          }
         }
-        let inner = sub_chars(chars, i + 2, close)
-        let inner_nodes = gfm_split_text(inner, opts, known_footnotes)
-        out.push(Strikethrough(inner_nodes))
-        i = close + 2
-        continue
+        if close_start > 0 {
+          // Spare tildes at the head of the opener run stay literal.
+          let mut s = i
+          while s < run_end - 2 {
+            buf.push('~')
+            s += 1
+          }
+          if buf.length() > 0 {
+            out.push(Text(buf))
+            buf = []
+          }
+          let inner = sub_chars(chars, run_end, close_start)
+          let inner_nodes = gfm_split_text(inner, opts, known_footnotes)
+          out.push(Strikethrough(inner_nodes))
+          // Spare tildes at the tail of the closer run stay literal.
+          let mut t = close_start + 2
+          while t < close_end {
+            buf.push('~')
+            t += 1
+          }
+          i = close_end
+          continue
+        }
       }
-      // No closing run: the tildes are literal text.
+      // Not an opener, or no closing run: the tildes are literal.
       buf.push('~')
       buf.push('~')
       i += 2
@@ -689,7 +746,9 @@ fn try_email_at(
     return None
   }
   // Domain: alnum, `.` and `-`, must contain a dot with >= 2
-  // letters after the last dot.
+  // letters after the last dot. A trailing `.` or `-` is not part
+  // of the address (the sentence-final dot in `foo@bar.baz.` stays
+  // outside the link).
   let mut j = i + 1
   while j < chars.length() {
     let c = chars[j]
@@ -698,6 +757,9 @@ fn try_email_at(
     } else {
       break
     }
+  }
+  while j > i + 1 && (chars[j - 1] == '.' || chars[j - 1] == '-') {
+    j -= 1
   }
   if j <= i + 1 {
     return None

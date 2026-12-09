@@ -176,33 +176,81 @@ priv struct Renderer {
 ///|
 /// Append the footnotes section (`<section class="footnotes">`)
 /// for every footnote referenced while rendering, in first-use
-/// order. Definition bodies are rendered as CommonMark.
+/// order. Definition bodies are full Markdown (they may hold a
+/// nested list, a fenced code block or several paragraphs) and are
+/// rendered with the same GFM options — except footnotes
+/// themselves, so a reference inside a footnote cannot recurse.
 fn render_footnotes_section(r : Renderer) -> Unit {
   r.sb.write_string("<section class=\"footnotes\">\n<hr />\n<ol>\n")
   for label in r.footnote_order {
     r.sb.write_string("<li id=\"fn-" + escape_text_str(label) + "\">")
     match r.footnote_defs.get(label) {
       Some(body) => {
-        let body_html = render(body)
-        // Strip a surrounding <p>...</p> when the body is a single
-        // paragraph, so the list item reads like cmark-gfm output.
-        let inner = if body_html.has_prefix("<p>") &&
-          body_html.has_suffix("</p>\n") {
-          body_html[3:body_html.length() - 5].to_owned()
-        } else {
-          body_html
+        let body_opts = Options::{
+          gfm: r.opts.gfm,
+          tables: r.opts.tables,
+          strikethrough: r.opts.strikethrough,
+          task_lists: r.opts.task_lists,
+          autolinks: r.opts.autolinks,
+          footnotes: false,
         }
-        r.sb.write_string(inner)
+        let body_html = render_with_options(body, body_opts)
+        let backref = " <a href=\"#fnref-" +
+          escape_text_str(label) +
+          "\" class=\"footnote-backref\">↩</a>"
+        // Single paragraph: strip the <p> wrapper, cmark-gfm style.
+        // (A multi-paragraph body also starts with <p> and ends
+        // with </p>, so single-paragraph means the only </p> is the
+        // final one.)
+        let only_para_end = match index_of_str(body_html, "</p>\n") {
+          Some(pos) => pos + 5 == body_html.length()
+          None => false
+        }
+        let single_para = body_html.has_prefix("<p>") && only_para_end
+        if single_para {
+          r.sb.write_string(body_html[3:body_html.length() - 5].to_owned())
+          r.sb.write_string(backref)
+        } else if body_html.has_suffix("</p>\n") {
+          // Multi-block body ending in a paragraph: put the backref
+          // at the end of that paragraph.
+          r.sb.write_string(
+            body_html[0:body_html.length() - 5].to_owned() + backref + "</p>\n",
+          )
+        } else {
+          // Body ending in a list, code block or similar: the
+          // backref goes after the last block.
+          r.sb.write_string(body_html)
+          r.sb.write_string(backref)
+        }
       }
       None => ()
     }
-    r.sb.write_string(
-      " <a href=\"#fnref-" +
-      escape_text_str(label) +
-      "\" class=\"footnote-backref\">↩</a></li>\n",
-    )
+    r.sb.write_string("</li>\n")
   }
   r.sb.write_string("</ol>\n</section>\n")
+}
+
+///|
+/// Index of the first occurrence of `needle` in `haystack`, or
+/// None. (String has no index-of in the core library.)
+fn index_of_str(haystack : String, needle : String) -> Int32? {
+  let h = haystack.to_array()
+  let n = needle.to_array()
+  if n.length() == 0 || h.length() < n.length() {
+    return None
+  }
+  let mut i = 0
+  while i + n.length() <= h.length() {
+    let mut k = 0
+    while k < n.length() && h[i + k] == n[k] {
+      k += 1
+    }
+    if k == n.length() {
+      return Some(i)
+    }
+    i += 1
+  }
+  None
 }
 
 ///|
