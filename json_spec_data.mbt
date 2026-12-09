@@ -2,11 +2,12 @@
 /// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
 /// `test_parsing`) — SAMPLED SUBSET, not the full set.
 ///
-/// 63 cases: 31 must-parse (y_*) and 32 must-fail (n_*),
+/// 92 cases: 43 must-parse (y_*) and 49 must-fail (n_*),
 /// each fetched live from raw.githubusercontent.com
 /// (2026-12-09: first 25; 2026-12-10: 12 more, one at a
 /// time via the browser; 2026-12-10 round 16: 26 more, one at
-/// a time via the browser) and embedded verbatim below (file
+/// a time via the browser; 2026-12-10 round 17: 29 more, one
+/// at a time via the browser) and embedded verbatim below (file
 /// names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
 /// from this VM is blocked right now (egress throttling plus
@@ -34,7 +35,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 63).
+/// All embedded JSONTestSuite cases (sampled subset, 92).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -288,5 +289,118 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[\"\",]",
       kind: "must_fail",
     },
+    JsonCase::{ name: "y_number_0e1", input: "[0e1]", kind: "must_parse", },
+    JsonCase::{
+      name: "y_number_negative_one",
+      input: "[-1]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_negative_int",
+      input: "[-123]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_lonely_int",
+      input: "42",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_real_capital_e",
+      input: "[1E22]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_object_empty_key",
+      input: "{\"\":0}",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_object_escaped_null_in_key",
+      input: "{\"foo\\u0000bar\": 42}",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_lonely_negative_real",
+      input: "-0.1",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_whitespace_array",
+      input: "[]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_object_long_strings",
+      input: "{\"x\":[{\"id\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}], \"id\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_accepted_surrogate_pairs",
+      input: "[\"\\ud83d\\ude39\\ud83d\\udc8d\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_last_surrogates_1_and_2",
+      input: "[\"\\uDBFF\\uDFFF\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{ name: "n_array_comma_and_number", input: "[,1]", kind: "must_fail", },
+    JsonCase::{ name: "n_array_just_comma", input: "[,]", kind: "must_fail", },
+    JsonCase::{ name: "n_array_just_minus", input: "[-]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_array_missing_value",
+      input: "[ , \"\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_unclosed_trailing_comma",
+      input: "[1,",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_expression",
+      input: "[1+2]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_minus_space_1",
+      input: "[- 1]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_number_with_alpha",
+      input: "[1.2a-3]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_missing_colon",
+      input: "{\"a\" b}",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_object_missing_key", input: "{:\"b\"}", kind: "must_fail", },
+    JsonCase::{
+      name: "n_object_missing_value",
+      input: "{\"a\":",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_single_quote",
+      input: "{'a':0}",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_object_trailing_comma",
+      input: "{\"id\":0,}",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_object_unquoted_key", input: "{a: \"b\"}", kind: "must_fail", },
+    JsonCase::{ name: "n_string_escape_x", input: "[\"\\x00\"]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_string_incomplete_surrogate",
+      input: "[\"\\uD834\\uDd\"]",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_incomplete_true", input: "[tru]", kind: "must_fail", },
   ]
 }

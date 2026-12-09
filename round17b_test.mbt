@@ -234,3 +234,114 @@ test "r17b: pattern date shape" {
   assert_true(!r17b_ok(schema, "\"2026-1-10\""))
   assert_true(!r17b_ok(schema, "\"10-12-2026\""))
 }
+
+// ---------------------------------------------------------------------
+// New JSONTestSuite cases embedded in round 17 (92 total)
+// ---------------------------------------------------------------------
+
+///|
+fn r17b_parse_ok(s : String) -> Bool {
+  match @moonmark.json_parse(s) {
+    Ok(_) => true
+    Err(_) => false
+  }
+}
+
+///|
+fn r17b_parse_err(s : String) -> Bool {
+  !r17b_parse_ok(s)
+}
+
+///|
+test "r17b: new JSONTestSuite y number cases parse" {
+  assert_true(r17b_parse_ok("[0e1]"))
+  assert_true(r17b_parse_ok("[-1]"))
+  assert_true(r17b_parse_ok("[-123]"))
+  assert_true(r17b_parse_ok("[1E22]"))
+}
+
+///|
+test "r17b: new JSONTestSuite y lonely and whitespace cases parse" {
+  assert_true(r17b_parse_ok("42"))
+  assert_true(r17b_parse_ok("-0.1"))
+  assert_true(r17b_parse_ok("[]"))
+}
+
+///|
+test "r17b: new JSONTestSuite y object cases parse" {
+  assert_true(r17b_parse_ok("{\"\":0}"))
+  assert_true(r17b_parse_ok("{\"foo\\u0000bar\": 42}"))
+  assert_true(
+    r17b_parse_ok(
+      "{\"x\":[{\"id\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}], \"id\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+    ),
+  )
+}
+
+///|
+test "r17b: new JSONTestSuite y surrogate pair cases parse" {
+  assert_true(r17b_parse_ok("[\"\\ud83d\\ude39\\ud83d\\udc8d\"]"))
+  assert_true(r17b_parse_ok("[\"\\uDBFF\\uDFFF\"]"))
+}
+
+///|
+test "r17b: new JSONTestSuite n array cases are rejected" {
+  assert_true(r17b_parse_err("[,1]"))
+  assert_true(r17b_parse_err("[,]"))
+  assert_true(r17b_parse_err("[-]"))
+  assert_true(r17b_parse_err("[ , \"\"]"))
+  assert_true(r17b_parse_err("[1,"))
+}
+
+///|
+test "r17b: new JSONTestSuite n number cases are rejected" {
+  assert_true(r17b_parse_err("[1+2]"))
+  assert_true(r17b_parse_err("[- 1]"))
+  assert_true(r17b_parse_err("[1.2a-3]"))
+}
+
+///|
+test "r17b: new JSONTestSuite n object cases are rejected" {
+  assert_true(r17b_parse_err("{\"a\" b}"))
+  assert_true(r17b_parse_err("{:\"b\"}"))
+  assert_true(r17b_parse_err("{\"a\":"))
+  assert_true(r17b_parse_err("{'a':0}"))
+  assert_true(r17b_parse_err("{\"id\":0,}"))
+  assert_true(r17b_parse_err("{a: \"b\"}"))
+}
+
+///|
+test "r17b: new JSONTestSuite n string and literal cases are rejected" {
+  assert_true(r17b_parse_err("[\"\\x00\"]"))
+  assert_true(r17b_parse_err("[\"\\uD834\\uDd\"]"))
+  assert_true(r17b_parse_err("[tru]"))
+}
+
+///|
+test "r17b: new JSONTestSuite y cases round-trip through serialise" {
+  match @moonmark.json_parse("{\"\":0}") {
+    Ok(v) => assert_eq(@moonmark.json_serialize(v), "{\"\":0}")
+    Err(_) => assert_true(false)
+  }
+  match @moonmark.json_parse("[\"\\uDBFF\\uDFFF\"]") {
+    Ok(v) => assert_true(@moonmark.json_equal(v, @moonmark.json_parse(@moonmark.json_serialize(v)).unwrap()))
+    Err(_) => assert_true(false)
+  }
+}
+
+///|
+test "r17b: new JSONTestSuite n cases fail with a position" {
+  match @moonmark.json_parse("[1+2]") {
+    Err(msg) => assert_true(msg.contains("line"))
+    Ok(_) => assert_true(false)
+  }
+  match @moonmark.json_parse("{\"a\" b}") {
+    Err(msg) => assert_true(msg.contains("line"))
+    Ok(_) => assert_true(false)
+  }
+}
+
+///|
+test "r17b: JSONTestSuite sample now totals 92 cases" {
+  assert_eq(@moonmark.json_spec_cases().length(), 92)
+}
