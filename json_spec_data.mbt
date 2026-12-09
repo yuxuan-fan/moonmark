@@ -60,12 +60,14 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 273 entries: 95 must-parse + 157 must-fail + 21
+/// 283 entries: 95 must-parse + 167 must-fail + 21
 /// impl_defined (after round-30 dedup; see above.
 /// Round 31 added 27 more must-fail cases, one at a
 /// time via the browser; see the Round 31 block at the
 /// end of the list. Round 33 added 10 more must-fail
-/// cases the same way; see the Round 33 block.
+/// cases the same way; see the Round 33 block. Round 34
+/// added 10 more must-fail cases the same way; see the
+/// Round 34 block.
 /// end of the list).
 ///
 /// Sampled cases were chosen to span every category the
@@ -85,7 +87,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 273 unique).
+/// All embedded JSONTestSuite cases (sampled subset, 283 unique).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1343,6 +1345,65 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     JsonCase::{
       name: "n_structure_open_object",
       input: "{",
+      kind: "must_fail",
+    },
+    // Round 34 (2026-12-10): 10 more must-fail cases, each
+    // fetched one at a time via the browser from
+    // raw.githubusercontent.com (all n_structure, 10).
+    // Not embedded: n_string_backslash_00 and
+    // n_string_unescaped_ctrl_char (fetch returned no
+    // readable text — both contain control/NUL bytes — as
+    // with n_multidigit_number_then_00 in earlier rounds).
+    // New totals: 95 must-parse + 167 must-fail +
+    // 21 impl-defined = 283 unique cases.
+    JsonCase::{
+      name: "n_structure_object_with_trailing_garbage",
+      input: "{\"a\": true} \"x\"",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_array_apostrophe",
+      input: "['",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_array_open_string",
+      input: "[\"a",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_array_string",
+      input: "[\"a\"",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_object_close_array",
+      input: "{]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_object_comma",
+      input: "{,",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_object_open_array",
+      input: "{[",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_object_open_string",
+      input: "{\"a",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_open_object_string_with_apostrophes",
+      input: "{'a'",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_structure_single_star",
+      input: "*",
       kind: "must_fail",
     },
   ]
