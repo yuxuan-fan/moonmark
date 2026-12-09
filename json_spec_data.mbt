@@ -2,13 +2,16 @@
 /// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
 /// `test_parsing`) — SAMPLED SUBSET, not the full set.
 ///
-/// 104 cases: 49 must-parse (y_*) and 55 must-fail (n_*),
+/// 131 y/n cases: 63 must-parse (y_*) and 69 must-fail
+/// (n_*), plus 21 impl-defined (i_*) = 153 total,
 /// each fetched live from raw.githubusercontent.com
 /// (2026-12-09: first 25; 2026-12-10: 12 more, one at a
 /// time via the browser; 2026-12-10 round 16: 26 more, one at
 /// a time via the browser; 2026-12-10 round 17: 29 more, one
 /// at a time via the browser; 2026-12-10 round 18: 12 more,
-/// one at a time via the browser) and embedded verbatim below
+/// one at a time via the browser; 2026-12-10 round 20: 28
+/// more, one at a time via the browser) and embedded
+/// verbatim below
 /// (file names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
 /// from this VM is blocked right now (egress throttling plus
@@ -35,7 +38,7 @@
 /// as a MoonBit `String` at all and are recorded by name
 /// only in `json_impl_wbtest.mbt`, not embedded and not
 /// counted as pass/fail. `json_spec_cases()` now returns
-/// 125 entries: 49 must-parse + 55 must-fail + 21
+/// 153 entries: 63 must-parse + 69 must-fail + 21
 /// impl_defined.
 ///
 /// Sampled cases were chosen to span every category the
@@ -55,7 +58,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 104).
+/// All embedded JSONTestSuite cases (sampled subset, 153).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -482,6 +485,119 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[\"x\",,]",
       kind: "must_fail",
     },
+    // Round 20: 28 more y/n cases, fetched one at a time
+    // via the browser and embedded verbatim (14 must-parse,
+    // 14 must-fail). `n_multidigit_number_then_00` was
+    // attempted but its fetch returned no readable text and
+    // was not retried; it is not embedded here.
+    JsonCase::{
+      name: "y_array_empty-string",
+      input: "[\"\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_array_ending_with_newline",
+      input: "[\"a\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{ name: "y_array_false", input: "[false]", kind: "must_parse", },
+    JsonCase::{
+      name: "y_array_with_1_and_newline",
+      input: "[1\n]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_array_with_leading_space",
+      input: " [1]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_array_with_several_null",
+      input: "[1,null,null,null,2]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_array_with_trailing_space",
+      input: "[2] ",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_after_space",
+      input: "[ 4]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_negative_zero",
+      input: "[-0]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_real_capital_e_pos_exp",
+      input: "[1E+2]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_real_fraction_exponent",
+      input: "[123.456e78]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_real_pos_exponent",
+      input: "[1e+2]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_simple_int",
+      input: "[123]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_object",
+      input: "{\"asd\":\"sdf\", \"dfg\":\"fgh\"}",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "n_array_incomplete",
+      input: "[\"x\"",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_incomplete_invalid_value",
+      input: "[x",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_items_separated_by_semicolon",
+      input: "[1:2]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_newlines_unclosed",
+      input: "[\"a\",\n4\n,1,",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_number_and_comma",
+      input: "[1,]",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_array_star_inside", input: "[*]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_array_unclosed_with_new_lines",
+      input: "[1,\n1\n,1",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_unclosed_with_object_inside",
+      input: "[{}",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_number_++", input: "[++1234]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_+Inf", input: "[+Inf]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_.-1", input: "[.-1]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_.2e-3", input: "[.2e-3]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.3e+", input: "[0.3e+]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.3e", input: "[0.3e]", kind: "must_fail", },
     // Round 19: i_* (implementation-defined) cases, fetched
     // one at a time via the browser and embedded verbatim.
     // Behaviour is recorded (not asserted as y/n) in
