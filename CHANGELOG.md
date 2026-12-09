@@ -3,6 +3,75 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.11.0 — 2026-12-09
+
+### Added
+
+- **TOML v1.1 support, versioned parsing** (`toml.mbt`,
+  `toml11_test.mbt`, `toml_spec_data_11.mbt`):
+  `TomlVersion` (`V10` / `V11`), `toml_parse_11(input)` and
+  `toml_parse_version(input, version)`; `toml_parse` keeps
+  parsing TOML v1.0. 1.1 adds the `\e` (ESC) and `\xHH`
+  (code point 00-FF) string escapes (single- and multi-line
+  basic strings; literal strings keep them raw), optional
+  seconds in times and date-times (stored with `:00`, so the
+  JSON output matches toml-test: `13:37` -> `13:37:00`),
+  and newlines, comments and a trailing comma inside inline
+  tables. A fractional second still needs seconds
+  (`13:37.5` is invalid in both versions). Every 1.1-only
+  form is rejected in 1.0 mode, so the v1.0 suite is
+  unchanged: valid **208/208**, invalid **489/489**.
+- **Official toml-test 1.1.0 conformance**
+  (toml-lang/toml-test, `tests/files-toml-1.1.0` list):
+  705 cases embedded (`scripts/gen_toml_spec_data.py` now
+  takes a `1.0|1.1` argument and writes
+  `toml_spec_data_11.mbt` with `toml_spec_cases_11()`,
+  reusing the `TomlCase` struct; regenerating the 1.0 file
+  is byte-identical after `moon fmt`). Valid **218/218
+  (100%)**, invalid **487/487 (100%)**, compared
+  structurally like the 1.0 suite. The 15 invalid-UTF-8
+  encoding cases are skipped in both versions (they cannot
+  live in a MoonBit string literal). 10 unit tests + 27
+  per-category conformance tests lock the numbers in;
+  total 346 tests, debug and release.
+- **TOML parse benchmarks** (`toml.mbt`, `bench_test.mbt`):
+  `bench_toml_parse_ms(input, version, count)` measures
+  parsing only; bench tests cover a 105,397-byte /
+  700-section TOML document in v1.0 and v1.1 (10 parses
+  averaged) plus a small document x1000. Native release:
+  ~7.2-8.0 ms per 105 KB parse (~14 MB/s) for both
+  versions; WASM debug ~33 ms, WASM release ~28-31 ms
+  (v1.1) / ~24-32 ms (v1.0, noisy). See README for the
+  full table, machine conditions and reproduce commands.
+- **CLI `--toml11` / `--toml-bench`** (`cmd/main/main.mbt`):
+  `--toml11` parses the input as TOML v1.1 (combine with
+  `--toml`); `--toml-bench` times 100 parses and prints the
+  average (combine with `--toml11` for v1.1).
+- **Demo TOML 1.1 entry** (`demo/demo.mbt`, `demo/app.js`,
+  `demo/index.html`): `moonmark_toml_parse_11` export, a
+  v1.0/v1.1 version select in the TOML playground, three
+  1.1 sample chips (`\e` / `\x` escapes, no-seconds times,
+  multi-line inline tables; each loads the sample, switches
+  to v1.1 and parses), and the parse time in milliseconds
+  shown in the status line (browser timing around the WASM
+  call). Showcase card updated to 346 tests.
+
+### Fixed
+
+- **Literal `\n` in the `--toml` / `--toml-json` help
+  lines**: the usage text printed a literal backslash-n
+  instead of a newline (same class of bug as the
+  `--analyze` / `--analyze-json` lines fixed in v0.10.0).
+
+### Changed
+
+- Performance re-measured on v0.11.0 (README): native
+  release CommonMark 8.2-8.4 ms / GFM 8.0-8.4 ms for the
+  118 KB / 42 KB bench documents (v0.9.0 measured 8.9-9.3 /
+  9.1-9.9 ms on the same shared-CPU VM — scheduling noise
+  of about 1 ms); WASM release CommonMark ~27-28 ms, GFM
+  ~24-27 ms. CommonMark 655/655 and GFM 57/59 unchanged.
+
 ## 0.10.0 — 2026-12-09
 
 ### Added
