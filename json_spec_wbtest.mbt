@@ -2,8 +2,8 @@
 /// Conformance test for the JSON parser against the
 /// embedded JSONTestSuite cases (`json_spec_data.mbt`).
 ///
-/// The embedded set is a sampled subset (37 cases: 20
-/// must-parse, 17 must-fail — see the header of
+/// The embedded set is a sampled subset (63 cases: 31
+/// must-parse, 32 must-fail — see the header of
 /// `json_spec_data.mbt` for why the full 331-file set is
 /// not embedded yet). The test locks the subset at 100%:
 /// every must-parse case must parse and every must-fail
@@ -51,7 +51,7 @@ test "json spec: JSONTestSuite sampled conformance" {
 
 ///|
 test "json spec: case totals locked" {
-  // Sampled subset: 20 must-parse + 17 must-fail = 37.
+  // Sampled subset: 31 must-parse + 32 must-fail = 63.
   // Raise these numbers when the full 331-file set is embedded.
-  assert_eq(json_spec_cases().length(), 37)
+  assert_eq(json_spec_cases().length(), 63)
 }
