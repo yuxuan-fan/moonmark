@@ -31,7 +31,7 @@ flags=""
 files=""
 for arg in "$@"; do
   case "$arg" in
-    --gfm|--stats|--page|--bench|--lint|--help|-h|--version|-v)
+    --gfm|--stats|--page|--bench|--lint|--toc|--search-index|--help|-h|--version|-v)
       flags="$flags $arg" ;;
     *)
       files="$files
