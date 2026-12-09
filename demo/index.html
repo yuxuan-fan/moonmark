@@ -174,6 +174,21 @@
     background: var(--bad-soft); border-left: 3px solid var(--bad);
     padding: 2px 10px; margin: .6em 0;
   }
+  .preview .diff-changed, .diff-preview .diff-changed {
+    background: var(--surface-muted); border-left: 3px solid var(--accent);
+    padding: 2px 10px; margin: .6em 0;
+  }
+  .preview .diff-word-added, .diff-preview .diff-word-added {
+    background: var(--good-soft); border-radius: 3px; padding: 0 2px;
+  }
+  .preview .diff-word-removed, .diff-preview .diff-word-removed {
+    background: var(--bad-soft); text-decoration: line-through;
+    border-radius: 3px; padding: 0 2px;
+  }
+  .hl-picker select {
+    padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: .85rem;
+  }
 
   /* ---------- highlight tokens (match highlight_css in highlight.mbt) ---------- */
   .preview .tok-k { color: #d73a49; font-weight: 600; }
@@ -292,7 +307,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">92</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">117</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -309,7 +324,20 @@
       <span class="track" aria-hidden="true"></span>
       代码高亮
     </label>
-    <span class="hint">MoonBit / JavaScript / Python</span>
+    <span class="hint">MoonBit / JavaScript / Python / Go / Rust / Java / CSS / HTML</span>
+    <span class="hl-picker">
+      <select id="highlight-lang" aria-label="高亮语言示例">
+        <option value="moonbit">MoonBit 示例</option>
+        <option value="javascript">JavaScript 示例</option>
+        <option value="python">Python 示例</option>
+        <option value="go">Go 示例</option>
+        <option value="rust">Rust 示例</option>
+        <option value="java">Java 示例</option>
+        <option value="css">CSS 示例</option>
+        <option value="html">HTML 示例</option>
+      </select>
+      <button class="btn" id="highlight-sample" type="button">插入示例代码</button>
+    </span>
     <span class="spacer"></span>
     <span class="render-time">渲染耗时 <b id="render-ms">—</b></span>
     <div class="group">
@@ -335,7 +363,7 @@
   </section>
 
   <section class="tools" aria-label="文档差异对比">
-    <div class="tools-head">文档差异对比 <span>两个版本的 Markdown，逐块对比 · 由 MoonBit 计算（GFM 开启）</span></div>
+    <div class="tools-head">文档差异对比 <span>两个版本的 Markdown，逐块对比，改动的块逐词标出 · 由 MoonBit 计算（GFM 开启）</span></div>
     <div class="diff-inputs">
       <label>旧版本
         <textarea id="diff-a" spellcheck="false"># 更新日志
@@ -351,12 +379,12 @@
         <textarea id="diff-b" spellcheck="false"># 更新日志
 
 - 修复了登录问题
-- 优化了启动速度
+- 优化了启动速度与内存占用
 - 新增深色模式
 
 ## 已知问题
 
-偶尔会闪退。
+偶尔会在启动时闪退。
 
 ## 路线图
 
@@ -384,7 +412,7 @@
 
   <footer>
     <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
-    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code></p>
+    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code> · 导出 LaTeX：<code>sh scripts/moonmark --latex notes.md</code> · 导出纯文本：<code>sh scripts/moonmark --text notes.md</code></p>
   </footer>
 </div>
 <script type="module" src="./app.js"></script>

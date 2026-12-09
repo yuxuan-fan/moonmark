@@ -479,6 +479,24 @@ function runStream() {
   step();
 }
 
+const codeSamples = {
+  moonbit: "# 代码高亮示例\n\n```moonbit\nfn main {\n  let x = 42 // 答案\n  println(\"hi\")\n}\n```\n",
+  javascript: "# 代码高亮示例\n\n```javascript\nconst s = `tpl ${x}`; /* note */\nfunction add(a, b) {\n  return a + b;\n}\n```\n",
+  python: "# 代码高亮示例\n\n```python\ndef greet(name): # 问候\n    s = '''multi\nline'''\n    return 3.14\n```\n",
+  go: "# 代码高亮示例\n\n```go\npackage main\n\nfunc add(a int, b int) int {\n  // sum\n  return a + b + 42\n}\n```\n",
+  rust: "# 代码高亮示例\n\n```rust\nfn main() {\n  let mut x = 1;\n  // note\n  let c = 'a';\n}\n```\n",
+  java: "# 代码高亮示例\n\n```java\npublic class Hello {\n  /* greet */\n  public static void main(String[] args) {\n    System.out.println(\"hi\");\n  }\n}\n```\n",
+  css: "# 代码高亮示例\n\n```css\n/* theme */\nbody {\n  color: #333;\n  font-size: 16px;\n  display: flex;\n}\n```\n",
+  html: "# 代码高亮示例\n\n```html\n<!-- nav -->\n<div class=\"box\">\n  <a href=\"https://example.com\">hi</a>\n</div>\n```\n",
+};
+
+function loadHighlightSample() {
+  const lang = $("highlight-lang").value;
+  input.value = codeSamples[lang];
+  highlightToggle.checked = true;
+  render();
+}
+
 function runDiff() {
   const a = $("diff-a").value;
   const b = $("diff-b").value;
@@ -490,8 +508,9 @@ function runDiff() {
   previewEl.hidden = false;
   previewEl.innerHTML = result.html;
   $("diff-status").textContent =
-    `差异对比：${result.added} 个新增块、${result.removed} 个删除块、${result.unchanged} 个未变块` +
-    `（逐块对比：改动的段落显示为删除 + 新增；绿色为新增，红色为删除）`;
+    `差异对比：${result.added} 个新增块、${result.removed} 个删除块、` +
+    `${result.changed} 个改动块、${result.unchanged} 个未变块` +
+    `（改动的段落逐词标出：绿色为新增词，红色带删除线为删除词；列表只标改动的那一项）`;
 }
 
 for (const name of Object.keys(samples)) {
@@ -510,6 +529,7 @@ $("lint-run").addEventListener("click", runLint);
 $("toc-run").addEventListener("click", runToc);
 $("stream-run").addEventListener("click", runStream);
 $("diff-run").addEventListener("click", runDiff);
+$("highlight-sample").addEventListener("click", loadHighlightSample);
 $("export-html").addEventListener("click", exportHtml);
 $("copy-html").addEventListener("click", copyHtml);
 $("theme-toggle").addEventListener("click", toggleTheme);
@@ -527,7 +547,7 @@ console.assert(
   "moonmark_render_gfm smoke check failed",
 );
 console.assert(
-  JSON.parse(moonmark_diff("# A\n\nOld.\n", "# A\n\nNew.\n")).added === 1,
+  JSON.parse(moonmark_diff("# A\n\nOld.\n", "# A\n\nNew.\n")).changed === 1,
   "moonmark_diff smoke check failed",
 );
 

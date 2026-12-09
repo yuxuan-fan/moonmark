@@ -52,8 +52,8 @@ pub fn stats_json_gfm(md : String) -> String {
 
 ///|
 /// Render Markdown to HTML with code highlighting on
-/// (MoonBit, JavaScript, Python keywords, strings, comments
-/// and numbers get `tok-*` spans).
+/// (MoonBit, JavaScript, Python, Go, Rust, Java, CSS and HTML
+/// keywords, strings, comments and numbers get `tok-*` spans).
 #export_name("moonmark_render_hl")
 pub fn render_html_hl(md : String) -> String {
   @lib.render_with_options(md, @lib.with_highlight(@lib.commonmark_options()))
