@@ -61,6 +61,25 @@ pub fn render_with_options_and_stats(
 }
 
 ///|
+/// Render `input` `count` times and return the total wall-clock
+/// time in milliseconds (monotonic clock; the core clock reports
+/// microseconds, so the value is divided by 1000). Used by the
+/// `--bench` CLI flag and by the benchmark tests; the numbers
+/// printed by those tests are the ones quoted in the README.
+pub fn bench_render_ms(input : String, opts : Options, count : Int32) -> Double {
+  let start = @bench.monotonic_clock_start()
+  let keeper = @bench.Bench()
+  let mut i = 0
+  while i < count {
+    let html = render_with_options(input, opts)
+    // Keep the result alive so the render is not optimised away.
+    keeper.keep(html)
+    i += 1
+  }
+  @bench.monotonic_clock_end(start) / 1000.0
+}
+
+///|
 /// Library version.
 pub fn version() -> String {
   "0.2.0"
@@ -176,6 +195,11 @@ pub fn extract_front_matter(input : String) -> (Map[String, String], String) {
     }
     rest.write_string(chars_to_string(lines[m]))
     m += 1
+  }
+  // `split_lines` drops a trailing newline; restore it so the
+  // remainder is byte-identical to the input after the fence.
+  if input.has_suffix("\n") {
+    rest.write_string("\n")
   }
   (fm, rest.to_string())
 }

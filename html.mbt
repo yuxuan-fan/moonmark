@@ -337,6 +337,39 @@ fn render_block(b : Block, r : Renderer) -> Unit {
 }
 
 ///|
+/// True when a link/image URL uses a scheme that can execute
+/// code in a browser (`javascript:`, `data:`, `vbscript:`).
+/// Leading whitespace and control characters are ignored, and
+/// the scheme match is case-insensitive, so `java\tscript:` and
+/// `JaVaScRiPt:` are both caught.
+fn is_dangerous_url(dest : String) -> Bool {
+  let chars = dest.to_array()
+  // Lowercase in place for the scheme comparison below.
+  let mut k = 0
+  while k < chars.length() {
+    chars[k] = chars[k].to_ascii_lowercase()
+    k += 1
+  }
+  // Skip leading whitespace / control characters.
+  let mut i = 0
+  while i < chars.length() && chars[i] <= ' ' {
+    i += 1
+  }
+  // Read the scheme (up to the first ':').
+  let scheme = []
+  let mut j = i
+  while j < chars.length() && chars[j] != ':' && scheme.length() < 12 {
+    scheme.push(chars[j])
+    j += 1
+  }
+  if j >= chars.length() || chars[j] != ':' {
+    return false
+  }
+  let s = chars_to_string(scheme)
+  s == "javascript" || s == "data" || s == "vbscript"
+}
+
+///|
 /// `align` HTML attribute for a GFM table column (0 none, 1 left,
 /// 2 center, 3 right).
 fn align_attr(align : Int32) -> String {
@@ -492,28 +525,39 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
       }
       Link(children, dest, title) => {
         r.stats.links += 1
-        r.sb.write_string("<a href=\"" + escape_url(dest) + "\"")
-        if title != "" {
-          r.sb.write_string(" title=\"" + escape_text_str(title) + "\"")
+        if r.strip_html && is_dangerous_url(dest) {
+          // Chat rendering: a dangerous scheme never becomes a
+          // clickable link; the label renders as plain text.
+          render_inline(children, r)
+        } else {
+          r.sb.write_string("<a href=\"" + escape_url(dest) + "\"")
+          if title != "" {
+            r.sb.write_string(" title=\"" + escape_text_str(title) + "\"")
+          }
+          r.sb.write_string(">")
+          render_inline(children, r)
+          r.sb.write_string("</a>")
         }
-        r.sb.write_string(">")
-        render_inline(children, r)
-        r.sb.write_string("</a>")
       }
       Image(children, dest, title) => {
         r.stats.images += 1
         let alt = label_string(children, 0)
-        r.sb.write_string(
-          "<img src=\"" +
-          escape_url(dest) +
-          "\" alt=\"" +
-          escape_text_chars(alt) +
-          "\"",
-        )
-        if title != "" {
-          r.sb.write_string(" title=\"" + escape_text_str(title) + "\"")
+        if r.strip_html && is_dangerous_url(dest) {
+          // Dangerous image source: render only the alt text.
+          r.sb.write_string(escape_text_chars(alt))
+        } else {
+          r.sb.write_string(
+            "<img src=\"" +
+            escape_url(dest) +
+            "\" alt=\"" +
+            escape_text_chars(alt) +
+            "\"",
+          )
+          if title != "" {
+            r.sb.write_string(" title=\"" + escape_text_str(title) + "\"")
+          }
+          r.sb.write_string(" />")
         }
-        r.sb.write_string(" />")
       }
       HardBreak => r.sb.write_string("<br />\n")
       SoftBreak => r.sb.write_string("\n")

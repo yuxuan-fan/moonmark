@@ -10,17 +10,13 @@
 ///|
 test "gfm tables" {
   assert_eq(
-    @moonmark.render_gfm(
-      "| foo | bar |\n| --- | --- |\n| baz | bim |\n",
-    ),
+    @moonmark.render_gfm("| foo | bar |\n| --- | --- |\n| baz | bim |\n"),
     "<table>\n<thead>\n<tr>\n<th>foo</th>\n<th>bar</th>\n</tr>\n" +
     "</thead>\n<tbody>\n<tr>\n<td>baz</td>\n<td>bim</td>\n</tr>\n" +
     "</tbody>\n</table>\n",
   )
   assert_eq(
-    @moonmark.render_gfm(
-      "| foo | bar |\n| :--- | ---: |\n| baz | bim |\n",
-    ),
+    @moonmark.render_gfm("| foo | bar |\n| :--- | ---: |\n| baz | bim |\n"),
     "<table>\n<thead>\n<tr>\n<th align=\"left\">foo</th>\n" +
     "<th align=\"right\">bar</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n" +
     "<td align=\"left\">baz</td>\n<td align=\"right\">bim</td>\n</tr>\n" +
@@ -28,9 +24,7 @@ test "gfm tables" {
   )
   // Center alignment and a header without outer pipes.
   assert_eq(
-    @moonmark.render_gfm(
-      "a | b\n:---: | ---:\n1 | 2\n",
-    ),
+    @moonmark.render_gfm("a | b\n:---: | ---:\n1 | 2\n"),
     "<table>\n<thead>\n<tr>\n<th align=\"center\">a</th>\n" +
     "<th align=\"right\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n" +
     "<td align=\"center\">1</td>\n<td align=\"right\">2</td>\n</tr>\n" +
@@ -59,18 +53,10 @@ test "gfm strikethrough" {
     "<p>This <del>is deleted</del> text.</p>\n",
   )
   // Unmatched tildes stay literal.
-  assert_eq(
-    @moonmark.render_gfm("~~unclosed"),
-    "<p>~~unclosed</p>\n",
-  )
+  assert_eq(@moonmark.render_gfm("~~unclosed"), "<p>~~unclosed</p>\n")
   // GFM off: tildes stay literal.
-  assert_eq(
-    @moonmark.render_gfm("x") , "<p>x</p>\n",
-  )
-  assert_eq(
-    @moonmark.render("~~Hi~~"),
-    "<p>~~Hi~~</p>\n",
-  )
+  assert_eq(@moonmark.render_gfm("x"), "<p>x</p>\n")
+  assert_eq(@moonmark.render("~~Hi~~"), "<p>~~Hi~~</p>\n")
 }
 
 ///|
@@ -92,10 +78,7 @@ test "gfm task lists" {
     "<ul>\n<li>[y] foo</li>\n</ul>\n",
   )
   // GFM off: markers stay literal.
-  assert_eq(
-    @moonmark.render("- [ ] foo\n"),
-    "<ul>\n<li>[ ] foo</li>\n</ul>\n",
-  )
+  assert_eq(@moonmark.render("- [ ] foo\n"), "<ul>\n<li>[ ] foo</li>\n</ul>\n")
 }
 
 ///|
@@ -117,15 +100,9 @@ test "gfm extended autolinks" {
     "<p><a href=\"mailto:foo@bar.baz\">foo@bar.baz</a></p>\n",
   )
   // Not an email: no dot in the domain.
-  assert_eq(
-    @moonmark.render_gfm("foo@bar"),
-    "<p>foo@bar</p>\n",
-  )
+  assert_eq(@moonmark.render_gfm("foo@bar"), "<p>foo@bar</p>\n")
   // GFM off: bare URLs stay literal.
-  assert_eq(
-    @moonmark.render_gfm("x"),
-    "<p>x</p>\n",
-  )
+  assert_eq(@moonmark.render_gfm("x"), "<p>x</p>\n")
   assert_eq(
     @moonmark.render("www.commonmark.org"),
     "<p>www.commonmark.org</p>\n",
@@ -177,8 +154,7 @@ test "gfm options are individually switchable" {
   }
   assert_eq(
     @moonmark.render_with_options(
-      "| a |\n| --- |\n| b |\n\n~~x~~\n",
-      tables_only,
+      "| a |\n| --- |\n| b |\n\n~~x~~\n", tables_only,
     ),
     "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n" +
     "<tbody>\n<tr>\n<td>b</td>\n</tr>\n</tbody>\n</table>\n" +

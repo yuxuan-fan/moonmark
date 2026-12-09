@@ -380,6 +380,7 @@ pub fn parse_task_marker(text : Array[Char]) -> (Bool, Array[Char])? {
 /// Runs after the CommonMark inline parser, so the CommonMark path
 /// is never affected: when no GFM inline flag is on this returns
 /// the nodes unchanged.
+
 ///|
 /// Merge adjacent Text nodes into one. The CommonMark inline
 /// parser splits text at delimiter boundaries (`[`, `_`, ...),
