@@ -1,0 +1,43 @@
+///|
+/// Abstract syntax tree for moonmark.
+///
+/// The parser runs in two phases, like the reference implementation:
+/// phase 1 builds the block tree and collects link reference
+/// definitions; phase 2 parses inline content inside paragraphs,
+/// headings and table-free text blocks, using the complete set of
+/// definitions (a reference may be defined after its first use).
+
+///|
+/// A link reference definition: `[label]: destination "title"`.
+pub struct LinkRef {
+  dest : String
+  title : String
+}
+
+///|
+/// Block-level nodes. Text-bearing blocks keep their raw inline
+/// content as `Array[Char]`; inline parsing happens in phase 2.
+pub enum Block {
+  Heading(Int32, Array[Char])
+  Paragraph(Array[Char])
+  CodeBlock(Array[Char], String)
+  HtmlBlock(Array[Char])
+  ThematicBreak
+  BlockQuote(Array[Block])
+  List(Bool, Int32, Array[Array[Block]], Bool)
+}
+
+///|
+/// Inline nodes produced by phase 2.
+pub enum Inline {
+  Text(Array[Char])
+  Code(Array[Char])
+  Emph(Array[Inline])
+  Strong(Array[Inline])
+  Link(Array[Inline], String, String)
+  Image(Array[Inline], String, String)
+  HardBreak
+  SoftBreak
+  Html(Array[Char])
+  Removed
+}
