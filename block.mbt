@@ -323,7 +323,7 @@ pub fn parse_blocks_with_options(
       continue
     }
     // Paragraph (also consumes leading link reference definitions).
-    let res = parse_paragraph(lines, i, end, refs, lazy_lines)
+    let res = parse_paragraph(lines, i, end, refs, lazy_lines, opts)
     match res.0 {
       Some(b) => blocks.push(b)
       None => ()
@@ -1186,6 +1186,7 @@ fn parse_paragraph(
   end : Int32,
   refs : Map[String, LinkRef],
   lazy_lines : Array[Bool]?,
+  opts : Options,
 ) -> (Block?, Int32) {
   let mut j = i
   // Consume link reference definitions.
@@ -1254,6 +1255,13 @@ fn parse_paragraph(
       return (Some(Heading(level, trim_end_chars(content))), k + 1)
     }
     if can_interrupt_paragraph(next, nindent) {
+      break
+    }
+    // A GFM table can interrupt a paragraph: when this line is a
+    // table header and the next line is its delimiter row, the
+    // paragraph ends here and the table starts at this line
+    // (cmark-gfm: the header is the last paragraph line).
+    if opts.tables && try_table(lines, k, end) is Some(_) {
       break
     }
     content.push('\n')

@@ -25,6 +25,7 @@ pub(all) struct Options {
   task_lists : Bool
   autolinks : Bool
   footnotes : Bool
+  tagfilter : Bool
 }
 
 ///|
@@ -37,6 +38,7 @@ pub fn commonmark_options() -> Options {
     task_lists: false,
     autolinks: false,
     footnotes: false,
+    tagfilter: false,
   }
 }
 
@@ -50,7 +52,61 @@ pub fn gfm_options() -> Options {
     task_lists: true,
     autolinks: true,
     footnotes: true,
+    tagfilter: true,
   }
+}
+
+// ---------------------------------------------------------------------
+// Disallowed raw HTML (tagfilter)
+// ---------------------------------------------------------------------
+
+///|
+/// True when `name` is a tag the GFM tagfilter extension
+/// disallows: `title`, `textarea`, `style`, `xmp`, `iframe`,
+/// `noembed`, `noframes`, `script`, `plaintext` (case-insensitive).
+fn is_disallowed_tag(name : Array[Char]) -> Bool {
+  let lower = chars_to_string(ascii_lower(name))
+  lower == "title" ||
+  lower == "textarea" ||
+  lower == "style" ||
+  lower == "xmp" ||
+  lower == "iframe" ||
+  lower == "noembed" ||
+  lower == "noframes" ||
+  lower == "script" ||
+  lower == "plaintext"
+}
+
+///|
+/// Escape the `<` of disallowed tags in raw HTML (opening and
+/// closing tags alike, e.g. `<script>` and `</script>` become
+/// `&lt;script>` and `&lt;/script>`); everything else passes
+/// through unchanged. This is the cmark-gfm tagfilter extension:
+/// it scans the raw HTML as text, so a disallowed tag inside an
+/// HTML block is filtered just like one inline.
+pub fn filter_disallowed_html(chars : Array[Char]) -> String {
+  let out = []
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '<' {
+      let mut j = i + 1
+      if j < chars.length() && chars[j] == '/' {
+        j += 1
+      }
+      let mut k = j
+      while k < chars.length() && is_alpha(chars[k]) {
+        k += 1
+      }
+      if k > j && is_disallowed_tag(sub_chars(chars, j, k)) {
+        push_chars(out, "&lt;".to_array())
+        i += 1
+        continue
+      }
+    }
+    out.push(chars[i])
+    i += 1
+  }
+  chars_to_string(out)
 }
 
 // ---------------------------------------------------------------------
@@ -108,18 +164,15 @@ fn split_table_cells(line : Array[Char]) -> Array[Array[Char]] {
 /// None when the cell is not a delimiter cell.
 fn delimiter_align(cell : Array[Char]) -> Int32? {
   let t = trim_chars(cell)
-  if t.length() < 3 {
-    return None
-  }
   let mut left_colon = false
   let mut right_colon = false
   let mut s = 0
   let mut e = t.length()
-  if t[0] == ':' {
+  if e > 0 && t[0] == ':' {
     left_colon = true
     s = 1
   }
-  if t[e - 1] == ':' {
+  if e > s && t[e - 1] == ':' {
     right_colon = true
     e -= 1
   }
@@ -133,11 +186,10 @@ fn delimiter_align(cell : Array[Char]) -> Int32? {
     }
     k += 1
   }
-  // GFM requires at least one dash; a single `-` is not a delimiter
-  // (the delimiter row needs `---` or more, i.e. 3+ chars total
-  // when colons are counted, 1+ dashes otherwise — the reference
-  // implementation requires the cell to be at least 3 characters
-  // including colons, which `t.length() < 3` above enforces).
+  // cmark-gfm accepts a single `-` as a delimiter cell (e.g. the
+  // `|x|` / `|-|` table in its extensions test suite); the GFM
+  // spec only requires one or more hyphens, optionally with
+  // colons for alignment.
   if left_colon && right_colon {
     Some(2)
   } else if left_colon {
@@ -206,10 +258,15 @@ pub fn try_table(
   let mut j = i + 2
   while j < end {
     let line = lines[j]
-    if is_blank_line(line) || count_leading_spaces(line) > 3 {
-      break
-    }
-    if !line_has_pipe(line) {
+    // Like cmark-gfm, a table runs until a blank line: any
+    // non-blank line is a row, even one without pipes (it becomes
+    // a single-cell row, padded with empty cells) — see the
+    // cmark-gfm spec example where a bare `bar` line is a row.
+    // But a line that starts another block (blockquote, heading,
+    // fence, thematic break, list, HTML block) ends the table,
+    // exactly as it would end a paragraph.
+    if is_blank_line(line) ||
+      can_interrupt_paragraph(line, count_leading_spaces(line)) {
       break
     }
     let cells = split_table_cells(line)
@@ -309,7 +366,13 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
     out.write_string(chars_to_string(keep[k]))
     k += 1
   }
-  if input.length() > 0 && input.to_array()[input.length() - 1] == '\n' {
+  // NB: `String::length()` counts UTF-16 code units, while
+  // `to_array()` yields one `Char` per Unicode scalar, so an
+  // astral character (e.g. 🍄) makes the two disagree by one and
+  // indexing with the string length would run past the end.
+  // Use the char array's own length here.
+  let input_chars = input.to_array()
+  if input_chars.length() > 0 && input_chars[input_chars.length() - 1] == '\n' {
     out.write_string("\n")
   }
   (out.to_string(), defs)
@@ -444,6 +507,22 @@ pub fn apply_gfm_inline(
   opts : Options,
   known_footnotes : Array[String],
 ) -> Array[Inline] {
+  apply_gfm_inline_in_link(nodes, opts, known_footnotes, false)
+}
+
+///|
+/// Like `apply_gfm_inline`, but `in_link` records that the nodes
+/// are already inside a link (or an image's alt text): extended
+/// autolinks and email addresses must not be recognised there,
+/// or an angle-bracket autolink `<http://x>` would be re-linked
+/// inside itself (`<a href="..."><a href="...">...</a></a>`).
+/// Strikethrough and footnotes still apply inside links.
+fn apply_gfm_inline_in_link(
+  nodes : Array[Inline],
+  opts : Options,
+  known_footnotes : Array[String],
+  in_link : Bool,
+) -> Array[Inline] {
   if !opts.strikethrough && !opts.autolinks && !opts.footnotes {
     return nodes
   }
@@ -452,26 +531,44 @@ pub fn apply_gfm_inline(
   for node in nodes {
     match node {
       Text(chars) => {
-        let parts = gfm_split_text(chars, opts, known_footnotes)
+        let parts = gfm_split_text(chars, opts, known_footnotes, in_link)
         for part in parts {
           out.push(part)
         }
       }
       Emph(children) =>
-        out.push(Emph(apply_gfm_inline(children, opts, known_footnotes)))
+        out.push(
+          Emph(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, in_link),
+          ),
+        )
       Strong(children) =>
-        out.push(Strong(apply_gfm_inline(children, opts, known_footnotes)))
+        out.push(
+          Strong(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, in_link),
+          ),
+        )
       Link(children, dest, title) =>
         out.push(
-          Link(apply_gfm_inline(children, opts, known_footnotes), dest, title),
+          Link(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, true),
+            dest,
+            title,
+          ),
         )
       Image(children, dest, title) =>
         out.push(
-          Image(apply_gfm_inline(children, opts, known_footnotes), dest, title),
+          Image(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, true),
+            dest,
+            title,
+          ),
         )
       Strikethrough(children) =>
         out.push(
-          Strikethrough(apply_gfm_inline(children, opts, known_footnotes)),
+          Strikethrough(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, in_link),
+          ),
         )
       _ => out.push(node)
     }
@@ -487,6 +584,7 @@ fn gfm_split_text(
   chars : Array[Char],
   opts : Options,
   known_footnotes : Array[String],
+  in_link : Bool,
 ) -> Array[Inline] {
   let out = []
   let mut buf = []
@@ -494,72 +592,70 @@ fn gfm_split_text(
   // Flush the accumulated plain text as one Text node.
   // (Implemented inline at each emission point below via flush().)
   while i < chars.length() {
-    // Strikethrough: `~~inner~~`. Delimiter runs follow the same
-    // open/close (flanking) rules as `_` emphasis in cmark-gfm: a
-    // run can open only when it can be an opener, and only a run
-    // that can close ends the span — so `~~ ~~`, `~~~~` and
-    // `~~a~~b` stay literal text. A run longer than two tildes
-    // keeps its spare tildes as literal text (`~~~a~~~` renders
-    // as `~<del>a</del>~`).
-    if opts.strikethrough &&
-      i + 1 < chars.length() &&
-      chars[i] == '~' &&
-      chars[i + 1] == '~' {
-      let mut run_end = i + 2
+    // Strikethrough, exactly as cmark-gfm's strikethrough
+    // extension does it (extensions/strikethrough.c): a tilde run
+    // is a delimiter only when it is exactly 1 or 2 tildes long
+    // (a run of 3+ is literal text, so `~~~x~~~` and `~~~~` stay
+    // literal), and the opener and closer must have the SAME
+    // length (`~a~` and `~~a~~` both work; `~a~~` does not).
+    // Delimiter runs follow the same open/close (flanking) rules
+    // as `_` emphasis: a run can open only when it can be an
+    // opener, and only a run that can close ends the span — so
+    // `~~ ~~` and `~~a~~b` stay literal text.
+    if opts.strikethrough && chars[i] == '~' {
+      let mut run_end = i
       while run_end < chars.length() && chars[run_end] == '~' {
         run_end += 1
       }
-      let (can_open, _) = delim_flanking(chars, i, run_end, '_')
-      if can_open {
-        // Find a closing run that can close.
-        let mut close_start = -1
-        let mut close_end = -1
-        let mut k = run_end
-        while k + 1 < chars.length() {
-          if chars[k] == '~' && chars[k + 1] == '~' {
-            let mut l = k + 2
-            while l < chars.length() && chars[l] == '~' {
-              l += 1
+      let run_len = run_end - i
+      let mut close_start = -1
+      if run_len == 1 || run_len == 2 {
+        let (can_open, _) = delim_flanking(chars, i, run_end, '_')
+        if can_open {
+          // Find a closing run of the same length that can close.
+          let mut k = run_end
+          while k < chars.length() {
+            if chars[k] == '~' {
+              let mut l = k
+              while l < chars.length() && chars[l] == '~' {
+                l += 1
+              }
+              if l - k == run_len {
+                let (_, can_close) = delim_flanking(chars, k, l, '_')
+                if can_close {
+                  close_start = k
+                  break
+                }
+              }
+              k = l
+            } else {
+              k += 1
             }
-            let (_, can_close) = delim_flanking(chars, k, l, '_')
-            if can_close {
-              close_start = k
-              close_end = l
-              break
-            }
-            k = l
-          } else {
-            k += 1
           }
-        }
-        if close_start > 0 {
-          // Spare tildes at the head of the opener run stay literal.
-          let mut s = i
-          while s < run_end - 2 {
-            buf.push('~')
-            s += 1
-          }
-          if buf.length() > 0 {
-            out.push(Text(buf))
-            buf = []
-          }
-          let inner = sub_chars(chars, run_end, close_start)
-          let inner_nodes = gfm_split_text(inner, opts, known_footnotes)
-          out.push(Strikethrough(inner_nodes))
-          // Spare tildes at the tail of the closer run stay literal.
-          let mut t = close_start + 2
-          while t < close_end {
-            buf.push('~')
-            t += 1
-          }
-          i = close_end
-          continue
         }
       }
-      // Not an opener, or no closing run: the tildes are literal.
-      buf.push('~')
-      buf.push('~')
-      i += 2
+      if close_start > 0 {
+        if buf.length() > 0 {
+          out.push(Text(buf))
+          buf = []
+        }
+        let inner = sub_chars(chars, run_end, close_start)
+        let inner_nodes = gfm_split_text(inner, opts, known_footnotes, in_link)
+        out.push(Strikethrough(inner_nodes))
+        i = close_start + run_len
+        continue
+      }
+      // Not a delimiter (run of 3+), not an opener, or no closing
+      // run: the whole run is literal text. A run is atomic —
+      // cmark-gfm scans it as one text node, so a run of 3 must
+      // not be re-split into `~` + `~~` on the next iterations
+      // (that would wrongly match `~~~x~~` as `~<del>x</del>`).
+      let mut t = i
+      while t < run_end {
+        buf.push('~')
+        t += 1
+      }
+      i = run_end
       continue
     }
     // Footnote reference: `[^label]`.
@@ -587,8 +683,10 @@ fn gfm_split_text(
       i += 1
       continue
     }
-    // Extended autolinks: www., http(s)://, ftp://.
-    if opts.autolinks {
+    // Extended autolinks: www., http(s)://, ftp://, and email
+    // addresses. Never inside an existing link (see
+    // `apply_gfm_inline_in_link`).
+    if opts.autolinks && !in_link {
       match try_autolink_at(chars, i) {
         Some((href, text, end_pos)) => {
           if buf.length() > 0 {
@@ -601,18 +699,16 @@ fn gfm_split_text(
         }
         None => ()
       }
-      // Email autolink: local@domain.tld (local part is in `buf`).
+      // Email autolink: the local part (and possibly a leading
+      // `mailto:` / `xmpp:` scheme) is the tail of `buf`.
       match try_email_at(chars, i, buf) {
-        Some((local_part, domain, end_pos)) => {
-          // Split the local part off the buffered text.
-          let local_len = local_part.length()
-          let keep_len = buf.length() - local_len
-          if keep_len > 0 {
-            out.push(Text(sub_chars(buf, 0, keep_len)))
+        Some((link_start, href, text, end_pos)) => {
+          // Split the link text off the buffered text.
+          if link_start > 0 {
+            out.push(Text(sub_chars(buf, 0, link_start)))
           }
           buf = []
-          let addr = chars_to_string(local_part) + "@" + chars_to_string(domain)
-          out.push(Link([Text(addr.to_array())], "mailto:" + addr, ""))
+          out.push(Link([Text(text.to_array())], href, ""))
           i = end_pos
           continue
         }
@@ -629,63 +725,100 @@ fn gfm_split_text(
 }
 
 ///|
-/// Try to match an extended autolink starting at `i`. The match
-/// must start at a word boundary (start of text, whitespace or
-/// punctuation that is not part of a URL). Returns (href, display
-/// text, end position).
-fn try_autolink_at(
+/// True when `c` can appear in a domain name (cmark-gfm
+/// `check_domain` / `is_valid_hostchar`): ASCII letters and
+/// digits, `-` and `_`, or a non-ASCII character that is neither
+/// whitespace nor punctuation (so `å` and `🍄` are host characters,
+/// but `.`, `/`, `?` and friends are not).
+fn is_domain_char(c : Char) -> Bool {
+  is_alnum(c) ||
+  c == '-' ||
+  c == '_' ||
+  (c.to_int() >= 128 && !is_unicode_ws(c) && !is_ascii_punct(c))
+}
+
+///|
+/// Scan a domain starting at `start` (cmark-gfm `check_domain`):
+/// segments of domain characters separated by `.`. Returns the
+/// index just past the domain, or None when it is not a valid
+/// domain for the requested mode. For `www.` links the domain
+/// must contain a dot and must not have an underscore in either
+/// of its last two segments (`www.xxx.yyy._zzz` and
+/// `www.xxx._yyy.zzz` do not link, `www._xxx.yyy.zzz` does);
+/// for `http://` etc. no dot is required. (The cmark-gfm escape
+/// hatch that accepts underscores in domains with more than 10
+/// segments is not reproduced — it only matters for pathological
+/// input.)
+fn gfm_domain_end(
   chars : Array[Char],
-  i : Int32,
-) -> (String, Array[Char], Int32)? {
-  // Word boundary: previous char must not be alphanumeric or `/`.
-  if i > 0 {
-    let prev = chars[i - 1]
-    if is_alnum(prev) || prev == '/' {
-      return None
-    }
-  }
-  let rest = chars_to_string(sub_chars(chars, i, chars.length()))
-  let prefix = if rest.has_prefix("https://") {
-    "https://"
-  } else if rest.has_prefix("http://") {
-    "http://"
-  } else if rest.has_prefix("ftp://") {
-    "ftp://"
-  } else if rest.has_prefix("www.") {
-    "www."
-  } else {
-    return None
-  }
-  let mut j = i + prefix.length()
-  if j >= chars.length() {
-    return None
-  }
-  // A www. autolink needs a domain with at least one dot.
-  let mut has_dot = false
-  while j < chars.length() {
-    let c = chars[j]
-    if c == ' ' || c == '\t' || c == '\n' || c == '<' || c == '"' || c == '\'' {
+  start : Int32,
+  need_dot : Bool,
+) -> Int32? {
+  let mut i = start
+  let mut dots = 0
+  let mut uscore_prev = 0
+  let mut uscore_cur = 0
+  let mut n = 0
+  while i < chars.length() {
+    let c = chars[i]
+    if is_domain_char(c) {
+      if c == '_' {
+        uscore_cur += 1
+      }
+      i += 1
+      n += 1
+    } else if c == '.' {
+      dots += 1
+      uscore_prev = uscore_cur
+      uscore_cur = 0
+      i += 1
+      n += 1
+    } else {
       break
     }
-    if c == '.' {
-      has_dot = true
-    }
-    j += 1
   }
-  if prefix == "www." && !has_dot {
+  if n == 0 {
     return None
   }
-  // Strip trailing punctuation that cannot end a URL.
-  let mut end_pos = j
-  while end_pos > i + prefix.length() {
+  if need_dot && dots == 0 {
+    return None
+  }
+  if uscore_prev > 0 || uscore_cur > 0 {
+    return None
+  }
+  Some(i)
+}
+
+///|
+/// Trim the end of an autolink the cmark-gfm way
+/// (`autolink_delim` in extensions/autolink.c): trailing
+/// punctuation `? ! . , : * _ ~ ' "` is not part of the link; a
+/// trailing `)` is dropped when there are more closing than
+/// opening parentheses in the link; a trailing `;` is dropped
+/// together with a preceding `&alnum+` when it looks like an
+/// entity reference (`www.x.com/?q=a&hl;` links only up to `?q=a`).
+/// `start` is the first index of the link, `end` the first index
+/// past the raw (untrimmed) match.
+fn gfm_trim_link_end(chars : Array[Char], start : Int32, end : Int32) -> Int32 {
+  let mut end_pos = end
+  while end_pos > start {
     let c = chars[end_pos - 1]
-    if c == '.' || c == ',' || c == ';' || c == ':' || c == '!' || c == '?' {
+    if c == '?' ||
+      c == '!' ||
+      c == '.' ||
+      c == ',' ||
+      c == ':' ||
+      c == '*' ||
+      c == '_' ||
+      c == '~' ||
+      c == '\'' ||
+      c == '"' {
       end_pos -= 1
     } else if c == ')' {
       // Drop an unmatched closing paren.
       let mut open = 0
       let mut close = 0
-      let mut k = i
+      let mut k = start
       while k < end_pos {
         if chars[k] == '(' {
           open += 1
@@ -699,94 +832,234 @@ fn try_autolink_at(
       } else {
         break
       }
+    } else if c == ';' {
+      // Entity-like tail: `&` + letters + `;` is excluded whole.
+      let mut p = end_pos - 2
+      while p > start && is_alpha(chars[p]) {
+        p -= 1
+      }
+      if p < end_pos - 2 && p >= start && chars[p] == '&' {
+        end_pos = p
+      } else {
+        end_pos -= 1
+      }
     } else {
       break
     }
   }
-  if end_pos <= i + prefix.length() {
-    return None
-  }
-  let text = sub_chars(chars, i, end_pos)
-  let href = if prefix == "www." {
-    "http://" + chars_to_string(text)
-  } else {
-    chars_to_string(text)
-  }
-  Some((href, text, end_pos))
+  end_pos
 }
 
 ///|
-/// Try to match an email address whose `@` is at position `i` and
-/// whose local part is the tail of `buf` (already scanned text).
-/// Returns (local part, domain, end position).
+/// Try to match an extended autolink starting at `i` (cmark-gfm
+/// `www_match` / `url_match` in extensions/autolink.c). Returns
+/// (href, display text, end position).
+///
+/// - `www.` must be at the start of the text, or after
+///   whitespace or one of `* _ ~ (`; it needs a valid domain
+///   (see `gfm_domain_end`).
+/// - `http://`, `https://`, `ftp://` need a valid domain after
+///   the scheme (no dot required); the character before the
+///   scheme must not be a letter, or the scheme would be part
+///   of a longer word (`ahttp://x` does not link).
+/// After the domain, zero or more non-space, non-`<` characters
+/// may follow; the end is trimmed by `gfm_trim_link_end`.
+fn try_autolink_at(
+  chars : Array[Char],
+  i : Int32,
+) -> (String, Array[Char], Int32)? {
+  let rest = chars_to_string(sub_chars(chars, i, chars.length()))
+  let prefix = if rest.has_prefix("https://") {
+    "https://"
+  } else if rest.has_prefix("http://") {
+    "http://"
+  } else if rest.has_prefix("ftp://") {
+    "ftp://"
+  } else if rest.has_prefix("www.") {
+    "www."
+  } else {
+    return None
+  }
+  let is_www = prefix == "www."
+  if is_www {
+    // www. boundary: start, whitespace, or `* _ ~ (`.
+    if i > 0 {
+      let prev = chars[i - 1]
+      if prev != ' ' &&
+        prev != '\t' &&
+        prev != '\n' &&
+        prev != '*' &&
+        prev != '_' &&
+        prev != '~' &&
+        prev != '(' {
+        return None
+      }
+    }
+  } else if i > 0 && is_alpha(chars[i - 1]) {
+    // A letter before the scheme means a longer word.
+    return None
+  }
+  let dom_start = i + prefix.length()
+  match gfm_domain_end(chars, dom_start, is_www) {
+    Some(dom_end) => {
+      // Extend over the path: non-space, non-`<` characters.
+      let mut j = dom_end
+      while j < chars.length() {
+        let c = chars[j]
+        if is_unicode_ws(c) || c == '<' {
+          break
+        }
+        j += 1
+      }
+      let end_pos = gfm_trim_link_end(chars, i, j)
+      if end_pos <= dom_start {
+        return None
+      }
+      let text = sub_chars(chars, i, end_pos)
+      let href = if is_www {
+        "http://" + chars_to_string(text)
+      } else {
+        chars_to_string(text)
+      }
+      Some((href, text, end_pos))
+    }
+    None => None
+  }
+}
+
+///|
+/// True when the `len` characters ending just before `pos` in
+/// `buf` spell `protocol` (e.g. `mailto:`) and the character
+/// before the protocol — if any — is not alphanumeric
+/// (cmark-gfm `validate_protocol`).
+fn has_protocol_before(
+  buf : Array[Char],
+  pos : Int32,
+  protocol : String,
+) -> Bool {
+  let p = protocol.to_array()
+  if pos < p.length() {
+    return false
+  }
+  let mut k = 0
+  while k < p.length() {
+    if buf[pos - p.length() + k] != p[k] {
+      return false
+    }
+    k += 1
+  }
+  if pos == p.length() {
+    return true
+  }
+  !is_alnum(buf[pos - p.length() - 1])
+}
+
+///|
+/// Try to match an email address whose `@` is at position `i`
+/// (cmark-gfm `postprocess_text` in extensions/autolink.c). The
+/// local part is the tail of `buf` (already scanned text).
+/// Returns (link start in `buf`, href, display text, end
+/// position).
+///
+/// Rules (GFM spec, extended autolinks): the local part is one
+/// or more alphanumeric / `.` / `-` / `_` / `+` characters; the
+/// domain is alphanumeric / `-` / `_` characters separated by
+/// periods, with at least one period followed by a letter; the
+/// last character must be a letter or `.` — a trailing `-` or `_`
+/// invalidates the whole address (`a@b.c-` does not link at
+/// all), while a trailing `.` is trimmed off. There is no
+/// minimum TLD length (`a.b-c_d@a.b` links).
+///
+/// A leading `mailto:` or `xmpp:` scheme is part of the link
+/// (`mailto:scyther@pokemon.com` links as a whole, with the
+/// scheme as its own href); `mmmmailto:scyther@...` does not
+/// include the scheme, because `mmmmailto` is not `mailto:`.
+/// For `xmpp:` addresses a `/path` after the domain is part of
+/// the link.
 fn try_email_at(
   chars : Array[Char],
   i : Int32,
   buf : Array[Char],
-) -> (Array[Char], Array[Char], Int32)? {
+) -> (Int32, String, String, Int32)? {
   if chars[i] != '@' {
     return None
   }
-  // Local part: scan backwards in buf over local-part characters.
+  // Rewind over the local part. A `:` on the way back may start
+  // a `mailto:` / `xmpp:` scheme, which is then included.
   let mut start = buf.length()
-  while start > 0 {
+  let mut is_xmpp = false
+  let mut has_scheme = false
+  let mut stop = false
+  while start > 0 && !stop {
     let c = buf[start - 1]
-    if is_alnum(c) || c == '.' || c == '_' || c == '%' || c == '+' || c == '-' {
+    if is_alnum(c) || c == '.' || c == '+' || c == '-' || c == '_' {
       start -= 1
+    } else if c == ':' {
+      if has_protocol_before(buf, start, "mailto:") {
+        has_scheme = true
+        start -= 1
+      } else if has_protocol_before(buf, start, "xmpp:") {
+        has_scheme = true
+        is_xmpp = true
+        start -= 1
+      } else {
+        stop = true
+      }
     } else {
-      break
+      stop = true
     }
   }
   let local_len = buf.length() - start
   if local_len == 0 {
     return None
   }
-  // The char before the local part must not be alphanumeric.
-  if start > 0 && is_alnum(buf[start - 1]) {
-    return None
-  }
-  // Domain: alnum, `.` and `-`, must contain a dot with >= 2
-  // letters after the last dot. A trailing `.` or `-` is not part
-  // of the address (the sentence-final dot in `foo@bar.baz.` stays
-  // outside the link).
+  // Scan the domain after `@`: alnum continues; a second `@`
+  // abandons this match (the outer scan will retry there);
+  // `.` only counts as a domain dot when followed by a letter;
+  // `/` is allowed only for `xmpp:`; `-` and `_` continue;
+  // anything else ends the address.
   let mut j = i + 1
+  let mut dots = 0
+  let mut second_at = false
   while j < chars.length() {
     let c = chars[j]
-    if is_alnum(c) || c == '.' || c == '-' {
+    if is_alnum(c) {
+      j += 1
+    } else if c == '@' {
+      second_at = true
+      break
+    } else if c == '.' && j + 1 < chars.length() && is_alpha(chars[j + 1]) {
+      dots += 1
+      j += 1
+    } else if c == '/' && is_xmpp {
+      j += 1
+    } else if c == '-' || c == '_' {
       j += 1
     } else {
       break
     }
   }
-  while j > i + 1 && (chars[j - 1] == '.' || chars[j - 1] == '-') {
-    j -= 1
-  }
-  if j <= i + 1 {
+  if second_at {
     return None
   }
-  let domain = sub_chars(chars, i + 1, j)
-  let mut last_dot = -1
-  let mut k = 0
-  while k < domain.length() {
-    if domain[k] == '.' {
-      last_dot = k
-    }
-    k += 1
-  }
-  if last_dot < 0 || domain.length() - last_dot - 1 < 2 {
+  let dom_len = j - (i + 1)
+  if dom_len < 2 || dots == 0 {
     return None
   }
-  // TLD must be letters only.
-  let mut t = last_dot + 1
-  while t < domain.length() {
-    if !is_alpha(domain[t]) {
-      return None
-    }
-    t += 1
-  }
-  // Domain must not end with '.' or '-'.
-  if domain[domain.length() - 1] == '.' || domain[domain.length() - 1] == '-' {
+  // The last character must be a letter or `.`.
+  let last = chars[j - 1]
+  if !is_alpha(last) && last != '.' {
     return None
   }
-  Some((sub_chars(buf, start, buf.length()), domain, j))
+  // Trim trailing punctuation the autolink way (a trailing `.`
+  // is dropped; the scheme, when present, is part of the match).
+  let match_start = i - (buf.length() - start)
+  let end_pos = gfm_trim_link_end(chars, match_start, j)
+  if end_pos <= i + 1 {
+    return None
+  }
+  let text = chars_to_string(sub_chars(buf, start, buf.length())) +
+    chars_to_string(sub_chars(chars, i, end_pos))
+  let href = if has_scheme { text } else { "mailto:" + text }
+  Some((start, href, text, end_pos))
 }

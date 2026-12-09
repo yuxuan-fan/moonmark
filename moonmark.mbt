@@ -397,6 +397,9 @@ pub fn render_chat(input : String) -> String {
     task_lists: true,
     autolinks: true,
     footnotes: false,
+    // Chat rendering escapes all raw HTML itself, so the
+    // tagfilter has nothing to do here; keep it off.
+    tagfilter: false,
   }
   let (blocks, refs) = parse_document_with_options(input, opts)
   render_document_sanitized(blocks, refs, opts, Map([]))

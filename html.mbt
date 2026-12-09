@@ -193,6 +193,7 @@ fn render_footnotes_section(r : Renderer) -> Unit {
           task_lists: r.opts.task_lists,
           autolinks: r.opts.autolinks,
           footnotes: false,
+          tagfilter: r.opts.tagfilter,
         }
         let body_html = render_with_options(body, body_opts)
         let backref = " <a href=\"#fnref-" +
@@ -305,7 +306,11 @@ fn render_block(b : Block, r : Renderer) -> Unit {
     }
     HtmlBlock(content) =>
       if !r.strip_html {
-        r.sb.write_string(chars_to_string(content))
+        if r.opts.tagfilter {
+          r.sb.write_string(filter_disallowed_html(content))
+        } else {
+          r.sb.write_string(chars_to_string(content))
+        }
       }
     Table(headers, aligns, rows) => {
       r.stats.tables += 1
@@ -325,27 +330,33 @@ fn render_block(b : Block, r : Renderer) -> Unit {
         r.sb.write_string("</th>\n")
         ci += 1
       }
-      r.sb.write_string("</tr>\n</thead>\n<tbody>\n")
-      for row in rows {
-        r.sb.write_string("<tr>\n")
-        let mut ri = 0
-        while ri < row.length() {
-          r.sb.write_string("<td" + align_attr(aligns[ri]) + ">")
-          render_inline(
-            parse_inline_with_options(
-              row[ri],
-              r.refs,
-              r.opts,
-              r.footnote_labels,
-            ),
-            r,
-          )
-          r.sb.write_string("</td>\n")
-          ri += 1
+      // cmark-gfm omits `<tbody>` entirely when a table has no
+      // body rows (`<table><thead>...</thead></table>`).
+      r.sb.write_string("</tr>\n</thead>\n")
+      if rows.length() > 0 {
+        r.sb.write_string("<tbody>\n")
+        for row in rows {
+          r.sb.write_string("<tr>\n")
+          let mut ri = 0
+          while ri < row.length() {
+            r.sb.write_string("<td" + align_attr(aligns[ri]) + ">")
+            render_inline(
+              parse_inline_with_options(
+                row[ri],
+                r.refs,
+                r.opts,
+                r.footnote_labels,
+              ),
+              r,
+            )
+            r.sb.write_string("</td>\n")
+            ri += 1
+          }
+          r.sb.write_string("</tr>\n")
         }
-        r.sb.write_string("</tr>\n")
+        r.sb.write_string("</tbody>\n")
       }
-      r.sb.write_string("</tbody>\n</table>\n")
+      r.sb.write_string("</table>\n")
     }
     ThematicBreak => r.sb.write_string("<hr />\n")
     BlockQuote(inner) => {
@@ -430,12 +441,18 @@ fn align_attr(align : Int32) -> String {
 }
 
 ///|
-/// GFM task-list checkbox, exactly as cmark-gfm renders it.
+/// GFM task-list checkbox, exactly as cmark-gfm renders it
+/// (`<input type="checkbox" disabled="" />`, checked adds
+/// `checked=""` before `disabled=""`). Note the GFM *spec text*
+/// (spec.txt) shows the attributes in the other order and without
+/// the self-closing slash — the cmark-gfm binary (and its
+/// extensions.txt suite) emits this form, and its own test
+/// harness normalises the difference away.
 fn write_task_checkbox(r : Renderer, checked : Bool) -> Unit {
   if checked {
-    r.sb.write_string("<input disabled=\"\" type=\"checkbox\" checked=\"\" /> ")
+    r.sb.write_string("<input type=\"checkbox\" checked=\"\" disabled=\"\" /> ")
   } else {
-    r.sb.write_string("<input disabled=\"\" type=\"checkbox\" /> ")
+    r.sb.write_string("<input type=\"checkbox\" disabled=\"\" /> ")
   }
 }
 
@@ -613,6 +630,8 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
         if r.strip_html {
           // Chat rendering: raw HTML is escaped, never emitted.
           r.sb.write_string(escape_text_chars(chars))
+        } else if r.opts.tagfilter {
+          r.sb.write_string(filter_disallowed_html(chars))
         } else {
           r.sb.write_string(chars_to_string(chars))
         }

@@ -30,10 +30,14 @@ test "gfm tables" {
     "<td align=\"center\">1</td>\n<td align=\"right\">2</td>\n</tr>\n" +
     "</tbody>\n</table>\n",
   )
-  // A table cannot interrupt a paragraph (GFM spec).
+  // A table CAN interrupt a paragraph: the last paragraph line
+  // becomes the header (cmark-gfm, extensions.txt: "a table can
+  // be recognised when separated from a paragraph of text without
+  // an empty line"). Earlier paragraph lines stay a paragraph.
   assert_eq(
     @moonmark.render_gfm("para\n| a | b |\n| --- | --- |\n"),
-    "<p>para\n| a | b |\n| --- | --- |</p>\n",
+    "<p>para</p>\n<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n" +
+    "</tr>\n</thead>\n</table>\n",
   )
   // GFM off: table syntax is an ordinary paragraph.
   assert_eq(
@@ -63,13 +67,13 @@ test "gfm strikethrough" {
 test "gfm task lists" {
   assert_eq(
     @moonmark.render_gfm("- [ ] foo\n- [x] bar\n"),
-    "<ul>\n<li><input disabled=\"\" type=\"checkbox\" /> foo</li>\n" +
-    "<li><input disabled=\"\" type=\"checkbox\" checked=\"\" /> bar</li>\n</ul>\n",
+    "<ul>\n<li><input type=\"checkbox\" disabled=\"\" /> foo</li>\n" +
+    "<li><input type=\"checkbox\" checked=\"\" disabled=\"\" /> bar</li>\n</ul>\n",
   )
   assert_eq(
     @moonmark.render_gfm("- [ ] foo\n\n- [X] bar\n"),
-    "<ul>\n<li>\n<p><input disabled=\"\" type=\"checkbox\" /> foo</p>\n" +
-    "</li>\n<li>\n<p><input disabled=\"\" type=\"checkbox\" checked=\"\" /> bar</p>\n" +
+    "<ul>\n<li>\n<p><input type=\"checkbox\" disabled=\"\" /> foo</p>\n" +
+    "</li>\n<li>\n<p><input type=\"checkbox\" checked=\"\" disabled=\"\" /> bar</p>\n" +
     "</li>\n</ul>\n",
   )
   // `[y]` is not a task marker.
@@ -151,6 +155,7 @@ test "gfm options are individually switchable" {
     task_lists: false,
     autolinks: false,
     footnotes: false,
+    tagfilter: false,
   }
   assert_eq(
     @moonmark.render_with_options(
@@ -165,5 +170,47 @@ test "gfm options are individually switchable" {
   assert_eq(
     @moonmark.render_gfm(md),
     @moonmark.render_with_options(md, @moonmark.gfm_options()),
+  )
+}
+
+///|
+test "gfm tagfilter escapes disallowed tags" {
+  // Disallowed tags (GFM spec list) are escaped, allowed tags
+  // pass through — both inline and in HTML blocks, and with any
+  // casing.
+  assert_eq(
+    @moonmark.render_gfm("<strong> <title> <style> <em>\n"),
+    "<p><strong> &lt;title> &lt;style> <em></p>\n",
+  )
+  assert_eq(
+    @moonmark.render_gfm("a <script>alert(1)</script> b\n"),
+    "<p>a &lt;script>alert(1)&lt;/script> b</p>\n",
+  )
+  // A line starting with `<SCRIPT>` is an HTML block (type 1),
+  // so there is no `<p>` wrapper — only the tags are filtered.
+  assert_eq(
+    @moonmark.render_gfm("<SCRIPT>caps</SCRIPT>\n"),
+    "&lt;SCRIPT>caps&lt;/SCRIPT>\n",
+  )
+  // A tag whose name merely starts with a disallowed one is fine.
+  assert_eq(
+    @moonmark.render_gfm("<scriptx>ok</scriptx>\n"),
+    "<p><scriptx>ok</scriptx></p>\n",
+  )
+  // Plain CommonMark does not filter: `render` keeps the tags.
+  assert_eq(@moonmark.render("<title>x</title>\n"), "<title>x</title>\n")
+  // The filter is individually switchable off inside GFM options.
+  let no_filter = @moonmark.Options::{
+    gfm: true,
+    tables: true,
+    strikethrough: true,
+    task_lists: true,
+    autolinks: true,
+    footnotes: true,
+    tagfilter: false,
+  }
+  assert_eq(
+    @moonmark.render_with_options("<title>x</title>\n", no_filter),
+    "<title>x</title>\n",
   )
 }

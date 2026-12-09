@@ -75,18 +75,23 @@ test "gfm tables column boundaries" {
     "<tbody>\n<tr>\n<td>1</td>\n<td></td>\n</tr>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n" +
     "</tbody>\n</table>\n",
   )
-  // A delimiter cell with fewer than 3 characters is not a
-  // delimiter: no table at all.
+  // A delimiter cell needs only one hyphen (cmark-gfm accepts
+  // `|-|` as a delimiter), so `--` is a delimiter: this is a
+  // table, not a paragraph.
   assert_eq(
     @moonmark.render_gfm("a | b\n-- | --\n1 | 2\n"),
-    "<p>a | b\n-- | --\n1 | 2</p>\n",
+    "<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n" +
+    "</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n" +
+    "</tbody>\n</table>\n",
   )
-  // A delimiter cell needs at least 3 characters in total
-  // (colons included), so `:-` is not a delimiter — but `:--`
-  // is, and means left alignment.
+  // Likewise `:-` / `-:` are delimiters (one hyphen plus a
+  // colon): left and right alignment.
   assert_eq(
     @moonmark.render_gfm("a | b\n:- | -:\n1 | 2\n"),
-    "<p>a | b\n:- | -:\n1 | 2</p>\n",
+    "<table>\n<thead>\n<tr>\n<th align=\"left\">a</th>\n" +
+    "<th align=\"right\">b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n" +
+    "<td align=\"left\">1</td>\n<td align=\"right\">2</td>\n</tr>\n" +
+    "</tbody>\n</table>\n",
   )
   assert_eq(
     @moonmark.render_gfm("a | b\n:-- | --:\n1 | 2\n"),
@@ -106,24 +111,33 @@ test "gfm tables column boundaries" {
     "<table>\n<thead>\n<tr>\n<th>a</th>\n</tr>\n</thead>\n<tbody>\n" +
     "<tr>\n<td>1</td>\n</tr>\n</tbody>\n</table>\n",
   )
-  // A row with no pipe ends the table; the line becomes a paragraph.
+  // A row with no pipe is still a row (cmark-gfm spec example:
+  // a bare `bar` line after a table header is a single-cell row,
+  // padded with empty cells). Only a blank line ends the table.
   let mixed = @moonmark.render_gfm(
     "| a | b |\n| --- | --- |\n| 1 | 2 |\nplain line\n",
   )
   assert_true(mixed.contains("</table>"))
-  assert_true(mixed.contains("<p>plain line</p>"))
+  assert_true(mixed.contains("<td>plain line</td>"))
+  assert_true(mixed.contains("<td></td>"))
 }
 
 ///|
 test "gfm strikethrough boundaries" {
   // Runs that cannot open or close stay literal; a run of three
-  // tildes keeps its spare tilde as literal text.
+  // or more tildes is never a delimiter (cmark-gfm
+  // strikethrough.c), so `~~~x~~~` stays fully literal, and a
+  // single tilde works too (`~a~` is a strikethrough).
   assert_eq(
     @moonmark.render_gfm(
       "~~ ~~ and ~~~~ and ~~a~~b and ~~a~~ c and ~~~x~~~ and ~~a ~~b~~ c~~",
     ),
     "<p>~~ ~~ and ~~~~ and <del>a~~b and ~~a</del> c and " +
-    "~<del>x</del>~ and <del>a ~~b</del> c~~</p>\n",
+    "~~~x~~~ and <del>a ~~b</del> c~~</p>\n",
+  )
+  assert_eq(
+    @moonmark.render_gfm("A proper ~strikethrough~ and ~~both~~."),
+    "<p>A proper <del>strikethrough</del> and <del>both</del>.</p>\n",
   )
   // A plain pair still works, and nesting with emphasis works.
   assert_eq(
@@ -143,10 +157,10 @@ test "gfm task lists nested" {
     @moonmark.render_gfm(
       "- [ ] outer\n  - [x] inner\n  - [ ] inner2\n- [x] done\n",
     ),
-    "<ul>\n<li><input disabled=\"\" type=\"checkbox\" /> outer\n<ul>\n" +
-    "<li><input disabled=\"\" type=\"checkbox\" checked=\"\" /> inner</li>\n" +
-    "<li><input disabled=\"\" type=\"checkbox\" /> inner2</li>\n</ul>\n</li>\n" +
-    "<li><input disabled=\"\" type=\"checkbox\" checked=\"\" /> done</li>\n</ul>\n",
+    "<ul>\n<li><input type=\"checkbox\" disabled=\"\" /> outer\n<ul>\n" +
+    "<li><input type=\"checkbox\" checked=\"\" disabled=\"\" /> inner</li>\n" +
+    "<li><input type=\"checkbox\" disabled=\"\" /> inner2</li>\n</ul>\n</li>\n" +
+    "<li><input type=\"checkbox\" checked=\"\" disabled=\"\" /> done</li>\n</ul>\n",
   )
   // A task marker must be at the start of the item text.
   assert_eq(

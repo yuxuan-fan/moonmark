@@ -28,9 +28,13 @@ pub fn extract_footnotes(String) -> (String, Map[String, String])
 
 pub fn extract_front_matter(String) -> (Map[String, String], String)
 
+pub fn filter_disallowed_html(Array[Char]) -> String
+
 pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
 
 pub fn gfm_options() -> Options
+
+pub fn gfm_spec_cases() -> Array[(String, String, String)]
 
 pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
 
@@ -223,6 +227,7 @@ pub(all) struct Options {
   task_lists : Bool
   autolinks : Bool
   footnotes : Bool
+  tagfilter : Bool
 }
 
 pub(all) struct SitePage {
