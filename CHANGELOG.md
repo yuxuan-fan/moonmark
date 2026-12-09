@@ -3,6 +3,59 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.15.0 — 2026-12-10
+
+### Added
+
+- **JSON serialiser, single-pass** (`json.mbt`): `json_serialize`
+  now writes straight into one `Array[Char]` buffer via
+  `json_write_value` / `json_write_escaped_string` — no
+  intermediate `String` per nested value, and string escaping
+  scans once with a fast path for strings that need no escape
+  (previously every nested value was serialised to its own
+  `String` and copied char by char, and every string went
+  through `@json.Json::stringify`). MB-scale JSON serialise
+  (1.6 MB, 20000 objects): WASM debug 340 ms → ~140 ms,
+  WASM release 267 ms → ~95–99 ms, native release ~107 ms →
+  ~43 ms (~38 MB/s) — serialisation is now faster than
+  parsing on the same document (native parse ~48 ms). Key
+  sorting is kept, so output is byte-identical to before.
+- **JSONTestSuite sample expanded 25 → 37** (`json_spec_data.mbt`,
+  `json_spec_wbtest.mbt`): 12 more cases fetched one by one
+  from `nst/JSONTestSuite` master `test_parsing` via the
+  browser and embedded verbatim — 6 must-parse (extreme
+  near-zero double, object with newlines, UTF-8 string, lonely
+  `true`, int-with-exponent, 1/2/3-byte UTF-8 escapes) and
+  6 must-fail (missing comma, `2.e+3`, `0.e1`, `1 000.0`,
+  incomplete `null`, extra close bracket). Locked totals now
+  20/20 must-parse + 17/17 must-fail. The full 331-file set is
+  still not embedded (bulk download blocked); the generator
+  `scripts/gen_json_spec_data.py` is ready.
+- **54 new round-15 tests** (`json_round15_test.mbt`, 506 total):
+  exact serialiser spelling (short escapes, lowercase `\u00xx`,
+  unicode passthrough, key sorting at every level, `Int`/`Float`
+  distinction, non-finite floats → `null`), round-trips
+  (generated objects, number table, unicode, deep nesting,
+  1000-key object, MB document), boundaries (500-deep parses,
+  1001-deep rejected, NUL keys, raw control characters,
+  bad numbers, comments, BOM) and JSON<->TOML through the new
+  serialiser.
+- **Demo performance-comparison section** (`demo/demo.mbt`,
+  `demo/app.js`, `demo/index.html`): new export
+  `moonmark_json_bench` (parse + serialise, 3 runs each,
+  MB/s, ratio, round-trip check) and a "性能对比" section —
+  one click generates a ~200 KB JSON document and a ~100 KB
+  Markdown document in the browser and measures JSON parse vs
+  serialise and Markdown rendering live, with the native MB
+  reference numbers alongside. Showcase test count 452 → 506.
+
+### Fixed
+
+- `README.md` / `README.mbt.md` drift: the two files are
+  byte-identical again (the GitHub copy was missing the
+  `nocheck` fence of the mooncakes copy), so
+  `scripts/check_readme.py` passes.
+
 ## 0.14.0 — 2026-12-09
 
 ### Added
