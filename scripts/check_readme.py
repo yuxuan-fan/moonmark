@@ -11,8 +11,10 @@ Checks (all must pass, exit code 0):
      with each other: CommonMark 655/655, GFM 57/59, TOML v1.0
      208/208 valid + 489/489 invalid, TOML v1.1 218/218 valid +
      487/487 invalid, TOML serialise round-trip 208/208 + 218/218,
-     JSONTestSuite sampled must-parse 49/49 + must-fail 55/55.
-  4. The test total quoted in the READMEs and in
+     JSONTestSuite sampled must-parse 95/95 + must-fail 170/170.
+  4. The test total quoted in the READMEs (the `moon test` table
+     row, the canonical current total — not the first historical
+     "测试总数" mention in the version-history paragraph) and in
      PUBLISH_CHECKLIST.md agrees across the files.
   5. With --verify-tests, run `moon test` and check the reported
      total equals the quoted test total (this is slow, ~10 s).
@@ -38,8 +40,8 @@ KEY_NUMBERS = [
     ("TOML v1.0 invalid 489/489", r"489\s*/\s*489"),
     ("TOML v1.1 valid 218/218", r"218\s*/\s*218"),
     ("TOML v1.1 invalid 487/487", r"487\s*/\s*487"),
-    ("JSONTestSuite sampled must-parse 49/49", r"49\s*/\s*49"),
-    ("JSONTestSuite sampled must-fail 55/55", r"55\s*/\s*55"),
+    ("JSONTestSuite sampled must-parse 95/95", r"95\s*/\s*95"),
+    ("JSONTestSuite sampled must-fail 170/170", r"170\s*/\s*170"),
 ]
 
 failures = []
@@ -92,8 +94,11 @@ def main():
         in_mbt = re.search(pat, readme_mbt) is not None
         check(in_readme and in_mbt, f"key number present in both READMEs: {label}")
 
-    m = re.search(r"测试总数\s*(\d+)", readme)
-    m2 = re.search(r"测试总数\s*(\d+)", readme_mbt)
+    # Canonical current total: the `moon test` table row. Do NOT
+    # match the first "测试总数" occurrence — that is a historical
+    # mention in the version-history paragraph (stuck at 815).
+    m = re.search(r"\| `moon test` \| \*\*(\d+) 个测试全部通过", readme)
+    m2 = re.search(r"\| `moon test` \| \*\*(\d+) 个测试全部通过", readme_mbt)
     total = m.group(1) if m else None
     check(total is not None and total == (m2.group(1) if m2 else None),
           f"test total quoted in both READMEs: {total}")
