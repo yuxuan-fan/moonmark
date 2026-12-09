@@ -27,7 +27,7 @@ Markdown 是开发者每天都在用的格式，但 MoonBit 生态里还没有�
 | TOML v1.0 对照（toml-test 1.0.0） | **208 / 208 valid、489 / 489 invalid（100%）** |
 | TOML v1.1 对照（toml-test 1.1.0） | **218 / 218 valid、487 / 487 invalid（100%）** |
 | TOML 序列化往返 | **208 / 208（v1.0）+ 218 / 218（v1.1）有效用例**，解析→序列化→再解析的值与原值完全相同 |
-| JSON 对照（JSONTestSuite `test_parsing`，抽样） | **90 / 90 必须解析、100 / 100 必须拒绝（100%）**；抽样 211 个用例（190 个 y/n + 21 个 i_* 嵌入；另 35 个 i_* 实现定义用例全记录：21 嵌入、500 层嵌套、13 非 UTF-8 记名），现场拉取，见 [JSON 解析](#json-解析) |
+| JSON 对照（JSONTestSuite `test_parsing`，抽样） | **90 / 90 必须解析、120 / 120 必须拒绝（100%）**；抽样 231 个用例（210 个 y/n + 21 个 i_* 嵌入；另 35 个 i_* 实现定义用例全记录：21 嵌入、500 层嵌套、13 非 UTF-8 记名），现场拉取，见 [JSON 解析](#json-解析) |
 | JSON Schema 校验 | **160 个 Schema 测试 + 24 个正则引擎测试**，draft 2020-12 子集（`type`/`enum`/`const`/组合子/数值/字符串/数组/对象约束，新增 `$ref`/`$defs` 与 `pattern`/`patternProperties`），见 [JSON Schema 校验](#json-schema-校验) |
 | TOML 交叉对照（Python tomllib） | **40 / 40 有效用例一致、40 / 40 序列化往返一致、23 / 23 无效用例双方都拒绝**；6 个 TOML 1.1 专属用例 moonmark 内往返通过 |
 | Fuzz（变异输入） | **2000 个 Markdown + 2000 个 TOML 变异输入、200 个生成文档、深嵌套/长输入**进程内全过；进程外 native 二进制 **1000 + 1000 输入**全过；未发现崩溃、死循环或非确定性输出 |
@@ -434,7 +434,7 @@ moonmark.json_serialize(v)
 - **解析**：`json_parse`，错误带行列位置。只认空格/制表/换行/回车为空白；数字严格按 `-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?`（不认 `+1`、`01`、`.5`、`1.`、`0x10`、`NaN`、`Infinity`）；字符串认全部转义，`\uXXXX` 含代理对，孤立代理拒绝，未转义控制字符拒绝；无尾逗号、无注释、无单引号；顶层值之后有多余字符报错；嵌套超过 1000 层拒绝（套件最深 500 层仍能解析）。
 - **值模型**：无小数/指数且能放进 `Int64` 的数字是 `Int`，其余数字是 `Float`；超 `Int64` 的整数退回 `Float` 近似值，指数大到 `Double` 装不下时按符号变成 `+inf` / `-inf`（都是套件里 `i_*` 未定义行为，已在源码注释里写明）；重复键保留最后一个；BOM 拒绝。
 - **序列化**：`json_serialize` 输出紧凑 JSON，对象键按字典序排列；`json_equal` 做结构比较，`Int` 与 `Float` 按数值跨类型比较，所以解析→序列化→再解析的往返恒成立。`NaN` 与无穷大没有 JSON 写法，序列化为 `null`；有限浮点总带 `.` 或指数（如 `1.0`），再解析回 `Float`。
-- **对照**：JSONTestSuite `test_parsing` 抽样 211 个用例（90 必须解析、100 必须拒绝、21 实现定义），现场拉取、逐字嵌入 `json_spec_data.mbt`，`json_spec_wbtest.mbt` 锁死 100%；35 个 i_* 实现定义用例全部记录（21 个逐字嵌入、500 层嵌套程序构造、13 个非 UTF-8 记名），`json_impl_wbtest.mbt` 锁死 moonmark 对它们的行为。抽样覆盖数组、对象、数字（指数、大写 E、负零、极值）、字符串（全部转义、代理对、原始非字符、DEL）、孤立顶层值、尾逗号、未闭合输入、非法数字、不完整字面量、非 JSON 空白（换页符、U+2060）。**局限**：完整 y_*/n_* 用例（95 + 199）尚未全部嵌入——本机出口对批量下载限流、批量下载审批超时，生成器 `scripts/gen_json_spec_data.py` 已就绪，下载恢复后一键生成并提高总数锁；已确认未收录：n_structure_open_array_object（250001 字节）、n_structure_lone-invalid-utf-8、n_structure_incomplete_UTF8_BOM、n_multidigit_number_then_00（拉取无可读文本）。（注：官方树形列表当前为 35 个 i_*，不是旧注记里的 37 个。）
+- **对照**：JSONTestSuite `test_parsing` 抽样 231 个用例（90 必须解析、120 必须拒绝、21 实现定义），现场拉取、逐字嵌入 `json_spec_data.mbt`，`json_spec_wbtest.mbt` 锁死 100%；35 个 i_* 实现定义用例全部记录（21 个逐字嵌入、500 层嵌套程序构造、13 个非 UTF-8 记名），`json_impl_wbtest.mbt` 锁死 moonmark 对它们的行为。抽样覆盖数组、对象、数字（指数、大写 E、负零、极值）、字符串（全部转义、代理对、原始非字符、DEL）、孤立顶层值、尾逗号、未闭合输入、非法数字、不完整字面量、非 JSON 空白（换页符、U+2060）。**局限**：完整 y_*/n_* 用例（95 + 199）尚未全部嵌入——本机出口对批量下载限流、批量下载审批超时，生成器 `scripts/gen_json_spec_data.py` 已就绪，下载恢复后一键生成并提高总数锁；已确认未收录：n_structure_open_array_object（250001 字节）、n_structure_lone-invalid-utf-8、n_structure_incomplete_UTF8_BOM、n_multidigit_number_then_00（拉取无可读文本）。（注：官方树形列表当前为 35 个 i_*，不是旧注记里的 37 个。）
 
 ### JSON 与 TOML 互转
 
