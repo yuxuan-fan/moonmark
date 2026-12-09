@@ -176,10 +176,8 @@ fn sorted_json_keys(m : Map[String, @json.Json]) -> Array[String] {
 fn toml_json_value_equal(got : @json.Json, expected : @json.Json) -> Bool {
   match (got, expected) {
     (@json.Json::Object(g), @json.Json::Object(e)) => {
-      let g_typed =
-        g.length() == 2 && g.contains("type") && g.contains("value")
-      let e_typed =
-        e.length() == 2 && e.contains("type") && e.contains("value")
+      let g_typed = g.length() == 2 && g.contains("type") && g.contains("value")
+      let e_typed = e.length() == 2 && e.contains("type") && e.contains("value")
       if g_typed || e_typed {
         if !g_typed || !e_typed {
           return false

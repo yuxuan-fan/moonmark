@@ -3,6 +3,61 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.10.0 — 2026-12-09
+
+### Added
+
+- **TOML v1.0 parser, second module** (`toml.mbt`,
+  `toml_test.mbt`, `toml_spec_data.mbt`):
+  `TomlValue` (String / Integer `Int64` / Float `Double` /
+  Boolean / Datetime kept verbatim / Array / Table),
+  `toml_parse(input) -> Result[Map[String, TomlValue], String]`
+  with `line, column` error positions, `toml_to_json(value)`
+  and `toml_table_to_json(table)` in the toml-test JSON shape
+  (scalars as `{"type", "value"}`, tables as plain objects,
+  arrays as bare JSON arrays, keys sorted lexicographically).
+  Covers comments, bare/quoted/dotted keys, basic and literal
+  strings (single- and multi-line, first-newline trim and
+  line-ending backslash continuation), integers (dec/hex/oct/bin,
+  underscores, sign, overflow and leading-zero checks), floats
+  (exponent, `inf`/`nan`), booleans, datetimes kept verbatim
+  (offset / local datetime / local date / local time, seconds
+  required in v1.0), arrays (nested, multi-line, trailing comma,
+  comments), inline tables, `[table]` and `[[array-of-tables]]`
+  headers, and duplicate key/table detection (including dotted
+  keys over header-defined tables and inline-table extension).
+  `json_escape_string` reuses `@json.Json::string(...).stringify()`.
+- **Official toml-test conformance** (toml-lang/toml-test,
+  v1.0.0 list): 697 cases embedded
+  (`scripts/gen_toml_spec_data.py` regenerates
+  `toml_spec_data.mbt` from a checkout; `*.multi` templates and
+  invalid-UTF-8 encoding cases excluded, 1.1-only cases excluded
+  per `version.go`). Valid **208/208 (100%)**, invalid **489/489
+  (100%)**, compared structurally (floats numerically, datetimes
+  after `t`/`z`/space folding and fractional-zero stripping).
+  24 unit tests + 26 per-category conformance tests + 1 overall
+  totals test lock the numbers in; total 306 tests, debug and
+  release.
+- **CLI `--toml` / `--toml-json`** (`cmd/main/main.mbt`):
+  parse the input as TOML and print normalized JSON on success,
+  `error: ...` on failure; `--toml` with no input prints a usage
+  error. `--help` updated (also fixes pre-existing literal
+  `\n` in the `--analyze` / `--analyze-json` help lines).
+- **Demo TOML playground** (`demo/demo.mbt`, `demo/app.js`,
+  `demo/index.html`): `moonmark_toml_parse` export (TOML text ->
+  normalized JSON or `error: ...`), a TOML try-out zone
+  (textarea + parse button + result display + status line)
+  reusing the tools-section styling, smoke check for both the
+  success and error paths. Showcase card updated to 306 tests.
+
+### Fixed
+
+- **JSON keys now sort lexicographically**: MoonBit's `String`
+  ordering compares length first, so `toml_table_to_json`
+  sorted `arr` after one-letter keys. It now uses `sort_by`
+  with a scalar-by-scalar lexicographic comparator, matching
+  the toml-test JSON key order.
+
 ## 0.9.0 — 2026-12-09
 
 ### Added
