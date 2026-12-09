@@ -1,6 +1,6 @@
 # moonmark 🌙
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。v0.4.0 新增 GFM 与 cmark-gfm 逐例对照（51/59）、流式/增量渲染、死链检测、代码块语法高亮、演示页开发者工具（Lint/目录/流式播放/高亮开关）；v0.3.0 新增 Markdown 检查工具 linter（7 条规则）、目录（TOC）生成与标题搜索索引；v0.2.0 新增 GFM 扩展（表格、删除线、任务列表、自动链接扩展、脚注）、整页/静态站/幻灯片/安全聊天渲染、公开 AST API、丰富的 CLI 与 4 个可运行示例。
+用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。v0.5.0 新增 GFM 对照提升到 57/59（脚注按 cmark-gfm 布局渲染、删除线改为分隔符栈）、Markdown 文档差异对比（LCS 逐块对齐、CLI 与演示页入口）、性能数字重测；v0.4.0 新增 GFM 与 cmark-gfm 逐例对照（51/59）、流式/增量渲染、死链检测、代码块语法高亮、演示页开发者工具（Lint/目录/流式播放/高亮开关）；v0.3.0 新增 Markdown 检查工具 linter（7 条规则）、目录（TOC）生成与标题搜索索引；v0.2.0 新增 GFM 扩展（表格、删除线、任务列表、自动链接扩展、脚注）、整页/静态站/幻灯片/安全聊天渲染、公开 AST API、丰富的 CLI 与 4 个可运行示例。
 
 ## 目标
 
@@ -23,11 +23,11 @@ Markdown 是开发者每天都在用的格式，但 MoonBit 生态里还没有�
 | 指标 | 数值 |
 |---|---|
 | 官方示例（CommonMark 0.31.2） | **655 / 655（100%）** |
-| GFM 对照（cmark-gfm 公开测试集） | **51 / 59（86%）**，8 处已知差异见 [GFM 扩展说明](#gfm-扩展说明) |
-| `moon test` | **84 个测试全部通过**（12 个黑盒 API 测试 + 1 个 655 示例一致性测试 + 6 个 GFM 测试 + 9 个健壮性测试 + 6 个工具测试 + 3 个基准测试 + 7 个 GFM 边界测试 + 9 个 linter 测试 + 7 个 TOC/搜索索引测试 + 2 个 GFM 对照测试 + 7 个流式渲染测试 + 8 个死链检测测试 + 7 个代码高亮测试） |
+| GFM 对照（cmark-gfm 公开测试集） | **57 / 59（97%）**，仅剩 2 处差异（测试集自相矛盾，见 [GFM 扩展说明](#gfm-扩展说明)） |
+| `moon test` | **92 个测试全部通过**（12 个黑盒 API 测试 + 1 个 655 示例一致性测试 + 6 个 GFM 测试 + 9 个健壮性测试 + 6 个工具测试 + 3 个基准测试 + 7 个 GFM 边界测试 + 9 个 linter 测试 + 7 个 TOC/搜索索引测试 + 2 个 GFM 对照测试 + 7 个流式渲染测试 + 8 个死链检测测试 + 7 个代码高亮测试 + 8 个差异对比测试） |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
-通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML，失败的会打印出来；阈值锁死在 100%，回归会直接让测试失败。GFM 的 51/59 也是实测的：`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对，86% 的下限锁死为回归测试，只升不降。GFM 开关默认关闭，CommonMark 路径不受扩展影响——`render` 的输出与 v0.1.0 完全一致。
+通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML，失败的会打印出来；阈值锁死在 100%，回归会直接让测试失败。GFM 的 57/59 也是实测的：`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对，96% 的下限锁死为回归测试，只升不降；对照时还用从源码编译的 cmark-gfm 0.29.0 二进制逐例核对过有争议的输出（脚注回链位置、删除线嵌套、任务列表属性顺序）。GFM 开关默认关闭，CommonMark 路径不受扩展影响——`render` 的输出与 v0.1.0 完全一致。
 
 ## 性能（实测）
 
@@ -38,13 +38,17 @@ Markdown 是开发者每天都在用的格式，但 MoonBit 生态里还没有�
 
 | 场景 | 文档大小 | WASM debug（`moon test`） | WASM release（`moon test --release`） | native release |
 |---|---|---|---|---|
-| CommonMark 渲染 | 117,802 字节（1500 段） | 约 **45–90 ms** | 约 **30–67 ms** | 约 **8.0 ms**（约 15 MB/s） |
-| GFM 渲染（含 200 行表格） | 42,414 字节 | 约 **28–45 ms** | 约 **18 ms** | 约 **5.8 ms** |
-| 小文档单次渲染 | 1 段 | 约 **0.02 ms**（1000 次约 19–35 ms） | 约 **0.013 ms**（1000 次约 13–16 ms） | — |
+| CommonMark 渲染 | 117,802 字节（1500 段） | 约 **45–90 ms** | 约 **29–61 ms** | 约 **8.0–8.4 ms**（约 15 MB/s） |
+| GFM 渲染（含 200 行表格） | 42,414 字节 | 约 **28–53 ms** | 约 **24–54 ms** | 约 **7.9–8.8 ms** |
+| 小文档单次渲染 | 1 段 | 约 **0.02 ms**（1000 次约 19–35 ms） | 约 **0.013–0.031 ms**（1000 次约 13–31 ms） | — |
 
 说明：共享 CPU 上单次测量的波动较大（debug 下 CommonMark
 首次运行曾测到 278 ms，属预热/调度噪声），上面是多次运行的
 常见范围；release 构建稳定地快于 debug，native 又快于 WASM。
+v0.5.0 重测时发现旧 README 里的 GFM 数字（WASM release 约
+18 ms、native 约 5.8 ms）已不可复现，改为本次实测范围——
+native 的数字是 `--bench` 测 100 次渲染取平均、每种场景各跑
+3 次的结果，比较稳定；WASM 的数字是单次渲染，波动较大。
 演示页右上角也会显示每次渲染的实测耗时（MoonBit 单调时钟，
 WASM 内测量）。
 
@@ -76,7 +80,7 @@ moonmark 的定位不是“比 C/Rust 更快”，而是 **MoonBit 生态里的�
 
 ```sh
 # 构建与测试
-moon test        # 84 个测试，含 655 个官方示例
+moon test        # 92 个测试，含 655 个官方示例
 moon test --release  # release 构建的测试与性能数字
 moon check       # 类型检查
 moon fmt         # 格式化
@@ -91,6 +95,7 @@ moon run cmd/main -- --lint "# A\n\n### C\n"  # 检查：标题跳级等
 moon run cmd/main -- --toc "# T\n\n## A\n"     # 目录（Markdown 列表）
 moon run cmd/main -- --search-index "# T\n\n## A\n"  # 标题搜索索引（JSON）
 moon run cmd/main -- --links "# A\n\n[x](https://example.com/)"  # 列出 http(s) 链接（行号+URL）
+moon run cmd/main -- --diff "# A\n\n旧。" "# A\n\n新。"  # 对比两个文档（逐块：+ 新增 / - 删除）
 moon run cmd/main -- --highlight --gfm "```moonbit\nfn main() {}\n```"  # 代码块语法高亮
 moon run cmd/main                        # 渲染内置示例
 ```
@@ -303,15 +308,13 @@ CLI：`moon run cmd/main -- --highlight --gfm 输入`，`sh scripts/moonmark --h
 | 删除线 | `~~文字~~` | `<del>文字</del>` | 需成对出现 |
 | 任务列表 | `- [ ] 待办` / `- [x] 已完成` | `<input type="checkbox" disabled="" />`（已完成加 `checked=""`） | 紧凑与松散列表都支持；`[X]` 也可以 |
 | 自动链接扩展 | `www.example.com`、`https://…`、`foo@bar.baz` | `<a href="http://…">` / `mailto:` | 末尾标点、未配对括号会被剥离；域名无点号的邮箱不链接 |
-| 脚注 | 正文 `[^1]` + 定义 `[^1]: 内容` | `<sup class="footnote-ref">` + 文末 `<section class="footnotes">` | 按首次引用顺序编号；未定义的引用保持原样；定义体可含嵌套列表、围栏代码块、多段落（续行需缩进 ≥ 2 空格，空行后仍可续）；定义不支持代码块内识别（见局限） |
+| 脚注 | 正文 `[^1]` + 定义 `[^1]: 内容` | `<sup class="footnote-ref">` + 文末 `<section class="footnotes" data-footnotes">` | 按首次引用顺序编号，重复引用各有自己的回链（`fnref-1-2`…）；未定义的引用保持原样；定义体可含嵌套列表、围栏代码块、多段落（续行需缩进 ≥ 2 空格，空行后仍可续；冒号后的空格全剥，8 空格续行按 cmark-gfm 算缩进代码块）；定义不支持代码块内识别（见局限）；脚注体内的引用会展开并按同一顺序编号 |
 
-对照标准：用 cmark-gfm 的公开测试集逐例比对（`gfm_spec_wbtest.mbt`，`test/spec.txt`、`test/extensions.txt`、`test/regression.txt` 里的 59 个 GFM 专属示例），moonmark 通过 **51/59（86%）**。表格（8/8）、删除线（2/2）、自动链接（11/11）、tagfilter（1/1）全部通过；8 处未通过的如实记为已知差异，不编造：
+对照标准：用 cmark-gfm 的公开测试集逐例比对（`gfm_spec_wbtest.mbt`，`test/spec.txt`、`test/extensions.txt`、`test/regression.txt` 里的 59 个 GFM 专属示例），moonmark 通过 **57/59（97%）**。表格（8/8）、删除线（3/3，含跨节点回归例）、自动链接（11/11）、tagfilter（1/1）、脚注（5/5）全部通过；仅剩 2 处未通过，如实记为已知差异，不编造：
 
-- **任务列表 2 例**：GFM 规范文本里写的是 `<input disabled="" type="checkbox">`（这个属性顺序、无自闭合斜杠），而 cmark-gfm 二进制实际输出 `<input type="checkbox" disabled="" />`——moonmark 渲染的是后者，cmark-gfm 自己的测试工具会把这两种差异归一化掉。
-- **脚注 5 例**：moonmark 的脚注区比 cmark-gfm 简单：没有 `data-footnote-*` 属性、没有回链序号/`aria-label`、定义体不包 `<p>`、href 里的 label 不做百分号编码、重复引用共用一个回链。
-- **删除线 1 例**：跨节点删除线（`~~**_`this`_**~~`，`~~` 两端落在不同的文本段里、中间已被解析为强调/代码）未识别，因为 moonmark 的删除线是在 CommonMark 行内解析之后对纯文本段做后处理；cmark-gfm 在分隔符栈里处理 `~`，能跨节点。
+- **任务列表 2 例**：GFM 规范文本里写的是 `<input disabled="" type="checkbox">`（这个属性顺序、无自闭合斜杠），而 cmark-gfm 二进制实际输出 `<input type="checkbox" disabled="" />`——moonmark 渲染的是后者，cmark-gfm 自己的测试工具会把这两种差异归一化掉。**同一个输入在 `spec.txt` 和 `extensions.txt` 里期望的输出互相矛盾，任何渲染器都不可能同时通过两边**，57/59 是这个测试集按原文比对的天花板；用从源码编译的 cmark-gfm 0.29.0 二进制实测确认过，二进制输出的就是 extensions.txt 的形式。
 
-86% 的下限锁死为回归测试（`gfm_spec_wbtest.mbt`），只升不降。
+97% 的下限锁死为回归测试（`gfm_spec_wbtest.mbt`），只升不降。
 
 ## 在线演示（WASM）
 
@@ -321,7 +324,7 @@ cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
 
-演示页重新设计过：现代干净的界面，深色/浅色主题可切换（跟随系统，可记忆），卡片、圆角按钮、排版与间距都按桌面与手机分别调过；顶部有一组关键指标（CommonMark 655/655、84 个测试、native release 性能、GFM 扩展与工具数），一目了然。功能一个不少：左边输入、右边实时渲染、**GFM 开关**、**代码高亮开关**、18 个示例文档（表格、任务列表、脚注、删除线、博客文章、文档页、聊天消息、代码文档、长文、混合大杂烩、Lint 检查、目录生成、流式渲染……）、**一键导出 HTML**、复制 HTML、统计（字符、块、标题、链接、图片、代码块、列表项、表格）和**渲染耗时显示**（MoonBit 实测）。新增**开发者工具**区，三个按钮一点就能看到新功能：**检查 Lint**（对当前输入跑 7 条规则）、**生成目录**（从真实 AST 生成）、**流式播放**（把输入按空行切块，一块一块喂给 MoonBit 的 `Stream`，在预览区逐块出现，最后验证“分块拼接 == 整篇渲染”）。手机上是单列布局，无横向溢出（代码块与表格内部可横向滚动；标题副文案在窄屏会换行）。
+演示页重新设计过：现代干净的界面，深色/浅色主题可切换（跟随系统，可记忆），卡片、圆角按钮、排版与间距都按桌面与手机分别调过；顶部有一组关键指标（CommonMark 655/655、GFM 对照 57/59、92 个测试、native release 性能），一目了然。功能一个不少：左边输入、右边实时渲染、**GFM 开关**、**代码高亮开关**、18 个示例文档（表格、任务列表、脚注、删除线、博客文章、文档页、聊天消息、代码文档、长文、混合大杂烩、Lint 检查、目录生成、流式渲染……）、**一键导出 HTML**、复制 HTML、统计（字符、块、标题、链接、图片、代码块、列表项、表格）和**渲染耗时显示**（MoonBit 实测）。新增**开发者工具**区，三个按钮一点就能看到新功能：**检查 Lint**（对当前输入跑 7 条规则）、**生成目录**（从真实 AST 生成）、**流式播放**（把输入按空行切块，一块一块喂给 MoonBit 的 `Stream`，在预览区逐块出现，最后验证“分块拼接 == 整篇渲染”）。新增**文档差异对比**区：左右两栏各贴一个版本的 Markdown，点“对比差异”就能看到逐块的增删清单和带绿/红标记的渲染对比（新增绿、删除红），同样由 MoonBit 计算。手机上是单列布局，无横向溢出（代码块与表格内部可横向滚动；标题副文案在窄屏会换行）。
 
 页面离线可用，只依赖本地的 `moonmark.js`；渲染与统计都由 MoonBit 计算，JS 只负责 DOM。演示页自查：18 个示例全部用真实 WASM 构建跑过，表格/任务列表/脚注/删除线均正确渲染，GFM 关闭后删除线恢复字面量；页面与脚本均可正常通过 HTTP 访问（`python3 -m http.server` 实测三者均为 200；重建后的 `moonmark.js` 还在 Node 里直接 import 跑过渲染，包括嵌套脚注，以及 lint（4 个问题检出）、目录、流式（5 块拼接一致）、高亮的新导出）；本机无无头浏览器，未做像素级截图检查。
 
@@ -340,9 +343,9 @@ moon run examples/slides  # 幻灯片：按 --- 切分，4 张幻灯片
 
 **行内**：强调、加粗、行内代码、链接（行内/引用/快捷/折叠）、图片、自动链接（URI 与邮箱）、转义、实体（命名与数字）、硬换行（反斜杠与行尾双空格）、软换行。
 
-**GFM**：表格、删除线、任务列表、自动链接扩展、脚注（见上表）；与 cmark-gfm 公开测试集逐例对照 **51/59（86%）**，8 处差异如实记录。
+**GFM**：表格、删除线、任务列表、自动链接扩展、脚注（见上表）；与 cmark-gfm 公开测试集逐例对照 **57/59（97%）**，仅剩 2 处差异（测试集自相矛盾）如实记录。
 
-**工具**：linter（7 条规则 + 死链检测）、目录/搜索索引、流式/增量渲染（`Stream`）、代码块语法高亮（MoonBit/JS/Python）。
+**工具**：linter（7 条规则 + 死链检测）、目录/搜索索引、流式/增量渲染（`Stream`）、代码块语法高亮（MoonBit/JS/Python）、文档差异对比（`diff_documents` / `diff_report` / `diff_html`，LCS 逐块对齐；CLI `--diff`，演示页有现场入口）。
 
 **细节**（这些是做到 100% 的关键）：
 
@@ -360,7 +363,7 @@ moon run examples/slides  # 幻灯片：按 --- 切分，4 张幻灯片
 |---|---|
 | MoonBit 为主要语言 | ✅ 全部核心代码为 MoonBit；JS 只做 demo 的 DOM 胶水 |
 | 公开仓库 + 持续提交 | ⏳ 本地 git 已有多次提交；待推送到 GitHub 公开仓库 |
-| 可运行，有 README 与测试 | ✅ `moon test`（84 个）/ `moon run cmd/main` / demo / 4 个示例均可运行；本 README；84 个测试 |
+| 可运行，有 README 与测试 | ✅ `moon test`（92 个）/ `moon run cmd/main` / demo / 4 个示例均可运行；本 README；92 个测试 |
 | 开源协议 | ✅ MIT（`LICENSE`） |
 | AI 协助可解释 | ✅ 本项目由 AI 辅助开发；实现思路与规范对照见源码注释与 `spec_wbtest.mbt` |
 | 可演示 | ✅ 浏览器 demo（WASM）+ 命令行 + 示例 |
@@ -392,12 +395,13 @@ moon publish
 
 ## 已知局限
 
-- **脚注定义识别有限**：脚注定义是在解析前按行提取的，代码块里的 `[^x]:` 不会被误识别为定义（这是有意的）；定义体本身已支持嵌套列表、围栏代码块和多段落。脚注体内的 `[^y]` 引用不会再展开（不递归），会保持原样。
-- **删除线用 flanking 规则**：与 cmark-gfm 一致，`~~ ~~`、`~~~~`、`~~a~~b` 保持字面量；三连 `~~~` 的多余波浪线保留为字面量。
+- **脚注定义识别有限**：脚注定义是在解析前按行提取的，代码块里的 `[^x]:` 不会被误识别为定义（这是有意的）；定义体本身已支持嵌套列表、围栏代码块和多段落；脚注体内的 `[^y]` 引用会展开并按同一顺序编号（v0.5.0 新增）。续行缩进用 moonmark 自己的规则（≥ 2 空格即续行，缩进 ≥ 6 格时剥 4 格）：与 cmark-gfm 相比，2–3 空格的续行在 moonmark 里属于定义体、在 cmark-gfm 里属于正文——这是有意的扩展，README 的脚注表里写明了。
+- **删除线用分隔符栈**：与 cmark-gfm 一致，`~~ ~~`、`~~~~` 保持字面量；`~a~~`、`~~a~`（两端长度不同）保持字面量；三连 `~~~` 的多余波浪线保留为字面量；`~~a~~b` 会渲染为 `<del>a</del>b`（`*` 侧 flanking 规则，用 cmark-gfm 0.29.0 二进制核实过）。
 - **linter 是启发式检查**：裸快捷引用（`[text]`）有意不报；setext 标题和引用/列表内的标题不参与跳级检查；链接目标里带括号的标题等极端写法可能误报或漏报。
 - **流式渲染的已知局限**：见“流式/增量渲染”一节——裸快捷引用的前向定义不在防护内；整个文档只有一个列表/引用时要等 `stream_finish` 才输出；分块边界最好在空行。demo 每次按键仍是全量重新渲染（流式播放是单独的演示按钮）。
 - **代码高亮是分词器，不是完整文法**：只认关键字、字符串、注释、数字三种语言（MoonBit/JS/Python）；复杂语法（模板字符串嵌套、Python f-string 里的表达式、正则字面量）可能着色不准，但永远不会改变文本本身。
-- **GFM 对照 51/59**：8 处已知差异见“GFM 扩展说明”一节（任务列表属性顺序 2 例、脚注结构 5 例、跨节点删除线 1 例）。
+- **GFM 对照 57/59**：仅剩 2 处已知差异见“GFM 扩展说明”一节（任务列表属性顺序 2 例，`spec.txt` 与 `extensions.txt` 自相矛盾）。
+- **差异对比是块级的**：`diff_documents` 按块对齐，不做块内逐词对比；改动的段落显示为删除 + 新增；列表整个算一个块，改一个列表项就是整个列表删除 + 新增。
 - **HTML 块不做净化**：`render`/`render_gfm` 的输出原样保留输入中的 HTML 标签（与 CommonMark 规范一致）；展示不可信内容请用 `render_chat`（转义原始 HTML，中和 `javascript:`/`data:`/`vbscript:` 链接）。
 - **CLI 不直接读文件**：MoonBit 没有同步文件 IO，`moon run cmd/main` 只能接受命令行参数；文件输入请用 `scripts/moonmark` 包装脚本（cat 后作为参数传入），超大文件（接近系统参数长度上限）需要先切分。
 - **仅支持 UTF-16 代码单元内的字符处理**：MoonBit 的 `Char` 是 UTF-16 代码单元，超出 BMP 的字符（如 emoji）按代理对处理，渲染结果正确，但内部按代码单元计数。
@@ -410,7 +414,9 @@ moonmark/
 │                       #   render_slides / render_chat / AST API / front matter / bench
 ├── gfm.mbt             # GFM 扩展：Options、表格、删除线、任务列表、自动链接、脚注
 ├── gfm_spec_data.mbt   # cmark-gfm 公开测试集的 59 个 GFM 专属示例（生成）
-├── gfm_spec_wbtest.mbt # GFM 对照测试：51/59，下限锁死为回归测试
+├── gfm_spec_wbtest.mbt # GFM 对照测试：57/59，下限锁死为回归测试
+├── diff.mbt            # 文档差异对比：LCS 逐块对齐、diff_report / diff_html
+├── diff_test.mbt       # 差异对比测试（8 个）
 ├── lint.mbt            # Markdown 检查工具：7 条规则 + 可读报告
 ├── linkcheck.mbt       # 死链检测：链接提取 + 状态码分类（纯函数，网络在脚本里）
 ├── stream.mbt          # 流式/增量渲染：Stream（分块输入、逐步输出 HTML）
@@ -438,8 +444,8 @@ moonmark/
 ├── linkcheck_test.mbt  # 死链检测测试（8 个，假状态码，不联网）
 ├── highlight_test.mbt  # 代码高亮测试（7 个）
 ├── bench_test.mbt      # 基准测试（3 个，打印实测耗时）
-├── cmd/main/           # 命令行入口（--gfm/--stats/--bench/--page/--lint/--links/--highlight/--toc/--search-index/--help/--version）
-├── scripts/            # moonmark（文件转换 + --check-links 死链检查）、moonmark-site.sh（静态站生成）
+├── cmd/main/           # 命令行入口（--gfm/--stats/--bench/--page/--lint/--links/--highlight/--toc/--search-index/--diff/--help/--version）
+├── scripts/            # moonmark（文件转换 + --check-links 死链检查 + --diff 两文件对比）、moonmark-site.sh（静态站生成）
 ├── examples/           # blog / docs / chat / slides（4 个可运行示例）
 ├── CHANGELOG.md        # 版本更新记录
 ├── PUBLISH_CHECKLIST.md  # mooncakes 发布检查清单（只准备，不发布）

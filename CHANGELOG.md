@@ -3,6 +3,51 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.5.0 — 2026-12-09
+
+### Added
+
+- **Markdown diff** (`diff.mbt`, `diff_test.mbt`): block-level diff
+  of two documents by LCS on block signatures (kind + plain
+  text) — `diff_documents` / `diff_documents_with_options`,
+  `diff_report` / `diff_report_with_options` (`+` / `-` / two-space
+  prefixes), `diff_html` / `diff_html_with_options` (added blocks
+  wrapped in `<div class="diff-added">`, removed in
+  `<div class="diff-removed">`), `diff_counts`. CLI: `--diff OLD
+  NEW`; `sh scripts/moonmark --diff old.md new.md` reads both
+  files into one CLI call. Demo: a diff section with two text
+  areas, a report and a green/red rendered comparison, all
+  computed in MoonBit. 8 new tests; 92 total, all passing.
+
+### Changed
+
+- **GFM conformance 51/59 → 57/59 (97%)**, verified against a
+  cmark-gfm 0.29.0 binary built from source for the disputed
+  cases. Footnotes now render the cmark-gfm section layout
+  (`data-footnotes`, `<p>`-wrapped bodies, `data-footnote-ref`,
+  one backref per reference occurrence with
+  `data-footnote-backref-idx` / `aria-label`, percent-encoded
+  hrefs); references inside footnote bodies expand and share
+  the same numbering; definition extraction strips all spaces
+  after the colon and strips 4 spaces from continuation lines
+  indented by 6+ (exact indented-code content), 2 otherwise.
+  Strikethrough `~` is now a delimiter on the inline parser's
+  delimiter stack (equal-length matching, `*` flanking rules),
+  fixing the cross-node regression case
+  (`~~**_`this`_**~~`); the old post-pass strikethrough is
+  removed, and the old edge-test expectation for `~~a~~b and
+  ~~a~~ c` (moonmark's own output, not cmark-gfm's) is
+  corrected to the binary-verified output.
+- The remaining 2 GFM failures are the spec.txt vs
+  extensions.txt task-list contradiction (attribute order for
+  the same input); 57/59 is the ceiling for the suite as
+  written and is now locked as the regression floor (96%).
+- **Performance numbers re-measured** (v0.5.0, same VM): the
+  old README GFM figures (WASM release ~18 ms, native ~5.8 ms)
+  could no longer be reproduced and are corrected to the
+  measured ranges (WASM release ~24–54 ms, native release
+  ~7.9–8.8 ms); CommonMark native release ~8.0–8.4 ms.
+
 ## 0.4.0 — 2026-12-09
 
 ### Added

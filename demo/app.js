@@ -18,6 +18,7 @@ import {
   moonmark_lint,
   moonmark_toc,
   moonmark_stream_demo,
+  moonmark_diff,
 } from "./moonmark.js";
 
 const samples = {
@@ -478,6 +479,21 @@ function runStream() {
   step();
 }
 
+function runDiff() {
+  const a = $("diff-a").value;
+  const b = $("diff-b").value;
+  const result = JSON.parse(moonmark_diff(a, b));
+  const report = $("diff-report");
+  report.hidden = false;
+  report.textContent = result.report.trimEnd();
+  const previewEl = $("diff-preview");
+  previewEl.hidden = false;
+  previewEl.innerHTML = result.html;
+  $("diff-status").textContent =
+    `差异对比：${result.added} 个新增块、${result.removed} 个删除块、${result.unchanged} 个未变块` +
+    `（逐块对比：改动的段落显示为删除 + 新增；绿色为新增，红色为删除）`;
+}
+
 for (const name of Object.keys(samples)) {
   const btn = document.createElement("button");
   btn.textContent = name;
@@ -493,6 +509,7 @@ highlightToggle.addEventListener("change", render);
 $("lint-run").addEventListener("click", runLint);
 $("toc-run").addEventListener("click", runToc);
 $("stream-run").addEventListener("click", runStream);
+$("diff-run").addEventListener("click", runDiff);
 $("export-html").addEventListener("click", exportHtml);
 $("copy-html").addEventListener("click", copyHtml);
 $("theme-toggle").addEventListener("click", toggleTheme);
@@ -508,6 +525,10 @@ console.assert(
 console.assert(
   moonmark_render_gfm("| a |\n| --- |\n| 1 |\n").includes("<table>"),
   "moonmark_render_gfm smoke check failed",
+);
+console.assert(
+  JSON.parse(moonmark_diff("# A\n\nOld.\n", "# A\n\nNew.\n")).added === 1,
+  "moonmark_diff smoke check failed",
 );
 
 loadSample("入门");
