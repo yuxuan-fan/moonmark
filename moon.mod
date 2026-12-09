@@ -3,7 +3,7 @@
 
 name = "yuxuan-fan/moonmark"
 
-version = "0.3.0"
+version = "0.4.0"
 
 readme = "README.mbt.md"
 
@@ -20,8 +20,10 @@ keywords = [
   "gfm",
   "linter",
   "toc",
+  "streaming",
+  "syntax-highlighting",
 ]
 
 preferred_target = "wasm"
 
-description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, a linter, and TOC/search-index tools"
+description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, a linter, TOC/search-index tools, streaming rendering and code highlighting"

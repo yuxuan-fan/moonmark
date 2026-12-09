@@ -1,6 +1,6 @@
 # moonmark 🌙
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。v0.3.0 新增 Markdown 检查工具 linter（7 条规则）、目录（TOC）生成与标题搜索索引；v0.2.0 新增 GFM 扩展（表格、删除线、任务列表、自动链接扩展、脚注）、整页/静态站/幻灯片/安全聊天渲染、公开 AST API、丰富的 CLI 与 4 个可运行示例。
+用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。v0.4.0 新增 GFM 与 cmark-gfm 逐例对照（51/59）、流式/增量渲染、死链检测、代码块语法高亮、演示页开发者工具（Lint/目录/流式播放/高亮开关）；v0.3.0 新增 Markdown 检查工具 linter（7 条规则）、目录（TOC）生成与标题搜索索引；v0.2.0 新增 GFM 扩展（表格、删除线、任务列表、自动链接扩展、脚注）、整页/静态站/幻灯片/安全聊天渲染、公开 AST API、丰富的 CLI 与 4 个可运行示例。
 
 ## 目标
 
@@ -23,10 +23,11 @@ Markdown 是开发者每天都在用的格式，但 MoonBit 生态里还没有�
 | 指标 | 数值 |
 |---|---|
 | 官方示例（CommonMark 0.31.2） | **655 / 655（100%）** |
-| `moon test` | **60 个测试全部通过**（12 个黑盒 API 测试 + 1 个 655 示例一致性测试 + 6 个 GFM 测试 + 9 个健壮性测试 + 6 个工具测试 + 3 个基准测试 + 7 个 GFM 边界测试 + 9 个 linter 测试 + 7 个 TOC/搜索索引测试） |
+| GFM 对照（cmark-gfm 公开测试集） | **51 / 59（86%）**，8 处已知差异见 [GFM 扩展说明](#gfm-扩展说明) |
+| `moon test` | **84 个测试全部通过**（12 个黑盒 API 测试 + 1 个 655 示例一致性测试 + 6 个 GFM 测试 + 9 个健壮性测试 + 6 个工具测试 + 3 个基准测试 + 7 个 GFM 边界测试 + 9 个 linter 测试 + 7 个 TOC/搜索索引测试 + 2 个 GFM 对照测试 + 7 个流式渲染测试 + 8 个死链检测测试 + 7 个代码高亮测试） |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
-通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML，失败的会打印出来；阈值锁死在 100%，回归会直接让测试失败。GFM 开关默认关闭，CommonMark 路径不受扩展影响——`render` 的输出与 v0.1.0 完全一致。
+通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML，失败的会打印出来；阈值锁死在 100%，回归会直接让测试失败。GFM 的 51/59 也是实测的：`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对，86% 的下限锁死为回归测试，只升不降。GFM 开关默认关闭，CommonMark 路径不受扩展影响——`render` 的输出与 v0.1.0 完全一致。
 
 ## 性能（实测）
 
@@ -75,7 +76,7 @@ moonmark 的定位不是“比 C/Rust 更快”，而是 **MoonBit 生态里的�
 
 ```sh
 # 构建与测试
-moon test        # 60 个测试，含 655 个官方示例
+moon test        # 84 个测试，含 655 个官方示例
 moon test --release  # release 构建的测试与性能数字
 moon check       # 类型检查
 moon fmt         # 格式化
@@ -89,6 +90,8 @@ moon run cmd/main -- --bench "# Hi"     # 计时 100 次渲染
 moon run cmd/main -- --lint "# A\n\n### C\n"  # 检查：标题跳级等
 moon run cmd/main -- --toc "# T\n\n## A\n"     # 目录（Markdown 列表）
 moon run cmd/main -- --search-index "# T\n\n## A\n"  # 标题搜索索引（JSON）
+moon run cmd/main -- --links "# A\n\n[x](https://example.com/)"  # 列出 http(s) 链接（行号+URL）
+moon run cmd/main -- --highlight --gfm "```moonbit\nfn main() {}\n```"  # 代码块语法高亮
 moon run cmd/main                        # 渲染内置示例
 ```
 
@@ -102,6 +105,8 @@ sh scripts/moonmark --gfm a.md b.md                 # 批量，每个文件单�
 sh scripts/moonmark --page --gfm a.md > a.html      # 完整 HTML 文档
 sh scripts/moonmark --lint notes.md                 # 检查文件
 sh scripts/moonmark --toc notes.md                  # 打印目录
+sh scripts/moonmark --highlight --gfm notes.md     # 代码块语法高亮
+sh scripts/moonmark --check-links notes.md         # 死链检查（curl HEAD，见下）
 cat a.md | sh scripts/moonmark --gfm -              # 从 stdin 读取
 ```
 
@@ -126,10 +131,13 @@ moonmark.render_gfm("| a | b |\n| --- | --- |\n| 1 | 2 |\n")
 // 渲染 + 统计（块数、标题、链接、图片、代码块、列表项、表格）
 let (html, stats) = moonmark.render_with_stats(md)
 
-// 自定义选项：每个扩展可单独开关
+// 自定义选项：每个扩展可单独开关（highlight 是代码高亮，见下）
 let opts = moonmark.Options::{ gfm: true, tables: true, strikethrough: false,
-  task_lists: false, autolinks: false, footnotes: false }
+  task_lists: false, autolinks: false, footnotes: false, tagfilter: false,
+  highlight: false }
 moonmark.render_with_options(md, opts)
+// 只开高亮：with_highlight 复制一份选项并打开 highlight
+moonmark.render_with_options(md, moonmark.with_highlight(moonmark.gfm_options()))
 ```
 
 `render` 是纯函数，无副作用、无 IO；输入是普通字符串，输出是 HTML 字符串。
@@ -205,6 +213,40 @@ moonmark.lint_report("# A\n\n### C\n")
 
 围栏代码块和行内代码里的内容不检查。裸快捷引用（`[text]` 后面不跟括号/方括号）有意不报——否则 `[see note]` 这类普通方括号文字会误报。`lint_with_options` 可传 `Options`（如只用 CommonMark 时不检查脚注和表格）。
 
+### 死链检测
+
+linter 本身不联网（`moon test` 里没有任何网络依赖），死链检查分两半做：
+
+```moonbit nocheck
+// 纯函数：找出文档里所有 http/https 链接（行内、引用定义、
+// 尖括号自动链接、裸 GFM 自动链接；代码里的不算；去重）
+moonmark.collect_http_links(md)
+// [LinkCheck::{ url: "https://example.com/", line: 1 }, ...]
+
+// 纯函数：拿着外部查到的状态码（url -> HTTP 状态码）做判定
+let statuses = Map([])
+statuses.set("https://example.com/", 200)
+statuses.set("https://gone.example/", 404)
+moonmark.check_links_with_statuses(md, statuses)
+// [LintIssue::{ line: 5, rule: "dead-link", ... }]   // 4xx/5xx
+// 3xx 会报 link-redirect；没有状态码的链接不报（不猜）；
+// 超时/DNS 失败（状态码 0）也不报，由包装脚本提示。
+moonmark.link_check_report(md, statuses)  // 可读汇总
+```
+
+真实检查由包装脚本做（需要 curl）：
+
+```sh
+sh scripts/moonmark --check-links notes.md
+# line 1 OK (200) https://example.com/
+# line 5 DEAD (404) https://gone.example/
+# line 9 REDIRECT (301) http://example.com/ — update it to the final URL
+# line 12 UNCHECKED (no HTTP status) https://down.example/ — curl failed or timed out
+# moonmark link check: 3 checked, 1 dead, 1 redirect(s), 1 unchecked
+```
+
+每个链接只做一次 HEAD（8 秒超时；服务器拒绝 HEAD（405/501）时改用 GET 重试）。只有**死链**会让命令以退出码 1 失败；重定向和不可达只警告，不会因为网络抖动破坏构建。`moon run cmd/main -- --links 输入` 以 `行号<TAB>URL` 列出链接，供脚本或其他工具调用。
+
 ### 目录与搜索索引
 
 标题取自真实 AST（代码块、引用里的 `#` 不会被误认为标题），锚点按 GitHub 规则生成（小写、空格变连字符、标点去掉、重名加 `-1`/`-2`）：
@@ -220,6 +262,37 @@ moonmark.render_search_index_json(moonmark.search_index(md))
 
 CLI：`moon run cmd/main -- --toc 输入` / `--search-index 输入`；`examples/docs` 会打印其首页的目录与搜索索引。
 
+### 流式/增量渲染
+
+文档一块一块到达时（网络、实时编辑器），不用等整篇到齐再渲染：
+
+```moonbit nocheck
+///|
+let s = moonmark.stream_new(moonmark.gfm_options())
+
+///|
+let out1 = moonmark.stream_feed(s, "# 标题\n\n第一段。\n\n") // 已完成的块立刻出 HTML
+
+///|
+let out2 = moonmark.stream_feed(s, "第二段。\n") // 没完成的返回 ""
+
+///|
+let rest = moonmark.stream_finish(s) // 收尾，渲染剩余部分
+// out1 + out2 + rest == moonmark.render_gfm(整篇) —— 分块与整篇结果一致（有测试证明）
+```
+
+只输出**已证明稳定**的前缀才安全：前缀必须在空行处结束；渲染前缀必须是渲染已缓冲全文的前缀（否则后面的前向引用、未闭合围栏、还在增长的表格会改变它）；末尾是列表、引用、HTML 块或未闭合/缩进代码块时不输出（它们还能跨空行继续长）；前缀里不能定义链接引用或脚注（会被连同前缀一起丢掉），也不能有未解决的完整/折叠引用链接或脚注引用。满足不了就返回 `""`、把文字留在缓冲区——宁可晚输出，也不输出可能要收回的 HTML。**已知局限**：裸快捷引用（`[text]`）的前向定义不在防护内——流式使用时请把引用定义放在第一次使用之前（或同一块里）；输入最好按空行切块，行中间切开也可以，只是更晚输出；整个文档只有一个列表/引用时，要等 `stream_finish` 才输出。
+
+### 代码块语法高亮
+
+手写的轻量分词器，不是完整文法：识别 MoonBit、JavaScript、Python 的关键字、字符串、行/块注释和数字，包上 `tok-k`/`tok-s`/`tok-c`/`tok-n` span；未知语言原样输出转义后的代码，高亮永远不改变文本、只加 span。默认关闭（CommonMark 输出不受影响）：
+
+```moonbit nocheck
+moonmark.render_with_options(md, moonmark.with_highlight(moonmark.gfm_options()))
+```
+
+CLI：`moon run cmd/main -- --highlight --gfm 输入`，`sh scripts/moonmark --highlight notes.md`；`render_page`/`render_site` 只在高亮开启时才在页面里加对应 CSS（浅色/深色各一套）。围栏信息字符串只看第一个词（大小写不敏感，`moon`/`mbt`、`js`、`py` 都是别名）。
+
 ## GFM 扩展说明
 
 默认关闭（`render` 是纯 CommonMark）。`render_gfm` 或 `gfm_options()` 全部开启；`Options` 里的每个字段可单独开关。
@@ -228,11 +301,17 @@ CLI：`moon run cmd/main -- --toc 输入` / `--search-index 输入`；`examples/
 |---|---|---|---|
 | 表格 | `\| a \| b \|` + `\| --- \| :---: \|` 分隔行 | `<table><thead>…` | 对齐：`---` 默认、` :---` 左、`---: ` 右、` :---: ` 居中；不能打断段落；行单元格不足补空、多余丢弃 |
 | 删除线 | `~~文字~~` | `<del>文字</del>` | 需成对出现 |
-| 任务列表 | `- [ ] 待办` / `- [x] 已完成` | `<input disabled type="checkbox">` | 紧凑与松散列表都支持；`[X]` 也可以 |
+| 任务列表 | `- [ ] 待办` / `- [x] 已完成` | `<input type="checkbox" disabled="" />`（已完成加 `checked=""`） | 紧凑与松散列表都支持；`[X]` 也可以 |
 | 自动链接扩展 | `www.example.com`、`https://…`、`foo@bar.baz` | `<a href="http://…">` / `mailto:` | 末尾标点、未配对括号会被剥离；域名无点号的邮箱不链接 |
 | 脚注 | 正文 `[^1]` + 定义 `[^1]: 内容` | `<sup class="footnote-ref">` + 文末 `<section class="footnotes">` | 按首次引用顺序编号；未定义的引用保持原样；定义体可含嵌套列表、围栏代码块、多段落（续行需缩进 ≥ 2 空格，空行后仍可续）；定义不支持代码块内识别（见局限） |
 
-对照标准：表格/删除线/任务列表/自动链接的期望输出与 cmark-gfm 一致（`gfm_test.mbt` 逐项断言）；脚注的 HTML 结构与 cmark-gfm 相同，定义体外层 `<p>` 被省略以保持列表项简洁。
+对照标准：用 cmark-gfm 的公开测试集逐例比对（`gfm_spec_wbtest.mbt`，`test/spec.txt`、`test/extensions.txt`、`test/regression.txt` 里的 59 个 GFM 专属示例），moonmark 通过 **51/59（86%）**。表格（8/8）、删除线（2/2）、自动链接（11/11）、tagfilter（1/1）全部通过；8 处未通过的如实记为已知差异，不编造：
+
+- **任务列表 2 例**：GFM 规范文本里写的是 `<input disabled="" type="checkbox">`（这个属性顺序、无自闭合斜杠），而 cmark-gfm 二进制实际输出 `<input type="checkbox" disabled="" />`——moonmark 渲染的是后者，cmark-gfm 自己的测试工具会把这两种差异归一化掉。
+- **脚注 5 例**：moonmark 的脚注区比 cmark-gfm 简单：没有 `data-footnote-*` 属性、没有回链序号/`aria-label`、定义体不包 `<p>`、href 里的 label 不做百分号编码、重复引用共用一个回链。
+- **删除线 1 例**：跨节点删除线（`~~**_`this`_**~~`，`~~` 两端落在不同的文本段里、中间已被解析为强调/代码）未识别，因为 moonmark 的删除线是在 CommonMark 行内解析之后对纯文本段做后处理；cmark-gfm 在分隔符栈里处理 `~`，能跨节点。
+
+86% 的下限锁死为回归测试（`gfm_spec_wbtest.mbt`），只升不降。
 
 ## 在线演示（WASM）
 
@@ -242,9 +321,9 @@ cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
 
-演示页重新设计过：现代干净的界面，深色/浅色主题可切换（跟随系统，可记忆），卡片、圆角按钮、排版与间距都按桌面与手机分别调过；顶部有一组关键指标（CommonMark 655/655、60 个测试、native release 性能、GFM 扩展数），一目了然。功能一个不少：左边输入、右边实时渲染、**GFM 开关**、15 个示例文档（表格、任务列表、脚注、删除线、博客文章、文档页、聊天消息、代码文档、长文、混合大杂烩……）、**一键导出 HTML**、复制 HTML、统计（字符、块、标题、链接、图片、代码块、列表项、表格）和**渲染耗时显示**（MoonBit 实测）。手机上是单列布局，无横向溢出（代码块与表格内部可横向滚动；标题副文案在窄屏会换行）。
+演示页重新设计过：现代干净的界面，深色/浅色主题可切换（跟随系统，可记忆），卡片、圆角按钮、排版与间距都按桌面与手机分别调过；顶部有一组关键指标（CommonMark 655/655、84 个测试、native release 性能、GFM 扩展与工具数），一目了然。功能一个不少：左边输入、右边实时渲染、**GFM 开关**、**代码高亮开关**、18 个示例文档（表格、任务列表、脚注、删除线、博客文章、文档页、聊天消息、代码文档、长文、混合大杂烩、Lint 检查、目录生成、流式渲染……）、**一键导出 HTML**、复制 HTML、统计（字符、块、标题、链接、图片、代码块、列表项、表格）和**渲染耗时显示**（MoonBit 实测）。新增**开发者工具**区，三个按钮一点就能看到新功能：**检查 Lint**（对当前输入跑 7 条规则）、**生成目录**（从真实 AST 生成）、**流式播放**（把输入按空行切块，一块一块喂给 MoonBit 的 `Stream`，在预览区逐块出现，最后验证“分块拼接 == 整篇渲染”）。手机上是单列布局，无横向溢出（代码块与表格内部可横向滚动；标题副文案在窄屏会换行）。
 
-页面离线可用，只依赖本地的 `moonmark.js`；渲染与统计都由 MoonBit 计算，JS 只负责 DOM。演示页自查：15 个示例全部用真实 WASM 构建跑过，表格/任务列表/脚注/删除线均正确渲染，GFM 关闭后删除线恢复字面量；页面与脚本均可正常通过 HTTP 访问（`python3 -m http.server` 实测三者均为 200；重建后的 `moonmark.js` 还在 Node 里直接 import 跑过渲染，包括嵌套脚注）；本机无无头浏览器，未做像素级截图检查。
+页面离线可用，只依赖本地的 `moonmark.js`；渲染与统计都由 MoonBit 计算，JS 只负责 DOM。演示页自查：18 个示例全部用真实 WASM 构建跑过，表格/任务列表/脚注/删除线均正确渲染，GFM 关闭后删除线恢复字面量；页面与脚本均可正常通过 HTTP 访问（`python3 -m http.server` 实测三者均为 200；重建后的 `moonmark.js` 还在 Node 里直接 import 跑过渲染，包括嵌套脚注，以及 lint（4 个问题检出）、目录、流式（5 块拼接一致）、高亮的新导出）；本机无无头浏览器，未做像素级截图检查。
 
 ## 示例（都能跑）
 
@@ -261,7 +340,9 @@ moon run examples/slides  # 幻灯片：按 --- 切分，4 张幻灯片
 
 **行内**：强调、加粗、行内代码、链接（行内/引用/快捷/折叠）、图片、自动链接（URI 与邮箱）、转义、实体（命名与数字）、硬换行（反斜杠与行尾双空格）、软换行。
 
-**GFM**：表格、删除线、任务列表、自动链接扩展、脚注（见上表）。
+**GFM**：表格、删除线、任务列表、自动链接扩展、脚注（见上表）；与 cmark-gfm 公开测试集逐例对照 **51/59（86%）**，8 处差异如实记录。
+
+**工具**：linter（7 条规则 + 死链检测）、目录/搜索索引、流式/增量渲染（`Stream`）、代码块语法高亮（MoonBit/JS/Python）。
 
 **细节**（这些是做到 100% 的关键）：
 
@@ -279,7 +360,7 @@ moon run examples/slides  # 幻灯片：按 --- 切分，4 张幻灯片
 |---|---|
 | MoonBit 为主要语言 | ✅ 全部核心代码为 MoonBit；JS 只做 demo 的 DOM 胶水 |
 | 公开仓库 + 持续提交 | ⏳ 本地 git 已有多次提交；待推送到 GitHub 公开仓库 |
-| 可运行，有 README 与测试 | ✅ `moon test`（60 个）/ `moon run cmd/main` / demo / 4 个示例均可运行；本 README；60 个测试 |
+| 可运行，有 README 与测试 | ✅ `moon test`（84 个）/ `moon run cmd/main` / demo / 4 个示例均可运行；本 README；84 个测试 |
 | 开源协议 | ✅ MIT（`LICENSE`） |
 | AI 协助可解释 | ✅ 本项目由 AI 辅助开发；实现思路与规范对照见源码注释与 `spec_wbtest.mbt` |
 | 可演示 | ✅ 浏览器 demo（WASM）+ 命令行 + 示例 |
@@ -314,8 +395,9 @@ moon publish
 - **脚注定义识别有限**：脚注定义是在解析前按行提取的，代码块里的 `[^x]:` 不会被误识别为定义（这是有意的）；定义体本身已支持嵌套列表、围栏代码块和多段落。脚注体内的 `[^y]` 引用不会再展开（不递归），会保持原样。
 - **删除线用 flanking 规则**：与 cmark-gfm 一致，`~~ ~~`、`~~~~`、`~~a~~b` 保持字面量；三连 `~~~` 的多余波浪线保留为字面量。
 - **linter 是启发式检查**：裸快捷引用（`[text]`）有意不报；setext 标题和引用/列表内的标题不参与跳级检查；链接目标里带括号的标题等极端写法可能误报或漏报。
-- **无流式解析**：整个文档一次性读入内存，超大文档（数十 MB）会占用较多内存。
-- **无增量渲染**：demo 每次按键都全量重新渲染；对普通文档足够快，但不适合超大文档的实时编辑。
+- **流式渲染的已知局限**：见“流式/增量渲染”一节——裸快捷引用的前向定义不在防护内；整个文档只有一个列表/引用时要等 `stream_finish` 才输出；分块边界最好在空行。demo 每次按键仍是全量重新渲染（流式播放是单独的演示按钮）。
+- **代码高亮是分词器，不是完整文法**：只认关键字、字符串、注释、数字三种语言（MoonBit/JS/Python）；复杂语法（模板字符串嵌套、Python f-string 里的表达式、正则字面量）可能着色不准，但永远不会改变文本本身。
+- **GFM 对照 51/59**：8 处已知差异见“GFM 扩展说明”一节（任务列表属性顺序 2 例、脚注结构 5 例、跨节点删除线 1 例）。
 - **HTML 块不做净化**：`render`/`render_gfm` 的输出原样保留输入中的 HTML 标签（与 CommonMark 规范一致）；展示不可信内容请用 `render_chat`（转义原始 HTML，中和 `javascript:`/`data:`/`vbscript:` 链接）。
 - **CLI 不直接读文件**：MoonBit 没有同步文件 IO，`moon run cmd/main` 只能接受命令行参数；文件输入请用 `scripts/moonmark` 包装脚本（cat 后作为参数传入），超大文件（接近系统参数长度上限）需要先切分。
 - **仅支持 UTF-16 代码单元内的字符处理**：MoonBit 的 `Char` 是 UTF-16 代码单元，超出 BMP 的字符（如 emoji）按代理对处理，渲染结果正确，但内部按代码单元计数。
@@ -327,7 +409,12 @@ moonmark/
 ├── moonmark.mbt        # 公开 API：render / render_gfm / render_page / render_site /
 │                       #   render_slides / render_chat / AST API / front matter / bench
 ├── gfm.mbt             # GFM 扩展：Options、表格、删除线、任务列表、自动链接、脚注
+├── gfm_spec_data.mbt   # cmark-gfm 公开测试集的 59 个 GFM 专属示例（生成）
+├── gfm_spec_wbtest.mbt # GFM 对照测试：51/59，下限锁死为回归测试
 ├── lint.mbt            # Markdown 检查工具：7 条规则 + 可读报告
+├── linkcheck.mbt       # 死链检测：链接提取 + 状态码分类（纯函数，网络在脚本里）
+├── stream.mbt          # 流式/增量渲染：Stream（分块输入、逐步输出 HTML）
+├── highlight.mbt       # 代码块语法高亮：MoonBit / JavaScript / Python 分词器
 ├── toc.mbt             # 目录（TOC）生成 + 标题搜索索引（JSON）
 ├── block.mbt           # 块级解析（第一阶段）
 ├── inline.mbt          # 行内解析（第二阶段，含强调与链接）
@@ -347,9 +434,12 @@ moonmark/
 ├── tools_test.mbt      # 工具测试（6 个：front matter、页面、站点、幻灯片、聊天、AST）
 ├── lint_test.mbt       # linter 测试（9 个）
 ├── toc_test.mbt        # TOC/搜索索引测试（7 个）
+├── stream_test.mbt     # 流式渲染测试（7 个：分块与整篇结果一致）
+├── linkcheck_test.mbt  # 死链检测测试（8 个，假状态码，不联网）
+├── highlight_test.mbt  # 代码高亮测试（7 个）
 ├── bench_test.mbt      # 基准测试（3 个，打印实测耗时）
-├── cmd/main/           # 命令行入口（--gfm/--stats/--bench/--page/--lint/--toc/--search-index/--help/--version）
-├── scripts/            # moonmark（文件转换）、moonmark-site.sh（静态站生成）
+├── cmd/main/           # 命令行入口（--gfm/--stats/--bench/--page/--lint/--links/--highlight/--toc/--search-index/--help/--version）
+├── scripts/            # moonmark（文件转换 + --check-links 死链检查）、moonmark-site.sh（静态站生成）
 ├── examples/           # blog / docs / chat / slides（4 个可运行示例）
 ├── CHANGELOG.md        # 版本更新记录
 ├── PUBLISH_CHECKLIST.md  # mooncakes 发布检查清单（只准备，不发布）
