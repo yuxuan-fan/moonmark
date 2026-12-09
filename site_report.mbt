@@ -560,6 +560,105 @@ pub fn site_validation_report_json(report : SiteValidationReport) -> String {
 }
 
 ///|
+/// A documentation-site manifest: the site title plus its
+/// pages. This is the input format of the one-click workflow
+/// (`scripts/moonmark-docs.sh` builds one from a directory of
+/// `.md` files; `examples/docs-workflow/` consumes it):
+///
+/// ```json
+/// {"title": "我的文档", "pages": [
+///   {"slug": "intro", "section": "入门", "order": 1,
+///    "markdown": "# 介绍\n\n……\n"},
+///   {"slug": "api", "section": "参考",
+///    "markdown": "# API\n\n……\n"}
+/// ]}
+/// ```
+///
+/// `title` is optional (default ""); `section` is optional
+/// (default "文档"); `order` is optional (default: the page's
+/// position in the list, 1-based). `slug` and `markdown` are
+/// required; `slug` must be non-empty. Unknown fields are
+/// ignored, so a manifest can carry extra metadata.
+pub(all) struct SiteManifest {
+  title : String
+  pages : Array[DocPage]
+}
+
+///|
+/// Read an integer field of a manifest page: a JSON integer
+/// that fits in `Int32`, nothing else.
+fn manifest_order(v : JsonValue) -> Int32? {
+  match v {
+    Int(n) => Some(n.to_int())
+    _ => None
+  }
+}
+
+///|
+/// Parse a site manifest (see `SiteManifest`). Returns
+/// `Err(message)` in Chinese when the JSON is malformed, the
+/// top level is not an object, `pages` is missing or not an
+/// array, or a page is missing its `slug` / `markdown` or has
+/// an empty slug / a non-integer `order`.
+pub fn parse_site_manifest(json : String) -> Result[SiteManifest, String] {
+  let value = match json_parse(json) {
+    Ok(v) => v
+    Err(msg) => return Err("清单不是合法 JSON：" + msg)
+  }
+  let obj = match value {
+    Object(m) => m
+    _ => return Err("清单顶层必须是对象")
+  }
+  let title = match obj.get("title") {
+    Some(String(t)) => t
+    Some(_) => return Err("清单的 title 必须是字符串")
+    None => ""
+  }
+  let pages_value = match obj.get("pages") {
+    Some(v) => v
+    None => return Err("清单缺少 pages")
+  }
+  let page_list = match pages_value {
+    Array(items) => items
+    _ => return Err("清单的 pages 必须是数组")
+  }
+  let pages = []
+  let mut pos = 0
+  for item in page_list {
+    pos += 1
+    let page_obj = match item {
+      Object(m) => m
+      _ => return Err("清单第 " + pos.to_string() + " 页不是对象")
+    }
+    let slug = match page_obj.get("slug") {
+      Some(String(s)) => s
+      _ => return Err("清单第 " + pos.to_string() + " 页缺少 slug")
+    }
+    if slug == "" {
+      return Err("清单第 " + pos.to_string() + " 页的 slug 为空")
+    }
+    let markdown = match page_obj.get("markdown") {
+      Some(String(s)) => s
+      _ => return Err("清单第 " + pos.to_string() + " 页缺少 markdown")
+    }
+    let section = match page_obj.get("section") {
+      Some(String(s)) => s
+      Some(_) => return Err("清单第 " + pos.to_string() + " 页的 section 必须是字符串")
+      None => "文档"
+    }
+    let order = match page_obj.get("order") {
+      Some(v) => match manifest_order(v) {
+        Some(n) => n
+        None => return Err("清单第 " + pos.to_string() + " 页的 order 必须是整数")
+      }
+      None => pos
+    }
+    pages.push(DocPage::{ slug, section, order, markdown })
+  }
+  Ok(SiteManifest::{ title, pages })
+}
+
+///|
 /// Generate the whole site and append the validation report:
 /// the usual files from `generate_doc_site` plus
 /// `validation-report.md` and `validation-report.json`.

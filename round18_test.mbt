@@ -228,6 +228,83 @@ test "round18: generate_doc_site_with_validation adds both reports" {
 }
 
 ///|
+/// Manifest: a minimal valid manifest parses, defaults apply.
+test "round18: manifest parses with defaults" {
+  let json = "{\"pages\": [{\"slug\": \"a\", \"markdown\": \"# A\\n\"}, " +
+    "{\"slug\": \"b\", \"section\": \"参考\", \"order\": 5, \"markdown\": \"# B\\n\"}]}"
+  match @moonmark.parse_site_manifest(json) {
+    Ok(m) => {
+      assert_eq(m.title, "")
+      assert_eq(m.pages.length(), 2)
+      assert_eq(m.pages[0].slug, "a")
+      assert_eq(m.pages[0].section, "文档")
+      assert_eq(m.pages[0].order, 1)
+      assert_eq(m.pages[1].section, "参考")
+      assert_eq(m.pages[1].order, 5)
+    }
+    Err(_) => assert_true(false)
+  }
+}
+
+///|
+test "round18: manifest errors are specific" {
+  let bad = [
+    ("not json", "清单不是合法 JSON"),
+    ("[]", "顶层必须是对象"),
+    ("{}", "缺少 pages"),
+    ("{\"pages\": {}}", "必须是数组"),
+    ("{\"pages\": [{\"markdown\": \"# A\\n\"}]}", "缺少 slug"),
+    ("{\"pages\": [{\"slug\": \"\", \"markdown\": \"# A\\n\"}]}", "slug 为空"),
+    ("{\"pages\": [{\"slug\": \"a\"}]}", "缺少 markdown"),
+    ("{\"pages\": [{\"slug\": \"a\", \"markdown\": \"# A\\n\", \"order\": 1.5}]}", "order 必须是整数"),
+    ("{\"title\": 3, \"pages\": []}", "title 必须是字符串"),
+  ]
+  for (input, needle) in bad {
+    match @moonmark.parse_site_manifest(input) {
+      Ok(_) => assert_true(false)
+      Err(msg) => assert_true(msg.contains(needle))
+    }
+  }
+  // An empty page list is valid: an empty site.
+  match @moonmark.parse_site_manifest("{\"title\": \"空站\", \"pages\": []}") {
+    Ok(m) => {
+      assert_eq(m.title, "空站")
+      assert_eq(m.pages.length(), 0)
+    }
+    Err(_) => assert_true(false)
+  }
+}
+
+///|
+/// A manifest round-trips through the workflow: parse it,
+/// generate the site with validation, and the report agrees
+/// with the pages (one clean page, one page with a broken
+/// link the report catches).
+test "round18: manifest to validated site end to end" {
+  let json = "{\"title\": \"示例站\", \"pages\": [" +
+    "{\"slug\": \"intro\", \"section\": \"入门\", \"markdown\": \"# 介绍\\n\\n见[指南](guide.md)。\\n\"}, " +
+    "{\"slug\": \"guide\", \"section\": \"入门\", \"markdown\": \"# 指南\\n\\n见[失踪](gone.md)。\\n\"}]}"
+  let manifest = match @moonmark.parse_site_manifest(json) {
+    Ok(m) => m
+    Err(_) => {
+      assert_true(false)
+      @moonmark.SiteManifest::{ title: "", pages: [] }
+    }
+  }
+  let config = @moonmark.doc_site_config(manifest.title, "")
+  let files = @moonmark.generate_doc_site_with_validation(manifest.pages, config)
+  let mut report = ""
+  for (path, content) in files {
+    if path == "validation-report.json" {
+      report = content
+    }
+  }
+  assert_true(report.contains("\"broken_links\":1"))
+  assert_true(report.contains("\"total_pages\":2"))
+  assert_true(report.contains("\"ok\":false"))
+}
+
+///|
 /// `y_structure_whitespace_array` was re-pulled one at a time
 /// via the browser in round 18 (raw.githubusercontent.com /
 /// nst/JSONTestSuite, `test_parsing/y_structure_whitespace_array.json`):
