@@ -162,6 +162,16 @@ pub fn split_lines(String) -> Array[Array[Char]]
 
 pub fn starts_with_ignore_case(Array[Char], String) -> Bool
 
+pub fn stream_feed(Stream, String) -> String
+
+pub fn stream_finish(Stream) -> String
+
+pub fn stream_new(Options) -> Stream
+
+pub fn stream_new_gfm() -> Stream
+
+pub fn stream_pending(Stream) -> String
+
 pub fn sub_chars(Array[Char], Int32, Int32) -> Array[Char]
 
 pub fn table_of_contents(String) -> Array[TocEntry]
@@ -244,6 +254,11 @@ pub(all) struct Stats {
   mut code_blocks : Int32
   mut list_items : Int32
   mut tables : Int32
+}
+
+pub(all) struct Stream {
+  mut pending : String
+  opts : Options
 }
 
 pub(all) struct TocEntry {
