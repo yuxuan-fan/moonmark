@@ -30,6 +30,9 @@
 ///   moon run cmd/main -- --toml-serialize-bench 'a=1'  time 100 TOML serialisations
 ///   moon run cmd/main -- --json '{"a": 1}'         parse input as JSON, print normalised JSON
 ///   moon run cmd/main -- --json-bench '{"a": 1}'   time 100 JSON parses
+///   moon run cmd/main -- --json-to-toml '{"a": 1}' convert JSON to TOML (null is an error)
+///   moon run cmd/main -- --toml-to-json 'a = 1'    convert TOML to plain JSON (combine with
+///                                                 --toml11 for v1.1; inf/nan are an error)
 ///   moon run cmd/main -- --bench-mb               time MB-scale renders/parses
 ///                                                 (docs are generated in
 ///                                                 process: a 1.2 MB argv
@@ -73,6 +76,8 @@ fn main {
   let mut toml_serialize_bench = false
   let mut json_mode = false
   let mut json_bench = false
+  let mut json_to_toml_mode = false
+  let mut toml_to_json_mode = false
   let mut bench_mb = false
   let inputs = []
   let mut idx = 0
@@ -132,6 +137,8 @@ fn main {
         json_mode = true
         json_bench = true
       }
+      "--json-to-toml" => json_to_toml_mode = true
+      "--toml-to-json" => toml_to_json_mode = true
       "--bench-mb" => bench_mb = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
@@ -214,6 +221,32 @@ fn main {
       }
       Err(msg) => println("error: " + msg)
     }
+    let json_doc = mb_json()
+    let json_ms = @lib.bench_json_parse_ms(json_doc, 10)
+    println(
+      "bench-mb: JSON parse of " +
+      json_doc.length().to_string() +
+      " bytes took " +
+      json_ms.to_string() +
+      " ms for 10 parses (" +
+      (json_ms / 10.0).to_string() +
+      " ms each)",
+    )
+    match @lib.json_parse(json_doc) {
+      Ok(v) => {
+        let json_ser_ms = @lib.bench_json_serialize_ms(v, 10)
+        println(
+          "bench-mb: JSON serialise of " +
+          json_doc.length().to_string() +
+          " bytes took " +
+          json_ser_ms.to_string() +
+          " ms for 10 serialisations (" +
+          (json_ser_ms / 10.0).to_string() +
+          " ms each)",
+        )
+      }
+      Err(msg) => println("error: " + msg)
+    }
     return
   }
   let mut opts = if extra {
@@ -254,6 +287,39 @@ fn main {
     "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
   } else {
     join_inputs(inputs)
+  }
+  if json_to_toml_mode {
+    if inputs.length() == 0 {
+      println("error: --json-to-toml needs an input (JSON text)")
+      println("")
+      println(usage_text())
+      return
+    }
+    match @lib.json_to_toml_text(md) {
+      // `toml_serialize` already ends with a newline;
+      // `println` adds one more, which TOML ignores.
+      Ok(toml) => println(toml)
+      Err(msg) => println("error: " + msg)
+    }
+    return
+  }
+  if toml_to_json_mode {
+    if inputs.length() == 0 {
+      println("error: --toml-to-json needs an input (TOML text)")
+      println("")
+      println(usage_text())
+      return
+    }
+    let version = if toml11 {
+      @lib.TomlVersion::V11
+    } else {
+      @lib.TomlVersion::V10
+    }
+    match @lib.toml_to_json_text(md, version) {
+      Ok(json) => println(json)
+      Err(msg) => println("error: " + msg)
+    }
+    return
   }
   if toml_mode {
     if inputs.length() == 0 {
@@ -449,6 +515,30 @@ fn mb_toml() -> String {
 }
 
 ///|
+/// The MB-scale JSON benchmark document (same generator as
+/// `json_fuzz_test.mbt` `large_json_document(20000)`: ~1.6 MB).
+fn mb_json() -> String {
+  let sb = StringBuilder()
+  sb.write_string("{\"items\": [")
+  let mut i = 0
+  while i < 20000 {
+    if i > 0 {
+      sb.write_string(", ")
+    }
+    sb.write_string(
+      "{\"id\": " +
+      i.to_string() +
+      ", \"name\": \"item " +
+      i.to_string() +
+      "\", \"score\": 1.5, \"ok\": true, \"tags\": [\"a\", \"b\"]}",
+    )
+    i += 1
+  }
+  sb.write_string("], \"total\": 20000}")
+  sb.to_string()
+}
+
+///|
 /// Join several positional arguments into one document, separated
 /// by a blank line (so each argument stays its own paragraph).
 fn join_inputs(inputs : Array[String]) -> String {
@@ -519,6 +609,13 @@ fn usage_text() -> String {
   "               canonical layout; combine with --toml11)\n" +
   "  --toml-serialize-bench  time 100 TOML serialisations\n" +
   "               (combine with --toml11)\n" +
+  "  --json-to-toml  convert the input from JSON to TOML and\n" +
+  "               print normalised TOML; JSON null has no TOML\n" +
+  "               spelling, so it is an error naming the key\n" +
+  "  --toml-to-json  convert the input from TOML to plain JSON\n" +
+  "               and print compact JSON (sorted keys; combine\n" +
+  "               with --toml11 for v1.1; TOML inf/nan are\n" +
+  "               an error, datetimes become strings)\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +
