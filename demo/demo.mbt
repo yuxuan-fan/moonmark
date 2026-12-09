@@ -96,6 +96,16 @@ pub fn toc_markdown(md : String) -> String {
 }
 
 ///|
+/// Analyse the input document and return the human-readable
+/// report (word count, reading time, heading levels and
+/// heading-structure issues) computed by
+/// `analyze_document` in the core library.
+#export_name("moonmark_analyze")
+pub fn analyze_report_text(md : String) -> String {
+  @lib.analyze_report(@lib.analyze_document(md))
+}
+
+///|
 /// Run the incremental renderer (`Stream`) on `md` and return
 /// a JSON object proving the streaming contract:
 /// `{ "chunks": [html per feed...], "finish": html,

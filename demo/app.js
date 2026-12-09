@@ -19,6 +19,7 @@ import {
   moonmark_toc,
   moonmark_stream_demo,
   moonmark_diff,
+  moonmark_analyze,
 } from "./moonmark.js";
 
 const samples = {
@@ -289,6 +290,33 @@ fn unclosed() {
 
 点「生成目录」看看上面这些标题的目录。
 `,
+  "文档分析": `# 一份需要分析的文档
+
+这篇文档故意留了一个标题结构问题，点「文档分析」试试。
+
+## 背景
+
+Markdown 写好之后，作者常想知道：这篇文档多长？读完要几分钟？标题结构有没有问题？moonmark 的文档分析就是回答这些问题的。
+
+#### 跳过的层级
+
+上面从二级标题直接跳到了四级标题，分析会把它报出来。
+
+## 内容统计
+
+文档里有一个[链接](https://example.com)，一张图片 ![示意图](diagram.png)，还有一个代码块：
+
+\`\`\`moonbit
+fn main {
+  println("hello, moonmark")
+}
+\`\`\`
+
+- 第一点
+- 第二点
+
+最后一段：字数按中英文分别计数，中文每个字算一个词，阅读时长按每分钟 200 词估算。
+`,
   "流式渲染": `# 流式渲染
 
 第一段：流式渲染把 Markdown 按空行切成块，一块一块地喂给解析器。
@@ -449,6 +477,14 @@ function runToc() {
   );
 }
 
+function runAnalyze() {
+  stopStream();
+  showToolsOutput(
+    moonmark_analyze(input.value).trimEnd(),
+    "文档分析：字数 / 阅读时长 / 标题结构",
+  );
+}
+
 function runStream() {
   stopStream();
   const demo = JSON.parse(moonmark_stream_demo(input.value));
@@ -527,6 +563,7 @@ gfmToggle.addEventListener("change", render);
 highlightToggle.addEventListener("change", render);
 $("lint-run").addEventListener("click", runLint);
 $("toc-run").addEventListener("click", runToc);
+$("analyze-run").addEventListener("click", runAnalyze);
 $("stream-run").addEventListener("click", runStream);
 $("diff-run").addEventListener("click", runDiff);
 $("highlight-sample").addEventListener("click", loadHighlightSample);
@@ -549,6 +586,10 @@ console.assert(
 console.assert(
   JSON.parse(moonmark_diff("# A\n\nOld.\n", "# A\n\nNew.\n")).changed === 1,
   "moonmark_diff smoke check failed",
+);
+console.assert(
+  moonmark_analyze("# T\n\nHello world.\n").includes("字数：3"),
+  "moonmark_analyze smoke check failed",
 );
 
 loadSample("入门");

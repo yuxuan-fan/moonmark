@@ -307,7 +307,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">117</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">161</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
     <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -356,6 +356,7 @@
     <div class="tools-buttons">
       <button class="btn" id="lint-run" type="button">检查 Lint</button>
       <button class="btn" id="toc-run" type="button">生成目录</button>
+      <button class="btn" id="analyze-run" type="button">文档分析</button>
       <button class="btn" id="stream-run" type="button">▶ 流式播放</button>
       <span class="hint" id="tools-status"></span>
     </div>
@@ -397,6 +398,14 @@
     </div>
     <pre class="tools-output" id="diff-report" hidden></pre>
     <div class="preview diff-preview" id="diff-preview" hidden></div>
+  </section>
+
+  <section class="tools" aria-label="下游项目">
+    <div class="tools-head">下游项目：博客引擎 <span>一个真正用 moonmark 当库的项目 · 不是演示用的假数据</span></div>
+    <p class="hint" style="margin:0 0 10px">博客引擎在 <code>examples/blog-engine/</code>：它自己不解析 Markdown，只调用 moonmark 的公开 API（<code>render_page</code>、<code>analyze_document</code>、<code>to_plain_text</code>），把 3 篇示例文章变成首页、文章页、标签页和 RSS 订阅源。运行它：</p>
+    <pre class="tools-output" style="display:block">moon run examples/blog-engine
+moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义</pre>
+    <p class="hint" style="margin:10px 0 0">它证明 moonmark 是基础设施：别的 MoonBit 项目可以直接依赖它做内容渲染，而不用自己再写一个解析器。</p>
   </section>
 
   <div class="panes">
