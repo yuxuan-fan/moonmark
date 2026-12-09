@@ -14,7 +14,16 @@
 /// 32 more, one at a time via the browser; 2026-12-10 round 24:
 /// 26 more, one at a time via the browser; 2026-12-10 round 27:
 /// 20 more must-fail, one at a time via the browser — total
-/// now 231: 90 must-parse + 120 must-fail + 21 impl-defined)
+/// now 231: 90 must-parse + 120 must-fail + 21 impl-defined;
+/// 2026-12-10 round 29: 26 more, one at a time via the
+/// browser — 6 must-parse (all remaining y_string_unicode_*
+/// nonchar/invisible/escaped-quote cases) + 20 must-fail
+/// (n_number: ++, +1, +Inf, -01, -1.0., -2., -NaN, .-1,
+/// .2e-3, 0.1.2, 0.3e+, 0.3e, 0.e1, 0E+, 0e+, 1.0e+, 1.0e-,
+/// 1.0e, 2.e+3, 2.e-3) — total now 257: 96 must-parse +
+/// 140 must-fail + 21 impl-defined; n_multidigit_number_then_00
+/// again failed to fetch readable text, not retried, not
+/// embedded, as in earlier rounds)
 /// and embedded verbatim below
 /// (file names without `.json`). The full set has 331 files
 /// (95 y_*, 199 n_*, 37 i_*); downloading all of them
@@ -62,7 +71,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 211).
+/// All embedded JSONTestSuite cases (sampled subset, 257).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1090,5 +1099,59 @@ pub fn json_spec_cases() -> Array[JsonCase] {
       input: "[,",
       kind: "must_fail",
     },
+    JsonCase::{
+      name: "y_string_unicode_U+10FFFE_nonchar",
+      input: "[\"\\uDBFF\\uDFFE\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_U+1FFFE_nonchar",
+      input: "[\"\\uD83F\\uDFFE\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_U+2064_invisible_plus",
+      input: "[\"\\u2064\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_U+FDD0_nonchar",
+      input: "[\"\\uFDD0\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_U+FFFE_nonchar",
+      input: "[\"\\uFFFE\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_unicode_escaped_double_quote",
+      input: "[\"\\u0022\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{ name: "n_number_++", input: "[++1234]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_+1", input: "[+1]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_+Inf", input: "[+Inf]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-01", input: "[-01]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-1.0.", input: "[-1.0.]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-2.", input: "[-2.]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_-NaN", input: "[-NaN]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_.-1", input: "[.-1]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_.2e-3", input: "[.2e-3]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.1.2", input: "[0.1.2]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.3e+", input: "[0.3e+]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.3e", input: "[0.3e]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.e1", input: "[0.e1]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_number_0_capital_E+",
+      input: "[0E+]",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_number_0e+", input: "[0e+]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_1.0e+", input: "[1.0e+]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_1.0e-", input: "[1.0e-]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_1.0e", input: "[1.0e]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_2.e+3", input: "[2.e+3]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_2.e-3", input: "[2.e-3]", kind: "must_fail", },
   ]
 }
