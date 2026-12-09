@@ -1,0 +1,74 @@
+#!/bin/sh
+# moonmark — render Markdown files to HTML.
+#
+# MoonBit has no synchronous file IO, so this wrapper does the
+# reading: each file is catted and passed as one argument to the
+# MoonBit CLI (`moon run cmd/main`). That is the honest limit of
+# this setup — very large files (near the OS argument limit)
+# should be split first.
+#
+# Usage:
+#   sh scripts/moonmark file.md                  render one file
+#   sh scripts/moonmark --gfm a.md b.md          GFM on, one doc per file
+#   sh scripts/moonmark --page --gfm a.md > a.html
+#   sh scripts/moonmark --stats a.md             HTML + statistics
+#   cat a.md | sh scripts/moonmark --gfm -       read from stdin
+#   sh scripts/moonmark --help                   CLI help
+#
+# Flags are passed through to the CLI: --gfm --stats --page
+# --bench --help --version. Run from anywhere; the script cds
+# to the project root first.
+
+set -e
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+cd "$ROOT"
+
+# Save the original stdin on fd 3: the render loop below reads its
+# file list from a pipe, so `-` (read from stdin) must use fd 3.
+exec 3<&0
+
+flags=""
+files=""
+for arg in "$@"; do
+  case "$arg" in
+    --gfm|--stats|--page|--bench|--help|-h|--version|-v)
+      flags="$flags $arg" ;;
+    *)
+      files="$files
+$arg" ;;
+  esac
+done
+
+# No files at all: read stdin (or show help if stdin is a terminal).
+if [ -z "$files" ]; then
+  if [ -t 0 ]; then
+    exec moon run cmd/main -- --help
+  fi
+  content=$(cat)
+  # shellcheck disable=SC2086
+  exec moon run cmd/main -- $flags "$content"
+fi
+
+# Render each file on its own; outputs are separated by a comment.
+# (The trailing newline matters: `read` skips a final line without one.)
+first=1
+printf '%s\n' "$files" | while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  if [ "$f" = "-" ]; then
+    content=$(cat <&3)
+  else
+    if [ ! -f "$f" ]; then
+      echo "moonmark: no such file: $f" >&2
+      exit 1
+    fi
+    content=$(cat "$f")
+  fi
+  if [ "$first" = 0 ]; then
+    echo
+    echo "<!-- ==== $f ==== -->"
+  fi
+  first=0
+  # `--` before the content: file contents often start with `---`.
+  # shellcheck disable=SC2086
+  moon run cmd/main -- $flags -- "$content"
+done

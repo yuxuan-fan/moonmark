@@ -205,6 +205,22 @@ pub fn extract_front_matter(input : String) -> (Map[String, String], String) {
 }
 
 ///|
+/// Text of the first `# ` (level-1) heading in `md`, or None.
+/// Used as the page title fallback in `render_page`.
+fn first_heading(md : String) -> String? {
+  let lines = split_lines(md)
+  let mut i = 0
+  while i < lines.length() {
+    let line = chars_to_string(lines[i])
+    if line.has_prefix("# ") {
+      return Some(line[2:].trim().to_owned())
+    }
+    i += 1
+  }
+  None
+}
+
+///|
 /// Position of the first `:` in `s`, or None.
 fn find_colon(s : String) -> Int32? {
   let chars = s.to_array()
@@ -244,7 +260,12 @@ pub fn render_page_with_options(
   } else {
     match fm.get("title") {
       Some(t) => t
-      None => "moonmark"
+      None =>
+        // Fall back to the first `# ` heading, then "moonmark".
+        match first_heading(body) {
+          Some(h) => h
+          None => "moonmark"
+        }
     }
   }
   let html = render_with_options(body, opts)

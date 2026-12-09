@@ -2,38 +2,104 @@
 /// CLI for moonmark: render Markdown to HTML.
 ///
 /// Usage:
-///   moon run cmd/main                  render a built-in sample
-///   moon run cmd/main -- "# Hello"     render the argument as Markdown
-///   moon run cmd/main -- --stats "# Hi" also print document statistics
+///   moon run cmd/main                                  render a built-in sample
+///   moon run cmd/main -- "# Hello"                     render the argument
+///   moon run cmd/main -- --gfm "# A" "# B"            GFM on, inputs joined
+///   moon run cmd/main -- --stats "# Hi"               also print statistics
+///   moon run cmd/main -- --page "# Hi"                full HTML document
+///   moon run cmd/main -- --bench "# Hi"               time 100 renders
+///   moon run cmd/main -- --version                    print the version
+///   moon run cmd/main -- --help                       print this help
 ///
+/// File input: MoonBit has no synchronous file IO, so files are
+/// read by the `scripts/moonmark` wrapper (it cats each file and
+/// passes the content as an argument). See `scripts/moonmark`.
 /// Run from the project root.
 fn main {
   // args()[0] is the program path; user arguments start at index 1.
   let args = @env.args()
   let mut show_stats = false
-  let mut input : String? = None
+  let mut gfm = false
+  let mut page = false
+  let mut bench = false
+  let mut show_help = false
+  let mut show_version = false
+  let inputs = []
   let mut idx = 0
+  let mut bad_flag : String? = None
+  // After a `--` separator, every argument is input text, even
+  // if it starts with `--` (Markdown often starts with `---`).
+  let mut after_dashdash = false
   for arg in args {
     idx += 1
     if idx == 1 {
       continue
     }
-    if arg == "--stats" {
-      show_stats = true
-    } else if arg == "--" {
+    if after_dashdash {
+      inputs.push(arg)
       continue
-    } else {
-      input = Some(arg)
+    }
+    match arg {
+      "--stats" => show_stats = true
+      "--gfm" => gfm = true
+      "--page" => page = true
+      "--bench" => bench = true
+      "--help" | "-h" => show_help = true
+      "--version" | "-v" => show_version = true
+      "--" => after_dashdash = true
+      _ =>
+        if arg.has_prefix("--") {
+          bad_flag = Some(arg)
+        } else {
+          inputs.push(arg)
+        }
     }
   }
-  let md = match input {
-    Some(text) => text
-    None =>
-      "# moonmark\n\nA **CommonMark** parser in MoonBit.\n\n" +
-      "- spec 0.31.2: 655/655 examples\n- block + inline parsing\n- HTML renderer\n\n" +
-      "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- \"# Hello\"`\n"
+  if show_help {
+    println(usage_text())
+    return
   }
-  let (html, stats) = @lib.render_with_stats(md)
+  if show_version {
+    println(
+      "moonmark " + @lib.version() + " (CommonMark " + @lib.spec_version() + ")",
+    )
+    return
+  }
+  match bad_flag {
+    Some(flag) => {
+      println("error: unknown flag '" + flag + "'")
+      println("")
+      println(usage_text())
+      return
+    }
+    None => ()
+  }
+  let opts = if gfm { @lib.gfm_options() } else { @lib.commonmark_options() }
+  let md = if inputs.length() == 0 {
+    "# moonmark\n\nA **CommonMark** parser in MoonBit.\n\n" +
+    "- spec 0.31.2: 655/655 examples\n- block + inline parsing\n- HTML renderer\n- GFM: tables, strikethrough, task lists, autolinks, footnotes\n\n" +
+    "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
+  } else {
+    join_inputs(inputs)
+  }
+  if bench {
+    let ms = @lib.bench_render_ms(md, opts, 100)
+    let (html, _) = @lib.render_with_options_and_stats(md, opts)
+    println(html)
+    println(
+      "bench: 100 renders took " +
+      ms.to_string() +
+      " ms (" +
+      (ms / 100.0).to_string() +
+      " ms each)",
+    )
+    return
+  }
+  if page {
+    println(@lib.render_page_with_options(md, "", opts))
+    return
+  }
+  let (html, stats) = @lib.render_with_options_and_stats(md, opts)
   println(html)
   if show_stats {
     println(
@@ -48,7 +114,50 @@ fn main {
       " code_blocks=" +
       stats.code_blocks.to_string() +
       " list_items=" +
-      stats.list_items.to_string(),
+      stats.list_items.to_string() +
+      " tables=" +
+      stats.tables.to_string(),
     )
   }
+}
+
+///|
+/// Join several positional arguments into one document, separated
+/// by a blank line (so each argument stays its own paragraph).
+fn join_inputs(inputs : Array[String]) -> String {
+  let sb = StringBuilder()
+  let mut i = 0
+  while i < inputs.length() {
+    if i > 0 {
+      sb.write_string("\n\n")
+    }
+    sb.write_string(inputs[i])
+    i += 1
+  }
+  sb.to_string()
+}
+
+///|
+fn usage_text() -> String {
+  "moonmark " +
+  @lib.version() +
+  " — CommonMark " +
+  @lib.spec_version() +
+  " parser and HTML renderer\n" +
+  "\n" +
+  "Usage:\n" +
+  "  moon run cmd/main -- [flags] [INPUT ...]\n" +
+  "\n" +
+  "Flags:\n" +
+  "  --gfm        enable GFM extensions (tables, strikethrough,\n" +
+  "               task lists, extended autolinks, footnotes)\n" +
+  "  --stats      print document statistics after the HTML\n" +
+  "  --page       wrap the output in a full HTML document\n" +
+  "  --bench      time 100 renders and print the result\n" +
+  "  --help, -h   print this help\n" +
+  "  --version, -v  print the version\n" +
+  "\n" +
+  "Each INPUT is rendered as Markdown; several inputs are joined\n" +
+  "with a blank line. For files, use scripts/moonmark:\n" +
+  "  sh scripts/moonmark --gfm notes.md > notes.html\n"
 }
