@@ -1,3 +1,20 @@
+## 0.23.0 — 2026-12-10
+
+- JSONTestSuite 抽样 185 -> 211（90/90 必须解析 + 100/100 必须拒绝，逐个用
+  浏览器拉取官方用例、逐字嵌入 `json_spec_data.mbt`，总数锁相应提高）。
+  新增 13 个必须解析（y_string_* 补齐最后 13 个缺失文件：转义非字符
+  `\uFFFF`、nbsp 转义、原始非字符 U+FFFF/U+10FFFF/U+1BFFF、`\u002c`、
+  U+1D11E 代理对、U+2028/U+2029 分隔符、DEL 0x7F 未转义、`\u005C`、
+  `\u200B`）与 13 个必须拒绝（n_structure_* 未闭合/截断/非法空白：
+  `[{`、`[1`、`[ false, nul`、`[ true, fals`、`[ false, tru`、
+  `{"asd":"asd"`、裸标识符 `å`、U+2060 词连接符、换页符、`{"x": true,`、
+  `]`、`[`、空文件）。n_structure_no_data 为 0 字节空文件（API 标注
+  size 0，拉取返回空体 HTTP 200），内容即空字符串。未收录：
+  n_structure_open_array_object（250001 字节过大）、
+  n_structure_lone-invalid-utf-8 与 n_structure_incomplete_UTF8_BOM
+  （非 UTF-8，无法用 MoonBit String 表示）、n_multidigit_number_then_00
+  （拉取无可读文本，按既定规则不重试）。测试总数仍为 941。
+
 ## 0.22.0 — 2026-12-10
 
 - JSONTestSuite 抽样 153 -> 185（77/77 必须解析 + 87/87 必须拒绝，逐个用
