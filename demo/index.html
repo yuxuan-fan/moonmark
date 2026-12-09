@@ -125,6 +125,17 @@
   .chip:hover { border-color: var(--accent); color: var(--accent); }
   .chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 
+  /* ---------- showcase ---------- */
+  .showcase { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .showcase .card {
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .showcase .num { font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+  .showcase .num small { font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .showcase .label { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
   /* ---------- stats ---------- */
   .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
   .stat {
@@ -189,6 +200,8 @@
   @media (max-width: 760px) {
     .wrap { padding: 14px 12px 40px; }
     h1 { font-size: 1.3rem; }
+    h1 small { display: block; margin: 2px 0 0; white-space: normal; }
+    .showcase { grid-template-columns: repeat(2, 1fr); }
     .panes { grid-template-columns: 1fr; }
     textarea, .preview { min-height: 46vh; }
     .toolbar { padding: 10px 12px; }
@@ -217,7 +230,7 @@
         <div class="badges">
           <span class="badge">✓ CommonMark 0.31.2 · 655/655</span>
           <span class="badge neutral">v<span id="version-badge">0.2.0</span></span>
-          <span class="badge neutral">GFM 扩展 · 表格 / 删除线 / 任务列表 / 脚注</span>
+          <span class="badge neutral">GFM 扩展 · 表格 / 删除线 / 任务列表 / 自动链接 / 脚注</span>
         </div>
       </div>
     </div>
@@ -225,6 +238,13 @@
       <button class="btn" id="theme-toggle" type="button" aria-label="切换深色 / 浅色主题">🌙 深色</button>
     </div>
   </header>
+
+  <section class="showcase" aria-label="关键指标">
+    <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
+    <div class="card"><div class="num">60</div><div class="label">moon test 全部通过（含 655 示例一致性测试）</div></div>
+    <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
+    <div class="card"><div class="num">5<small> + 3</small></div><div class="label">GFM 扩展 + linter / 目录 / 搜索索引</div></div>
+  </section>
 
   <div class="toolbar" role="toolbar" aria-label="演示工具栏">
     <label class="switch" for="gfm-toggle">
