@@ -2,6 +2,14 @@
 package "yuxuan-fan/moonmark"
 
 // Values
+pub fn analyze_document(String) -> DocAnalysis
+
+pub fn analyze_document_with_options(String, Options) -> DocAnalysis
+
+pub fn analyze_report(DocAnalysis) -> String
+
+pub fn analyze_report_json(DocAnalysis) -> String
+
 pub fn apply_gfm_inline(Array[Inline], Options, Array[String]) -> Array[Inline]
 
 pub fn ascii_lower(Array[Char]) -> Array[Char]
@@ -267,6 +275,27 @@ pub enum DiffKind {
   Removed
   Unchanged
   Changed
+}
+
+pub(all) struct DocAnalysis {
+  words : Int32
+  chars : Int32
+  reading_minutes : Int32
+  headings : Int32
+  h1 : Int32
+  h2 : Int32
+  h3 : Int32
+  h4 : Int32
+  h5 : Int32
+  h6 : Int32
+  paragraphs : Int32
+  links : Int32
+  images : Int32
+  code_blocks : Int32
+  tables : Int32
+  list_items : Int32
+  blocks : Int32
+  issues : Array[String]
 }
 
 pub enum Inline {
