@@ -150,9 +150,10 @@ test "latex heading levels map to section commands" {
 
 ///|
 test "plain text footnote reference keeps the marker" {
-  // Plain text keeps the [1] marker; the footnote body is not
-  // inlined (LaTeX inlines it as \footnote{...} instead).
+  // Plain text keeps the [1] marker in place and appends the
+  // footnote body at the end (LaTeX inlines it as
+  // \footnote{...} instead).
   let out = @moonmark.to_plain_text("Text[^1].\n\n[^1]: The note.\n")
   assert_true(out.contains("Text[1]."))
-  assert_true(!out.contains("The note."))
+  assert_true(out.contains("The note."))
 }
