@@ -20,6 +20,8 @@
 ///   moon run cmd/main -- --sup "x^2^"               superscript
 ///   moon run cmd/main -- --sub "H~2~O"              subscript (needs strikethrough off)
 ///   moon run cmd/main -- --extra "T\n: D"          GFM + definition lists + superscript
+///   moon run cmd/main -- --math "$x^2$"            math formulas ($...$ / $$...$$)
+///   moon run cmd/main -- --math --extra "$x^2$"    math + GFM + definition lists + superscript
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -50,6 +52,7 @@ fn main {
   let mut subscript = false
   let mut superscript = false
   let mut extra = false
+  let mut math = false
   let inputs = []
   let mut idx = 0
   let mut bad_flag : String? = None
@@ -84,6 +87,7 @@ fn main {
       "--sub" => subscript = true
       "--sup" => superscript = true
       "--extra" => extra = true
+      "--math" => math = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -129,6 +133,9 @@ fn main {
   }
   if superscript {
     opts = @lib.with_superscript(opts)
+  }
+  if math {
+    opts = @lib.with_math(opts)
   }
   if highlight {
     opts = @lib.with_highlight(opts)

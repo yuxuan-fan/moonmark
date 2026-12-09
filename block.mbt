@@ -1260,7 +1260,12 @@ fn parse_paragraph(
     if parse_list_marker(line, indent, false) is Some(_) {
       return (None, j)
     }
-    if opts.math && is_math_block_start(line, indent) {
+    // A math block starts here only when try_math_block
+    // succeeds: an unterminated `$$` line is NOT a block start,
+    // and returning (None, j) for it would make the caller loop
+    // on this line forever (it already tried try_math_block
+    // and got None).
+    if opts.math && try_math_block(lines, j, end, indent) is Some(_) {
       return (None, j)
     }
   }
@@ -1296,8 +1301,10 @@ fn parse_paragraph(
     if opts.tables && try_table(lines, k, end) is Some(_) {
       break
     }
-    // A display math block can interrupt a paragraph too.
-    if opts.math && is_math_block_start(next, nindent) {
+    // A display math block can interrupt a paragraph too, but
+    // only when it is actually terminated: an unterminated
+    // `$$` line stays part of the paragraph.
+    if opts.math && try_math_block(lines, k, end, nindent) is Some(_) {
       break
     }
     content.push('\n')

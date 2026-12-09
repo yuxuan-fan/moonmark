@@ -32,6 +32,26 @@ pub fn is_math_block_start(line : Array[Char], indent : Int32) -> Bool {
 }
 
 ///|
+/// Trim leading and trailing whitespace (space, tab, newline,
+/// carriage return) from a char array. Unlike `trim_chars`
+/// (spaces/tabs only), this also strips the newlines a
+/// multi-line math block accumulates, so a block whose content
+/// is only whitespace counts as empty.
+fn trim_ws_chars(chars : Array[Char]) -> Array[Char] {
+  let mut s = 0
+  while s < chars.length() &&
+    (chars[s] == ' ' || chars[s] == '\t' || chars[s] == '\n' || chars[s] == '\r') {
+    s += 1
+  }
+  let mut e = chars.length()
+  while e > s &&
+    (chars[e - 1] == ' ' || chars[e - 1] == '\t' || chars[e - 1] == '\n' || chars[e - 1] == '\r') {
+    e -= 1
+  }
+  sub_chars(chars, s, e)
+}
+
+///|
 /// Index of the first `$$` in `line` at or after `from`, or -1.
 fn find_double_dollar(line : Array[Char], from : Int32) -> Int32 {
   let mut k = from
@@ -61,7 +81,15 @@ pub fn try_math_block(
   // Single-line: `$$ ... $$` on one line.
   let close = find_double_dollar(first, indent + 2)
   if close >= 0 {
-    let content = trim_chars(sub_chars(first, indent + 2, close))
+    // Same space guards as inline math: content touching a
+    // space next to the delimiters (`$$ x$$`) is not math.
+    let raw = sub_chars(first, indent + 2, close)
+    if raw.length() > 0 &&
+      (raw[0] == ' ' || raw[0] == '\t' ||
+      raw[raw.length() - 1] == ' ' || raw[raw.length() - 1] == '\t') {
+      return None
+    }
+    let content = trim_ws_chars(raw)
     if content.length() == 0 {
       return None
     }
@@ -79,7 +107,7 @@ pub fn try_math_block(
     if c >= 0 {
       sb.write_string("\n")
       sb.write_string(chars_to_string(trim_chars(sub_chars(line, 0, c))))
-      let content = trim_chars(sb.to_string().to_array())
+      let content = trim_ws_chars(sb.to_string().to_array())
       if content.length() == 0 {
         return None
       }

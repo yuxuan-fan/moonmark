@@ -457,6 +457,7 @@ fn can_pair_words(a : Block?, b : Block?) -> Bool {
             tag == "quote" ||
             tag == "ul" ||
             tag == "ol" ||
+            tag == "math" ||
             tag.has_prefix("h")
           )
         }
