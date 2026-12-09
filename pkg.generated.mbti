@@ -38,6 +38,8 @@ pub fn diff_report(String, String) -> String
 
 pub fn diff_report_with_options(String, String, Options) -> String
 
+pub fn escape_latex(String) -> String
+
 pub fn escape_text_chars(Array[Char]) -> String
 
 pub fn escape_text_str(String) -> String
@@ -211,6 +213,14 @@ pub fn stream_pending(Stream) -> String
 pub fn sub_chars(Array[Char], Int32, Int32) -> Array[Char]
 
 pub fn table_of_contents(String) -> Array[TocEntry]
+
+pub fn to_latex(String) -> String
+
+pub fn to_latex_with_options(String, Options) -> String
+
+pub fn to_plain_text(String) -> String
+
+pub fn to_plain_text_with_options(String, Options) -> String
 
 pub fn trim_chars(Array[Char]) -> Array[Char]
 

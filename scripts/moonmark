@@ -22,7 +22,7 @@
 #   sh scripts/moonmark --diff old.md new.md     diff two files (block-level)
 #
 # Flags are passed through to the CLI: --gfm --stats --page
-# --bench --help --version --links --diff. --check-links is handled by
+# --bench --help --version --links --diff --latex --text. --check-links is handled by
 # this script (it needs curl; the MoonBit CLI cannot do HTTP).
 # --diff is also handled here: the two files are read and passed
 # to a single CLI invocation, instead of being rendered one by one.
@@ -58,7 +58,7 @@ for arg in "$@"; do
     --diff)
       diff_mode=1
       flags="$flags $arg" ;;
-    --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--help|-h|--version|-v)
+    --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--latex|--text|--help|-h|--version|-v)
       flags="$flags $arg" ;;
     *)
       files="$files

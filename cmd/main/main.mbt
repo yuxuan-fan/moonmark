@@ -12,6 +12,8 @@
 ///   moon run cmd/main -- --highlight "# Hi"           highlight fenced code blocks
 ///   moon run cmd/main -- --links "# Hi"               list http(s) links (line<TAB>url)
 ///   moon run cmd/main -- --diff "# A" "# B"           diff two documents (block-level)
+///   moon run cmd/main -- --latex "# Hi"              export to LaTeX
+///   moon run cmd/main -- --text "# Hi"               export to plain text
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -32,6 +34,8 @@ fn main {
   let mut toc_only = false
   let mut search_index_only = false
   let mut diff_mode = false
+  let mut latex_only = false
+  let mut text_only = false
   let mut show_help = false
   let mut show_version = false
   let inputs = []
@@ -60,6 +64,8 @@ fn main {
       "--toc" => toc_only = true
       "--search-index" => search_index_only = true
       "--diff" => diff_mode = true
+      "--latex" => latex_only = true
+      "--text" => text_only = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -108,6 +114,14 @@ fn main {
     "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
   } else {
     join_inputs(inputs)
+  }
+  if latex_only {
+    println(@lib.to_latex_with_options(md, opts))
+    return
+  }
+  if text_only {
+    println(@lib.to_plain_text_with_options(md, opts))
+    return
   }
   if lint_only {
     println(@lib.lint_report_with_options(md, opts))
@@ -201,13 +215,17 @@ fn usage_text() -> String {
   "  --bench      time 100 renders and print the result\n" +
   "  --lint       lint the input instead of rendering it\n" +
   "  --highlight  syntax-highlight fenced code blocks\n" +
-  "               (MoonBit, JavaScript, Python)\n" +
+  "               (MoonBit, JavaScript, Python, Go, Rust,\n" +
+  "               Java, CSS, HTML)\n" +
   "  --links      list http(s) links as line<TAB>url (for the\n" +
   "               --check-links wrapper, which curls them)\n" +
   "  --toc        print the table of contents (Markdown list)\n" +
   "  --search-index  print the heading search index (JSON)\n" +
-  "  --diff       diff two inputs (old, new) block by block:\n" +
-  "               '+ ' added, '- ' removed, '  ' unchanged\n" +
+  "  --diff       diff two inputs (old, new) with word-level\n" +
+  "               detail inside changed blocks: '+ ' added,\n" +
+  "               '- ' removed, '~ ' changed, '  ' unchanged\n" +
+  "  --latex      export to LaTeX instead of rendering HTML\n" +
+  "  --text       export to plain text instead of HTML\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +
