@@ -3,10 +3,13 @@
 ///
 /// A small hand-written tokenizer, not a grammar: it recognises
 /// keywords, strings, line/block comments and numbers for
-/// MoonBit, JavaScript and Python, and wraps them in
-/// `<span class="tok-k">` (keyword), `<span class="tok-s">`
-/// (string), `<span class="tok-c">` (comment) or `<span
-/// class="tok-n">` (number). Everything else is emitted
+/// MoonBit, JavaScript, Python, Go, Rust, Java, CSS and HTML,
+/// and wraps them in `<span class="tok-k">` (keyword),
+/// `<span class="tok-s">` (string), `<span class="tok-c">`
+/// (comment) or `<span class="tok-n">` (number). For CSS the
+/// "keywords" are property names and at-rule names; for HTML
+/// they are tag names (attribute names stay plain, attribute
+/// values are strings). Everything else is emitted
 /// HTML-escaped, and unknown languages fall back to plain
 /// escaped code — highlighting never changes the text, only
 /// adds spans around it.
@@ -31,8 +34,9 @@ pub fn highlight_css() -> String {
 
 ///|
 /// Normalise a fence info string to a supported language id
-/// (`"moonbit"`, `"javascript"` or `"python"`), or None for
-/// anything else. Only the first word of the info string counts
+/// (`"moonbit"`, `"javascript"`, `"python"`, `"go"`, `"rust"`,
+/// `"java"`, `"css"` or `"html"`), or None for anything else.
+/// Only the first word of the info string counts
 /// (` ```moonbit title` still highlights as MoonBit).
 pub fn highlight_language(info : String) -> String? {
   let word = chars_to_string(ascii_lower(info_first_word(info).to_array()))
@@ -45,7 +49,29 @@ pub fn highlight_language(info : String) -> String? {
   if word == "python" || word == "py" {
     return Some("python")
   }
+  if word == "go" || word == "golang" {
+    return Some("go")
+  }
+  if word == "rust" || word == "rs" {
+    return Some("rust")
+  }
+  if word == "java" {
+    return Some("java")
+  }
+  if word == "css" {
+    return Some("css")
+  }
+  if word == "html" || word == "htm" {
+    return Some("html")
+  }
   None
+}
+
+///|
+/// All languages the highlighter supports (for the demo page's
+/// language picker and for tests).
+pub fn highlight_languages() -> Array[String] {
+  ["moonbit", "javascript", "python", "go", "rust", "java", "css", "html"]
 }
 
 ///|
@@ -67,12 +93,40 @@ pub fn highlight_code(code : Array[Char], lang : String) -> String {
   let mut i = 0
   while i < code.length() {
     let c = code[i]
-    // Line comment: `//` (MoonBit, JavaScript) or `#` (Python).
+    // HTML comment: `<!-- ... -->`.
+    if lang == "html" &&
+      c == '<' &&
+      i + 3 < code.length() &&
+      code[i + 1] == '!' &&
+      code[i + 2] == '-' &&
+      code[i + 3] == '-' {
+      let mut j = i + 4
+      while j + 2 < code.length() &&
+            !(code[j] == '-' && code[j + 1] == '-' && code[j + 2] == '>') {
+        j += 1
+      }
+      if j + 2 < code.length() {
+        j += 3
+      } else {
+        j = code.length()
+      }
+      write_span(sb, "tok-c", sub_chars(code, i, j))
+      i = j
+      continue
+    }
+    // Line comment: `//` (MoonBit, JavaScript, Go, Rust, Java)
+    // or `#` (Python).
     if (
         c == '/' &&
         i + 1 < code.length() &&
         code[i + 1] == '/' &&
-        (lang == "moonbit" || lang == "javascript")
+        (
+          lang == "moonbit" ||
+          lang == "javascript" ||
+          lang == "go" ||
+          lang == "rust" ||
+          lang == "java"
+        )
       ) ||
       (c == '#' && lang == "python") {
       let mut j = i
@@ -83,11 +137,19 @@ pub fn highlight_code(code : Array[Char], lang : String) -> String {
       i = j
       continue
     }
-    // Block comment: `/* ... */` (MoonBit, JavaScript).
+    // Block comment: `/* ... */` (MoonBit, JavaScript, Go,
+    // Rust, Java, CSS).
     if c == '/' &&
       i + 1 < code.length() &&
       code[i + 1] == '*' &&
-      (lang == "moonbit" || lang == "javascript") {
+      (
+        lang == "moonbit" ||
+        lang == "javascript" ||
+        lang == "go" ||
+        lang == "rust" ||
+        lang == "java" ||
+        lang == "css"
+      ) {
       let mut j = i + 2
       while j + 1 < code.length() && !(code[j] == '*' && code[j + 1] == '/') {
         j += 1
@@ -165,10 +227,14 @@ pub fn highlight_code(code : Array[Char], lang : String) -> String {
       continue
     }
     // Identifier: a keyword becomes a span, anything else is
-    // emitted plain (still escaped).
+    // emitted plain (still escaped). CSS identifiers may
+    // contain `-` (`font-size`, `background-color`), so it
+    // counts as an identifier character there only — in the
+    // other languages `-` stays an operator.
     if is_ident_start(c) {
       let mut j = i
-      while j < code.length() && is_ident_char(code[j]) {
+      while j < code.length() &&
+            (is_ident_char(code[j]) || (lang == "css" && code[j] == '-')) {
         j += 1
       }
       let word = chars_to_string(sub_chars(code, i, j))
@@ -199,6 +265,16 @@ fn is_highlight_keyword(word : String, lang : String) -> Bool {
       " async await break case catch class const continue debugger default delete do else export extends false finally for function if import in instanceof let new null of return static super switch this throw true try typeof var void while with yield get set "
     "python" =>
       " and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield "
+    "go" =>
+      " break case chan const continue default defer else fallthrough for func go goto if import interface map package range return select struct switch type var "
+    "rust" =>
+      " as async await break const continue crate dyn else enum extern false fn for if impl in let loop match mod move mut pub ref return self Self static struct super trait true type unsafe use where while "
+    "java" =>
+      " abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while var record sealed permits yield true false null "
+    "css" =>
+      " color background background-color border margin padding display flex grid position top left right bottom width height font font-size font-weight font-family line-height text-align text-decoration border-radius box-shadow opacity cursor overflow z-index float clear content transition transform animation align-items justify-content media import charset supports keyframes font-face page namespace "
+    "html" =>
+      " html head body title meta link script style div span p a img ul ol li table tr td th thead tbody form input button select option textarea label header footer nav main section article aside h1 h2 h3 h4 h5 h6 br hr pre code em strong b i u small sub sup "
     _ => ""
   }
   list.contains(" " + word + " ")

@@ -64,6 +64,8 @@ pub fn highlight_css() -> String
 
 pub fn highlight_language(String) -> String?
 
+pub fn highlight_languages() -> Array[String]
+
 pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
 
 pub fn http_links_report(String) -> String
