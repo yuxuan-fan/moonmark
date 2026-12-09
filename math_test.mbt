@@ -86,27 +86,15 @@ test "math block interrupts paragraph" {
 test "math off by default" {
   assert_eq(@moonmark.render("$x$\n"), "<p>$x$</p>\n")
   assert_eq(@moonmark.render("$$x$$\n"), "<p>$$x$$</p>\n")
-  assert_eq(
-    @moonmark.render("$$\nE = mc^2\n$$\n"),
-    "<p>$$\nE = mc^2\n$$</p>\n",
-  )
+  assert_eq(@moonmark.render("$$\nE = mc^2\n$$\n"), "<p>$$\nE = mc^2\n$$</p>\n")
 }
 
 ///|
 test "math unmatched dollars stay literal" {
-  assert_eq(
-    @moonmark.render_math("$x and more\n"),
-    "<p>$x and more</p>\n",
-  )
-  assert_eq(
-    @moonmark.render_math("No closing $$\n"),
-    "<p>No closing $$</p>\n",
-  )
+  assert_eq(@moonmark.render_math("$x and more\n"), "<p>$x and more</p>\n")
+  assert_eq(@moonmark.render_math("No closing $$\n"), "<p>No closing $$</p>\n")
   // An unterminated math block never swallows the document.
-  assert_eq(
-    @moonmark.render_math("$$\nx + y\n"),
-    "<p>$$\nx + y</p>\n",
-  )
+  assert_eq(@moonmark.render_math("$$\nx + y\n"), "<p>$$\nx + y</p>\n")
 }
 
 ///|
@@ -115,10 +103,7 @@ test "math price-like text stays literal" {
     @moonmark.render_math("It costs $5 and $10.\n"),
     "<p>It costs $5 and $10.</p>\n",
   )
-  assert_eq(
-    @moonmark.render_math("$5\n"),
-    "<p>$5</p>\n",
-  )
+  assert_eq(@moonmark.render_math("$5\n"), "<p>$5</p>\n")
 }
 
 ///|
@@ -132,18 +117,12 @@ test "math space guards stay literal" {
   assert_eq(@moonmark.render_math("$$$$\n"), "<p>$$$$</p>\n")
   // An empty `$$` pair is not a math block: the lines stay one
   // paragraph, dollars literal.
-  assert_eq(
-    @moonmark.render_math("$$\n$$\n"),
-    "<p>$$\n$$</p>\n",
-  )
+  assert_eq(@moonmark.render_math("$$\n$$\n"), "<p>$$\n$$</p>\n")
 }
 
 ///|
 test "math escaped dollar stays literal" {
-  assert_eq(
-    @moonmark.render_math("\\$x$ not math\n"),
-    "<p>$x$ not math</p>\n",
-  )
+  assert_eq(@moonmark.render_math("\\$x$ not math\n"), "<p>$x$ not math</p>\n")
 }
 
 ///|

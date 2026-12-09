@@ -420,8 +420,8 @@ fn InlineParser::handle_dollar(self : InlineParser, i : Int32) -> Int32 {
     // Display math `$$...$$`.
     let mut j = i + 2
     while j + 1 < len &&
-      !(text[j] == '$' && text[j + 1] == '$') &&
-      text[j] != '\n' {
+          !(text[j] == '$' && text[j + 1] == '$') &&
+          text[j] != '\n' {
       j += 1
     }
     if j + 1 < len && text[j] == '$' && text[j + 1] == '$' {

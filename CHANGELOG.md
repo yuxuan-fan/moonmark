@@ -3,6 +3,65 @@
 All notable changes to moonmark. Versions follow semantic versioning;
 the CommonMark spec target stays 0.31.2 unless stated otherwise.
 
+## 0.9.0 — 2026-12-09
+
+### Added
+
+- **Math formulas, opt-in** (`math.mbt`, `math_test.mbt`):
+  inline `$...$` → `<span class="math-inline">`, display
+  `$$...$$` → `<span class="math-display">`, display block
+  `$$ ... $$` (single- or multi-line) → `<div class="math-display">`.
+  Formula text is kept raw and HTML-escaped on render, never
+  parsed as Markdown. Guards: non-empty, no space touching the
+  delimiters, single-line inline math, `\$` escapes, code spans
+  and code blocks are untouched, `$5 and $10` stays literal.
+  `Options.math` (off by default), `math_options()` (GFM + extra
+  + math), `with_math(opts)`, `render_math(input)`, CLI `--math`.
+  LaTeX export passes formulas through, plain-text export keeps
+  the formula text, diff pairs math blocks for word-level
+  diffing, streaming works with math on. 20 new tests.
+- **Round-9 regression suite** (`round9_test.mbt`): 28 boundary
+  tests over the existing surface (core, GFM, linter, TOC/search
+  index, streaming with math, analysis, exports, highlighting,
+  chat sanitizing, full page, slides, front matter, doc-site
+  generation, link report, stats, link references). Total 255
+  tests, debug and release.
+- **Demo math entry** (`demo/demo.mbt`, `demo/app.js`,
+  `demo/index.html`): math toggle (GFM + extra + math preset),
+  a 数学公式 sample, `moonmark_render_math` /
+  `moonmark_stats_math` exports, `.math-inline` / `.math-display`
+  styling, smoke check. Showcase card updated to 255 tests.
+
+### Fixed
+
+- **Unterminated `$$` hung the parser forever**: `parse_paragraph`
+  returned "a different block starts here" for any line starting
+  with `$$`, but `try_math_block` returns None for unterminated
+  `$$`, so the block loop retried the same line forever. The
+  paragraph now only yields when `try_math_block` actually
+  succeeds (same for interrupting a paragraph mid-way), and an
+  unterminated `$$` stays literal paragraph text. Found by the
+  new math tests (a 3-minute `moon test` hang at 100% CPU);
+  regression tests pin `$$x`, `$$`, `$$\n$$`, `x\n$$y` as
+  literal paragraphs.
+- **Empty `$$` pair rendered as an empty math div**: the
+  whitespace trim used for the emptiness check stripped spaces
+  and tabs but not newlines, so `$$\n$$` looked non-empty. A
+  newline-aware trim is used now; `$$\n$$` is one literal
+  paragraph.
+- **Single-line block math ignored the space guards**:
+  `$$ x$$` became a formula while inline `$$ x$$` stayed
+  literal. Block math now uses the same guards.
+
+### Changed
+
+- Performance re-measured on v0.9.0 (README): native release
+  CommonMark 8.9–9.3 ms / GFM 9.1–9.9 ms for the 118 KB / 42 KB
+  bench documents (v0.8.0 measured 8.2–8.7 / 8.0 ms on the same
+  shared-CPU VM — scheduling noise of about 1 ms); WASM release
+  single-render CommonMark ~27 ms / GFM ~29 ms (noisy, 27–65 ms
+  seen across rounds). CommonMark 655/655 and GFM 57/59 unchanged.
+
 ## 0.8.0 — 2026-12-09
 
 ### Added

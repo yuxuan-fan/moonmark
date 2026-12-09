@@ -40,12 +40,22 @@ pub fn is_math_block_start(line : Array[Char], indent : Int32) -> Bool {
 fn trim_ws_chars(chars : Array[Char]) -> Array[Char] {
   let mut s = 0
   while s < chars.length() &&
-    (chars[s] == ' ' || chars[s] == '\t' || chars[s] == '\n' || chars[s] == '\r') {
+        (
+          chars[s] == ' ' ||
+          chars[s] == '\t' ||
+          chars[s] == '\n' ||
+          chars[s] == '\r'
+        ) {
     s += 1
   }
   let mut e = chars.length()
   while e > s &&
-    (chars[e - 1] == ' ' || chars[e - 1] == '\t' || chars[e - 1] == '\n' || chars[e - 1] == '\r') {
+        (
+          chars[e - 1] == ' ' ||
+          chars[e - 1] == '\t' ||
+          chars[e - 1] == '\n' ||
+          chars[e - 1] == '\r'
+        ) {
     e -= 1
   }
   sub_chars(chars, s, e)
@@ -85,8 +95,12 @@ pub fn try_math_block(
     // space next to the delimiters (`$$ x$$`) is not math.
     let raw = sub_chars(first, indent + 2, close)
     if raw.length() > 0 &&
-      (raw[0] == ' ' || raw[0] == '\t' ||
-      raw[raw.length() - 1] == ' ' || raw[raw.length() - 1] == '\t') {
+      (
+        raw[0] == ' ' ||
+        raw[0] == '\t' ||
+        raw[raw.length() - 1] == ' ' ||
+        raw[raw.length() - 1] == '\t'
+      ) {
       return None
     }
     let content = trim_ws_chars(raw)

@@ -48,7 +48,10 @@ test "round9 empty and whitespace documents" {
 test "round9 setext headings" {
   assert_eq(@moonmark.render("Title\n=====\n"), "<h1>Title</h1>\n")
   assert_eq(@moonmark.render("Sub\n---\n"), "<h2>Sub</h2>\n")
-  assert_eq(@moonmark.render("# H1\n\n## H2\n\n###### H6\n"), "<h1>H1</h1>\n<h2>H2</h2>\n<h6>H6</h6>\n")
+  assert_eq(
+    @moonmark.render("# H1\n\n## H2\n\n###### H6\n"),
+    "<h1>H1</h1>\n<h2>H2</h2>\n<h6>H6</h6>\n",
+  )
 }
 
 ///|
@@ -91,12 +94,8 @@ test "round9 hundred item list" {
 
 ///|
 test "round9 nested emphasis and lists" {
-  assert_true(
-    @moonmark.render("***bold italic***\n").contains("<em>"),
-  )
-  assert_true(
-    @moonmark.render("***bold italic***\n").contains("<strong>"),
-  )
+  assert_true(@moonmark.render("***bold italic***\n").contains("<em>"))
+  assert_true(@moonmark.render("***bold italic***\n").contains("<strong>"))
   let nested = @moonmark.render("- a\n  - b\n")
   assert_true(nested.contains("b"))
   assert_eq(count_occurrences(nested, "<ul>"), 2)
@@ -117,10 +116,7 @@ test "round9 gfm table alignment and task lists" {
 
 ///|
 test "round9 gfm strikethrough and autolinks" {
-  assert_eq(
-    @moonmark.render_gfm("~~gone~~\n"),
-    "<p><del>gone</del></p>\n",
-  )
+  assert_eq(@moonmark.render_gfm("~~gone~~\n"), "<p><del>gone</del></p>\n")
   let auto = @moonmark.render_gfm("Visit www.example.com now.\n")
   assert_true(auto.contains("<a href=\"http://www.example.com\">"))
 }
@@ -181,7 +177,9 @@ test "round9 toc and search index agree" {
 test "round9 stream with math equals render" {
   let doc = "# Math\n\n$E = mc^2$\n\n$$x^2$$\n"
   let whole = @moonmark.render_math(doc)
-  let s = @moonmark.stream_new(@moonmark.with_math(@moonmark.commonmark_options()))
+  let s = @moonmark.stream_new(
+    @moonmark.with_math(@moonmark.commonmark_options()),
+  )
   let out = @moonmark.stream_feed(s, doc)
   let rest = @moonmark.stream_finish(s)
   assert_eq(out + rest, whole)
@@ -230,7 +228,9 @@ test "round9 chat rendering escapes html" {
   assert_true(inline.contains("&lt;b&gt;"))
   assert_true(!inline.contains("<b>c</b>"))
   // Chat still renders Markdown and math is off there.
-  assert_true(@moonmark.render_chat("**bold** $x$\n").contains("<strong>bold</strong>"))
+  assert_true(
+    @moonmark.render_chat("**bold** $x$\n").contains("<strong>bold</strong>"),
+  )
 }
 
 ///|
@@ -249,10 +249,7 @@ test "round9 full page and slides" {
 
 ///|
 test "round9 front matter title" {
-  let page = @moonmark.render_page(
-    "---\ntitle: My Doc\n---\n\n# Body\n",
-    "",
-  )
+  let page = @moonmark.render_page("---\ntitle: My Doc\n---\n\n# Body\n", "")
   assert_true(page.contains("<title>My Doc</title>"))
   assert_true(page.contains("<h1>Body</h1>"))
 }
