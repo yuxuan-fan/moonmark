@@ -6,7 +6,12 @@
 // `moon build --target js demo`). What you see is exactly what the
 // tests in `moonmark_test.mbt` and `spec_wbtest.mbt` cover.
 
-import { moonmark_render, moonmark_stats } from "./moonmark.js";
+import {
+  moonmark_render,
+  moonmark_render_gfm,
+  moonmark_stats,
+  moonmark_stats_gfm,
+} from "./moonmark.js";
 
 const samples = {
   入门: `# moonmark
@@ -39,7 +44,9 @@ const samples = {
    - 嵌套无序项
 `,
   代码与链接: "```moonbit\nfn main {\n  println(moonmark.render(\"# Hi\"))\n}\n```\n\n行内代码 `render` 和 [链接](https://moonbitlang.com) 都支持。\n\n    缩进代码块\n    第二行\n",
-  强调与转义: `*斜体*、**粗体**、***两者***、~~删除线不支持~~（不是 CommonMark）。
+  强调与转义: `*斜体*、**粗体**、***两者***。
+
+打开 GFM 后删除线也生效：~~被删掉的文字~~。
 
 转义：\\*不是强调\\*，\\[不是链接\\[。
 
@@ -63,18 +70,192 @@ Setext 一级
 Setext 二级
 -----------
 `,
+  表格: `# 成绩单
+
+| 姓名 | 语文 | 数学 | 英语 |
+| :--- | ---: | ---: | ---: |
+| 小明 | 92 | 88 | 95 |
+| 小红 | 85 | 96 | 90 |
+| 小刚 | 78 | 84 | 88 |
+
+表格支持左对齐、右对齐和居中对齐，单元格里也可以用 *强调* 和 \`代码\`。
+`,
+  任务列表: `# 本周待办
+
+- [x] 完成 CommonMark 655/655
+- [x] 实现 GFM 表格
+- [ ] 写 README 对比表
+- [ ] 发布到 mooncakes
+
+松散任务列表（段落之间有空行）：
+
+- [ ] 第一项
+
+- [x] 第二项
+`,
+  脚注: `这里有一个脚注引用[^1]，还有另一个[^longnote]。
+
+[^1]: 这是脚注的内容。
+
+[^longnote]: 脚注也可以是多段的。
+
+    后续段落缩进两个空格，就属于同一个脚注。
+`,
+  删除线: `# 删除线
+
+~~旧价格 ¥199~~ **现价 ¥99**
+
+~~已完成~~ 的任务就这样划掉：
+
+- ~~买牛奶~~
+- ~~写草稿~~
+- 发布文章
+
+> 提示：删除线是 GFM 扩展，关掉 GFM 开关后会恢复成字面上的 ~~~~。
+`,
+  博客文章: `# 为什么我选择用 MoonBit 写解析器
+
+*2026-12-09 · moonmark 团队*
+
+写解析器最难的不是语法，而是**标准**。CommonMark 有 655 个官方例子，每一个都是外部裁判：过了就是过了，没过就是没过。
+
+## 三个理由
+
+1. **可验证**：规格测试就是验收标准
+2. **可复用**：库给别的 MoonBit 开发者调用
+3. **可测量**：性能数字来自真实基准测试
+
+| 指标 | 数值 |
+| --- | ---: |
+| CommonMark 例子 | 655/655 |
+| 小文档单次渲染 | 约 0.02 ms |
+| 117 KB 文档渲染 | 约 65 ms |
+
+> 解析器不是玩具，是基础设施。
+`,
+  文档页: `# API 参考
+
+## 渲染
+
+| 函数 | 说明 |
+| --- | --- |
+| \`render(md)\` | CommonMark 渲染 |
+| \`render_gfm(md)\` | GFM 渲染（表格、删除线、任务列表、脚注） |
+| \`render_page(md, title)\` | 完整 HTML 文档 |
+| \`render_site(pages)\` | 静态站点 |
+| \`render_slides(md, opts)\` | 幻灯片 |
+| \`render_chat(md)\` | 安全聊天渲染 |
+
+## 示例
+
+\`\`\`moonbit
+let html = moonmark.render_gfm("| a |\\n| --- |\\n| 1 |\\n")
+\`\`\`
+
+更多用法见 \`examples/\`：博客、文档站、聊天、幻灯片。
+`,
+  聊天消息: `你好！今天的 **进度** 怎么样？
+
+我完成了 ~~旧方案~~ 新方案，见 www.example.com/docs
+
+- [x] 修好表格渲染
+- [ ] 写测试
+
+> 提示：聊天渲染会转义原始 HTML，\`javascript:\` 链接也不会变成可点击链接。
+`,
+  代码文档: `# render 函数
+
+\`\`\`moonbit
+/// Render Markdown to HTML (CommonMark 0.31.2).
+pub fn render(input : String) -> String {
+  render_with_options(input, commonmark_options())
+}
+\`\`\`
+
+## 参数
+
+- \`input\`：Markdown 源码
+- 返回：HTML 字符串
+
+行内用法：\`render("# Hi")\` 得到 \`"<h1>Hi</h1>\\n"\`。
+
+> 源码在 \`moonmark.mbt\`，测试在 \`moonmark_test.mbt\`。
+`,
+  长文: `# 一篇稍长的文章
+
+第一段：Markdown 是一种轻量级标记语言，2004 年由 John Gruber 设计。它的目标是让纯文本既易读易写，又能转换成结构化的 HTML。
+
+第二段：CommonMark 在 2014 年出现，给 Markdown 定了明确的规格。规格附带 655 个例子，任何声称兼容 CommonMark 的实现都必须通过这些例子——moonmark 全部通过。
+
+## 中间的小标题
+
+列表、引用、代码都可以混用：
+
+- 这一点很重要
+- 这一点也很重要
+
+> 引用里也可以有 **强调** 和 [链接](https://example.com)。
+
+### 更深一层
+
+| 语言 | 年份 |
+| --- | ---: |
+| Markdown | 2004 |
+| CommonMark | 2014 |
+| MoonBit | 2023 |
+
+最后一段：解析器写完之后，工作才刚刚开始——GFM 扩展、性能、文档、示例、演示页，每一项都要能验证。
+`,
+  混合大杂烩: `# 混合大杂烩
+
+**粗体**、*斜体*、~~删除线~~、\`行内代码\`、[链接](https://moonbitlang.com)、<https://example.com>。
+
+## 表格 + 任务
+
+| 任务 | 状态 |
+| --- | --- |
+| 表格 | ✅ |
+| 任务列表 | ✅ |
+
+- [x] 表格
+- [x] 任务列表
+- [ ] 脚注[^1]
+
+[^1]: 脚注也在这里。
+
+\`\`\`moonbit
+fn main {
+  println("hello, moonmark")
+}
+\`\`\`
+
+> 引用、分隔线、标题——都在一篇文档里。
+
+---
+
+结束。
+`,
 };
 
 const $ = (id) => document.getElementById(id);
 const input = $("input");
 const preview = $("preview");
 const statsEl = $("stats");
+const gfmToggle = $("gfm-toggle");
+const renderMsEl = $("render-ms");
+const inputMetaEl = $("input-meta");
+
+let currentSample = "入门";
+
+function statsFor(md) {
+  return JSON.parse(gfmToggle.checked ? moonmark_stats_gfm(md) : moonmark_stats(md));
+}
 
 function render() {
   const md = input.value;
-  const stats = JSON.parse(moonmark_stats(md));
+  const stats = statsFor(md);
   preview.innerHTML = stats.html;
-  statsEl.innerHTML = [
+  const rows = [
     ["字符", stats.chars],
     ["块", stats.blocks],
     ["标题", stats.headings],
@@ -82,16 +263,22 @@ function render() {
     ["图片", stats.images],
     ["代码块", stats.code_blocks],
     ["列表项", stats.list_items],
-  ]
-    .map(([label, n]) => `<span class="stat"><b>${n}</b> ${label}</span>`)
+  ];
+  if (gfmToggle.checked) rows.push(["表格", stats.tables]);
+  statsEl.innerHTML = rows
+    .map(([label, n]) => `<span class="stat"><b>${n}</b>${label}</span>`)
     .join("");
+  renderMsEl.textContent = stats.ms.toFixed(2) + " ms";
+  inputMetaEl.textContent = stats.chars + " 字符";
   $("version").textContent = "v" + stats.version;
   $("spec-version").textContent = stats.spec_version;
   $("spec-rate").textContent =
     stats.spec_passed + "/" + stats.spec_total + "（100%）";
+  $("version-badge").textContent = stats.version;
 }
 
 function loadSample(name) {
+  currentSample = name;
   input.value = samples[name];
   document.querySelectorAll("#samples button").forEach((b) =>
     b.classList.toggle("active", b.dataset.sample === name),
@@ -99,20 +286,81 @@ function loadSample(name) {
   render();
 }
 
+function exportHtml() {
+  const md = input.value;
+  const html = gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
+  const doc =
+    "<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n" +
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+    "<title>moonmark 导出</title>\n" +
+    "<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:0 auto;" +
+    "padding:24px;line-height:1.6}pre{background:#8882;padding:12px;border-radius:8px;" +
+    "overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}" +
+    "pre code{background:none;padding:0}blockquote{border-left:3px solid #888;" +
+    "margin-left:0;padding-left:12px;color:#888}img{max-width:100%}" +
+    "table{border-collapse:collapse}th,td{border:1px solid #888;padding:6px 12px}</style>\n" +
+    "</head>\n<body>\n" +
+    html +
+    "</body>\n</html>\n";
+  const blob = new Blob([doc], { type: "text/html;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "moonmark-export.html";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function copyHtml() {
+  const md = input.value;
+  const html = gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
+  const btn = $("copy-html");
+  try {
+    await navigator.clipboard.writeText(html);
+    btn.textContent = "已复制 ✓";
+  } catch (e) {
+    btn.textContent = "复制失败";
+  }
+  setTimeout(() => { btn.textContent = "复制 HTML"; }, 1500);
+}
+
+function applyTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  $("theme-toggle").textContent = theme === "dark" ? "☀️ 浅色" : "🌙 深色";
+  try { localStorage.setItem("moonmark-theme", theme); } catch (e) { /* ignore */ }
+}
+
+function toggleTheme() {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  applyTheme(next);
+}
+
 for (const name of Object.keys(samples)) {
   const btn = document.createElement("button");
   btn.textContent = name;
+  btn.className = "chip";
   btn.dataset.sample = name;
   btn.addEventListener("click", () => loadSample(name));
   $("samples").appendChild(btn);
 }
 
 input.addEventListener("input", render);
+gfmToggle.addEventListener("change", render);
+$("export-html").addEventListener("click", exportHtml);
+$("copy-html").addEventListener("click", copyHtml);
+$("theme-toggle").addEventListener("click", toggleTheme);
+
+// Sync the theme button label with the theme applied before paint.
+applyTheme(document.documentElement.getAttribute("data-theme") || "light");
 
 // A quick smoke check that the MoonBit module really renders:
 console.assert(
   moonmark_render("# Hi") === "<h1>Hi</h1>\n",
   "moonmark_render smoke check failed",
+);
+console.assert(
+  moonmark_render_gfm("| a |\n| --- |\n| 1 |\n").includes("<table>"),
+  "moonmark_render_gfm smoke check failed",
 );
 
 loadSample("入门");
