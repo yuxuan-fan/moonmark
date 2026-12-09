@@ -130,6 +130,12 @@ pub fn json_equal(JsonValue, JsonValue) -> Bool
 
 pub fn json_parse(String) -> Result[JsonValue, String]
 
+pub fn json_schema_is_valid(JsonValue, JsonValue) -> Bool
+
+pub fn json_schema_validate(JsonValue, JsonValue) -> Array[String]
+
+pub fn json_schema_validate_text(String, String) -> Result[Array[String], String]
+
 pub fn json_serialize(JsonValue) -> String
 
 pub fn json_spec_cases() -> Array[JsonCase]
@@ -277,6 +283,8 @@ pub fn toml_parse(String) -> Result[Map[String, TomlValue], String]
 pub fn toml_parse_11(String) -> Result[Map[String, TomlValue], String]
 
 pub fn toml_parse_version(String, TomlVersion) -> Result[Map[String, TomlValue], String]
+
+pub fn toml_schema_validate_text(String, String, TomlVersion) -> Result[Array[String], String]
 
 pub fn toml_serialize(Map[String, TomlValue]) -> String
 
