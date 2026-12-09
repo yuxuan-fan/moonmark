@@ -24,6 +24,8 @@
 ///   moon run cmd/main -- --math --extra "$x^2$"    math + GFM + definition lists + superscript
 ///   moon run cmd/main -- --toml 'a = 1'            parse input as TOML (v1.0), print JSON
 ///   moon run cmd/main -- --toml-json 'a = 1'       same as --toml, explicit
+///   moon run cmd/main -- --toml11 'a = 1'          parse input as TOML v1.1
+///   moon run cmd/main -- --toml-bench 'a = 1'      time 100 TOML parses
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -56,6 +58,8 @@ fn main {
   let mut extra = false
   let mut math = false
   let mut toml_mode = false
+  let mut toml11 = false
+  let mut toml_bench = false
   let inputs = []
   let mut idx = 0
   let mut bad_flag : String? = None
@@ -92,6 +96,14 @@ fn main {
       "--extra" => extra = true
       "--math" => math = true
       "--toml" | "--toml-json" => toml_mode = true
+      "--toml11" => {
+        toml_mode = true
+        toml11 = true
+      }
+      "--toml-bench" => {
+        toml_mode = true
+        toml_bench = true
+      }
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -168,7 +180,27 @@ fn main {
       println(usage_text())
       return
     }
-    match @lib.toml_parse(md) {
+    let version = if toml11 {
+      @lib.TomlVersion::V11
+    } else {
+      @lib.TomlVersion::V10
+    }
+    if toml_bench {
+      let ms = @lib.bench_toml_parse_ms(md, version, 100)
+      match @lib.toml_parse_version(md, version) {
+        Ok(table) => println(@lib.toml_table_to_json(table))
+        Err(msg) => println("error: " + msg)
+      }
+      println(
+        "bench: 100 TOML parses took " +
+        ms.to_string() +
+        " ms (" +
+        (ms / 100.0).to_string() +
+        " ms each)",
+      )
+      return
+    }
+    match @lib.toml_parse_version(md, version) {
       Ok(table) => println(@lib.toml_table_to_json(table))
       Err(msg) => println("error: " + msg)
     }
@@ -304,9 +336,14 @@ fn usage_text() -> String {
   "  --sub        enable subscript (H~2~O; only when\n" +
   "               strikethrough is off, so not with --gfm)\n" +
   "  --extra      GFM + definition lists + superscript\n" +
-  "  --toml       parse the input as TOML (v1.0) and print it\\n" +
-  "               as normalized JSON; on error print 'error: ...'\\n" +
-  "  --toml-json  same as --toml (explicit)\\n" +
+  "  --toml       parse the input as TOML (v1.0) and print it\n" +
+  "               as normalized JSON; on error print 'error: ...'\n" +
+  "  --toml-json  same as --toml (explicit)\n" +
+  "  --toml11     parse the input as TOML v1.1 instead of v1.0\n" +
+  "               (\\e / \\xHH escapes, optional seconds,\n" +
+  "               multi-line inline tables); combine with --toml\n" +
+  "  --toml-bench time 100 TOML parses and print the result\n" +
+  "               (combine with --toml11 for v1.1)\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

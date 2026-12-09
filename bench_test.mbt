@@ -83,3 +83,86 @@ test "bench render small document" {
     " ms each)",
   )
 }
+
+///|
+/// Build a TOML document of roughly `n` sections (~150 bytes
+/// each: a table header, a string, an integer, a float, a
+/// boolean, an array, an inline table and a datetime).
+fn large_toml_document(n : Int32) -> String {
+  let sb = StringBuilder()
+  sb.write_string("# Benchmark TOML document\n\n")
+  let mut i = 0
+  while i < n {
+    sb.write_string("[section" + i.to_string() + "]\n")
+    sb.write_string("name = \"item " + i.to_string() + "\"\n")
+    sb.write_string("count = " + i.to_string() + "\n")
+    sb.write_string("ratio = 3.14\n")
+    sb.write_string("enabled = true\n")
+    sb.write_string("tags = [\"a\", \"b\", \"c\"]\n")
+    sb.write_string("point = { x = 1, y = 2 }\n")
+    sb.write_string("created = 1979-05-27T07:32:00Z\n\n")
+    i += 1
+  }
+  sb.to_string()
+}
+
+///|
+test "bench parse large toml document v1.1" {
+  let doc = large_toml_document(700)
+  let bytes = doc.length()
+  assert_true(bytes > 100000)
+  let table = @moonmark.toml_parse_11(doc).unwrap()
+  match table["section699"] {
+    @moonmark.TomlValue::Table(t) =>
+      assert_eq(t["count"], @moonmark.TomlValue::Integer(699L))
+    _ => assert_true(false)
+  }
+  let ms = @moonmark.bench_toml_parse_ms(doc, @moonmark.TomlVersion::V11, 10)
+  println(
+    "bench: TOML v1.1 parse of " +
+    bytes.to_string() +
+    " bytes took " +
+    ms.to_string() +
+    " ms for 10 parses (" +
+    (ms / 10.0).to_string() +
+    " ms each)",
+  )
+}
+
+///|
+test "bench parse large toml document v1.0" {
+  let doc = large_toml_document(700)
+  let bytes = doc.length()
+  assert_true(bytes > 100000)
+  let table = @moonmark.toml_parse(doc).unwrap()
+  match table["section0"] {
+    @moonmark.TomlValue::Table(t) =>
+      assert_eq(t["name"], @moonmark.TomlValue::String("item 0"))
+    _ => assert_true(false)
+  }
+  let ms = @moonmark.bench_toml_parse_ms(doc, @moonmark.TomlVersion::V10, 10)
+  println(
+    "bench: TOML v1.0 parse of " +
+    bytes.to_string() +
+    " bytes took " +
+    ms.to_string() +
+    " ms for 10 parses (" +
+    (ms / 10.0).to_string() +
+    " ms each)",
+  )
+}
+
+///|
+test "bench parse small toml document" {
+  let doc = "title = \"moonmark\"\n\n[owner]\nname = \"fan\"\n"
+  let table = @moonmark.toml_parse_11(doc).unwrap()
+  assert_eq(table["title"], @moonmark.TomlValue::String("moonmark"))
+  let ms = @moonmark.bench_toml_parse_ms(doc, @moonmark.TomlVersion::V11, 1000)
+  println(
+    "bench: 1000 parses of a small TOML document took " +
+    ms.to_string() +
+    " ms (" +
+    (ms / 1000.0).to_string() +
+    " ms each)",
+  )
+}

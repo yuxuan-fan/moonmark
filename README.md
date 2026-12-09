@@ -31,23 +31,37 @@ Markdown 是开发者每天都在用的格式，但 MoonBit 生态里还没有�
 
 ## 性能（实测）
 
-在开发虚拟机（1.5 核共享 CPU）上实测。`bench_test.mbt` 每次运行
-`moon test` 都会打印 WASM 的数字；native release 的数字来自
-`moon build --release --target native cmd/main` 构建的二进制
-（`--bench` 测 100 次渲染取平均，每种场景各跑 3 次，数字稳定）：
+测试机器：开发虚拟机，AMD EPYC 9D25（宿主机 126 核，分配 1.5 核共享
+CPU、8 GB 内存），Linux，MoonBit `moon 0.1.20261207`。`bench_test.mbt`
+每次运行 `moon test` 都会打印 WASM 的数字（Markdown 大文档单次渲染、
+TOML 大文档 10 次解析取平均、小文档 1000 次取平均）；native release
+的数字来自 `moon build --release --target native cmd/main` 构建的二进制
+（`--bench` / `--toml-bench` 测 100 次取平均，每种场景各跑 3 次）：
 
 | 场景 | 文档大小 | WASM debug（`moon test`） | WASM release（`moon test --release`） | native release |
 |---|---|---|---|---|
-| CommonMark 渲染 | 117,802 字节（1500 段） | 约 **49–60 ms** | 约 **27 ms** | 约 **8.9–9.3 ms**（约 13 MB/s） |
-| GFM 渲染（含 200 行表格） | 42,414 字节 | 约 **35–38 ms** | 约 **29 ms** | 约 **9.1–9.9 ms** |
-| 小文档单次渲染 | 1 段 | 约 **0.020 ms**（1000 次约 20–22 ms） | 约 **0.015 ms**（1000 次约 14–15 ms） | — |
+| CommonMark 渲染 | 117,802 字节（1500 段） | 约 **46–63 ms** | 约 **27–28 ms** | 约 **8.2–8.4 ms**（约 14 MB/s） |
+| GFM 渲染（含 200 行表格） | 42,414 字节 | 约 **35–45 ms** | 约 **24–27 ms** | 约 **8.0–8.4 ms** |
+| 小文档单次渲染 | 1 段 | 约 **0.020 ms**（1000 次约 20 ms） | 约 **0.014–0.016 ms**（1000 次约 14–16 ms） | — |
+| TOML 解析 v1.1 | 105,397 字节（700 节） | 约 **33 ms**（10 次平均） | 约 **28–31 ms**（10 次平均） | 约 **7.2–8.0 ms**（约 14 MB/s） |
+| TOML 解析 v1.0 | 105,397 字节（700 节） | 约 **32–33 ms**（10 次平均） | 约 **24–32 ms**（10 次平均） | 约 **7.2–7.9 ms**（约 14 MB/s） |
+| 小 TOML 文档单次解析 | 2 个键 | 约 **0.013 ms**（1000 次约 13 ms） | 约 **0.011 ms**（1000 次约 11 ms） | 约 **0.003–0.005 ms** |
 
 说明：共享 CPU 上单次测量的波动较大（debug 下 CommonMark
 首次运行曾测到 278 ms，属预热/调度噪声），上面是多次运行的
 常见范围；release 构建稳定地快于 debug，native 又快于 WASM。
-v0.9.0 再次重测：WASM release 单次渲染 CommonMark 约 27 ms、GFM 约 29 ms（但单次渲染波动大，之前几轮测到过 30–65 ms，取数时以多次运行为准）；native CommonMark 约 8.9–9.3 ms、GFM 约 9.1–9.9 ms（`--bench` 测 100 次渲染取平均，每种场景各跑 3 次）；v0.8.0 的 native 数字（CommonMark 8.2–8.7 ms、GFM 8.0 ms）略快，属共享 CPU 的调度波动，同一台机器不同时段测出的范围本就上下浮动约 1 ms。WASM debug 的数字是单次渲染，波动较大。
+v0.11.0 重测：native CommonMark 8.2–8.4 ms、GFM 8.0–8.4 ms，
+比 v0.9.0 的 8.9–9.3 / 9.1–9.9 ms 略快，属共享 CPU 的调度波动，
+同一台机器不同时段测出的范围本就上下浮动约 1 ms；TOML 解析
+v1.0 与 v1.1 在同一文档上基本相同（v1.1 只多了版本分支判断），
+native 约 7–8 ms，WASM debug 约 33 ms；WASM 的 TOML 数字是
+10 次解析取平均，单次解析波动大。TOML 基准文档是 700 个
+`[sectionN]` 表（字符串、整数、浮点、布尔、数组、内联表、
+日期时间各一），与 `bench_test.mbt` 里 `large_toml_document`
+生成的文档相同；Markdown 基准文档不变（`/tmp/bench-doc.md`、
+`/tmp/bench-gfm.md`，见复现命令）。
 演示页右上角也会显示每次渲染的实测耗时（MoonBit 单调时钟，
-WASM 内测量）。
+WASM 内测量）；TOML 试用区显示每次解析的耗时（浏览器计时）。
 
 复现：
 
@@ -55,7 +69,11 @@ WASM 内测量）。
 moon test               # WASM debug 数字（bench_test.mbt 打印）
 moon test --release     # WASM release 数字
 moon build --release --target native cmd/main
-./_build/native/release/build/cmd/main/main.exe --bench "$(cat /tmp/bench-doc.md)"
+BIN=_build/native/release/build/cmd/main/main.exe
+$BIN --bench "$(cat /tmp/bench-doc.md)"        # CommonMark，100 次平均
+$BIN --gfm --bench "$(cat /tmp/bench-gfm.md)"  # GFM，100 次平均
+$BIN --toml-bench "$(cat /tmp/bench-toml.toml)"        # TOML v1.0，100 次平均
+$BIN --toml11 --toml-bench "$(cat /tmp/bench-toml.toml)"  # TOML v1.1
 ```
 
 ## 与其他 Markdown 库对比
