@@ -160,13 +160,29 @@ fn find_dest_line(body : String, dest : String) -> Int32 {
 ///|
 /// True when `dest` names an asset file the site generator does
 /// not copy (image, PDF, archive, stylesheet, script).
+///|
+/// Strip a `?query` suffix from a link path
+/// (`guide.md?x=1` → `guide.md`); the query does not change
+/// which page a link points at.
+fn strip_query(path : String) -> String {
+  let mut out = path
+  for part in path.split("?") {
+    out = part.to_owned()
+    break
+  }
+  out
+}
+
+///|
 fn is_asset_dest(dest : String) -> Bool {
-  // The path part is the segment before the first '#'.
+  // The path part is the segment before the first '#', and
+  // before any `?query`.
   let mut path = dest
   for part in dest.split("#") {
     path = part.to_owned()
     break
   }
+  path = strip_query(path)
   for ext in [".png", ".jpg", ".jpeg", ".gif", ".svg", ".webp", ".ico", ".pdf", ".zip", ".css", ".js"] {
     if path.has_suffix(ext) {
       return true
@@ -262,7 +278,8 @@ fn validate_doc_page(
       external.push(dest)
       continue
     }
-    let (path, anchor) = split_dest_anchor(dest)
+    let (raw_path, anchor) = split_dest_anchor(dest)
+    let path = strip_query(raw_path)
     if path == "" {
       // Same-page anchor link.
       if anchor != "" && !own_anchors.contains(anchor) {

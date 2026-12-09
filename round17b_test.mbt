@@ -342,6 +342,6 @@ test "r17b: new JSONTestSuite n cases fail with a position" {
 }
 
 ///|
-test "r17b: JSONTestSuite sample now totals 92 cases" {
-  assert_eq(@moonmark.json_spec_cases().length(), 92)
+test "r17b: JSONTestSuite sample now totals 104 cases" {
+  assert_eq(@moonmark.json_spec_cases().length(), 104)
 }

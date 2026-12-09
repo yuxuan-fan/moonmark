@@ -11,7 +11,7 @@ Checks (all must pass, exit code 0):
      with each other: CommonMark 655/655, GFM 57/59, TOML v1.0
      208/208 valid + 489/489 invalid, TOML v1.1 218/218 valid +
      487/487 invalid, TOML serialise round-trip 208/208 + 218/218,
-     JSONTestSuite sampled must-parse 43/43 + must-fail 49/49.
+     JSONTestSuite sampled must-parse 49/49 + must-fail 55/55.
   4. The test total quoted in the READMEs and in
      PUBLISH_CHECKLIST.md agrees across the files.
   5. With --verify-tests, run `moon test` and check the reported
@@ -38,8 +38,8 @@ KEY_NUMBERS = [
     ("TOML v1.0 invalid 489/489", r"489\s*/\s*489"),
     ("TOML v1.1 valid 218/218", r"218\s*/\s*218"),
     ("TOML v1.1 invalid 487/487", r"487\s*/\s*487"),
-    ("JSONTestSuite sampled must-parse 43/43", r"43\s*/\s*43"),
-    ("JSONTestSuite sampled must-fail 49/49", r"49\s*/\s*49"),
+    ("JSONTestSuite sampled must-parse 49/49", r"49\s*/\s*49"),
+    ("JSONTestSuite sampled must-fail 55/55", r"55\s*/\s*55"),
 ]
 
 failures = []

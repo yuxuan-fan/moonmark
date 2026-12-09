@@ -58,6 +58,53 @@ test "docs workflow manifest builds a clean site" {
 }
 
 ///|
+test "docs workflow sample report markdown lists the pages" {
+  let files = generated_files()
+  let md = find_file(files, "validation-report.md")
+  assert_true(md.contains("## 页面总览"))
+  assert_true(md.contains("`troubleshooting`"))
+  assert_true(md.contains("总字数：352"))
+}
+
+///|
+test "docs workflow manifest with a broken anchor is caught" {
+  let json = "{\"title\": \"锚站\", \"pages\": [" +
+    "{\"slug\": \"a\", \"markdown\": \"# A\\n\\n[锚](b.md#没有)\\n\"}, " +
+    "{\"slug\": \"b\", \"markdown\": \"# B\\n\"}]}"
+  match generated_files_from_manifest(json) {
+    Ok(files) => {
+      let report = find_file(files, "validation-report.json")
+      assert_true(report.contains("\"broken_links\":1"))
+      assert_true(report.contains("没有锚点"))
+    }
+    Err(_) => assert_true(false)
+  }
+}
+
+///|
+test "docs workflow sample search index covers all six slugs" {
+  let files = generated_files()
+  let index = find_file(files, "search-index.json")
+  for slug in ["intro", "quickstart", "install", "api", "guide", "troubleshooting"] {
+    assert_true(index.contains("\"slug\":\"" + slug + "\""))
+  }
+  assert_true(find_file(files, "search.html").contains("搜索"))
+}
+
+///|
+test "docs workflow manifest duplicate slugs dedup to one page" {
+  let json = "{\"pages\": [" +
+    "{\"slug\": \"same\", \"markdown\": \"# 一\\n\"}, " +
+    "{\"slug\": \"same\", \"markdown\": \"# 二\\n\"}]}"
+  match generated_files_from_manifest(json) {
+    Ok(files) => {
+      assert_true(find_file(files, "validation-report.json").contains("\"total_pages\":1"))
+    }
+    Err(_) => assert_true(false)
+  }
+}
+
+///|
 test "docs workflow manifest error is reported, not a crash" {
   match generated_files_from_manifest("{\"pages\": []}") {
     Ok(files) => {
