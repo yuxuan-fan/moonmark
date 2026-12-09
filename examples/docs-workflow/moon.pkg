@@ -1,0 +1,6 @@
+import {
+  "yuxuan-fan/moonmark" @lib,
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")
