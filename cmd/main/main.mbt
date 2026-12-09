@@ -9,6 +9,7 @@
 ///   moon run cmd/main -- --page "# Hi"                full HTML document
 ///   moon run cmd/main -- --bench "# Hi"               time 100 renders
 ///   moon run cmd/main -- --lint "# Hi"                lint the Markdown
+///   moon run cmd/main -- --highlight "# Hi"           highlight fenced code blocks
 ///   moon run cmd/main -- --links "# Hi"               list http(s) links (line<TAB>url)
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
@@ -22,6 +23,7 @@ fn main {
   let args = @env.args()
   let mut show_stats = false
   let mut gfm = false
+  let mut highlight = false
   let mut page = false
   let mut bench = false
   let mut lint_only = false
@@ -48,6 +50,7 @@ fn main {
     match arg {
       "--stats" => show_stats = true
       "--gfm" => gfm = true
+      "--highlight" => highlight = true
       "--page" => page = true
       "--bench" => bench = true
       "--lint" => lint_only = true
@@ -85,6 +88,7 @@ fn main {
     None => ()
   }
   let opts = if gfm { @lib.gfm_options() } else { @lib.commonmark_options() }
+  let opts = if highlight { @lib.with_highlight(opts) } else { opts }
   let md = if inputs.length() == 0 {
     "# moonmark\n\nA **CommonMark** parser in MoonBit.\n\n" +
     "- spec 0.31.2: 655/655 examples\n- block + inline parsing\n- HTML renderer\n- GFM: tables, strikethrough, task lists, autolinks, footnotes\n\n" +
@@ -183,6 +187,8 @@ fn usage_text() -> String {
   "  --page       wrap the output in a full HTML document\n" +
   "  --bench      time 100 renders and print the result\n" +
   "  --lint       lint the input instead of rendering it\n" +
+  "  --highlight  syntax-highlight fenced code blocks\n" +
+  "               (MoonBit, JavaScript, Python)\n" +
   "  --links      list http(s) links as line<TAB>url (for the\n" +
   "               --check-links wrapper, which curls them)\n" +
   "  --toc        print the table of contents (Markdown list)\n" +

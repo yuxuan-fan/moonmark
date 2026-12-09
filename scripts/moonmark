@@ -51,7 +51,7 @@ for arg in "$@"; do
   case "$arg" in
     --check-links)
       check_links=1 ;;
-    --gfm|--stats|--page|--bench|--lint|--links|--toc|--search-index|--help|-h|--version|-v)
+    --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--help|-h|--version|-v)
       flags="$flags $arg" ;;
     *)
       files="$files

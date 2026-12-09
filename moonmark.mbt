@@ -286,7 +286,9 @@ pub fn render_page_with_options(
   "padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}" +
   "blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;" +
   "color:#888}img{max-width:100%}table{border-collapse:collapse}" +
-  "th,td{border:1px solid #888;padding:6px 12px}</style>\n</head>\n<body>\n" +
+  "th,td{border:1px solid #888;padding:6px 12px}" +
+  (if opts.highlight { highlight_css() } else { "" }) +
+  "</style>\n</head>\n<body>\n" +
   html +
   "</body>\n</html>\n"
 }
@@ -343,7 +345,9 @@ pub fn render_site_with_options(
       "padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}" +
       "blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;" +
       "color:#888}img{max-width:100%}table{border-collapse:collapse}" +
-      "th,td{border:1px solid #888;padding:6px 12px}</style>\n</head>\n<body>\n" +
+      "th,td{border:1px solid #888;padding:6px 12px}" +
+      (if opts.highlight { highlight_css() } else { "" }) +
+      "</style>\n</head>\n<body>\n" +
       nav.to_string() +
       body +
       "</body>\n</html>\n"
@@ -400,6 +404,7 @@ pub fn render_chat(input : String) -> String {
     // Chat rendering escapes all raw HTML itself, so the
     // tagfilter has nothing to do here; keep it off.
     tagfilter: false,
+    highlight: false,
   }
   let (blocks, refs) = parse_document_with_options(input, opts)
   render_document_sanitized(blocks, refs, opts, Map([]))

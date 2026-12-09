@@ -26,6 +26,9 @@ pub(all) struct Options {
   autolinks : Bool
   footnotes : Bool
   tagfilter : Bool
+  // Syntax-highlight fenced code blocks (MoonBit, JavaScript,
+  // Python). Off by default, so CommonMark output is untouched.
+  highlight : Bool
 }
 
 ///|
@@ -39,11 +42,13 @@ pub fn commonmark_options() -> Options {
     autolinks: false,
     footnotes: false,
     tagfilter: false,
+    highlight: false,
   }
 }
 
 ///|
-/// All GFM extensions on.
+/// All GFM extensions on (highlighting stays off: it is a
+/// separate opt-in, not a GFM extension).
 pub fn gfm_options() -> Options {
   Options::{
     gfm: true,
@@ -53,6 +58,22 @@ pub fn gfm_options() -> Options {
     autolinks: true,
     footnotes: true,
     tagfilter: true,
+    highlight: false,
+  }
+}
+
+///|
+/// Copy `opts` with code highlighting turned on.
+pub fn with_highlight(opts : Options) -> Options {
+  Options::{
+    gfm: opts.gfm,
+    tables: opts.tables,
+    strikethrough: opts.strikethrough,
+    task_lists: opts.task_lists,
+    autolinks: opts.autolinks,
+    footnotes: opts.footnotes,
+    tagfilter: opts.tagfilter,
+    highlight: true,
   }
 }
 

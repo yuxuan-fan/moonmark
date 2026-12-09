@@ -194,6 +194,7 @@ fn render_footnotes_section(r : Renderer) -> Unit {
           autolinks: r.opts.autolinks,
           footnotes: false,
           tagfilter: r.opts.tagfilter,
+          highlight: r.opts.highlight,
         }
         let body_html = render_with_options(body, body_opts)
         let backref = " <a href=\"#fnref-" +
@@ -301,7 +302,11 @@ fn render_block(b : Block, r : Renderer) -> Unit {
         )
       }
       r.sb.write_string(">")
-      r.sb.write_string(escape_text_chars(content))
+      if r.opts.highlight {
+        r.sb.write_string(highlight_code_block(content, info))
+      } else {
+        r.sb.write_string(escape_text_chars(content))
+      }
       r.sb.write_string("</code></pre>\n")
     }
     HtmlBlock(content) =>

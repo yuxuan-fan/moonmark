@@ -40,6 +40,14 @@ pub fn gfm_options() -> Options
 
 pub fn gfm_spec_cases() -> Array[(String, String, String)]
 
+pub fn highlight_code(Array[Char], String) -> String
+
+pub fn highlight_code_block(Array[Char], String) -> String
+
+pub fn highlight_css() -> String
+
+pub fn highlight_language(String) -> String?
+
 pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
 
 pub fn http_links_report(String) -> String
@@ -200,6 +208,8 @@ pub fn unicode_lowercase(Char) -> Char
 
 pub fn version() -> String
 
+pub fn with_highlight(Options) -> Options
+
 // Errors
 
 // Types and methods
@@ -253,6 +263,7 @@ pub(all) struct Options {
   autolinks : Bool
   footnotes : Bool
   tagfilter : Bool
+  highlight : Bool
 }
 
 pub(all) struct SitePage {
