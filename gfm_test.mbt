@@ -157,6 +157,9 @@ test "gfm options are individually switchable" {
     footnotes: false,
     tagfilter: false,
     highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
   }
   assert_eq(
     @moonmark.render_with_options(
@@ -210,6 +213,9 @@ test "gfm tagfilter escapes disallowed tags" {
     footnotes: true,
     tagfilter: false,
     highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
   }
   assert_eq(
     @moonmark.render_with_options("<title>x</title>\n", no_filter),

@@ -311,6 +311,9 @@ fn render_footnotes_section(r : Renderer) -> Unit {
           footnotes: true,
           tagfilter: r.opts.tagfilter,
           highlight: r.opts.highlight,
+          definition_lists: r.opts.definition_lists,
+          subscript: r.opts.subscript,
+          superscript: r.opts.superscript,
         }
         let (body_blocks, body_refs) = parse_document_with_options(
           body, body_opts,
@@ -492,6 +495,31 @@ fn render_block(b : Block, r : Renderer) -> Unit {
         r.sb.write_string("</tbody>\n")
       }
       r.sb.write_string("</table>\n")
+    }
+    DefinitionList(terms, definitions) => {
+      r.sb.write_string("<dl>\n")
+      for term in terms {
+        r.sb.write_string("<dt>")
+        render_inline(
+          parse_inline_with_options(term, r.refs, r.opts, r.footnote_labels),
+          r,
+        )
+        r.sb.write_string("</dt>\n")
+      }
+      for definition in definitions {
+        r.sb.write_string("<dd>")
+        render_inline(
+          parse_inline_with_options(
+            definition,
+            r.refs,
+            r.opts,
+            r.footnote_labels,
+          ),
+          r,
+        )
+        r.sb.write_string("</dd>\n")
+      }
+      r.sb.write_string("</dl>\n")
     }
     ThematicBreak => r.sb.write_string("<hr />\n")
     BlockQuote(inner) => {
@@ -774,6 +802,16 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
         r.sb.write_string("<del>")
         render_inline(children, r)
         r.sb.write_string("</del>")
+      }
+      Subscript(children) => {
+        r.sb.write_string("<sub>")
+        render_inline(children, r)
+        r.sb.write_string("</sub>")
+      }
+      Superscript(children) => {
+        r.sb.write_string("<sup>")
+        render_inline(children, r)
+        r.sb.write_string("</sup>")
       }
       FootnoteRef(label) => {
         // Number footnotes in first-use order; repeated

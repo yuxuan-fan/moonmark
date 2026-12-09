@@ -492,6 +492,7 @@ fn block_kind_tag(b : Block) -> String {
     BlockQuote(_) => "quote"
     List(ordered, _, _, _) => if ordered { "ol" } else { "ul" }
     Table(_, _, _) => "table"
+    DefinitionList(_, _) => "dl"
   }
 }
 
@@ -661,6 +662,7 @@ fn block_signature(b : Block) -> String {
     List(ordered, _, _, _) =>
       (if ordered { "ol:" } else { "ul:" }) + block_text(b)
     Table(_, _, _) => "table:" + block_text(b)
+    DefinitionList(_, _) => "dl:" + block_text(b)
   }
 }
 
@@ -693,6 +695,22 @@ fn block_text(b : Block) -> String {
       for row in rows {
         sb.write_string("\n")
         sb.write_string(join_cells(row))
+      }
+      sb.to_string()
+    }
+    DefinitionList(terms, definitions) => {
+      let sb = StringBuilder()
+      let mut first = true
+      for term in terms {
+        if !first {
+          sb.write_string("\n")
+        }
+        first = false
+        sb.write_string(chars_to_string(term))
+      }
+      for definition in definitions {
+        sb.write_string("\n")
+        sb.write_string(chars_to_string(definition))
       }
       sb.to_string()
     }

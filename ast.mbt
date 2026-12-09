@@ -29,6 +29,10 @@ pub enum Block {
   // header cells, per-column alignment (0 none, 1 left, 2 center,
   // 3 right), and body rows. Every cell keeps its raw inline text.
   Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
+  // Definition list (only produced when the definition_lists
+  // option is on): terms, then definitions. Each term and each
+  // definition keeps its raw inline text.
+  DefinitionList(Array[Array[Char]], Array[Array[Char]])
 }
 
 ///|
@@ -47,4 +51,9 @@ pub enum Inline {
   // GFM extensions (only produced when the GFM option is on).
   Strikethrough(Array[Inline])
   FootnoteRef(String)
+  // Extra extensions (only produced when the matching option is
+  // on): subscript (`~x~`, only when strikethrough is off) and
+  // superscript (`^x^`).
+  Subscript(Array[Inline])
+  Superscript(Array[Inline])
 }

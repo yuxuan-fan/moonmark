@@ -29,6 +29,15 @@ pub(all) struct Options {
   // Syntax-highlight fenced code blocks (MoonBit, JavaScript,
   // Python). Off by default, so CommonMark output is untouched.
   highlight : Bool
+  // Definition lists (`Term\n:   Definition`, PHP Markdown Extra
+  // style). Off by default.
+  definition_lists : Bool
+  // Subscript with single tildes (`H~2~O`). Off by default; when
+  // strikethrough is on, a single `~x~` stays strikethrough
+  // (GFM precedence) and this flag has no effect.
+  subscript : Bool
+  // Superscript with carets (`x^2^`). Off by default.
+  superscript : Bool
 }
 
 ///|
@@ -43,6 +52,9 @@ pub fn commonmark_options() -> Options {
     footnotes: false,
     tagfilter: false,
     highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
   }
 }
 
@@ -59,6 +71,31 @@ pub fn gfm_options() -> Options {
     footnotes: true,
     tagfilter: true,
     highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
+  }
+}
+
+///|
+/// GFM plus the extra (non-GFM) extensions: definition lists
+/// and superscript. Subscript is left off here on purpose: with
+/// strikethrough on, single `~x~` is strikethrough, so subscript
+/// would be dead; enable it on its own via `with_subscript`
+/// (with strikethrough off) when subscript is wanted.
+pub fn extra_options() -> Options {
+  Options::{
+    gfm: true,
+    tables: true,
+    strikethrough: true,
+    task_lists: true,
+    autolinks: true,
+    footnotes: true,
+    tagfilter: true,
+    highlight: false,
+    definition_lists: true,
+    subscript: false,
+    superscript: true,
   }
 }
 
@@ -74,6 +111,64 @@ pub fn with_highlight(opts : Options) -> Options {
     footnotes: opts.footnotes,
     tagfilter: opts.tagfilter,
     highlight: true,
+    definition_lists: opts.definition_lists,
+    subscript: opts.subscript,
+    superscript: opts.superscript,
+  }
+}
+
+///|
+/// Copy `opts` with definition lists turned on.
+pub fn with_definition_lists(opts : Options) -> Options {
+  Options::{
+    gfm: opts.gfm,
+    tables: opts.tables,
+    strikethrough: opts.strikethrough,
+    task_lists: opts.task_lists,
+    autolinks: opts.autolinks,
+    footnotes: opts.footnotes,
+    tagfilter: opts.tagfilter,
+    highlight: opts.highlight,
+    definition_lists: true,
+    subscript: opts.subscript,
+    superscript: opts.superscript,
+  }
+}
+
+///|
+/// Copy `opts` with subscript (`~x~`) turned on. Only takes
+/// effect when strikethrough is off (see `Options.subscript`).
+pub fn with_subscript(opts : Options) -> Options {
+  Options::{
+    gfm: opts.gfm,
+    tables: opts.tables,
+    strikethrough: opts.strikethrough,
+    task_lists: opts.task_lists,
+    autolinks: opts.autolinks,
+    footnotes: opts.footnotes,
+    tagfilter: opts.tagfilter,
+    highlight: opts.highlight,
+    definition_lists: opts.definition_lists,
+    subscript: true,
+    superscript: opts.superscript,
+  }
+}
+
+///|
+/// Copy `opts` with superscript (`^x^`) turned on.
+pub fn with_superscript(opts : Options) -> Options {
+  Options::{
+    gfm: opts.gfm,
+    tables: opts.tables,
+    strikethrough: opts.strikethrough,
+    task_lists: opts.task_lists,
+    autolinks: opts.autolinks,
+    footnotes: opts.footnotes,
+    tagfilter: opts.tagfilter,
+    highlight: opts.highlight,
+    definition_lists: opts.definition_lists,
+    subscript: opts.subscript,
+    superscript: true,
   }
 }
 
@@ -606,6 +701,18 @@ fn apply_gfm_inline_in_link(
       Strikethrough(children) =>
         out.push(
           Strikethrough(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, in_link),
+          ),
+        )
+      Subscript(children) =>
+        out.push(
+          Subscript(
+            apply_gfm_inline_in_link(children, opts, known_footnotes, in_link),
+          ),
+        )
+      Superscript(children) =>
+        out.push(
+          Superscript(
             apply_gfm_inline_in_link(children, opts, known_footnotes, in_link),
           ),
         )

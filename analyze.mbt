@@ -147,6 +147,18 @@ fn collect_blocks_text(
         }
         sb.write_string("\n")
       }
+      DefinitionList(terms, definitions) => {
+        for term in terms {
+          let nodes = parse_inline_with_options(term, refs, opts, [])
+          sb.write_string(inline_plain_text(nodes))
+          sb.write_string("\n")
+        }
+        for definition in definitions {
+          let nodes = parse_inline_with_options(definition, refs, opts, [])
+          sb.write_string(inline_plain_text(nodes))
+          sb.write_string("\n")
+        }
+      }
       _ => ()
     }
   }

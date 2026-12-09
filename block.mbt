@@ -314,6 +314,20 @@ pub fn parse_blocks_with_options(
         None => ()
       }
     }
+    // Definition list (opt-in extension): a term paragraph
+    // followed by `: definition` lines. Also at a block
+    // boundary only, before the paragraph fallback.
+    if opts.definition_lists {
+      match try_definition_list(lines, i, end) {
+        Some((dl, next_i)) => {
+          blocks.push(dl)
+          i = next_i
+          prev_end = i
+          continue
+        }
+        None => ()
+      }
+    }
     // Indented code block.
     if indent >= 4 {
       let res = parse_indented_code(lines, i, end)

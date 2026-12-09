@@ -37,6 +37,7 @@ priv struct InlineParser {
   nodes : Array[Inline]
   delims : Array[Delim]
   mut buf : Array[Char]
+  opts : Options
 }
 
 ///|
@@ -62,7 +63,7 @@ pub fn parse_inline_with_options(
   opts : Options,
   known_footnotes : Array[String],
 ) -> Array[Inline] {
-  let p = InlineParser::{ text, refs, nodes: [], delims: [], buf: [], }
+  let p = InlineParser::{ text, refs, nodes: [], delims: [], buf: [], opts, }
   let len = text.length()
   let mut i = 0
   while i < len {
@@ -101,7 +102,9 @@ pub fn parse_inline_with_options(
       i = p.handle_backticks(i)
     } else if c == '*' || c == '_' {
       i = p.handle_delim_run(i, c)
-    } else if c == '~' && opts.strikethrough {
+    } else if c == '^' && opts.superscript {
+      i = p.handle_caret_run(i)
+    } else if c == '~' && (opts.strikethrough || opts.subscript) {
       i = p.handle_tilde_run(i)
     } else if c == '[' {
       // Footnote reference `[^label]`: when the label is a defined
@@ -334,7 +337,7 @@ fn InlineParser::handle_tilde_run(self : InlineParser, i : Int32) -> Int32 {
   while j < len && text[j] == '~' {
     j += 1
   }
-  if j - i == 1 || j - i == 2 {
+  if j - i == 1 || (j - i == 2 && self.opts.strikethrough) {
     let n = j - i
     let (can_open, can_close) = delim_flanking(text, i, j, '*')
     self.flush_buf()
@@ -362,6 +365,41 @@ fn InlineParser::handle_tilde_run(self : InlineParser, i : Int32) -> Int32 {
     }
     j
   }
+}
+
+///|
+/// Handle a run of `^` at `i` (superscript). A run is a
+/// delimiter on the same stack as emphasis: it can match across
+/// already-parsed emphasis/code nodes. Only a single caret is
+/// consumed when forming a superscript node, so the leftover
+/// carets of a `^^x^^` run match each other and nest
+/// (`<sup><sup>x</sup></sup>`), exactly like emphasis runs do.
+fn InlineParser::handle_caret_run(self : InlineParser, i : Int32) -> Int32 {
+  let text = self.text
+  let len = text.length()
+  let mut j = i
+  while j < len && text[j] == '^' {
+    j += 1
+  }
+  let n = j - i
+  let (can_open, can_close) = delim_flanking(text, i, j, '*')
+  self.flush_buf()
+  let idx = self.nodes.length()
+  self.nodes.push(Text(sub_chars(text, i, j)))
+  self.delims.push(Delim::{
+    kind: '^',
+    node_idx: idx,
+    char_pos: i,
+    length: n,
+    orig_length: n,
+    can_open,
+    can_close,
+    active: true,
+    is_image: false,
+    bang_idx: -1,
+    bracket_after: false,
+  })
+  j
 }
 
 ///|
@@ -658,7 +696,9 @@ fn label_string_into(node : Inline, out : Array[Char]) -> Unit {
     | Image(children, _, _)
     | Emph(children)
     | Strong(children)
-    | Strikethrough(children) =>
+    | Strikethrough(children)
+    | Subscript(children)
+    | Superscript(children) =>
       for child in children {
         label_string_into(child, out)
       }
@@ -746,9 +786,12 @@ fn InlineParser::form_emphasis(
   let closer = self.delims[current]
   // Strikethrough uses the whole run (1 or 2 tildes); the match
   // only happens when opener and closer have equal length, so
-  // `used` is the full run either way.
+  // `used` is the full run either way. Superscript uses a single
+  // caret, whatever the run length.
   let used = if opener.kind == '~' {
     opener.length
+  } else if opener.kind == '^' {
+    1
   } else if opener.length >= 2 && closer.length >= 2 {
     2
   } else {
@@ -772,7 +815,16 @@ fn InlineParser::form_emphasis(
     n += 1
   }
   let node = if opener.kind == '~' {
-    Strikethrough(children)
+    // A single tilde is subscript when subscript is on and
+    // strikethrough is off; otherwise it is strikethrough
+    // (GFM: `~a~` is strikethrough, and `~~a~~` always is).
+    if opener.length == 1 && self.opts.subscript && !self.opts.strikethrough {
+      Subscript(children)
+    } else {
+      Strikethrough(children)
+    }
+  } else if opener.kind == '^' {
+    Superscript(children)
   } else if used == 2 {
     Strong(children)
   } else {

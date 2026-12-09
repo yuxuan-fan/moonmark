@@ -16,6 +16,10 @@
 ///   moon run cmd/main -- --text "# Hi"               export to plain text
 ///   moon run cmd/main -- --analyze "# Hi"           outline + reading stats
 ///   moon run cmd/main -- --analyze-json "# Hi"      same, as JSON
+///   moon run cmd/main -- --deflist "T\n: D"        definition lists
+///   moon run cmd/main -- --sup "x^2^"               superscript
+///   moon run cmd/main -- --sub "H~2~O"              subscript (needs strikethrough off)
+///   moon run cmd/main -- --extra "T\n: D"          GFM + definition lists + superscript
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -42,6 +46,10 @@ fn main {
   let mut analyze_json_only = false
   let mut show_help = false
   let mut show_version = false
+  let mut deflist = false
+  let mut subscript = false
+  let mut superscript = false
+  let mut extra = false
   let inputs = []
   let mut idx = 0
   let mut bad_flag : String? = None
@@ -72,6 +80,10 @@ fn main {
       "--text" => text_only = true
       "--analyze" => analyze_only = true
       "--analyze-json" => analyze_json_only = true
+      "--deflist" => deflist = true
+      "--sub" => subscript = true
+      "--sup" => superscript = true
+      "--extra" => extra = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -102,8 +114,25 @@ fn main {
     }
     None => ()
   }
-  let opts = if gfm { @lib.gfm_options() } else { @lib.commonmark_options() }
-  let opts = if highlight { @lib.with_highlight(opts) } else { opts }
+  let mut opts = if extra {
+    @lib.extra_options()
+  } else if gfm {
+    @lib.gfm_options()
+  } else {
+    @lib.commonmark_options()
+  }
+  if deflist {
+    opts = @lib.with_definition_lists(opts)
+  }
+  if subscript {
+    opts = @lib.with_subscript(opts)
+  }
+  if superscript {
+    opts = @lib.with_superscript(opts)
+  }
+  if highlight {
+    opts = @lib.with_highlight(opts)
+  }
   if diff_mode {
     if inputs.length() != 2 {
       println("error: --diff needs exactly two inputs (old and new)")
@@ -246,6 +275,11 @@ fn usage_text() -> String {
   "               of rendering (word count, reading time,\\n" +
   "               heading levels, heading-structure issues)\\n" +
   "  --analyze-json  same analysis, as JSON\\n" +
+  "  --deflist    enable definition lists (Term / ': def')\n" +
+  "  --sup        enable superscript (x^2^)\n" +
+  "  --sub        enable subscript (H~2~O; only when\n" +
+  "               strikethrough is off, so not with --gfm)\n" +
+  "  --extra      GFM + definition lists + superscript\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

@@ -405,6 +405,9 @@ pub fn render_chat(input : String) -> String {
     // tagfilter has nothing to do here; keep it off.
     tagfilter: false,
     highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
   }
   let (blocks, refs) = parse_document_with_options(input, opts)
   render_document_sanitized(blocks, refs, opts, Map([]))

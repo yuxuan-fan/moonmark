@@ -196,6 +196,34 @@ fn render_block_latex(
       sb.write_string("\\hline\n")
       sb.write_string("\\end{tabular}\n\n")
     }
+    DefinitionList(terms, definitions) => {
+      sb.write_string("\\begin{description}\n")
+      for term in terms {
+        sb.write_string("\\item[")
+        render_inline_latex(
+          parse_inline_with_options(term, refs, opts, defs.keys().to_array()),
+          refs,
+          defs,
+          sb,
+        )
+        sb.write_string("] ")
+      }
+      for definition in definitions {
+        render_inline_latex(
+          parse_inline_with_options(
+            definition,
+            refs,
+            opts,
+            defs.keys().to_array(),
+          ),
+          refs,
+          defs,
+          sb,
+        )
+        sb.write_string("\n")
+      }
+      sb.write_string("\\end{description}\n\n")
+    }
   }
 }
 
@@ -264,6 +292,16 @@ fn render_inline_latex(
       Removed => ()
       Strikethrough(inner) => {
         sb.write_string("\\sout{")
+        render_inline_latex(inner, refs, defs, sb)
+        sb.write_string("}")
+      }
+      Subscript(inner) => {
+        sb.write_string("\\textsubscript{")
+        render_inline_latex(inner, refs, defs, sb)
+        sb.write_string("}")
+      }
+      Superscript(inner) => {
+        sb.write_string("\\textsuperscript{")
         render_inline_latex(inner, refs, defs, sb)
         sb.write_string("}")
       }
@@ -427,6 +465,26 @@ fn render_block_text(
       }
       sb.write_string("\n")
     }
+    DefinitionList(terms, definitions) => {
+      for term in terms {
+        render_inline_text(
+          parse_inline_with_options(term, refs, opts, []),
+          refs,
+          sb,
+        )
+        sb.write_string("\n")
+      }
+      for definition in definitions {
+        sb.write_string("  ")
+        render_inline_text(
+          parse_inline_with_options(definition, refs, opts, []),
+          refs,
+          sb,
+        )
+        sb.write_string("\n")
+      }
+      sb.write_string("\n")
+    }
   }
 }
 
@@ -483,6 +541,8 @@ fn render_inline_text(
       Html(_) => ()
       Removed => ()
       Strikethrough(inner) => render_inline_text(inner, refs, sb)
+      Subscript(inner) => render_inline_text(inner, refs, sb)
+      Superscript(inner) => render_inline_text(inner, refs, sb)
       FootnoteRef(label) => sb.write_string("[" + label + "]")
     }
   }

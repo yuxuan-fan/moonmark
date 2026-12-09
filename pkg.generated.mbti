@@ -54,6 +54,8 @@ pub fn escape_text_str(String) -> String
 
 pub fn escape_url(String) -> String
 
+pub fn extra_options() -> Options
+
 pub fn extract_footnotes(String) -> (String, Map[String, String])
 
 pub fn extract_front_matter(String) -> (Map[String, String], String)
@@ -236,6 +238,8 @@ pub fn trim_end_chars(Array[Char]) -> Array[Char]
 
 pub fn trim_start_chars(Array[Char]) -> Array[Char]
 
+pub fn try_definition_list(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
+
 pub fn try_table(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
 
 pub fn unescape_string(String) -> String
@@ -244,7 +248,13 @@ pub fn unicode_lowercase(Char) -> Char
 
 pub fn version() -> String
 
+pub fn with_definition_lists(Options) -> Options
+
 pub fn with_highlight(Options) -> Options
+
+pub fn with_subscript(Options) -> Options
+
+pub fn with_superscript(Options) -> Options
 
 pub fn word_diff_html(String, String) -> String
 
@@ -262,6 +272,7 @@ pub enum Block {
   BlockQuote(Array[Block])
   List(Bool, Int32, Array[Array[Block]], Bool)
   Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
+  DefinitionList(Array[Array[Char]], Array[Array[Char]])
 }
 
 pub(all) struct DiffEntry {
@@ -311,6 +322,8 @@ pub enum Inline {
   Removed
   Strikethrough(Array[Inline])
   FootnoteRef(String)
+  Subscript(Array[Inline])
+  Superscript(Array[Inline])
 }
 
 pub(all) struct LinkCheck {
@@ -338,6 +351,9 @@ pub(all) struct Options {
   footnotes : Bool
   tagfilter : Bool
   highlight : Bool
+  definition_lists : Bool
+  subscript : Bool
+  superscript : Bool
 }
 
 pub(all) struct SitePage {
