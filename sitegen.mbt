@@ -44,23 +44,45 @@ pub(all) struct DocSiteConfig {
   base_url : String
   gfm : Bool
   highlight : Bool
+  // Extra (non-GFM) extensions for the site's pages: definition
+  // lists, subscript and superscript (see `Options`).
+  definition_lists : Bool
+  subscript : Bool
+  superscript : Bool
 }
 
 ///|
-/// Default configuration: GFM on, highlighting off.
+/// Default configuration: GFM on, highlighting and extra
+/// extensions off.
 pub fn doc_site_config(title : String, base_url : String) -> DocSiteConfig {
-  DocSiteConfig::{ title, base_url, gfm: true, highlight: false, }
+  DocSiteConfig::{
+    title,
+    base_url,
+    gfm: true,
+    highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
+  }
 }
 
 ///|
 /// Options for the site's page rendering.
 fn doc_site_options(config : DocSiteConfig) -> Options {
-  let opts = if config.gfm { gfm_options() } else { commonmark_options() }
-  if config.highlight {
-    with_highlight(opts)
-  } else {
-    opts
+  let mut opts = if config.gfm { gfm_options() } else { commonmark_options() }
+  if config.definition_lists {
+    opts = with_definition_lists(opts)
   }
+  if config.subscript {
+    opts = with_subscript(opts)
+  }
+  if config.superscript {
+    opts = with_superscript(opts)
+  }
+  if config.highlight {
+    opts = with_highlight(opts)
+  }
+  opts
 }
 
 ///|
@@ -141,10 +163,19 @@ fn doc_sections(pages : Array[DocPage]) -> Array[String] {
 }
 
 ///|
+/// A page's Markdown without its front-matter block (the
+/// front matter is metadata, never page content: it must not
+/// leak into excerpts, search text or reading times).
+fn doc_body(page : DocPage) -> String {
+  let (_, body) = extract_front_matter(page.markdown)
+  body
+}
+
+///|
 /// One-line excerpt of a page: plain text with newlines folded
 /// to spaces, cut to `max_chars` characters (with "…" when cut).
 fn doc_excerpt(page : DocPage, opts : Options, max_chars : Int32) -> String {
-  let plain = to_plain_text_with_options(page.markdown, opts)
+  let plain = to_plain_text_with_options(doc_body(page), opts)
   let chars = plain.to_array()
   let sb = StringBuilder()
   let mut prev_space = true
@@ -363,7 +394,10 @@ pub fn doc_search_index_json(
       "\",\"headings\":[",
     )
     let mut hfirst = true
-    for entry in table_of_contents(page.markdown) {
+    // Headings come from the body, not the raw page: the
+    // front-matter `title:` line would otherwise be read as a
+    // setext heading (a paragraph line followed by `---`).
+    for entry in table_of_contents(doc_body(page)) {
       if !hfirst {
         sb.write_string(",")
       }
@@ -463,7 +497,7 @@ pub fn generate_doc_site(
     home.write_string("<h2>" + escape_text_str(section) + "</h2>\n<ul>\n")
     for page in pages {
       if page.section == section {
-        let mins = analyze_document_with_options(page.markdown, opts).reading_minutes
+        let mins = analyze_document_with_options(doc_body(page), opts).reading_minutes
         home.write_string(
           "<li><a href=\"" +
           escape_text_str(page.slug) +

@@ -222,6 +222,8 @@ test "doc site search index" {
   assert_true(index.contains("\"slug\":\"api\""))
   assert_true(index.contains("\"title\":\"API 参考\""))
   assert_true(index.contains("欢迎使用 moonmark"))
+  // Front matter never leaks into the index text.
+  assert_true(!index.contains("title:"))
   // The search page embeds the same index and a search box.
   let search = find_file(files, "search.html")
   assert_true(search.contains("id=\"q\""))
@@ -290,6 +292,9 @@ test "doc site gfm on by default" {
     base_url: "",
     gfm: false,
     highlight: false,
+    definition_lists: false,
+    subscript: false,
+    superscript: false,
   }
   let plain = @moonmark.generate_doc_site(
     [

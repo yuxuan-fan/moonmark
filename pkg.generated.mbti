@@ -331,6 +331,9 @@ pub(all) struct DocSiteConfig {
   base_url : String
   gfm : Bool
   highlight : Bool
+  definition_lists : Bool
+  subscript : Bool
+  superscript : Bool
 }
 
 pub enum Inline {
