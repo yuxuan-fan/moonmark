@@ -28,6 +28,8 @@
 ///   moon run cmd/main -- --toml-bench 'a = 1'      time 100 TOML parses
 ///   moon run cmd/main -- --toml-serialize 'a=1'    parse TOML, print it back as TOML
 ///   moon run cmd/main -- --toml-serialize-bench 'a=1'  time 100 TOML serialisations
+///   moon run cmd/main -- --json '{"a": 1}'         parse input as JSON, print normalised JSON
+///   moon run cmd/main -- --json-bench '{"a": 1}'   time 100 JSON parses
 ///   moon run cmd/main -- --bench-mb               time MB-scale renders/parses
 ///                                                 (docs are generated in
 ///                                                 process: a 1.2 MB argv
@@ -69,6 +71,8 @@ fn main {
   let mut toml_bench = false
   let mut toml_serialize = false
   let mut toml_serialize_bench = false
+  let mut json_mode = false
+  let mut json_bench = false
   let mut bench_mb = false
   let inputs = []
   let mut idx = 0
@@ -122,6 +126,11 @@ fn main {
         toml_mode = true
         toml_serialize = true
         toml_serialize_bench = true
+      }
+      "--json" => json_mode = true
+      "--json-bench" => {
+        json_mode = true
+        json_bench = true
       }
       "--bench-mb" => bench_mb = true
       "--help" | "-h" => show_help = true
@@ -291,6 +300,34 @@ fn main {
         } else {
           println(@lib.toml_table_to_json(table))
         }
+      Err(msg) => println("error: " + msg)
+    }
+    return
+  }
+  if json_mode {
+    if inputs.length() == 0 {
+      println("error: --json needs an input (JSON text)")
+      println("")
+      println(usage_text())
+      return
+    }
+    if json_bench {
+      let ms = @lib.bench_json_parse_ms(md, 100)
+      match @lib.json_parse(md) {
+        Ok(v) => println(@lib.json_serialize(v))
+        Err(msg) => println("error: " + msg)
+      }
+      println(
+        "bench: 100 JSON parses took " +
+        ms.to_string() +
+        " ms (" +
+        (ms / 100.0).to_string() +
+        " ms each)",
+      )
+      return
+    }
+    match @lib.json_parse(md) {
+      Ok(v) => println(@lib.json_serialize(v))
       Err(msg) => println("error: " + msg)
     }
     return
