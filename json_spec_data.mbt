@@ -2,10 +2,12 @@
 /// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
 /// `test_parsing`) — SAMPLED SUBSET, not the full set.
 ///
-/// 25 cases: 14 must-parse (y_*) and 11 must-fail (n_*),
-/// each fetched live on 2026-12-09 and embedded verbatim
-/// below (file names without `.json`). The full set has 331
-/// files (95 y_*, 199 n_*, 37 i_*); downloading all of them
+/// 37 cases: 20 must-parse (y_*) and 17 must-fail (n_*),
+/// each fetched live from raw.githubusercontent.com
+/// (2026-12-09: first 25; 2026-12-10: 12 more, one at a
+/// time via the browser) and embedded verbatim below (file
+/// names without `.json`). The full set has 331 files
+/// (95 y_*, 199 n_*, 37 i_*); downloading all of them
 /// from this VM is blocked right now (egress throttling plus
 /// a bulk-download approval that timed out with no user
 /// present). When the full download succeeds, regenerate
@@ -31,7 +33,7 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 25).
+/// All embedded JSONTestSuite cases (sampled subset, 37).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -93,6 +95,36 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     },
     JsonCase::{ name: "y_array_empty", input: "[]", kind: "must_parse", },
     JsonCase::{
+      name: "y_number_double_close_to_zero",
+      input: "[-0.000000000000000000000000000000000000000000000000000000000000000000000000000001]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_object_with_newlines",
+      input: "{\n\n\"a\": \"b\"\n\n}",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_utf8",
+      input: "[\"€𝄞\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_structure_lonely_true",
+      input: "true",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_number_int_with_exp",
+      input: "[20e1]",
+      kind: "must_parse",
+    },
+    JsonCase::{
+      name: "y_string_1_2_3_bytes_UTF-8_sequences",
+      input: "[\"\\u0060\\u012a\\u12AB\"]",
+      kind: "must_parse",
+    },
+    JsonCase::{
       name: "n_array_double_comma",
       input: "[1,,2]",
       kind: "must_fail",
@@ -121,6 +153,20 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     JsonCase::{
       name: "n_array_spaces_vertical_tab_formfeed",
       input: "[\" a\"\u{C}]",
+      kind: "must_fail",
+    },
+    JsonCase::{
+      name: "n_array_1_true_without_comma",
+      input: "[1 true]",
+      kind: "must_fail",
+    },
+    JsonCase::{ name: "n_number_2.e+3", input: "[2.e+3]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_0.e1", input: "[0.e1]", kind: "must_fail", },
+    JsonCase::{ name: "n_number_1_000", input: "[1 000.0]", kind: "must_fail", },
+    JsonCase::{ name: "n_incomplete_null", input: "[nul]", kind: "must_fail", },
+    JsonCase::{
+      name: "n_array_extra_close",
+      input: "[\"x\"]]",
       kind: "must_fail",
     },
   ]
