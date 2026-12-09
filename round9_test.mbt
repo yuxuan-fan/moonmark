@@ -141,7 +141,7 @@ test "round9 extra options deflist and superscript" {
 
 ///|
 test "round9 version and spec version" {
-  assert_eq(@moonmark.version(), "0.21.0")
+  assert_eq(@moonmark.version(), "0.22.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }
 
