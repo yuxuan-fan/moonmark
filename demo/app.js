@@ -34,6 +34,9 @@ import {
   moonmark_json_to_toml,
   moonmark_toml_to_json,
   moonmark_toml_to_json_11,
+  moonmark_schema_validate_json,
+  moonmark_schema_validate_toml,
+  moonmark_schema_validate_toml_11,
 } from "./moonmark.js";
 
 // TOML 1.1 showcase samples for the playground (each exercises
@@ -710,6 +713,47 @@ function runJson() {
   }
 }
 
+const schemaSamples = {
+  通过: `{"name": "moonmark", "port": 8080, "tags": ["markdown", "toml"]}`,
+  端口越界: `{"name": "moonmark", "port": 70000, "tags": ["markdown"]}`,
+  缺字段: `{"port": 8080}`,
+  "TOML 配置": `name = "moonmark"\nport = 8080\ntags = ["markdown", "toml"]\n`,
+};
+
+function runSchema() {
+  const schema = $("schema-input").value;
+  const doc = $("schema-doc").value;
+  const format = $("schema-format").value;
+  const t0 = performance.now();
+  const result =
+    format === "toml"
+      ? moonmark_schema_validate_toml(doc, schema)
+      : format === "toml-11"
+        ? moonmark_schema_validate_toml_11(doc, schema)
+        : moonmark_schema_validate_json(doc, schema);
+  const ms = performance.now() - t0;
+  const out = $("schema-output");
+  out.hidden = false;
+  out.textContent = result;
+  const timing = `（校验耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 校验）`;
+  if (result.startsWith("error:")) {
+    $("schema-status").textContent = `校验出错：Schema 或文档解析失败${timing}`;
+  } else if (result === "valid") {
+    $("schema-status").textContent = `校验通过：文档符合 Schema${timing}`;
+  } else {
+    $("schema-status").textContent = `校验不通过：文档违反了 Schema${timing}`;
+  }
+}
+
+function loadSchemaSample(name) {
+  document
+    .querySelectorAll("#schema-samples button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
+  $("schema-doc").value = schemaSamples[name];
+  $("schema-format").value = name === "TOML 配置" ? "toml" : "json";
+  runSchema();
+}
+
 function loadJsonSample(name) {
   document
     .querySelectorAll("#json-samples button")
@@ -953,6 +997,11 @@ $("diff-run").addEventListener("click", runDiff);
 $("toml-run").addEventListener("click", runToml);
 $("toml-serialize").addEventListener("click", runTomlSerialize);
 $("json-run").addEventListener("click", runJson);
+$("schema-run").addEventListener("click", runSchema);
+$("schema-format").addEventListener("change", runSchema);
+document.querySelectorAll("#schema-samples button").forEach((b) =>
+  b.addEventListener("click", () => loadSchemaSample(b.dataset.sample)),
+);
 $("perf-run").addEventListener("click", runPerf);
 document.querySelectorAll("#json-samples button").forEach((b) =>
   b.addEventListener("click", () => loadJsonSample(b.dataset.sample)),
@@ -1041,6 +1090,26 @@ console.assert(
   JSON.parse(moonmark_json_bench('{"b": 1, "a": [true, null]}')).roundtrip ===
     true,
   "moonmark_json_bench smoke check failed",
+);
+console.assert(
+  moonmark_schema_validate_json(
+    '{"name": "moonmark", "port": 8080}',
+    '{"type": "object", "required": ["name", "port"], "properties": {"port": {"type": "integer", "minimum": 1, "maximum": 65535}}}',
+  ) === "valid" &&
+    moonmark_schema_validate_json(
+      '{"name": "moonmark", "port": 0}',
+      '{"properties": {"port": {"minimum": 1}}}',
+    ).startsWith("invalid: 1 error(s)") &&
+    moonmark_schema_validate_toml(
+      'name = "moonmark"\nport = 8080\n',
+      '{"required": ["name", "port"]}',
+    ) === "valid" &&
+    moonmark_schema_validate_toml_11(
+      'a = "\\\\e"\n',
+      '{"properties": {"a": {"type": "string"}}}',
+    ) === "valid" &&
+    moonmark_schema_validate_json("not json", "{}").startsWith("error:"),
+  "moonmark_schema_validate smoke check failed",
 );
 console.assert(
   moonmark_json_to_toml('{"b": 1, "a": "x"}') === 'a = "x"\nb = 1\n' &&

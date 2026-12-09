@@ -250,6 +250,80 @@ pub fn toml_to_json_text_11(toml : String) -> String {
 }
 
 ///|
+/// Validate a JSON document against a JSON Schema and
+/// return the result as text: `valid`, or `invalid: N
+/// error(s)` followed by one error per line (each naming
+/// its JSON path). On a parse error it returns
+/// `error: ...` instead. The demo page's schema section
+/// calls this, and the TOML variant below.
+#export_name("moonmark_schema_validate_json")
+pub fn schema_validate_json_text(json : String, schema : String) -> String {
+  match @lib.json_schema_validate_text(json, schema) {
+    Ok(errors) =>
+      if errors.length() == 0 {
+        "valid"
+      } else {
+        let sb = StringBuilder()
+        sb.write_string(
+          "invalid: " + errors.length().to_string() + " error(s)\n",
+        )
+        for e in errors {
+          sb.write_string("  " + e + "\n")
+        }
+        sb.to_string()
+      }
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
+/// Validate a TOML (v1.0) document against a JSON Schema:
+/// the TOML is converted to JSON first (datetimes become
+/// strings), then validated the same way as
+/// `schema_validate_json_text`.
+#export_name("moonmark_schema_validate_toml")
+pub fn schema_validate_toml_text(toml : String, schema : String) -> String {
+  match @lib.toml_schema_validate_text(toml, schema, @lib.TomlVersion::V10) {
+    Ok(errors) =>
+      if errors.length() == 0 {
+        "valid"
+      } else {
+        let sb = StringBuilder()
+        sb.write_string(
+          "invalid: " + errors.length().to_string() + " error(s)\n",
+        )
+        for e in errors {
+          sb.write_string("  " + e + "\n")
+        }
+        sb.to_string()
+      }
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
+/// Same as `schema_validate_toml_text`, but for TOML v1.1.
+#export_name("moonmark_schema_validate_toml_11")
+pub fn schema_validate_toml_text_11(toml : String, schema : String) -> String {
+  match @lib.toml_schema_validate_text(toml, schema, @lib.TomlVersion::V11) {
+    Ok(errors) =>
+      if errors.length() == 0 {
+        "valid"
+      } else {
+        let sb = StringBuilder()
+        sb.write_string(
+          "invalid: " + errors.length().to_string() + " error(s)\n",
+        )
+        for e in errors {
+          sb.write_string("  " + e + "\n")
+        }
+        sb.to_string()
+      }
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Render Markdown to HTML with the extra extensions on
 /// (GFM + definition lists + superscript).
 #export_name("moonmark_render_extra")
