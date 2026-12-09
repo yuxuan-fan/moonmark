@@ -27,6 +27,12 @@
 ///   moon run cmd/main -- --toml11 'a = 1'          parse input as TOML v1.1
 ///   moon run cmd/main -- --toml-bench 'a = 1'      time 100 TOML parses
 ///   moon run cmd/main -- --toml-serialize 'a=1'    parse TOML, print it back as TOML
+///   moon run cmd/main -- --toml-serialize-bench 'a=1'  time 100 TOML serialisations
+///   moon run cmd/main -- --bench-mb               time MB-scale renders/parses
+///                                                 (docs are generated in
+///                                                 process: a 1.2 MB argv
+///                                                 would exceed the OS
+///                                                 per-argument limit)
 ///   moon run cmd/main -- --version                    print the version
 ///   moon run cmd/main -- --help                       print this help
 ///
@@ -62,6 +68,8 @@ fn main {
   let mut toml11 = false
   let mut toml_bench = false
   let mut toml_serialize = false
+  let mut toml_serialize_bench = false
+  let mut bench_mb = false
   let inputs = []
   let mut idx = 0
   let mut bad_flag : String? = None
@@ -110,6 +118,12 @@ fn main {
         toml_mode = true
         toml_serialize = true
       }
+      "--toml-serialize-bench" => {
+        toml_mode = true
+        toml_serialize = true
+        toml_serialize_bench = true
+      }
+      "--bench-mb" => bench_mb = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
@@ -139,6 +153,59 @@ fn main {
       return
     }
     None => ()
+  }
+  if bench_mb {
+    // MB-scale documents, generated in process (a 1.2 MB argv
+    // exceeds the Linux 128 KB per-argument limit, so the docs
+    // cannot be passed in). Same generators as bench_test.mbt.
+    let md = mb_markdown()
+    let toml_doc = mb_toml()
+    let md_ms = @lib.bench_render_ms(md, @lib.commonmark_options(), 10)
+    println(
+      "bench-mb: CommonMark render of " +
+      md.length().to_string() +
+      " bytes took " +
+      md_ms.to_string() +
+      " ms for 10 renders (" +
+      (md_ms / 10.0).to_string() +
+      " ms each)",
+    )
+    let v10_ms = @lib.bench_toml_parse_ms(toml_doc, @lib.TomlVersion::V10, 10)
+    println(
+      "bench-mb: TOML v1.0 parse of " +
+      toml_doc.length().to_string() +
+      " bytes took " +
+      v10_ms.to_string() +
+      " ms for 10 parses (" +
+      (v10_ms / 10.0).to_string() +
+      " ms each)",
+    )
+    let v11_ms = @lib.bench_toml_parse_ms(toml_doc, @lib.TomlVersion::V11, 10)
+    println(
+      "bench-mb: TOML v1.1 parse of " +
+      toml_doc.length().to_string() +
+      " bytes took " +
+      v11_ms.to_string() +
+      " ms for 10 parses (" +
+      (v11_ms / 10.0).to_string() +
+      " ms each)",
+    )
+    match @lib.toml_parse_11(toml_doc) {
+      Ok(table) => {
+        let ser_ms = @lib.bench_toml_serialize_ms(table, 10)
+        println(
+          "bench-mb: TOML serialise of " +
+          toml_doc.length().to_string() +
+          " bytes took " +
+          ser_ms.to_string() +
+          " ms for 10 serialisations (" +
+          (ser_ms / 10.0).to_string() +
+          " ms each)",
+        )
+      }
+      Err(msg) => println("error: " + msg)
+    }
+    return
   }
   let mut opts = if extra {
     @lib.extra_options()
@@ -208,7 +275,16 @@ fn main {
     }
     match @lib.toml_parse_version(md, version) {
       Ok(table) =>
-        if toml_serialize {
+        if toml_serialize_bench {
+          let ms = @lib.bench_toml_serialize_ms(table, 100)
+          println(
+            "bench: 100 TOML serialisations took " +
+            ms.to_string() +
+            " ms (" +
+            (ms / 100.0).to_string() +
+            " ms each)",
+          )
+        } else if toml_serialize {
           // `toml_serialize` already ends with a newline;
           // `println` adds one more, which TOML ignores.
           println(@lib.toml_serialize(table))
@@ -295,6 +371,47 @@ fn main {
 }
 
 ///|
+/// The MB-scale Markdown benchmark document (same generator as
+/// `bench_test.mbt` `large_document(15000)`: ~1.2 MB).
+fn mb_markdown() -> String {
+  let sb = StringBuilder()
+  sb.write_string("# Benchmark document\n\n")
+  let mut i = 0
+  while i < 15000 {
+    sb.write_string(
+      "Paragraph " +
+      i.to_string() +
+      " with *emphasis*, a [link](https://example.com/" +
+      i.to_string() +
+      ") and `code`.\n\n",
+    )
+    i += 1
+  }
+  sb.to_string()
+}
+
+///|
+/// The MB-scale TOML benchmark document (same generator as
+/// `bench_test.mbt` `large_toml_document(8000)`: ~1.2 MB).
+fn mb_toml() -> String {
+  let sb = StringBuilder()
+  sb.write_string("# Benchmark TOML document\n\n")
+  let mut i = 0
+  while i < 8000 {
+    sb.write_string("[section" + i.to_string() + "]\n")
+    sb.write_string("name = \"item " + i.to_string() + "\"\n")
+    sb.write_string("count = " + i.to_string() + "\n")
+    sb.write_string("ratio = 3.14\n")
+    sb.write_string("enabled = true\n")
+    sb.write_string("tags = [\"a\", \"b\", \"c\"]\n")
+    sb.write_string("point = { x = 1, y = 2 }\n")
+    sb.write_string("created = 1979-05-27T07:32:00Z\n\n")
+    i += 1
+  }
+  sb.to_string()
+}
+
+///|
 /// Join several positional arguments into one document, separated
 /// by a blank line (so each argument stays its own paragraph).
 fn join_inputs(inputs : Array[String]) -> String {
@@ -327,6 +444,9 @@ fn usage_text() -> String {
   "  --stats      print document statistics after the HTML\n" +
   "  --page       wrap the output in a full HTML document\n" +
   "  --bench      time 100 renders and print the result\n" +
+  "  --bench-mb   time MB-scale renders/parses (docs are\n" +
+  "               generated in process; a 1.2 MB argv would\n" +
+  "               exceed the OS per-argument limit)\n" +
   "  --lint       lint the input instead of rendering it\n" +
   "  --highlight  syntax-highlight fenced code blocks\n" +
   "               (MoonBit, JavaScript, Python, Go, Rust,\n" +
@@ -360,6 +480,8 @@ fn usage_text() -> String {
   "  --toml-serialize  parse the input as TOML and print it\n" +
   "               back as normalised TOML (sorted keys,\n" +
   "               canonical layout; combine with --toml11)\n" +
+  "  --toml-serialize-bench  time 100 TOML serialisations\n" +
+  "               (combine with --toml11)\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

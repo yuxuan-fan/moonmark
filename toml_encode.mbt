@@ -46,6 +46,26 @@ pub fn toml_serialize(table : Map[String, TomlValue]) -> String {
 }
 
 ///|
+/// Serialise `table` `count` times and return the total
+/// wall-clock time in milliseconds. Used by the
+/// `--toml-serialize-bench` CLI flag and by the benchmark
+/// tests; the numbers printed by those tests are the ones
+/// quoted in the README.
+pub fn bench_toml_serialize_ms(
+  table : Map[String, TomlValue],
+  count : Int32,
+) -> Double {
+  let start = @bench.monotonic_clock_start()
+  let keeper = @bench.Bench()
+  let mut i = 0
+  while i < count {
+    keeper.keep(toml_serialize(table))
+    i += 1
+  }
+  @bench.monotonic_clock_end(start) / 1000.0
+}
+
+///|
 /// Serialise one value as it would appear on the right-hand
 /// side of a key-value pair (or inside an array / inline
 /// table): scalars as literals, arrays as `[v, v]`, tables as

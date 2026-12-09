@@ -22,6 +22,8 @@ pub fn bench_render_ms(String, Options, Int32) -> Double
 
 pub fn bench_toml_parse_ms(String, TomlVersion, Int32) -> Double
 
+pub fn bench_toml_serialize_ms(Map[String, TomlValue], Int32) -> Double
+
 pub fn chars_equal(Array[Char], Array[Char]) -> Bool
 
 pub fn chars_to_string(Array[Char]) -> String
