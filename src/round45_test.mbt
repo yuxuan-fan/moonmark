@@ -720,13 +720,13 @@ test "r45 schema: if then else" {
 }
 
 ///|
-test "r45 schema: propertyNames is ignored (current behaviour)" {
-  // Pinned: the validator does not enforce `propertyNames`
-  // (both documents validate). Locked as-is so a later
-  // implementation is visible.
+test "r45 schema: propertyNames is enforced (round 139)" {
+  // Round 139 implements `propertyNames`: a name longer
+  // than the limit is now rejected (previously both
+  // documents validated, which this test used to pin).
   let s = "{\"propertyNames\": {\"maxLength\": 2}}"
   assert_true(r45_schema_ok("{\"ab\": 1}", s))
-  assert_true(r45_schema_ok("{\"abc\": 1}", s))
+  assert_true(!r45_schema_ok("{\"abc\": 1}", s))
 }
 
 ///|

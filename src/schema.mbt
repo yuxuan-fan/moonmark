@@ -7,7 +7,7 @@
 /// human-readable error naming the JSON path (for example
 /// `$.server.port: 0 is less than the minimum 1`).
 ///
-/// Supported keywords (JSON Schema draft 2020-12 subset):
+/// Supported keywords (JSON Schema draft 2020-12):
 /// `type` (string or array), `enum`, `const`, `allOf`,
 /// `anyOf`, `oneOf`, `not`, `if` / `then` / `else`,
 /// `minimum` / `maximum` / `exclusiveMinimum` /
@@ -21,25 +21,46 @@
 /// `patternProperties`, `additionalProperties` (boolean or
 /// schema — a property matched by `properties` or by a
 /// `patternProperties` pattern is not "additional"),
-/// `dependentRequired`, `dependentSchemas`, `$ref` /
-/// `$defs` (local references only: `#` and `#/...` JSON
-/// Pointers into the root schema; a `$ref`'s sibling
-/// keywords still apply; reference chains deeper than 32
-/// are reported as a circular `$ref`).
+/// `dependentRequired`, `dependentSchemas`, `propertyNames`,
+/// `contentEncoding` / `contentMediaType` / `contentSchema`
+/// (see below), `$ref` / `$defs`, `$anchor` /
+/// `$dynamicAnchor` / `$dynamicRef` (see below).
+///
+/// `format` is annotation-only by default, as draft
+/// 2020-12 requires. `SchemaOptions::assert_format`
+/// switches it on (see `format.mbt` for the formats
+/// checked and their limits); unknown formats are never
+/// assertions.
+///
+/// `$ref` resolves local references (`#`, `#/...` JSON
+/// Pointers, `#name` plain-name fragments to `$anchor` /
+/// `$dynamicAnchor`) and external references through a
+/// `SchemaRegistry` (see below); a `$ref`'s sibling
+/// keywords still apply. `$dynamicRef` resolves through
+/// the dynamic scope (outermost resource first, falling
+/// back to the static target), so a schema that extends
+/// another can override its `$dynamicAnchor`s. Reference
+/// chains deeper than `SchemaOptions::max_ref_depth`
+/// (default 32) are reported as a circular `$ref`.
+///
+/// `contentEncoding: "base64"` asserts the string is valid
+/// base64; other encodings carry no assertion this
+/// validator can check. `contentMediaType:
+/// "application/json"` asserts the (decoded) content
+/// parses as JSON, and `contentSchema` then validates that
+/// content; other media types cannot be checked, and
+/// `contentSchema` without `contentMediaType:
+/// "application/json"` is ignored.
 ///
 /// Deliberately NOT supported, and ignored when present
 /// (documented, not silent — a schema that relies on them
 /// is validated as if they were absent):
-/// - `format` — annotations only in draft 2020-12, never
-///   assertions by default.
-/// - `$dynamicRef` / `$anchor` / `$schema` / `$id` /
-///   `$comment` — dynamic references and anchors are out
-///   of scope for this subset; `$schema`, `$id` and
-///   `$comment` carry no assertion.
-/// - `propertyNames`, `contentEncoding`, `contentMediaType`,
-///   `contentSchema` — ignored, same reason as `format`.
-/// - External `$ref`s (`http://...`, file paths) are not
-///   ignored — they are a schema error, because silently
+/// - `$id` / `$schema` / `$comment` — they carry no
+///   assertion. In particular, `$id` does not create a new
+///   resource: external documents are identified only by
+///   the exact URI they were registered under.
+/// - External `$ref`s to a document that was not
+///   registered are a schema error, because silently
 ///   passing a document against an unfetched schema would
 ///   be worse than reporting it. A `$ref` that cannot be
 ///   resolved, or an invalid `pattern`, is likewise a
@@ -113,12 +134,141 @@ pub fn json_schema_validate_text(
   value_text : String,
   schema_text : String,
 ) -> Result[Array[String], String] {
+  json_schema_validate_text_with_options(
+    value_text,
+    schema_text,
+    SchemaOptions::default(),
+  )
+}
+
+///|
+/// Options for JSON Schema validation, for
+/// `json_schema_validate_with_options` (and the
+/// `..._text_with_options` variants). `assert_format`
+/// switches `format` from annotation-only (the draft
+/// 2020-12 default) to assertion: a string whose `format`
+/// is a known one (see `format.mbt`) must match it.
+/// `max_ref_depth` caps how many `$ref` / `$dynamicRef`
+/// follows one validation chain may take (default 32):
+/// raise it when a legitimately deep recursive document
+/// must validate — a genuinely circular schema then
+/// recurses that much further before it is reported, so
+/// keep the value as small as the documents need.
+/// `registry` holds the external documents `$ref` may
+/// point at (see `SchemaRegistry`).
+pub(all) struct SchemaOptions {
+  assert_format : Bool
+  max_ref_depth : Int32
+  registry : SchemaRegistry
+}
+
+///|
+/// Default options: `format` is annotation-only, the
+/// reference depth cap is 32, and the registry is empty.
+pub fn SchemaOptions::default() -> SchemaOptions {
+  SchemaOptions::{
+    assert_format: false,
+    max_ref_depth: schema_default_max_ref_depth,
+    registry: SchemaRegistry::new(),
+  }
+}
+
+///|
+/// An in-memory registry of external schema documents,
+/// keyed by the exact URI a `$ref` / `$dynamicRef` names
+/// (`"https://example.com/defs.json"`,
+/// `"other.json"` — whatever the reference text says).
+/// MoonBit has no network access here, so there is no
+/// fetching: a document is usable only after it was
+/// registered, and an unregistered external reference is a
+/// schema error, never a silent pass. A `SchemaRegistry`
+/// is an ordinary value: pass it around, register into it,
+/// and hand it to the validator through `SchemaOptions`.
+/// (There is deliberately no global registry: MoonBit has
+/// no mutable top-level state, and an explicit registry
+/// keeps validation deterministic — the same inputs always
+/// give the same result.)
+pub struct SchemaRegistry {
+  schemas : Map[String, JsonValue]
+}
+
+///|
+/// An empty registry.
+pub fn SchemaRegistry::new() -> SchemaRegistry {
+  SchemaRegistry::{ schemas: Map([]), }
+}
+
+///|
+/// Register the schema document parsed from `schema_json`
+/// under `uri`. `Err` when the text is not valid JSON;
+/// a later registration under the same URI replaces the
+/// earlier one.
+pub fn SchemaRegistry::register(
+  self : SchemaRegistry,
+  uri : String,
+  schema_json : String,
+) -> Result[Unit, String] {
+  match json_parse(schema_json) {
+    Err(msg) =>
+      Err("cannot register schema \"" + uri + "\": not valid JSON: " + msg)
+    Ok(schema) => {
+      self.schemas[uri] = schema
+      Ok(())
+    }
+  }
+}
+
+///|
+/// Register an already-parsed schema document under `uri`.
+pub fn SchemaRegistry::register_value(
+  self : SchemaRegistry,
+  uri : String,
+  schema : JsonValue,
+) -> Unit {
+  self.schemas[uri] = schema
+}
+
+///|
+/// Validate `value` against `schema` with `options`, and
+/// return every violation. An empty array means the value
+/// is valid.
+pub fn json_schema_validate_with_options(
+  value : JsonValue,
+  schema : JsonValue,
+  options : SchemaOptions,
+) -> Array[String] {
+  let errors = []
+  schema_validate_with_options_into(value, schema, "$", errors, options)
+  errors
+}
+
+///|
+/// True when `json_schema_validate_with_options` returns no
+/// errors.
+pub fn json_schema_is_valid_with_options(
+  value : JsonValue,
+  schema : JsonValue,
+  options : SchemaOptions,
+) -> Bool {
+  json_schema_validate_with_options(value, schema, options).length() == 0
+}
+
+///|
+/// Parse both arguments as JSON and validate the document
+/// against the schema with `options`. `Err` when either
+/// text fails to parse as JSON; `Ok(errors)` otherwise.
+pub fn json_schema_validate_text_with_options(
+  value_text : String,
+  schema_text : String,
+  options : SchemaOptions,
+) -> Result[Array[String], String] {
   match json_parse(value_text) {
     Err(msg) => Err("document is not valid JSON: " + msg)
     Ok(value) =>
       match json_parse(schema_text) {
         Err(msg) => Err("schema is not valid JSON: " + msg)
-        Ok(schema) => Ok(json_schema_validate(value, schema))
+        Ok(schema) =>
+          Ok(json_schema_validate_with_options(value, schema, options))
       }
   }
 }
@@ -139,13 +289,35 @@ pub fn toml_schema_validate_text(
   schema_text : String,
   version : TomlVersion,
 ) -> Result[Array[String], String] {
+  toml_schema_validate_text_with_options(
+    toml_text,
+    schema_text,
+    version,
+    SchemaOptions::default(),
+  )
+}
+
+///|
+/// Like `toml_schema_validate_text`, but with `options`
+/// (for example to assert `format`, or to resolve an
+/// external `$ref` through a registered schema).
+pub fn toml_schema_validate_text_with_options(
+  toml_text : String,
+  schema_text : String,
+  version : TomlVersion,
+  options : SchemaOptions,
+) -> Result[Array[String], String] {
   match toml_parse_version(toml_text, version) {
     Err(msg) => Err("TOML is not valid: " + msg)
     Ok(table) =>
       match toml_value_to_json(TomlValue::Table(table)) {
         Err(msg) => Err("TOML cannot be represented as JSON: " + msg)
         Ok(value) =>
-          json_schema_validate_text(json_serialize(value), schema_text)
+          json_schema_validate_text_with_options(
+            json_serialize(value),
+            schema_text,
+            options,
+          )
       }
   }
 }
@@ -257,6 +429,31 @@ fn schema_value_text(value : JsonValue) -> String {
 }
 
 ///|
+/// Default maximum number of `$ref` / `$dynamicRef`
+/// follows in one validation chain (see `SchemaOptions`).
+/// A self-referencing schema (for example a tree node
+/// whose `children` are `$ref: "#"` again) follows one
+/// reference per document level, so real documents stay
+/// far below this; only a genuine reference cycle (a
+/// schema that references itself without consuming any
+/// document depth) can reach it.
+let schema_default_max_ref_depth : Int32 = 32
+
+///|
+/// The validation context threaded through the whole
+/// check: `base` is the document local references resolve
+/// against, `scope` is the dynamic scope stack (outermost
+/// resource first; `base` is always its last entry),
+/// `ref_depth` counts `$ref` / `$dynamicRef` follows in
+/// this chain, and `options` carries the caller's choices.
+priv struct SchemaCtx {
+  base : JsonValue
+  scope : Array[JsonValue]
+  ref_depth : Int32
+  options : SchemaOptions
+}
+
+///|
 /// The core validator without a reference context: the
 /// schema itself is the root, and no `$ref` has been
 /// followed yet.
@@ -266,52 +463,44 @@ fn schema_validate_into(
   path : String,
   errors : Array[String],
 ) -> Unit {
-  schema_validate_ctx(value, schema, path, errors, schema, 0)
+  schema_validate_with_options_into(
+    value,
+    schema,
+    path,
+    errors,
+    SchemaOptions::default(),
+  )
 }
 
 ///|
-/// Maximum number of `$ref` follows in one validation
-/// chain. A self-referencing schema (for example a tree
-/// node whose `children` are `$ref: "#"` again) follows
-/// one reference per document level, so real documents
-/// stay far below this; only a genuine reference cycle
-/// (a schema that references itself without consuming any
-/// document depth) can reach it.
-let schema_max_ref_depth : Int32 = 32
+/// Like `schema_validate_into`, with the caller's options.
+fn schema_validate_with_options_into(
+  value : JsonValue,
+  schema : JsonValue,
+  path : String,
+  errors : Array[String],
+  options : SchemaOptions,
+) -> Unit {
+  schema_validate_ctx(value, schema, path, errors, SchemaCtx::{
+    base: schema,
+    scope: [schema],
+    ref_depth: 0,
+    options,
+  })
+}
 
 ///|
-/// Resolve a local `$ref` against the root schema.
-/// `"#"` is the whole root; `"#/..."` is a JSON Pointer
-/// into it (`~1` decodes to `/`, `~0` to `~`; object keys
-/// and array indices both work). Anything else is an
-/// error: external references (`http://...`, file paths)
-/// are not supported, and a plain-name fragment (`#foo`,
-/// the `$anchor` form) is not supported either. An
-/// unresolvable pointer is an error too — a dangling
-/// `$ref` is a broken schema, not a silent pass.
-fn resolve_schema_ref(
-  root : JsonValue,
+/// Resolve a JSON Pointer (`pointer` is the text after
+/// the leading `#/` or `/`, so `""` means the empty key)
+/// against `doc` (`~1` decodes to `/`, `~0` to `~`;
+/// object keys and array indices both work). An
+/// unresolvable pointer is an error — a dangling `$ref`
+/// is a broken schema, not a silent pass.
+fn resolve_pointer(
+  doc : JsonValue,
   ref_text : String,
+  pointer : String,
 ) -> Result[JsonValue, String] {
-  if ref_text == "#" {
-    return Ok(root)
-  }
-  if !ref_text.has_prefix("#/") {
-    if ref_text.has_prefix("#") {
-      return Err(
-        "schema \"$ref\" \"" +
-        ref_text +
-        "\" is a plain-name fragment; $anchor is not supported",
-      )
-    }
-    return Err(
-      "schema \"$ref\" \"" +
-      ref_text +
-      "\" is not a local reference; external references are not supported",
-    )
-  }
-  let ref_chars = ref_text.to_array()
-  let pointer = chars_to_string(sub_chars(ref_chars, 2, ref_chars.length()))
   // Split the pointer on '/' by hand: `String::split`
   // returns `StringView`s here, and the walker below
   // wants plain `String` segments.
@@ -326,7 +515,7 @@ fn resolve_schema_ref(
     }
     i += 1
   }
-  let mut current = root
+  let mut current = doc
   for raw in segments {
     let segment = json_pointer_unescape(raw)
     match segment {
@@ -380,6 +569,339 @@ fn resolve_schema_ref(
     }
   }
   Ok(current)
+}
+
+///|
+/// Split a reference into its URI part and its fragment
+/// (the text after the first `#`; `""` when there is no
+/// `#`). `"#/defs/x"` splits into `("", "/defs/x")`,
+/// `"other.json"` into `("other.json", "")`.
+fn split_ref(ref_text : String) -> (String, String) {
+  let chars = ref_text.to_array()
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '#' {
+      return (
+        chars_to_string(sub_chars(chars, 0, i)),
+        chars_to_string(sub_chars(chars, i + 1, chars.length())),
+      )
+    }
+    i += 1
+  }
+  (ref_text, "")
+}
+
+///|
+/// True when `name` is a valid plain-name fragment
+/// (`^[A-Za-z_][-A-Za-z0-9._]*$`, the JSON Schema rule
+/// for `$anchor` / `$dynamicAnchor` names).
+fn is_valid_anchor_name(name : String) -> Bool {
+  let chars = name.to_array()
+  if chars.length() == 0 {
+    return false
+  }
+  let first = chars[0]
+  if !is_alpha(first) && first != '_' {
+    return false
+  }
+  let mut i = 1
+  while i < chars.length() {
+    let c = chars[i]
+    if !is_alnum(c) && c != '_' && c != '-' && c != '.' {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
+///|
+/// Find the subschema in `doc` whose `$anchor` (or, when
+/// `dynamic_only` is true, only `$dynamicAnchor`) is
+/// `name`. A `$dynamicAnchor` also counts as an anchor
+/// for static resolution. Searches the whole document,
+/// depth-first, self first. `None` when no such anchor
+/// exists (anchor names must be unique inside one
+/// document, so the first match is the only match).
+fn find_anchor(
+  doc : JsonValue,
+  name : String,
+  dynamic_only : Bool,
+) -> JsonValue? {
+  match doc {
+    JsonValue::Object(table) => {
+      let mut found = false
+      if dynamic_only {
+        match table.get("$dynamicAnchor") {
+          Some(JsonValue::String(a)) if a == name => found = true
+          _ => ()
+        }
+      } else {
+        match table.get("$anchor") {
+          Some(JsonValue::String(a)) if a == name => found = true
+          _ => ()
+        }
+        if !found {
+          match table.get("$dynamicAnchor") {
+            Some(JsonValue::String(a)) if a == name => found = true
+            _ => ()
+          }
+        }
+      }
+      if found {
+        return Some(doc)
+      }
+      for k in table.keys() {
+        match table.get(k) {
+          Some(v) =>
+            match find_anchor(v, name, dynamic_only) {
+              Some(t) => return Some(t)
+              None => ()
+            }
+          None => ()
+        }
+      }
+      None
+    }
+    JsonValue::Array(items) => {
+      for item in items {
+        match find_anchor(item, name, dynamic_only) {
+          Some(t) => return Some(t)
+          None => ()
+        }
+      }
+      None
+    }
+    _ => None
+  }
+}
+
+///|
+/// A copy of `scope` with `doc` appended (the dynamic
+/// scope grows when a reference enters another document).
+fn scope_push(scope : Array[JsonValue], doc : JsonValue) -> Array[JsonValue] {
+  let out = []
+  for d in scope {
+    out.push(d)
+  }
+  out.push(doc)
+  out
+}
+
+///|
+/// A copy of the first `count` entries of `scope` (the
+/// dynamic scope is truncated to the resource a dynamic
+/// anchor was found in).
+fn scope_take(scope : Array[JsonValue], count : Int32) -> Array[JsonValue] {
+  let out = []
+  let mut i = 0
+  while i < count && i < scope.length() {
+    out.push(scope[i])
+    i += 1
+  }
+  out
+}
+
+///|
+/// Resolve a `$ref` against the current context, and
+/// return the target schema plus the context to validate
+/// against it (the base and dynamic scope the target
+/// lives in). `"#"` is the whole current document;
+/// `"#/..."` is a JSON Pointer into it; `"#name"` is a
+/// plain-name fragment resolved to a `$anchor` /
+/// `$dynamicAnchor` in the current document. Anything
+/// else names an external document, which must have been
+/// registered under that exact URI — an unregistered
+/// external reference is a schema error, never a silent
+/// pass.
+fn resolve_ref(
+  ctx : SchemaCtx,
+  ref_text : String,
+) -> Result[(JsonValue, SchemaCtx), String] {
+  if ref_text == "#" {
+    return Ok((ctx.base, ctx))
+  }
+  if ref_text.has_prefix("#/") {
+    let chars = ref_text.to_array()
+    let pointer = chars_to_string(sub_chars(chars, 2, chars.length()))
+    return match resolve_pointer(ctx.base, ref_text, pointer) {
+      Ok(target) => Ok((target, ctx))
+      Err(msg) => Err(msg)
+    }
+  }
+  if ref_text.has_prefix("#") {
+    let chars = ref_text.to_array()
+    let name = chars_to_string(sub_chars(chars, 1, chars.length()))
+    if !is_valid_anchor_name(name) {
+      return Err(
+        "schema \"$ref\" \"" +
+        ref_text +
+        "\" is not a valid plain-name fragment",
+      )
+    }
+    return match find_anchor(ctx.base, name, false) {
+      Some(target) => Ok((target, ctx))
+      None =>
+        Err(
+          "schema \"$ref\" \"" +
+          ref_text +
+          "\" cannot be resolved: no $anchor \"" +
+          name +
+          "\" in the schema",
+        )
+    }
+  }
+  // External reference: "<uri>" or "<uri>#<fragment>".
+  let (uri, fragment) = split_ref(ref_text)
+  match ctx.options.registry.schemas.get(uri) {
+    None =>
+      Err(
+        "schema \"$ref\" \"" +
+        ref_text +
+        "\" refers to external document \"" +
+        uri +
+        "\" which is not registered; register it with SchemaRegistry::register first",
+      )
+    Some(doc) => {
+      let new_ctx = SchemaCtx::{
+        base: doc,
+        scope: scope_push(ctx.scope, doc),
+        ref_depth: ctx.ref_depth,
+        options: ctx.options,
+      }
+      if fragment == "" {
+        Ok((doc, new_ctx))
+      } else if fragment.has_prefix("/") {
+        let fchars = fragment.to_array()
+        let pointer = chars_to_string(sub_chars(fchars, 1, fchars.length()))
+        match resolve_pointer(doc, ref_text, pointer) {
+          Ok(target) => Ok((target, new_ctx))
+          Err(msg) => Err(msg)
+        }
+      } else {
+        if !is_valid_anchor_name(fragment) {
+          return Err(
+            "schema \"$ref\" \"" +
+            ref_text +
+            "\" is not a valid plain-name fragment",
+          )
+        }
+        match find_anchor(doc, fragment, false) {
+          Some(target) => Ok((target, new_ctx))
+          None =>
+            Err(
+              "schema \"$ref\" \"" +
+              ref_text +
+              "\" cannot be resolved: no $anchor \"" +
+              fragment +
+              "\" in \"" +
+              uri +
+              "\"",
+            )
+        }
+      }
+    }
+  }
+}
+
+///|
+/// Resolve a `$dynamicRef` against the current context.
+/// The fragment must be a plain name; an empty or
+/// JSON-Pointer fragment behaves exactly like `$ref`
+/// (draft 2020-12). Otherwise the dynamic scope is walked
+/// outermost first: the first resource that defines a
+/// `$dynamicAnchor` with that name wins, and the scope
+/// continues only up to that resource — so a schema that
+/// extends another can override its dynamic anchors.
+/// When no resource in the scope defines the anchor, the
+/// reference falls back to static resolution in the
+/// resource its URI names (the current document when
+/// there is no URI part).
+fn resolve_dynamic_ref(
+  ctx : SchemaCtx,
+  ref_text : String,
+) -> Result[(JsonValue, SchemaCtx), String] {
+  let (uri, fragment) = split_ref(ref_text)
+  if fragment == "" || fragment.has_prefix("/") {
+    return resolve_ref(ctx, ref_text)
+  }
+  if !is_valid_anchor_name(fragment) {
+    return Err(
+      "schema \"$dynamicRef\" \"" +
+      ref_text +
+      "\" is not a valid plain-name fragment",
+    )
+  }
+  let mut i = 0
+  while i < ctx.scope.length() {
+    let base = ctx.scope[i]
+    match find_anchor(base, fragment, true) {
+      Some(target) =>
+        return Ok(
+          (
+            target,
+            SchemaCtx::{
+              base,
+              scope: scope_take(ctx.scope, i + 1),
+              ref_depth: ctx.ref_depth,
+              options: ctx.options,
+            },
+          ),
+        )
+      None => ()
+    }
+    i += 1
+  }
+  // No dynamic anchor anywhere: static fallback.
+  if uri == "" {
+    match find_anchor(ctx.base, fragment, false) {
+      Some(target) => Ok((target, ctx))
+      None =>
+        Err(
+          "schema \"$dynamicRef\" \"" +
+          ref_text +
+          "\" cannot be resolved: no $dynamicAnchor or $anchor \"" +
+          fragment +
+          "\" in the schema",
+        )
+    }
+  } else {
+    match ctx.options.registry.schemas.get(uri) {
+      None =>
+        Err(
+          "schema \"$dynamicRef\" \"" +
+          ref_text +
+          "\" refers to external document \"" +
+          uri +
+          "\" which is not registered; register it with SchemaRegistry::register first",
+        )
+      Some(doc) =>
+        match find_anchor(doc, fragment, false) {
+          Some(target) =>
+            Ok(
+              (
+                target,
+                SchemaCtx::{
+                  base: doc,
+                  scope: scope_push(ctx.scope, doc),
+                  ref_depth: ctx.ref_depth,
+                  options: ctx.options,
+                },
+              ),
+            )
+          None =>
+            Err(
+              "schema \"$dynamicRef\" \"" +
+              ref_text +
+              "\" cannot be resolved: no $dynamicAnchor or $anchor \"" +
+              fragment +
+              "\" in \"" +
+              uri +
+              "\"",
+            )
+        }
+    }
+  }
 }
 
 ///|
@@ -444,46 +966,73 @@ fn schema_validate_ctx(
   schema : JsonValue,
   path : String,
   errors : Array[String],
-  root : JsonValue,
-  ref_depth : Int32,
+  ctx : SchemaCtx,
 ) -> Unit {
   match schema {
     JsonValue::Bool(true) => ()
     JsonValue::Bool(false) =>
       errors.push(path + ": value is not allowed (false schema)")
     JsonValue::Object(_) => {
-      // $ref: resolve a local reference against the root
-      // schema and validate against the target too. The
+      // $ref / $dynamicRef: resolve against the current
+      // context and validate against the target too. The
       // sibling keywords below still apply (draft 2020-12
       // semantics: `$ref` does not swallow its siblings).
-      // `ref_depth` counts only `$ref` follows, so deeply
-      // nested documents are not limited by it; a
-      // reference chain deeper than 32 is reported as a
-      // circular `$ref` instead of recursing forever.
+      // `ref_depth` counts only reference follows, so
+      // deeply nested documents are not limited by it; a
+      // reference chain deeper than `max_ref_depth` is
+      // reported as a circular reference instead of
+      // recursing forever.
       match schema_field(schema, "$ref") {
         Some(JsonValue::String(ref_text)) =>
-          match resolve_schema_ref(root, ref_text) {
-            Ok(target) =>
-              if ref_depth >= schema_max_ref_depth {
+          match resolve_ref(ctx, ref_text) {
+            Ok((target, target_ctx)) =>
+              if ctx.ref_depth >= ctx.options.max_ref_depth {
                 errors.push(
                   path +
-                  ": circular $ref: reference depth exceeds 32 at \"" +
+                  ": circular $ref: reference depth exceeds " +
+                  ctx.options.max_ref_depth.to_string() +
+                  " at \"" +
                   ref_text +
                   "\"",
                 )
               } else {
-                schema_validate_ctx(
-                  value,
-                  target,
-                  path,
-                  errors,
-                  root,
-                  ref_depth + 1,
-                )
+                schema_validate_ctx(value, target, path, errors, SchemaCtx::{
+                  base: target_ctx.base,
+                  scope: target_ctx.scope,
+                  ref_depth: ctx.ref_depth + 1,
+                  options: ctx.options,
+                })
               }
             Err(msg) => errors.push(path + ": " + msg)
           }
         Some(_) => errors.push(path + ": schema \"$ref\" must be a string")
+        None => ()
+      }
+      match schema_field(schema, "$dynamicRef") {
+        Some(JsonValue::String(ref_text)) =>
+          match resolve_dynamic_ref(ctx, ref_text) {
+            Ok((target, target_ctx)) =>
+              if ctx.ref_depth >= ctx.options.max_ref_depth {
+                errors.push(
+                  path +
+                  ": circular $dynamicRef: reference depth exceeds " +
+                  ctx.options.max_ref_depth.to_string() +
+                  " at \"" +
+                  ref_text +
+                  "\"",
+                )
+              } else {
+                schema_validate_ctx(value, target, path, errors, SchemaCtx::{
+                  base: target_ctx.base,
+                  scope: target_ctx.scope,
+                  ref_depth: ctx.ref_depth + 1,
+                  options: ctx.options,
+                })
+              }
+            Err(msg) => errors.push(path + ": " + msg)
+          }
+        Some(_) =>
+          errors.push(path + ": schema \"$dynamicRef\" must be a string")
         None => ()
       }
       // type
@@ -564,7 +1113,7 @@ fn schema_validate_ctx(
       match schema_field(schema, "allOf") {
         Some(JsonValue::Array(subs)) =>
           for s in subs {
-            schema_validate_ctx(value, s, path, errors, root, ref_depth)
+            schema_validate_ctx(value, s, path, errors, ctx)
           }
         Some(_) =>
           errors.push(path + ": schema \"allOf\" must be an array of schemas")
@@ -575,7 +1124,7 @@ fn schema_validate_ctx(
           let mut ok = false
           for s in subs {
             let trial = []
-            schema_validate_ctx(value, s, path, trial, root, ref_depth)
+            schema_validate_ctx(value, s, path, trial, ctx)
             if trial.length() == 0 {
               ok = true
             }
@@ -595,7 +1144,7 @@ fn schema_validate_ctx(
           let mut count = 0
           for s in subs {
             let trial = []
-            schema_validate_ctx(value, s, path, trial, root, ref_depth)
+            schema_validate_ctx(value, s, path, trial, ctx)
             if trial.length() == 0 {
               count += 1
             }
@@ -616,7 +1165,7 @@ fn schema_validate_ctx(
       match schema_field(schema, "not") {
         Some(sub) => {
           let trial = []
-          schema_validate_ctx(value, sub, path, trial, root, ref_depth)
+          schema_validate_ctx(value, sub, path, trial, ctx)
           if trial.length() == 0 {
             errors.push(path + ": value matches the \"not\" schema")
           }
@@ -627,21 +1176,17 @@ fn schema_validate_ctx(
       match schema_field(schema, "if") {
         Some(cond) => {
           let trial = []
-          schema_validate_ctx(value, cond, path, trial, root, ref_depth)
+          schema_validate_ctx(value, cond, path, trial, ctx)
           if trial.length() == 0 {
             match schema_field(schema, "then") {
               Some(then_schema) =>
-                schema_validate_ctx(
-                  value, then_schema, path, errors, root, ref_depth,
-                )
+                schema_validate_ctx(value, then_schema, path, errors, ctx)
               None => ()
             }
           } else {
             match schema_field(schema, "else") {
               Some(else_schema) =>
-                schema_validate_ctx(
-                  value, else_schema, path, errors, root, ref_depth,
-                )
+                schema_validate_ctx(value, else_schema, path, errors, ctx)
               None => ()
             }
           }
@@ -813,6 +1358,100 @@ fn schema_validate_ctx(
               errors.push(path + ": schema \"pattern\" must be a string")
             None => ()
           }
+          // format: annotation-only by default; an
+          // assertion only when `assert_format` is on.
+          // Unknown formats are never assertions.
+          match schema_field(schema, "format") {
+            Some(JsonValue::String(fmt)) =>
+              if ctx.options.assert_format && !format_value_is_valid(fmt, s) {
+                errors.push(
+                  path +
+                  ": \"" +
+                  s +
+                  "\" is not a valid " +
+                  fmt +
+                  " (format assertion enabled)",
+                )
+              }
+            Some(_) =>
+              errors.push(path + ": schema \"format\" must be a string")
+            None => ()
+          }
+          // contentEncoding / contentMediaType /
+          // contentSchema: only string instances reach here.
+          // `content` is the text the media-type checks run
+          // on: the raw string, or the base64-decoded text
+          // when `contentEncoding` is "base64". `None`
+          // means the content could not be decoded (the
+          // error is already reported) or the encoding is
+          // one this validator cannot decode — in both
+          // cases the media-type checks are skipped rather
+          // than run on the wrong bytes.
+          let mut content : String? = Some(s)
+          match schema_field(schema, "contentEncoding") {
+            Some(JsonValue::String("base64")) =>
+              match base64_decode(s) {
+                Ok(bytes) =>
+                  match utf8_bytes_to_string(bytes) {
+                    Ok(text) => content = Some(text)
+                    Err(msg) => {
+                      errors.push(
+                        path +
+                        ": content is not valid UTF-8 after base64 decoding: " +
+                        msg,
+                      )
+                      content = None
+                    }
+                  }
+                Err(msg) => {
+                  errors.push(path + ": content is not valid base64: " + msg)
+                  content = None
+                }
+              }
+            Some(JsonValue::String(_)) => content = None
+            Some(_) => {
+              errors.push(
+                path + ": schema \"contentEncoding\" must be a string",
+              )
+              content = None
+            }
+            None => ()
+          }
+          match schema_field(schema, "contentMediaType") {
+            Some(JsonValue::String("application/json")) =>
+              match content {
+                Some(text) =>
+                  match json_parse(text) {
+                    Err(_) =>
+                      errors.push(
+                        path +
+                        ": content is not valid JSON (contentMediaType is \"application/json\")",
+                      )
+                    Ok(decoded) =>
+                      match schema_field(schema, "contentSchema") {
+                        Some(sub) => {
+                          let trial = []
+                          schema_validate_ctx(decoded, sub, path, trial, ctx)
+                          for e in trial {
+                            errors.push(
+                              path +
+                              ": content does not match \"contentSchema\": " +
+                              e,
+                            )
+                          }
+                        }
+                        None => ()
+                      }
+                  }
+                None => ()
+              }
+            Some(JsonValue::String(_)) => ()
+            Some(_) =>
+              errors.push(
+                path + ": schema \"contentMediaType\" must be a string",
+              )
+            None => ()
+          }
         }
         _ => ()
       }
@@ -892,8 +1531,7 @@ fn schema_validate_ctx(
                   subs[i],
                   path + "[" + i.to_string() + "]",
                   errors,
-                  root,
-                  ref_depth,
+                  ctx,
                 )
                 i += 1
               }
@@ -916,8 +1554,7 @@ fn schema_validate_ctx(
                   item_schema,
                   path + "[" + i.to_string() + "]",
                   errors,
-                  root,
-                  ref_depth,
+                  ctx,
                 )
                 i += 1
               }
@@ -929,9 +1566,7 @@ fn schema_validate_ctx(
               let mut count = 0
               for item in items {
                 let trial = []
-                schema_validate_ctx(
-                  item, item_schema, path, trial, root, ref_depth,
-                )
+                schema_validate_ctx(item, item_schema, path, trial, ctx)
                 if trial.length() == 0 {
                   count += 1
                 }
@@ -1047,18 +1682,31 @@ fn schema_validate_ctx(
               )
             None => ()
           }
+          // propertyNames: every property name, as a
+          // string, must validate against the subschema.
+          // A failure names the offending property.
+          match schema_field(schema, "propertyNames") {
+            Some(sub) =>
+              for k in table.keys() {
+                let trial = []
+                schema_validate_ctx(
+                  JsonValue::String(k),
+                  sub,
+                  path + " (property name \"" + k + "\")",
+                  trial,
+                  ctx,
+                )
+                for e in trial {
+                  errors.push(e)
+                }
+              }
+            None => ()
+          }
           let props = schema_object_field(schema, "properties")
           for k in props.keys() {
             match (props.get(k), table.get(k)) {
               (Some(sub), Some(v)) =>
-                schema_validate_ctx(
-                  v,
-                  sub,
-                  path + "." + k,
-                  errors,
-                  root,
-                  ref_depth,
-                )
+                schema_validate_ctx(v, sub, path + "." + k, errors, ctx)
               _ => ()
             }
           }
@@ -1087,8 +1735,7 @@ fn schema_validate_ctx(
                                 sub,
                                 path + "." + key,
                                 errors,
-                                root,
-                                ref_depth,
+                                ctx,
                               )
                             }
                             Ok(false) => ()
@@ -1151,8 +1798,7 @@ fn schema_validate_ctx(
                               sub,
                               path + "." + k,
                               errors,
-                              root,
-                              ref_depth,
+                              ctx,
                             )
                           None => ()
                         }
@@ -1205,9 +1851,7 @@ fn schema_validate_ctx(
               Some(_) =>
                 match dep_schemas.get(k) {
                   Some(sub) =>
-                    schema_validate_ctx(
-                      value, sub, path, errors, root, ref_depth,
-                    )
+                    schema_validate_ctx(value, sub, path, errors, ctx)
                   None => ()
                 }
               None => ()

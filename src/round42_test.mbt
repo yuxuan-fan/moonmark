@@ -1024,7 +1024,7 @@ test "r42 tools: front matter with quoted value" {
 
 ///|
 test "r42 tools: version and spec version are non-empty" {
-  assert_eq(@moonmark.version(), "0.27.0")
+  assert_eq(@moonmark.version(), "0.28.0")
   assert_true(@moonmark.spec_version().length() > 0)
 }
 

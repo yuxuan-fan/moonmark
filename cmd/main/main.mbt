@@ -36,6 +36,9 @@
 ///   moon run cmd/main -- --json-to-toml '{"a": 1}' convert JSON to TOML (null is an error)
 ///   moon run cmd/main -- --schema-check '{"type":"object"}' '{"a":1}'  validate the second input (JSON) against the first (JSON Schema); prints "valid" or the errors
 ///   moon run cmd/main -- --toml-schema-check '{"type":"object"}' 'a = 1'  same, but the second input is TOML (combine with --toml11 for v1.1)
+///   moon run cmd/main -- --schema-format ...  with --schema-check: assert `format` too (off by default)
+///   moon run cmd/main -- --schema-max-ref-depth=64 ...  with --schema-check: raise the $ref depth cap (default 32)
+///   moon run cmd/main -- --schema-register=URI=JSON ...  with --schema-check: register an external schema for $ref (repeatable)
 ///   moon run cmd/main -- --toml-to-json 'a = 1'    convert TOML to plain JSON (combine with
 ///                                                 --toml11 for v1.1; inf/nan are an error)
 ///   moon run cmd/main -- --bench-mb               time MB-scale renders/parses
@@ -86,6 +89,10 @@ fn main {
   let mut toml_to_json_mode = false
   let mut schema_check = false
   let mut toml_schema_check = false
+  let mut schema_format = false
+  let mut schema_max_ref_depth : Int32? = None
+  let schema_registers = []
+  let mut schema_flag_error : String? = None
   let mut bench_mb = false
   let inputs = []
   let mut idx = 0
@@ -150,12 +157,30 @@ fn main {
       "--toml-to-json" => toml_to_json_mode = true
       "--schema-check" => schema_check = true
       "--toml-schema-check" => toml_schema_check = true
+      "--schema-format" => schema_format = true
       "--bench-mb" => bench_mb = true
       "--help" | "-h" => show_help = true
       "--version" | "-v" => show_version = true
       "--" => after_dashdash = true
       _ =>
-        if arg.has_prefix("--") {
+        if arg.has_prefix("--schema-max-ref-depth=") {
+          match
+            parse_cli_int(cli_after_prefix(arg, "--schema-max-ref-depth=")) {
+            Some(n) => schema_max_ref_depth = Some(n)
+            None =>
+              schema_flag_error = Some(
+                "error: --schema-max-ref-depth needs a non-negative integer",
+              )
+          }
+        } else if arg.has_prefix("--schema-register=") {
+          match split_first_eq(cli_after_prefix(arg, "--schema-register=")) {
+            Some((uri, doc)) => schema_registers.push((uri, doc))
+            None =>
+              schema_flag_error = Some(
+                "error: --schema-register needs URI=JSON",
+              )
+          }
+        } else if arg.has_prefix("--") {
           bad_flag = Some(arg)
         } else {
           inputs.push(arg)
@@ -301,18 +326,67 @@ fn main {
       println(usage_text())
       return
     }
+    match schema_flag_error {
+      Some(msg) => {
+        println(msg)
+        return
+      }
+      None => ()
+    }
+    // Build the validator options from the schema flags:
+    // --schema-format asserts `format`, --schema-max-ref-depth
+    // raises the $ref cap, --schema-register fills the
+    // external-$ref registry (repeatable).
+    let registry = @lib.SchemaRegistry::new()
+    let mut register_failed : String? = None
+    let mut ri = 0
+    while ri < schema_registers.length() {
+      let (uri, doc) = schema_registers[ri]
+      match registry.register(uri, doc) {
+        Ok(_) => ()
+        Err(msg) => register_failed = Some(msg)
+      }
+      ri += 1
+    }
+    match register_failed {
+      Some(msg) => {
+        println("error: " + msg)
+        return
+      }
+      None => ()
+    }
+    let max_depth = match schema_max_ref_depth {
+      Some(n) => n
+      None => 32
+    }
+    let options = @lib.SchemaOptions::{
+      assert_format: schema_format,
+      max_ref_depth: max_depth,
+      registry,
+    }
     if toml_schema_check {
       let version = if toml11 {
         @lib.TomlVersion::V11
       } else {
         @lib.TomlVersion::V10
       }
-      match @lib.toml_schema_validate_text(inputs[1], inputs[0], version) {
+      match
+        @lib.toml_schema_validate_text_with_options(
+          inputs[1],
+          inputs[0],
+          version,
+          options,
+        ) {
         Ok(errors) => print_schema_result(errors)
         Err(msg) => println("error: " + msg)
       }
     } else {
-      match @lib.json_schema_validate_text(inputs[1], inputs[0]) {
+      match
+        @lib.json_schema_validate_text_with_options(
+          inputs[1],
+          inputs[0],
+          options,
+        ) {
         Ok(errors) => print_schema_result(errors)
         Err(msg) => println("error: " + msg)
       }
@@ -609,6 +683,57 @@ fn print_schema_result(errors : Array[String]) -> Unit {
 }
 
 ///|
+/// The part of `arg` after `prefix` (the caller checked the
+/// prefix first).
+fn cli_after_prefix(arg : String, prefix : String) -> String {
+  let chars = arg.to_array()
+  @lib.chars_to_string(
+    @lib.sub_chars(chars, prefix.to_array().length(), chars.length()),
+  )
+}
+
+///|
+/// Parse a non-negative integer (digits only, at most
+/// 1000000); `None` for anything else.
+fn parse_cli_int(text : String) -> Int32? {
+  let chars = text.to_array()
+  if chars.length() == 0 {
+    return None
+  }
+  let mut v = 0
+  for c in chars {
+    if c < '0' || c > '9' {
+      return None
+    }
+    v = v * 10 + (c.to_int() - '0'.to_int())
+    if v > 1000000 {
+      return None
+    }
+  }
+  Some(v)
+}
+
+///|
+/// Split `text` at its first `=` into `(before, after)`;
+/// `None` when there is no `=`.
+fn split_first_eq(text : String) -> (String, String)? {
+  let chars = text.to_array()
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '=' {
+      return Some(
+        (
+          @lib.chars_to_string(@lib.sub_chars(chars, 0, i)),
+          @lib.chars_to_string(@lib.sub_chars(chars, i + 1, chars.length())),
+        ),
+      )
+    }
+    i += 1
+  }
+  None
+}
+
+///|
 fn join_inputs(inputs : Array[String]) -> String {
   let sb = StringBuilder()
   let mut i = 0
@@ -697,6 +822,13 @@ fn usage_text() -> String {
   "               (combine with --toml11 for v1.1); the TOML is\n" +
   "               converted to JSON first, so datetimes count\n" +
   "               as strings\n" +
+  "  --schema-format  with --schema-check: assert `format`\n" +
+  "               too (off by default: format is an annotation)\n" +
+  "  --schema-max-ref-depth=N  with --schema-check: cap $ref /\n" +
+  "               $dynamicRef follows (default 32)\n" +
+  "  --schema-register=URI=JSON  with --schema-check: register\n" +
+  "               an external schema document for $ref\n" +
+  "               (repeatable; unregistered externals are an error)\n" +
   "  --help, -h   print this help\n" +
   "  --version, -v  print the version\n" +
   "\n" +

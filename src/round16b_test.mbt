@@ -119,10 +119,13 @@ test "r16b: patternProperties is enforced since r17" {
 }
 
 ///|
-test "r16b: propertyNames is ignored, as documented" {
+test "r16b: propertyNames is enforced (round 139)" {
+  // Round 139 implements `propertyNames`; the old test
+  // pinned it as ignored, which is no longer the behaviour.
   assert_true(
-    r16b_ok("{\"propertyNames\": {\"maxLength\": 1}}", "{\"longname\": 1}"),
+    !r16b_ok("{\"propertyNames\": {\"maxLength\": 1}}", "{\"longname\": 1}"),
   )
+  assert_true(r16b_ok("{\"propertyNames\": {\"maxLength\": 1}}", "{\"a\": 1}"))
 }
 
 ///|

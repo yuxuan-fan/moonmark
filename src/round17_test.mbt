@@ -130,24 +130,28 @@ test "r17: dangling ref is a schema error" {
 }
 
 ///|
-test "r17: external ref is a schema error, not a silent pass" {
+test "r17: unregistered external ref is a schema error, not a silent pass" {
+  // External references resolve through a SchemaRegistry
+  // (round 139); a document that was never registered is
+  // still a schema error — the validator never pretends an
+  // unfetched schema passed.
   assert_true(
     r17_has_error(
-      "{\"$ref\": \"https://example.com/schema.json\"}", "1", "external references are not supported",
+      "{\"$ref\": \"https://example.com/schema.json\"}", "1", "is not registered",
     ),
   )
   assert_true(
     r17_has_error(
-      "{\"$ref\": \"other.json#/defs/x\"}", "1", "external references are not supported",
+      "{\"$ref\": \"other.json#/defs/x\"}", "1", "is not registered",
     ),
   )
 }
 
 ///|
-test "r17: plain-name fragment ref is a schema error" {
-  assert_true(
-    r17_has_error("{\"$ref\": \"#foo\"}", "1", "$anchor is not supported"),
-  )
+test "r17: dangling plain-name fragment ref is a schema error" {
+  // Plain-name fragments resolve to $anchor (round 139);
+  // a name nothing defines is still a dangling reference.
+  assert_true(r17_has_error("{\"$ref\": \"#foo\"}", "1", "no $anchor \"foo\""))
 }
 
 ///|
