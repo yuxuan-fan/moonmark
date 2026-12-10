@@ -22,7 +22,7 @@
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`，抽样） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；抽样 287 个用例 |
 | YAML 1.2 核心子集（yaml-test-suite，抽样） | 14 个逐字嵌入用例全部通过（流集合、块标量、锚点别名、多文档） |
-| `moon test` | **10771 个测试全部通过** |
+| `moon test` | **4139 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 暂不支持显式 `?` 键、标签、复杂键、多行 plain/quoted 标量，遇到时明确报错、不静默误读。
