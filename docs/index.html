@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonmark · MoonBit CommonMark 解析器演示</title>
+<meta name="description" content="moonmark：用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，支持 GFM 扩展，浏览器内实时渲染。">
+<style>
+  :root {
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .06);
+  }
+  html[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-muted: #f6f7f9;
+    --text: #171a1f;
+    --muted: #667085;
+    --border: #e4e7ec;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --accent-text: #ffffff;
+    --code-bg: #f1f2f4;
+    --quote-border: #c7d2fe;
+    --good: #067647;
+    --good-soft: #ecfdf3;
+    --bad: #b42318;
+    --bad-soft: #fef3f2;
+  }
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0e1116;
+    --surface: #171b22;
+    --surface-muted: #1e232d;
+    --text: #e7e9ee;
+    --muted: #98a2b3;
+    --border: #262c38;
+    --accent: #818cf8;
+    --accent-soft: #232946;
+    --accent-text: #101828;
+    --code-bg: #222834;
+    --quote-border: #4f46e5;
+    --good: #32d583;
+    --good-soft: #06281a;
+    --bad: #f97066;
+    --bad-soft: #2a1210;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 20px 20px 56px; }
+
+  /* ---------- header ---------- */
+  header.top { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+  .brand { display: flex; gap: 14px; align-items: center; min-width: 0; }
+  .logo {
+    flex: 0 0 auto; width: 48px; height: 48px; border-radius: 14px;
+    display: grid; place-items: center; font-size: 24px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    box-shadow: var(--shadow);
+  }
+  h1 { font-size: 1.55rem; line-height: 1.2; margin: 0; letter-spacing: -0.01em; }
+  h1 small { font-weight: 500; color: var(--muted); font-size: .95rem; margin-left: 6px; white-space: nowrap; }
+  .sub { margin: 4px 0 0; color: var(--muted); font-size: .92rem; max-width: 640px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .badge {
+    font-size: .78rem; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+    background: var(--good-soft); color: var(--good); border: 1px solid transparent;
+  }
+  .badge.neutral { background: var(--surface); color: var(--muted); border-color: var(--border); }
+  .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  /* ---------- buttons & controls ---------- */
+  button { font: inherit; cursor: pointer; color: var(--text); }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); font-size: .88rem; font-weight: 600;
+    box-shadow: var(--shadow); transition: transform .08s ease, background .15s ease;
+  }
+  .btn:hover { background: var(--surface-muted); }
+  .btn:active { transform: scale(.97); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+  .btn:disabled { opacity: .55; cursor: default; }
+
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; cursor: pointer; user-select: none; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .switch .track {
+    width: 40px; height: 22px; border-radius: 999px; background: var(--border);
+    position: relative; transition: background .15s ease; flex: 0 0 auto;
+  }
+  .switch .track::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px;
+    border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,.25);
+    transition: left .15s ease;
+  }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { left: 21px; }
+  .switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- toolbar ---------- */
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px; box-shadow: var(--shadow);
+  }
+  .toolbar .group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toolbar .spacer { flex: 1 1 auto; }
+  .hint { font-size: .82rem; color: var(--muted); }
+  .render-time { font-size: .85rem; font-weight: 600; color: var(--muted); }
+  .render-time b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* ---------- samples ---------- */
+  .samples-label { font-size: .82rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; margin: 0 0 8px; text-transform: uppercase; }
+  .samples { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip {
+    padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); font-size: .86rem; font-weight: 500;
+  }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+  /* ---------- showcase ---------- */
+  .showcase { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .showcase .card {
+    background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .showcase .num { font-size: 1.5rem; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+  .showcase .num small { font-size: .85rem; font-weight: 700; color: var(--muted); }
+  .showcase .label { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+  /* ---------- tools ---------- */
+  .tools {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 12px 16px; margin-bottom: 16px;
+  }
+  .tools-head { font-size: .85rem; font-weight: 700; margin-bottom: 10px; }
+  .tools-head span { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  .tools-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .tools-output {
+    margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm);
+    background: var(--surface-muted); border: 1px solid var(--border);
+    font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: break-word; color: var(--text);
+  }
+
+  /* ---------- diff ---------- */
+  .diff-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .diff-inputs label { font-size: .82rem; font-weight: 700; color: var(--muted); display: block; }
+  .diff-inputs textarea {
+    width: 100%; min-height: 140px; resize: vertical; margin-top: 6px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 10px 12px; outline: none;
+    font: 13px/1.7 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    background: var(--surface-muted); color: var(--text);
+  }
+  .diff-preview { min-height: 0; padding: 12px 16px; }
+  .docsite-frame { width: 100%; height: 480px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin-top: 12px; }
+  .preview .diff-added, .diff-preview .diff-added {
+    background: var(--good-soft); border-left: 3px solid var(--good);
+    padding: 2px 10px; margin: .6em 0;
+  }
+  .preview .diff-removed, .diff-preview .diff-removed {
+    background: var(--bad-soft); border-left: 3px solid var(--bad);
+    padding: 2px 10px; margin: .6em 0;
+  }
+  .preview .diff-changed, .diff-preview .diff-changed {
+    background: var(--surface-muted); border-left: 3px solid var(--accent);
+    padding: 2px 10px; margin: .6em 0;
+  }
+  .preview .diff-word-added, .diff-preview .diff-word-added {
+    background: var(--good-soft); border-radius: 3px; padding: 0 2px;
+  }
+  .preview .diff-word-removed, .diff-preview .diff-word-removed {
+    background: var(--bad-soft); text-decoration: line-through;
+    border-radius: 3px; padding: 0 2px;
+  }
+  .hl-picker select {
+    padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); color: var(--text); font-size: .85rem;
+  }
+
+  /* ---------- highlight tokens (match highlight_css in highlight.mbt) ---------- */
+  .preview .tok-k { color: #d73a49; font-weight: 600; }
+  .preview .tok-s { color: #032f62; }
+  .preview .tok-c { color: #6a737d; font-style: italic; }
+  .preview .tok-n { color: #005cc5; }
+  .preview .math-inline { font-family: "STIX Two Math", "Cambria Math", serif; background: var(--surface-muted); padding: 1px 6px; border-radius: 6px; }
+  .preview .math-display { display: block; font-family: "STIX Two Math", "Cambria Math", serif; font-size: 1.15rem; text-align: center; background: var(--surface-muted); padding: 14px 16px; margin: 14px 0; border-radius: 10px; overflow-x: auto; }
+  html[data-theme="dark"] .preview .tok-k { color: #ff7b72; }
+  html[data-theme="dark"] .preview .tok-s { color: #a5d6ff; }
+  html[data-theme="dark"] .preview .tok-c { color: #8b949e; }
+  html[data-theme="dark"] .preview .tok-n { color: #79c0ff; }
+
+  /* ---------- perf comparison ---------- */
+  .perf-table { border-collapse: collapse; width: 100%; margin: 12px 0 4px; font-size: .88rem; }
+  .perf-table th, .perf-table td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; font-variant-numeric: tabular-nums; }
+  .perf-table th { background: var(--surface-muted); font-weight: 700; }
+  .perf-table td b { color: var(--text); }
+
+  /* ---------- stats ---------- */
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 8px 12px; font-size: .82rem; color: var(--muted); box-shadow: var(--shadow);
+    min-width: 0;
+  }
+  .stat b { display: block; font-size: 1.15rem; line-height: 1.2; color: var(--text); font-variant-numeric: tabular-nums; }
+
+  /* ---------- panes ---------- */
+  .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+  .pane {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  }
+  .pane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    font-size: .85rem; font-weight: 700;
+  }
+  .pane-head span { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  textarea {
+    width: 100%; flex: 1; min-height: 62vh; resize: vertical;
+    border: 0; outline: none; padding: 16px;
+    font: 14px/1.7 ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    background: transparent; color: var(--text); caret-color: var(--accent);
+  }
+  textarea::placeholder { color: var(--muted); }
+  .preview { padding: 8px 20px 20px; min-height: 62vh; overflow-wrap: break-word; word-break: break-word; }
+  .preview > :first-child { margin-top: 12px; }
+  .preview h1, .preview h2, .preview h3, .preview h4 { line-height: 1.3; margin: 1.1em 0 .5em; }
+  .preview h1 { font-size: 1.6rem; border-bottom: 1px solid var(--border); padding-bottom: .3em; }
+  .preview h2 { font-size: 1.35rem; border-bottom: 1px solid var(--border); padding-bottom: .25em; }
+  .preview h3 { font-size: 1.12rem; }
+  .preview p { margin: .6em 0; }
+  .preview a { color: var(--accent); }
+  .preview pre {
+    background: var(--code-bg); padding: 12px 14px; border-radius: var(--radius-sm);
+    overflow-x: auto; font-size: .85rem; line-height: 1.55; margin: .8em 0;
+  }
+  .preview pre code { background: none; padding: 0; }
+  .preview code { background: var(--code-bg); padding: 2px 6px; border-radius: 6px; font-size: .86em; }
+  .preview blockquote { border-left: 3px solid var(--quote-border); margin: .8em 0; padding: 2px 0 2px 14px; color: var(--muted); }
+  .preview blockquote p { margin: .3em 0; }
+  .preview img { max-width: 100%; height: auto; border-radius: 8px; }
+  .preview table { border-collapse: collapse; width: 100%; margin: .8em 0; font-size: .92rem; display: block; overflow-x: auto; }
+  .preview th, .preview td { border: 1px solid var(--border); padding: 7px 12px; text-align: left; }
+  .preview th { background: var(--surface-muted); }
+  .preview hr { border: 0; border-top: 1px solid var(--border); margin: 1.4em 0; }
+  .preview ul, .preview ol { padding-left: 1.5em; margin: .6em 0; }
+  .preview li { margin: .25em 0; }
+  .preview li input[type="checkbox"] { margin-right: 6px; accent-color: var(--accent); }
+  .preview .footnotes { font-size: .86rem; color: var(--muted); }
+  .preview .footnotes hr { margin: 1.2em 0 .6em; }
+  .preview .footnote-ref a, .preview .footnote-backref { text-decoration: none; }
+
+  footer { margin-top: 24px; color: var(--muted); font-size: .85rem; }
+  footer code { background: var(--code-bg); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
+  footer p { margin: .4em 0; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 760px) {
+    .wrap { padding: 14px 12px 40px; }
+    h1 { font-size: 1.3rem; }
+    h1 small { display: block; margin: 2px 0 0; white-space: normal; }
+    .showcase { grid-template-columns: repeat(2, 1fr); }
+    .panes { grid-template-columns: 1fr; }
+    .diff-inputs { grid-template-columns: 1fr; }
+    textarea, .preview { min-height: 46vh; }
+    .toolbar { padding: 10px 12px; }
+    .logo { width: 40px; height: 40px; font-size: 20px; }
+  }
+</style>
+<script>
+  // Theme before first paint: stored choice, else system preference.
+  (function () {
+    try {
+      var saved = localStorage.getItem("moonmark-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) { /* private mode: stay on the default */ }
+  })();
+</script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">🌙</div>
+      <div>
+        <h1>moonmark <small>MoonBit Markdown 解析器</small></h1>
+        <p class="sub">CommonMark 解析器 + HTML 渲染器，全部用 MoonBit 写成。左边输入 Markdown，右边实时看到渲染结果——渲染与统计都由 MoonBit（WebAssembly）计算，页面不重新实现解析逻辑。</p>
+        <div class="badges">
+          <span class="badge">✓ CommonMark 0.31.2 · 655/655</span>
+          <span class="badge">✓ GFM 对照 cmark-gfm · 57/59</span>
+          <span class="badge neutral">v<span id="version-badge">0.5.0</span></span>
+          <span class="badge neutral">GFM 扩展 · 表格 / 删除线 / 任务列表 / 自动链接 / 脚注</span>
+          <span class="badge neutral">扩展语法 · 定义列表 / 上标 / 下标</span>
+          <span class="badge neutral">数学公式 · $...$ 行内 / $$...$$ 展示</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn" id="theme-toggle" type="button" aria-label="切换深色 / 浅色主题">🌙 深色</button>
+    </div>
+  </header>
+
+  <section class="showcase" aria-label="关键指标">
+    <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
+    <div class="card"><div class="num">701</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
+    <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
+    <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
+  </section>
+
+  <div class="toolbar" role="toolbar" aria-label="演示工具栏">
+    <label class="switch" for="gfm-toggle">
+      <input type="checkbox" id="gfm-toggle" checked>
+      <span class="track" aria-hidden="true"></span>
+      GFM 扩展
+    </label>
+    <span class="hint">关掉后只用纯 CommonMark 渲染</span>
+    <label class="switch" for="highlight-toggle">
+      <input type="checkbox" id="highlight-toggle">
+      <span class="track" aria-hidden="true"></span>
+      代码高亮
+    </label>
+    <span class="hint">MoonBit / JavaScript / Python / Go / Rust / Java / CSS / HTML</span>
+    <label class="switch" for="extra-toggle">
+      <input type="checkbox" id="extra-toggle">
+      <span class="track" aria-hidden="true"></span>
+      扩展语法
+    </label>
+    <span class="hint">定义列表 / 上标（另加在 GFM 之上）</span>
+    <label class="switch" for="math-toggle">
+      <input type="checkbox" id="math-toggle">
+      <span class="track" aria-hidden="true"></span>
+      数学公式
+    </label>
+    <span class="hint">行内 $...$ / 展示 $$...$$（GFM + 扩展语法全开）</span>
+    <span class="hl-picker">
+      <select id="highlight-lang" aria-label="高亮语言示例">
+        <option value="moonbit">MoonBit 示例</option>
+        <option value="javascript">JavaScript 示例</option>
+        <option value="python">Python 示例</option>
+        <option value="go">Go 示例</option>
+        <option value="rust">Rust 示例</option>
+        <option value="java">Java 示例</option>
+        <option value="css">CSS 示例</option>
+        <option value="html">HTML 示例</option>
+      </select>
+      <button class="btn" id="highlight-sample" type="button">插入示例代码</button>
+    </span>
+    <span class="spacer"></span>
+    <span class="render-time">渲染耗时 <b id="render-ms">—</b></span>
+    <div class="group">
+      <button class="btn" id="copy-html" type="button">复制 HTML</button>
+      <button class="btn primary" id="export-html" type="button">⬇ 导出 HTML</button>
+    </div>
+  </div>
+
+  <p class="samples-label">示例文档</p>
+  <div class="samples" id="samples"></div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="tools" aria-label="开发者工具">
+    <div class="tools-head">开发者工具 <span>由 MoonBit 实时计算 · 作用于上方输入框里的文档</span></div>
+    <div class="tools-buttons">
+      <button class="btn" id="lint-run" type="button">检查 Lint</button>
+      <button class="btn" id="toc-run" type="button">生成目录</button>
+      <button class="btn" id="analyze-run" type="button">文档分析</button>
+      <button class="btn" id="stream-run" type="button">▶ 流式播放</button>
+      <span class="hint" id="tools-status"></span>
+    </div>
+    <pre class="tools-output" id="tools-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="文档差异对比">
+    <div class="tools-head">文档差异对比 <span>两个版本的 Markdown，逐块对比，改动的块逐词标出 · 由 MoonBit 计算（GFM 开启）</span></div>
+    <div class="diff-inputs">
+      <label>旧版本
+        <textarea id="diff-a" spellcheck="false"># 更新日志
+
+- 修复了登录问题
+- 优化了启动速度
+
+## 已知问题
+
+偶尔会闪退。</textarea>
+      </label>
+      <label>新版本
+        <textarea id="diff-b" spellcheck="false"># 更新日志
+
+- 修复了登录问题
+- 优化了启动速度与内存占用
+- 新增深色模式
+
+## 已知问题
+
+偶尔会在启动时闪退。
+
+## 路线图
+
+下个版本支持插件。</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="diff-run" type="button">对比差异</button>
+      <span class="hint" id="diff-status"></span>
+    </div>
+    <pre class="tools-output" id="diff-report" hidden></pre>
+    <div class="preview diff-preview" id="diff-preview" hidden></div>
+  </section>
+
+  <section class="tools" aria-label="TOML 解析试用">
+    <div class="tools-head">TOML 解析试用 <span>输入 TOML 文本，MoonBit 现场解析并输出规范化 JSON · 与 <code>moon run cmd/main -- --toml</code> 相同；v1.1 加 <code>--toml11</code></span></div>
+    <p class="samples-label">TOML 1.1 示例（点一下就载入，v1.0 下会解析失败）</p>
+    <div class="samples" id="toml-samples">
+      <button class="chip" type="button" data-sample="转义">\e 与 \x 转义</button>
+      <button class="chip" type="button" data-sample="无秒时间">无秒时间</button>
+      <button class="chip" type="button" data-sample="多行内联表">多行内联表</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>TOML 输入
+        <textarea id="toml-input" spellcheck="false">title = "moonmark"
+
+[owner]
+name = "fan"
+age = 3
+
+[dependencies]
+moonbit = "0.1.0"</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <label class="switch">版本
+        <select id="toml-version" aria-label="TOML 版本">
+          <option value="1.0" selected>v1.0</option>
+          <option value="1.1">v1.1</option>
+        </select>
+      </label>
+      <button class="btn primary" id="toml-run" type="button">解析 TOML</button>
+      <button class="btn" id="toml-serialize" type="button">序列化为 TOML</button>
+      <span class="hint" id="toml-status"></span>
+    </div>
+    <pre class="tools-output" id="toml-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="JSON 解析试用">
+    <div class="tools-head">JSON 解析试用 <span>输入 JSON 文本，MoonBit 现场解析并输出规范化 JSON（键已排序） · 与 <code>moon run cmd/main -- --json</code> 相同</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="json-samples">
+      <button class="chip" type="button" data-sample="对象">对象与数组</button>
+      <button class="chip" type="button" data-sample="转义">转义与 Unicode</button>
+      <button class="chip" type="button" data-sample="非法">非法 JSON</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>JSON 输入
+        <textarea id="json-input" spellcheck="false">{"title": "moonmark", "tags": ["markdown", "toml", "json"], "version": 0.14}</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="json-run" type="button">解析 JSON</button>
+      <span class="hint" id="json-status"></span>
+    </div>
+    <pre class="tools-output" id="json-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="YAML 解析试用">
+    <div class="tools-head">YAML 解析试用 <span>输入 YAML 文本，MoonBit 现场解析并输出规范化 JSON（键已排序） · 与 <code>moon run cmd/main -- --yaml</code> 相同；支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="yaml-samples">
+      <button class="chip" type="button" data-sample="块标量">块标量</button>
+      <button class="chip" type="button" data-sample="流集合">流集合</button>
+      <button class="chip" type="button" data-sample="锚点">锚点别名</button>
+      <button class="chip" type="button" data-sample="文档标记">文档标记</button>
+      <button class="chip" type="button" data-sample="非法">非法 YAML</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>YAML 输入
+        <textarea id="yaml-input" spellcheck="false">title: moonmark
+version: 0.27
+tags:
+  - markdown
+  - yaml
+owner:
+  name: fan
+  active: true</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="yaml-run" type="button">解析 YAML</button>
+      <span class="hint" id="yaml-status"></span>
+    </div>
+    <pre class="tools-output" id="yaml-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="JSON 与 TOML 互转">
+    <div class="tools-head">JSON ↔ TOML 互转 <span>两种配置格式来回转换，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --json-to-toml</code> / <code>--toml-to-json</code> 相同</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="convert-samples">
+      <button class="chip" type="button" data-sample="JSON 配置">JSON 配置</button>
+      <button class="chip" type="button" data-sample="TOML 配置">TOML 配置</button>
+      <button class="chip" type="button" data-sample="含 null">含 null（会失败）</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>输入
+        <textarea id="convert-input" spellcheck="false">{
+  "title": "moonmark",
+  "version": 14,
+  "tags": ["markdown", "toml"],
+  "owner": { "name": "fan", "admin": true }
+}</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <label class="switch">方向
+        <select id="convert-direction" aria-label="转换方向">
+          <option value="json-to-toml" selected>JSON → TOML</option>
+          <option value="toml-to-json">TOML → JSON（v1.0）</option>
+          <option value="toml-to-json-11">TOML → JSON（v1.1）</option>
+        </select>
+      </label>
+      <button class="btn primary" id="convert-run" type="button">转换</button>
+      <button class="btn" id="convert-roundtrip" type="button">双向往返验证</button>
+      <span class="hint" id="convert-status"></span>
+    </div>
+    <pre class="tools-output" id="convert-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="Schema 校验">
+    <div class="tools-head">Schema 校验 <span>用 JSON Schema 校验 JSON 或 TOML 配置，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --schema-check</code> / <code>--toml-schema-check</code> 相同；TOML 会先转成 JSON（日期时间算字符串）</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="schema-samples">
+      <button class="chip" type="button" data-sample="通过">通过的配置</button>
+      <button class="chip" type="button" data-sample="端口越界">端口越界</button>
+      <button class="chip" type="button" data-sample="缺字段">缺必填字段</button>
+      <button class="chip" type="button" data-sample="TOML 配置">TOML 配置</button>
+      <button class="chip" type="button" data-sample="$ref 示例">$ref 示例</button>
+      <button class="chip" type="button" data-sample="pattern 示例">pattern 示例</button>
+    </div>
+    <div class="diff-inputs">
+      <label>JSON Schema
+        <textarea id="schema-input" spellcheck="false">{
+  "type": "object",
+  "required": ["name", "port"],
+  "properties": {
+    "name": { "type": "string", "minLength": 1 },
+    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+    "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
+  },
+  "additionalProperties": false
+}</textarea>
+      </label>
+      <label>待校验的文档
+        <textarea id="schema-doc" spellcheck="false">{"name": "moonmark", "port": 8080, "tags": ["markdown", "toml"]}</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <label class="switch">文档格式
+        <select id="schema-format" aria-label="文档格式">
+          <option value="json" selected>JSON</option>
+          <option value="toml">TOML（v1.0）</option>
+          <option value="toml-11">TOML（v1.1）</option>
+        </select>
+      </label>
+      <button class="btn primary" id="schema-run" type="button">校验</button>
+      <span class="hint" id="schema-status"></span>
+    </div>
+    <pre class="tools-output" id="schema-output" hidden></pre>
+  </section>
+
+  <section class="tools" aria-label="性能对比">
+    <div class="tools-head">性能对比 <span>点「在浏览器里实测」，MoonBit 现场生成约 200 KB 的 JSON 文档和约 100 KB 的 Markdown 文档，各跑 3 次取平均 · 数字来自你这台机器、这个浏览器，不是写死的</span></div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="perf-run" type="button">在浏览器里实测</button>
+      <span class="hint" id="perf-status">还没测过。实测用的是 JS 后端构建（moonmark.js），比 native release 慢是正常的。</span>
+    </div>
+    <div id="perf-result" hidden>
+      <table class="perf-table">
+        <thead><tr><th>操作</th><th>文档大小</th><th>耗时（3 次平均）</th><th>吞吐</th><th>结论</th></tr></thead>
+        <tbody id="perf-rows"></tbody>
+      </table>
+      <p class="hint" id="perf-note" style="margin:8px 0 0"></p>
+    </div>
+    <p class="hint" style="margin:12px 0 0">参考值（开发机实测，2026-12-10，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）——v0.15.0 单遍直写序列化之后，序列化第一次比解析快；WASM debug 下解析约 168 ms、序列化约 140 ms。完整数字见 README 的性能表。</p>
+  </section>
+
+  <section class="tools" aria-label="下游项目">
+    <div class="tools-head">下游项目：博客引擎 <span>一个真正用 moonmark 当库的项目 · 不是演示用的假数据</span></div>
+    <p class="hint" style="margin:0 0 10px">博客引擎在 <code>examples/blog-engine/</code>：它自己不解析 Markdown，只调用 moonmark 的公开 API（<code>render_page</code>、<code>analyze_document</code>、<code>to_plain_text</code>），把 3 篇示例文章变成首页、文章页、标签页和 RSS 订阅源。运行它：</p>
+    <pre class="tools-output" style="display:block">moon run examples/blog-engine
+moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义</pre>
+    <p class="hint" style="margin:10px 0 0">它证明 moonmark 是基础设施：别的 MoonBit 项目可以直接依赖它做内容渲染，而不用自己再写一个解析器。</p>
+  </section>
+
+  <section class="tools" aria-label="下游项目：文档站生成器">
+    <div class="tools-head">下游项目：文档站生成器 <span>多页 Markdown → 带导航、搜索、站点地图的静态站 · 由 MoonBit 现场生成</span></div>
+    <p class="hint" style="margin:0 0 10px">点「生成文档站」，MoonBit 会现场生成一个 3 页的示例站（首页、3 个文档页、搜索页、搜索索引、站点地图）。生成的文件列在下面，点文件名可以在下方预览；站内链接在 iframe 预览里无法跳转（没有真实的服务器路径），想看完整站点可以运行 <code>moon run examples/docs-site</code>。</p>
+    <p class="hint" style="margin:0 0 10px">点「一键生成并校验」，MoonBit 会现场跑完整的一键工作流：6 页示例站（<code>examples/docs-repo/</code> 的内容）+ 校验报告。示例站的故障排查页故意留了一个断链和一个跳级标题，报告会当场把它们抓出来；本地跑同样的工作流用 <code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code>。</p>
+    <div class="tools-buttons">
+      <button class="btn primary" id="docsite-run" type="button">生成文档站</button>
+      <button class="btn" id="docsite-workflow-run" type="button">一键生成并校验</button>
+      <span class="hint" id="docsite-status"></span>
+    </div>
+    <div class="samples" id="docsite-files" style="margin-top:12px"></div>
+    <iframe class="docsite-frame" id="docsite-frame" hidden sandbox="allow-scripts" title="文档站预览"></iframe>
+    <pre class="tools-output" id="docsite-source" hidden></pre>
+    <pre class="tools-output" id="docsite-report" hidden></pre>
+  </section>
+
+  <div class="panes">
+    <section class="pane" aria-label="Markdown 输入">
+      <div class="pane-head">Markdown <span id="input-meta">0 字符</span></div>
+      <textarea id="input" spellcheck="false" placeholder="# 在这里写 Markdown……"></textarea>
+    </section>
+    <section class="pane" aria-label="渲染预览">
+      <div class="pane-head">渲染预览 <span>由 MoonBit 实时计算</span></div>
+      <div class="preview" id="preview"></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
+    <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 一键文档站（含校验报告）：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code> · 导出 LaTeX：<code>sh scripts/moonmark --latex notes.md</code> · 导出纯文本：<code>sh scripts/moonmark --text notes.md</code></p>
+  </footer>
+</div>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

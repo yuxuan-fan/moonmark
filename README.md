@@ -42,7 +42,10 @@ moon run cmd/main -- --json '{"a": 1}'  # JSON → 规范化 JSON（键已排序
 moon run cmd/main -- --yaml 'a: [1, 2]' # YAML → 规范化 JSON
 moon run cmd/main                        # 渲染内置示例
 
-# 在线演示（WASM）
+# 在线演示：https://yuxuan-fan.github.io/moonmark/
+# （GitHub Pages；需先在仓库 Settings → Pages 开启：源选 main 分支 /docs 目录）
+#
+# 本地演示：
 sh demo/build.sh && cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
@@ -60,6 +63,7 @@ src/                                               # 主包：解析器、渲染
   spec data: spec_data.mbt / gfm_spec_data.mbt / toml_spec_data*.mbt / json_spec_data.mbt
 cmd/main/                                          # CLI
 demo/                                              # WASM 演示页
+docs/                                              # GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh）
 examples/                                          # 可运行示例（博客、文档站、聊天、幻灯片）
 scripts/                                           # 脚本（check_readme.py 等）
 ```
