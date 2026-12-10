@@ -348,6 +348,10 @@ pub fn word_diff_html(String, String) -> String
 
 pub fn word_diff_text(String, String) -> String
 
+pub fn yaml_parse(String) -> Result[JsonValue, String]
+
+pub fn yaml_to_json(JsonValue) -> String
+
 // Errors
 
 // Types and methods
