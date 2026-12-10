@@ -30,6 +30,9 @@
 ///   moon run cmd/main -- --toml-serialize-bench 'a=1'  time 100 TOML serialisations
 ///   moon run cmd/main -- --json '{"a": 1}'         parse input as JSON, print normalised JSON
 ///   moon run cmd/main -- --json-bench '{"a": 1}'   time 100 JSON parses
+///   moon run cmd/main -- --yaml 'a: 1'             parse input as YAML (1.2 core subset),
+///                                                 print JSON
+///   moon run cmd/main -- --yaml-json 'a: 1'        same as --yaml, explicit
 ///   moon run cmd/main -- --json-to-toml '{"a": 1}' convert JSON to TOML (null is an error)
 ///   moon run cmd/main -- --schema-check '{"type":"object"}' '{"a":1}'  validate the second input (JSON) against the first (JSON Schema); prints "valid" or the errors
 ///   moon run cmd/main -- --toml-schema-check '{"type":"object"}' 'a = 1'  same, but the second input is TOML (combine with --toml11 for v1.1)
@@ -78,6 +81,7 @@ fn main {
   let mut toml_serialize_bench = false
   let mut json_mode = false
   let mut json_bench = false
+  let mut yaml_mode = false
   let mut json_to_toml_mode = false
   let mut toml_to_json_mode = false
   let mut schema_check = false
@@ -137,6 +141,7 @@ fn main {
         toml_serialize_bench = true
       }
       "--json" => json_mode = true
+      "--yaml" | "--yaml-json" => yaml_mode = true
       "--json-bench" => {
         json_mode = true
         json_bench = true
@@ -431,6 +436,19 @@ fn main {
     }
     return
   }
+  if yaml_mode {
+    if inputs.length() == 0 {
+      println("error: --yaml needs an input (YAML text)")
+      println("")
+      println(usage_text())
+      return
+    }
+    match @lib.yaml_parse(md) {
+      Ok(v) => println(@lib.yaml_to_json(v))
+      Err(msg) => println("error: " + msg)
+    }
+    return
+  }
   if latex_only {
     println(@lib.to_latex_with_options(md, opts))
     return
@@ -666,6 +684,12 @@ fn usage_text() -> String {
   "               and print compact JSON (sorted keys; combine\n" +
   "               with --toml11 for v1.1; TOML inf/nan are\n" +
   "               an error, datetimes become strings)\n" +
+  "  --yaml       parse the input as YAML (1.2 core subset:\n" +
+  "               block/flow collections, block scalars,\n" +
+  "               anchors/aliases, multi-document streams)\n" +
+  "               and print it as normalized JSON; on error\n" +
+  "               print 'error: ...'\n" +
+  "  --yaml-json  same as --yaml (explicit)\n" +
   "  --schema-check  validate the second input (a JSON document)\n" +
   "               against the first input (a JSON Schema); prints\n" +
   "               'valid' or one error per line with JSON paths\n" +

@@ -1,15 +1,14 @@
 ///|
 /// YAML 1.2 parser — the fourth module of moonmark, next to the
 /// CommonMark parser, the TOML parser and the JSON parser. This
-/// first part covers the core block subset only: block mappings,
-/// block sequences (including one level of nesting, such as a
-/// mapping value holding a sequence or a sequence item holding a
-/// mapping), plain scalars, single-quoted scalars and
-/// double-quoted scalars with the basic escapes, and `#` comments.
-/// Flow collections, block scalars (`|` / `>`), anchors and
-/// aliases, tags, directives and multi-document streams are not
-/// supported yet and are rejected with an explicit error instead
-/// of being silently misread.
+/// second part adds the rest of the core block subset: flow
+/// collections (`{}` / `[]`, including nesting and multi-line
+/// flow), block scalars (`|` / `>` with chomping and indent
+/// indicators), anchors and aliases (`&name` / `*name`, with an
+/// error for an undefined anchor), and multi-document streams
+/// (`---` / `...`, via `yaml_parse_all`). Tags, directives and
+/// explicit `?` keys are still rejected with an explicit error
+/// instead of being silently misread.
 ///
 /// Parses a YAML document into the shared `JsonValue` (the same
 /// type `json_parse` produces), resolving plain scalars with the
@@ -24,7 +23,8 @@
 /// keep the last value, the way `json_parse` does. Continuation
 /// lines of a nested block must align with its first line, and
 /// a block sequence may sit at the same indent as its parent
-/// key (the indentless form).
+/// key (the indentless form). An alias returns a copy of the
+/// anchored value, so two aliases never share one array.
 ///
 /// ```moonbit
 /// let v = @moonmark.yaml_parse("version: 1\n")
@@ -37,34 +37,111 @@
 /// Parse `input` as one YAML document. Returns `Ok(value)` or
 /// `Err(message)` with a line/column position for the first
 /// error. An empty document (or one with only blank lines and
-/// comments) parses as `Null`.
+/// comments) parses as `Null`. A leading `---` marker and a
+/// trailing `...` marker are accepted. Input with more than
+/// one document is an error — use `yaml_parse_all` for that.
 pub fn yaml_parse(input : String) -> Result[JsonValue, String] {
+  match yaml_parse_all(input) {
+    Ok(docs) =>
+      if docs.length() == 0 {
+        Ok(JsonValue::Null)
+      } else if docs.length() == 1 {
+        Ok(docs[0])
+      } else {
+        Err("multiple documents in input; use yaml_parse_all")
+      }
+    Err(msg) => Err(msg)
+  }
+}
+
+///|
+/// Parse `input` as a YAML document stream. Returns the
+/// documents in order, or `Err(message)` for the first error.
+/// An empty stream parses as an empty list. Each document may
+/// start with `---` (optionally followed by content on the
+/// same line) and end with `...`; documents without markers
+/// are separated by `---` lines. Anchors do not carry across
+/// documents: each document starts with an empty anchor table.
+pub fn yaml_parse_all(input : String) -> Result[Array[JsonValue], String] {
   let parser = YamlParser::new(input)
   try {
-    parser.skip_blank()
-    if parser.pos >= parser.lines.length() {
-      return Ok(JsonValue::Null)
+    let docs = []
+    while true {
+      parser.skip_blank()
+      if parser.pos >= parser.lines.length() {
+        break
+      }
+      parser.anchors = Map([])
+      if parser.is_doc_marker(parser.pos) {
+        let chars = parser.lines[parser.pos]
+        let rest = yaml_marker_rest(chars)
+        if yaml_is_end_marker(chars) {
+          yaml_fail_at(parser.pos, 1, "unexpected document end marker")
+        }
+        if rest < 0 || rest >= chars.length() || chars[rest] == '#' {
+          // A bare `---` line: the document is the block on the
+          // following lines, or Null when there is none.
+          parser.pos += 1
+          parser.skip_blank()
+          if parser.pos >= parser.lines.length() ||
+            parser.is_doc_marker(parser.pos) {
+            docs.push(JsonValue::Null)
+          } else {
+            yaml_check_top_indent(parser)
+            docs.push(parser.parse_block(0))
+          }
+        } else {
+          // Content on the same line as `---`: rewrite the line
+          // to just the content and parse it as the document.
+          parser.lines[parser.pos] = sub_chars(chars, rest, chars.length())
+          docs.push(parser.parse_block(0))
+        }
+      } else {
+        yaml_check_top_indent(parser)
+        docs.push(parser.parse_block(0))
+      }
+      // After a document, only `...`, `---` or the end of the
+      // stream may follow.
+      parser.skip_blank()
+      if parser.pos < parser.lines.length() {
+        if parser.is_doc_marker(parser.pos) {
+          let chars = parser.lines[parser.pos]
+          if yaml_is_end_marker(chars) {
+            let rest = yaml_marker_rest(chars)
+            if rest >= 0 && rest < chars.length() && chars[rest] != '#' {
+              yaml_fail_at(
+                parser.pos,
+                rest + 1,
+                "unexpected content after document end marker",
+              )
+            }
+            parser.pos += 1
+            parser.skip_blank()
+            if parser.pos < parser.lines.length() &&
+              !parser.is_doc_marker(parser.pos) {
+              yaml_fail_at(parser.pos, 1, "unexpected content after document")
+            }
+          }
+        } else {
+          yaml_fail_at(parser.pos, 1, "unexpected content after document")
+        }
+      }
     }
-    if parser.is_doc_marker(parser.pos) {
-      yaml_fail_at(
-        parser.pos,
-        1,
-        "document markers are not supported in this YAML subset",
-      )
-    }
-    let first_indent = parser.indent_of(parser.pos)
-    if first_indent != 0 {
-      yaml_fail_at(parser.pos, first_indent + 1, "unexpected indentation")
-    }
-    let value = parser.parse_block(0)
-    parser.skip_blank()
-    if parser.pos < parser.lines.length() {
-      yaml_fail_at(parser.pos, 1, "unexpected content after document")
-    }
-    Ok(value)
+    Ok(docs)
   } catch {
     Failure(msg) => Err(msg)
     err => Err(err.to_string())
+  }
+}
+
+///|
+/// A top-level document must start at column 0; anything else
+/// is an indentation error, the way `yaml_parse` reported it
+/// before multi-document support.
+fn yaml_check_top_indent(parser : YamlParser) -> Unit raise {
+  let first_indent = parser.indent_of(parser.pos)
+  if first_indent != 0 {
+    yaml_fail_at(parser.pos, first_indent + 1, "unexpected indentation")
   }
 }
 
@@ -91,6 +168,10 @@ let yaml_max_depth : Int32 = 100
 priv struct YamlParser {
   lines : Array[Array[Char]]
   mut pos : Int32
+  // Anchors defined so far in the current document (`&name` ->
+  // value). Reset at the start of every document in a stream:
+  // anchors do not carry across documents.
+  mut anchors : Map[String, JsonValue]
 }
 
 ///|
@@ -151,7 +232,7 @@ fn YamlParser::new(input : String) -> YamlParser {
     }
     lines.push(cur)
   }
-  YamlParser::{ lines, pos: 0, }
+  YamlParser::{ lines, pos: 0, anchors: Map([]), }
 }
 
 ///|
@@ -259,14 +340,23 @@ fn YamlParser::parse_block(self : YamlParser, depth : Int32) -> JsonValue raise 
   let indent = self.indent_of(self.pos)
   if self.is_seq_item(self.pos, indent) {
     self.parse_sequence(indent, depth)
-  } else if yaml_starts_mapping_entry(self.lines[self.pos], indent) {
+  } else if yaml_starts_mapping_entry(self.lines[self.pos], indent) &&
+    !yaml_starts_flow(self.lines[self.pos], indent) {
     self.parse_mapping(indent, depth, None)
   } else {
     let chars = self.lines[self.pos]
-    let value = yaml_parse_scalar(chars, self.pos, indent)
+    let line_no = self.pos
     self.pos += 1
-    value
+    self.parse_value(chars, line_no, indent, indent, depth)
   }
+}
+
+///|
+/// True when the line at `start` begins a flow collection.
+/// A flow collection line contains `:` inside, so it would
+/// otherwise be mistaken for a block mapping entry.
+fn yaml_starts_flow(chars : Array[Char], start : Int32) -> Bool {
+  start < chars.length() && (chars[start] == '{' || chars[start] == '[')
 }
 
 ///|
@@ -300,19 +390,31 @@ fn YamlParser::parse_mapping(
         if ind > indent {
           yaml_fail_at(self.pos, ind + 1, "unexpected indentation")
         }
+        if self.is_doc_marker(self.pos) {
+          break
+        }
+        if yaml_starts_flow(self.lines[self.pos], indent) {
+          // A flow collection cannot be a block mapping entry;
+          // leave it for the caller, which reports unexpected
+          // content after the document.
+          break
+        }
         if self.is_seq_item(self.pos, indent) {
           break
         }
-        let e = yaml_parse_entry(self.lines[self.pos], self.pos, indent)
+        let start = yaml_skip_anchor_prefix(self.lines[self.pos], indent)
+        let e = yaml_parse_entry(self.lines[self.pos], self.pos, start)
         self.pos += 1
         e
       }
     }
     if entry.has_value {
-      let value = yaml_parse_scalar(
+      let value = self.parse_value(
         self.lines[entry.line],
         entry.line,
         entry.value_col,
+        indent,
+        depth,
       )
       table[entry.key] = value
     } else {
@@ -384,16 +486,17 @@ fn YamlParser::parse_sequence(
         r + 1,
         "nested block sequence on the same line is not supported in this YAML subset",
       )
-    } else if yaml_starts_mapping_entry(chars, r) {
+    } else if yaml_starts_mapping_entry(chars, r) && !yaml_starts_flow(chars, r) {
       // "- key: value": the mapping starts on the dash line and
       // continues on the following lines at indent + 2.
-      let entry = yaml_parse_entry(chars, self.pos, r)
+      let r2 = yaml_skip_anchor_prefix(chars, r)
+      let entry = yaml_parse_entry(chars, self.pos, r2)
       self.pos += 1
       items.push(self.parse_mapping(indent + 2, depth + 1, Some(entry)))
     } else {
-      let value = yaml_parse_scalar(chars, self.pos, r)
+      let line_no = self.pos
       self.pos += 1
-      items.push(value)
+      items.push(self.parse_value(chars, line_no, r, indent, depth))
     }
   }
   JsonValue::Array(items)
@@ -420,6 +523,15 @@ fn yaml_parse_entry(
     }
     q.text
   } else {
+    if chars[i] == '*' {
+      // An alias cannot be a mapping key in this subset
+      // (yaml-test-suite SU74, E76Z).
+      yaml_fail_at(
+        line,
+        i + 1,
+        "aliases cannot be mapping keys in this YAML subset",
+      )
+    }
     let mut j = i
     let mut found = -1
     while j < chars.length() {
@@ -949,4 +1061,1014 @@ fn yaml_is_float_text(chars : Array[Char]) -> Bool {
     return false
   }
   i == chars.length()
+}
+
+// ---------------------------------------------------------------------
+// Values: anchors, aliases, flow collections, block scalars
+// ---------------------------------------------------------------------
+
+///|
+/// Parse a value whose first token is at `start` in `chars`
+/// (line `line`). The current line has already been consumed:
+/// `self.pos` is `line + 1`. Handles an anchor prefix (`&name`
+/// before a value or a nested block) and falls back to
+/// `parse_value_no_anchor` for the rest. May consume following
+/// lines (block scalar content, multi-line flow, an anchored
+/// nested block); `self.pos` is left just past the value.
+fn YamlParser::parse_value(
+  self : YamlParser,
+  chars : Array[Char],
+  line : Int32,
+  start : Int32,
+  parent_indent : Int32,
+  depth : Int32,
+) -> JsonValue raise {
+  let mut i = start
+  while i < chars.length() && is_blank_char(chars[i]) {
+    i += 1
+  }
+  if i >= chars.length() || chars[i] == '#' {
+    return JsonValue::Null
+  }
+  if chars[i] == '&' {
+    let (name, after) = yaml_parse_anchor(chars, line, i)
+    let mut j = after
+    while j < chars.length() && is_blank_char(chars[j]) {
+      j += 1
+    }
+    if j < chars.length() && chars[j] == '*' {
+      // An alias node cannot carry an anchor
+      // (yaml-test-suite SR86).
+      yaml_fail_at(line, j + 1, "anchor on an alias is not allowed")
+    }
+    let value = if j >= chars.length() || chars[j] == '#' {
+      // The anchored value is a nested block on the following
+      // lines, an indentless sequence, or null — the same
+      // shape as a mapping entry with no value on its line.
+      self.skip_blank()
+      if self.pos >= self.lines.length() {
+        JsonValue::Null
+      } else {
+        let next_ind = self.indent_of(self.pos)
+        if next_ind > parent_indent {
+          self.parse_block(depth + 1)
+        } else if next_ind == parent_indent &&
+          self.is_seq_item(self.pos, parent_indent) {
+          self.parse_sequence(parent_indent, depth + 1)
+        } else {
+          JsonValue::Null
+        }
+      }
+    } else {
+      self.parse_value_no_anchor(chars, line, j, parent_indent, depth)
+    }
+    self.anchors[name] = value
+    value
+  } else {
+    self.parse_value_no_anchor(chars, line, i, parent_indent, depth)
+  }
+}
+
+///|
+/// Parse a value without an anchor prefix (see `parse_value`):
+/// an alias, a flow collection, a block scalar, or a plain /
+/// quoted scalar (via `yaml_parse_scalar`, which still rejects
+/// tags and directives).
+fn YamlParser::parse_value_no_anchor(
+  self : YamlParser,
+  chars : Array[Char],
+  line : Int32,
+  start : Int32,
+  parent_indent : Int32,
+  depth : Int32,
+) -> JsonValue raise {
+  let c = chars[start]
+  match c {
+    '*' => {
+      let (name, after) = yaml_parse_anchor(chars, line, start)
+      let mut j = after
+      while j < chars.length() && is_blank_char(chars[j]) {
+        j += 1
+      }
+      if j < chars.length() && chars[j] != '#' {
+        yaml_fail_at(line, j + 1, "unexpected characters after alias")
+      }
+      match self.anchors.get(name) {
+        Some(v) => yaml_clone_value(v)
+        None => yaml_fail_at(line, start + 1, "undefined anchor '" + name + "'")
+      }
+    }
+    '|' | '>' => self.parse_block_scalar(line, start, parent_indent)
+    '{' | '[' => {
+      let r = self.parse_flow(line, start, depth)
+      // Only whitespace or a comment may follow the closing
+      // bracket on its line.
+      let fchars = self.lines[r.end_line]
+      let mut j = r.end_col
+      while j < fchars.length() && is_blank_char(fchars[j]) {
+        j += 1
+      }
+      if j < fchars.length() && fchars[j] != '#' {
+        yaml_fail_at(
+          r.end_line,
+          j + 1,
+          "unexpected characters after flow collection",
+        )
+      }
+      self.pos = r.end_line + 1
+      r.value
+    }
+    _ => {
+      if c == '-' &&
+        (start + 1 == chars.length() || is_blank_char(chars[start + 1])) {
+        // A block sequence entry cannot start on a value
+        // line (yaml-test-suite 5U3A, SY6V).
+        yaml_fail_at(
+          line,
+          start + 1,
+          "block sequence entries must start on their own line",
+        )
+      }
+      yaml_parse_scalar(chars, line, start)
+    }
+  }
+}
+
+///|
+/// Parse an anchor or alias name starting at `start` in
+/// `chars` (`chars[start]` is `&` or `*`). Returns the name
+/// and the index just past it. A name runs up to whitespace,
+/// a comment, or a flow character.
+fn yaml_parse_anchor(
+  chars : Array[Char],
+  line : Int32,
+  start : Int32,
+) -> (String, Int32) raise {
+  let mut i = start + 1
+  let name = []
+  while i < chars.length() {
+    let c = chars[i]
+    if is_blank_char(c) ||
+      c == '#' ||
+      c == ',' ||
+      c == '[' ||
+      c == ']' ||
+      c == '{' ||
+      c == '}' {
+      break
+    }
+    name.push(c)
+    i += 1
+  }
+  if name.length() == 0 {
+    yaml_fail_at(line, start + 1, "empty anchor name")
+  }
+  (chars_to_string(name), i)
+}
+
+///|
+/// Skip a leading `&name` anchor prefix at `start` in `chars`
+/// (an anchor on a mapping key, which this subset drops: keys
+/// cannot be aliased in the JSON model). Returns the index
+/// just past the anchor and its following spaces, or `start`
+/// when there is no anchor prefix.
+fn yaml_skip_anchor_prefix(chars : Array[Char], start : Int32) -> Int32 {
+  if start >= chars.length() || chars[start] != '&' {
+    return start
+  }
+  let mut i = start + 1
+  while i < chars.length() && !is_blank_char(chars[i]) && chars[i] != '#' {
+    i += 1
+  }
+  if i > start + 1 && i < chars.length() && is_blank_char(chars[i]) {
+    while i < chars.length() && is_blank_char(chars[i]) {
+      i += 1
+    }
+    i
+  } else {
+    start
+  }
+}
+
+///|
+/// Deep-copy a parsed value, so an alias never shares a
+/// mutable array with the anchored value.
+fn yaml_clone_value(value : JsonValue) -> JsonValue {
+  match value {
+    Array(items) => {
+      let out = []
+      for item in items {
+        out.push(yaml_clone_value(item))
+      }
+      JsonValue::Array(out)
+    }
+    Object(table) => {
+      let out : Map[String, JsonValue] = Map([])
+      for (k, v) in table {
+        out[k] = yaml_clone_value(v)
+      }
+      JsonValue::Object(out)
+    }
+    _ => value
+  }
+}
+
+// ---------------------------------------------------------------------
+// Block scalars (`|` / `>`)
+// ---------------------------------------------------------------------
+
+///|
+/// Parse a block scalar (`|` literal or `>` folded) starting
+/// at `start` in `self.lines[line]`. The current line has
+/// already been consumed (`self.pos` is `line + 1`); the
+/// scalar's content lines follow. `parent_indent` is the
+/// indent of the node the scalar belongs to (the mapping or
+/// sequence indent); content lines must be more indented than
+/// that, or than the explicit indent indicator when one is
+/// given. A `#` inside the content is literal text, not a
+/// comment.
+
+///|
+/// One block-scalar content line: `text` is the line with the
+/// content indent stripped (blank lines keep their raw
+/// whitespace), `indent` is its leading-space count, `blank`
+/// marks whitespace-only lines, and `line` is the source
+/// line number for error messages.
+priv struct YamlBlockLine {
+  text : Array[Char]
+  indent : Int32
+  blank : Bool
+  line : Int32
+}
+
+///|
+/// Count the leading spaces of a line, for block scalar
+/// content: a tab after the indentation spaces is literal
+/// content, not indentation, so it stops the count instead
+/// of being an error (unlike `indent_of`, which rejects
+/// tabs; yaml-test-suite J3BT).
+fn yaml_block_indent(chars : Array[Char]) -> Int32 {
+  let mut i = 0
+  while i < chars.length() && chars[i] == ' ' {
+    i += 1
+  }
+  i
+}
+
+///|
+/// The column of the first tab in `chars`, or -1 when there
+/// is none.
+fn yaml_first_tab_col(chars : Array[Char]) -> Int32 {
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '\t' {
+      return i
+    }
+    i += 1
+  }
+  -1
+}
+
+///|
+fn YamlParser::parse_block_scalar(
+  self : YamlParser,
+  line : Int32,
+  start : Int32,
+  parent_indent : Int32,
+) -> JsonValue raise {
+  let chars = self.lines[line]
+  let folded = chars[start] == '>'
+  let mut i = start + 1
+  // 0 = clip (default), 1 = strip (`-`), 2 = keep (`+`).
+  let mut chomp = 0
+  let mut explicit_indent = 0
+  while i < chars.length() {
+    let c = chars[i]
+    if c == '+' {
+      if chomp != 0 {
+        yaml_fail_at(line, i + 1, "invalid block scalar header")
+      }
+      chomp = 2
+      i += 1
+    } else if c == '-' {
+      if chomp != 0 {
+        yaml_fail_at(line, i + 1, "invalid block scalar header")
+      }
+      chomp = 1
+      i += 1
+    } else if c >= '1' && c <= '9' {
+      if explicit_indent != 0 {
+        yaml_fail_at(line, i + 1, "invalid block scalar header")
+      }
+      explicit_indent = c.to_int() - '0'.to_int()
+      i += 1
+    } else {
+      break
+    }
+  }
+  let mut j = i
+  while j < chars.length() && is_blank_char(chars[j]) {
+    j += 1
+  }
+  if j < chars.length() && chars[j] != '#' {
+    yaml_fail_at(line, j + 1, "unexpected characters after block scalar header")
+  }
+  // Collect the content lines: blank lines, then lines more
+  // indented than the content indent. The content indent is
+  // the explicit indicator, or the first non-blank line's
+  // indent.
+  let mut content_indent = if explicit_indent > 0 {
+    parent_indent + explicit_indent
+  } else {
+    -1
+  }
+  // Line text with the content indent stripped, and each
+  // line's indent (0 for blank lines). Blank lines keep
+  // their raw whitespace so a literal scalar can keep the
+  // spaces beyond the content indent (yaml-test-suite L24T).
+  let texts = []
+  let mut found_content = false
+  let mut p = self.pos
+  while p < self.lines.length() {
+    let lchars = self.lines[p]
+    if yaml_is_blank_line(lchars) {
+      let tab = yaml_first_tab_col(lchars)
+      if content_indent >= 0 {
+        if tab >= 0 && tab < content_indent {
+          yaml_fail_at(p, tab + 1, "tab character used for indentation")
+        }
+      } else if tab >= 0 && tab <= parent_indent {
+        // A tab at or before the parent indent can never be
+        // content (yaml-test-suite Y79Y).
+        yaml_fail_at(p, tab + 1, "tab character used for indentation")
+      }
+      texts.push(YamlBlockLine::{
+        text: lchars,
+        indent: 0,
+        blank: true,
+        line: p,
+      })
+      p += 1
+      continue
+    }
+    let ind = yaml_block_indent(lchars)
+    if content_indent < 0 {
+      if ind <= parent_indent {
+        break
+      }
+      content_indent = ind
+      // Leading blank lines must not be more indented than
+      // the first content line (yaml-test-suite S98Z), and
+      // a tab in a leading blank line must not sit before
+      // the content indent (Y79Y).
+      for l in texts {
+        if !l.blank {
+          continue
+        }
+        let spaces = yaml_block_indent(l.text)
+        if spaces > content_indent {
+          yaml_fail_at(
+            l.line,
+            content_indent + 1,
+            "block scalar line is more indented than the first content line",
+          )
+        }
+        let tab = yaml_first_tab_col(l.text)
+        if tab >= 0 && tab < content_indent {
+          yaml_fail_at(l.line, tab + 1, "tab character used for indentation")
+        }
+      }
+    }
+    if ind < content_indent {
+      if explicit_indent > 0 && !found_content {
+        yaml_fail_at(
+          p,
+          ind + 1,
+          "block scalar content is less indented than the declared indent",
+        )
+      }
+      break
+    }
+    found_content = true
+    texts.push(YamlBlockLine::{
+      text: sub_chars(lchars, content_indent, lchars.length()),
+      indent: ind,
+      blank: false,
+      line: p,
+    })
+    p += 1
+  }
+  self.pos = p
+  if !found_content {
+    return JsonValue::String("")
+  }
+  let text = if folded {
+    yaml_fold_lines(texts, content_indent)
+  } else {
+    let sb = StringBuilder()
+    for l in texts {
+      if l.blank {
+        // A blank line keeps the whitespace beyond the
+        // content indent (yaml-test-suite L24T).
+        let strip = if content_indent < l.text.length() {
+          content_indent
+        } else {
+          l.text.length()
+        }
+        let mut k = strip
+        while k < l.text.length() {
+          sb.write_char(l.text[k])
+          k += 1
+        }
+      } else {
+        for c in l.text {
+          sb.write_char(c)
+        }
+      }
+      sb.write_char('\n')
+    }
+    sb.to_string()
+  }
+  JsonValue::String(yaml_apply_chomp(text, chomp))
+}
+
+///|
+/// Fold block-scalar content lines the way `>` does: a line
+/// break between two non-empty lines at the content indent
+/// becomes a space; breaks around empty lines and
+/// more-indented lines are kept. The result ends with one
+/// `\n` (the final line break); the caller chomps it.
+fn yaml_fold_lines(
+  lines : Array[YamlBlockLine],
+  content_indent : Int32,
+) -> String {
+  let sb = StringBuilder()
+  let mut i = 0
+  while i < lines.length() {
+    if i > 0 {
+      let prev_blank = lines[i - 1].blank
+      let cur_blank = lines[i].blank
+      if cur_blank || prev_blank {
+        sb.write_char('\n')
+      } else if lines[i].indent > content_indent ||
+        lines[i - 1].indent > content_indent {
+        sb.write_char('\n')
+      } else {
+        sb.write_char(' ')
+      }
+    }
+    if !lines[i].blank {
+      for c in lines[i].text {
+        sb.write_char(c)
+      }
+    }
+    i += 1
+  }
+  sb.write_char('\n')
+  sb.to_string()
+}
+
+///|
+/// Apply a block-scalar chomping indicator to `text`, which
+/// ends with one `\n` per content line: strip (`-`) removes
+/// all trailing newlines, clip (default) keeps exactly one,
+/// keep (`+`) keeps them all. An empty text stays empty.
+fn yaml_apply_chomp(text : String, chomp : Int32) -> String {
+  if text == "" {
+    return ""
+  }
+  let chars = text.to_array()
+  let mut end = chars.length()
+  while end > 0 && chars[end - 1] == '\n' {
+    end -= 1
+  }
+  let base = chars_to_string(sub_chars(chars, 0, end))
+  match chomp {
+    1 => base
+    2 => text
+    _ => base + "\n"
+  }
+}
+
+///|
+/// True when the line contains only spaces and tabs (a `#`
+/// is literal text here — inside a block scalar a comment
+/// line is content, not a comment).
+fn yaml_is_blank_line(chars : Array[Char]) -> Bool {
+  let mut i = 0
+  while i < chars.length() && is_blank_char(chars[i]) {
+    i += 1
+  }
+  i == chars.length()
+}
+
+// ---------------------------------------------------------------------
+// Document markers (`---` / `...`)
+// ---------------------------------------------------------------------
+
+///|
+/// The column just past a `---` / `...` document marker on
+/// `chars` and its following spaces (the start of any content
+/// on the same line), or -1 when the line is not a marker.
+fn yaml_marker_rest(chars : Array[Char]) -> Int32 {
+  let mut i = 0
+  while i < chars.length() && is_blank_char(chars[i]) {
+    i += 1
+  }
+  if i + 3 > chars.length() {
+    return -1
+  }
+  let is_marker = (
+      chars[i] == '-' && chars[i + 1] == '-' && chars[i + 2] == '-'
+    ) ||
+    (chars[i] == '.' && chars[i + 1] == '.' && chars[i + 2] == '.')
+  if !is_marker {
+    return -1
+  }
+  if i + 3 < chars.length() && !is_blank_char(chars[i + 3]) {
+    return -1
+  }
+  let mut j = i + 3
+  while j < chars.length() && is_blank_char(chars[j]) {
+    j += 1
+  }
+  j
+}
+
+///|
+/// True when the line is a `...` document end marker.
+fn yaml_is_end_marker(chars : Array[Char]) -> Bool {
+  let mut i = 0
+  while i < chars.length() && is_blank_char(chars[i]) {
+    i += 1
+  }
+  i + 3 <= chars.length() &&
+  chars[i] == '.' &&
+  chars[i + 1] == '.' &&
+  chars[i + 2] == '.' &&
+  (i + 3 == chars.length() || is_blank_char(chars[i + 3]))
+}
+
+// ---------------------------------------------------------------------
+// Flow collections (`{}` / `[]`)
+// ---------------------------------------------------------------------
+
+///|
+/// A position inside a flow collection: the line and column
+/// of the next character to read. Flow collections may span
+/// lines, so the cursor walks the parser's lines.
+priv struct YamlFlowPos {
+  mut line : Int32
+  mut col : Int32
+}
+
+///|
+/// A parsed flow collection and the position just past its
+/// closing bracket, so the caller can check what follows on
+/// that line.
+priv struct YamlFlowResult {
+  value : JsonValue
+  end_line : Int32
+  end_col : Int32
+}
+
+///|
+/// Parse a flow collection starting at `start` in
+/// `self.lines[line]` (`{` or `[`). Returns the value and
+/// the position just past the closing bracket.
+fn YamlParser::parse_flow(
+  self : YamlParser,
+  line : Int32,
+  start : Int32,
+  depth : Int32,
+) -> YamlFlowResult raise {
+  if depth > yaml_max_depth {
+    yaml_fail_at(line, start + 1, "nesting too deep (over 100 levels)")
+  }
+  let pos = YamlFlowPos::{ line, col: start, }
+  let value = self.flow_value(pos, depth)
+  YamlFlowResult::{ value, end_line: pos.line, end_col: pos.col, }
+}
+
+///|
+/// Skip whitespace, line breaks and comments inside a flow
+/// collection, leaving `pos` at the next significant
+/// character. A document marker line inside a flow
+/// collection is an error.
+fn YamlParser::flow_skip_ws(self : YamlParser, pos : YamlFlowPos) -> Unit raise {
+  while pos.line < self.lines.length() {
+    let chars = self.lines[pos.line]
+    if pos.col >= chars.length() {
+      pos.line += 1
+      pos.col = 0
+      continue
+    }
+    let c = chars[pos.col]
+    if c == ' ' || c == '\t' {
+      pos.col += 1
+    } else if c == '#' {
+      pos.col = chars.length()
+    } else {
+      if pos.col == 0 && self.is_doc_marker(pos.line) {
+        yaml_fail_at(
+          pos.line,
+          1,
+          "unexpected document marker in flow collection",
+        )
+      }
+      return
+    }
+  }
+}
+
+///|
+/// Parse one flow value at `pos`: a nested flow collection, a
+/// quoted scalar, an anchor or alias, or a plain scalar.
+fn YamlParser::flow_value(
+  self : YamlParser,
+  pos : YamlFlowPos,
+  depth : Int32,
+) -> JsonValue raise {
+  if depth > yaml_max_depth {
+    yaml_fail_at(pos.line, pos.col + 1, "nesting too deep (over 100 levels)")
+  }
+  self.flow_skip_ws(pos)
+  if pos.line >= self.lines.length() {
+    yaml_fail_at(pos.line - 1, 1, "unexpected end of input in flow collection")
+  }
+  let chars = self.lines[pos.line]
+  let c = chars[pos.col]
+  match c {
+    '{' => {
+      pos.col += 1
+      self.flow_mapping(pos, depth)
+    }
+    '[' => {
+      pos.col += 1
+      self.flow_sequence(pos, depth)
+    }
+    '\'' | '"' => {
+      let q = yaml_parse_quoted(chars, pos.line, pos.col)
+      pos.col = q.end
+      JsonValue::String(q.text)
+    }
+    '&' => {
+      let (name, after) = yaml_parse_anchor(chars, pos.line, pos.col)
+      pos.col = after
+      let mut j = pos.col
+      while j < chars.length() && is_blank_char(chars[j]) {
+        j += 1
+      }
+      if j < chars.length() && chars[j] == '*' {
+        // An alias node cannot carry an anchor
+        // (yaml-test-suite SR86).
+        yaml_fail_at(pos.line, j + 1, "anchor on an alias is not allowed")
+      }
+      let value = self.flow_value(pos, depth)
+      self.anchors[name] = value
+      value
+    }
+    '-' => {
+      // A lone '-' is not a plain scalar in flow context
+      // (yaml-test-suite YJV2).
+      let next = if pos.col + 1 < chars.length() {
+        Some(chars[pos.col + 1])
+      } else {
+        None
+      }
+      let is_lone = match next {
+        None => true
+        Some(n) =>
+          is_blank_char(n) ||
+          n == ',' ||
+          n == '}' ||
+          n == ']' ||
+          n == '[' ||
+          n == '{' ||
+          n == ':'
+      }
+      if is_lone {
+        yaml_fail_at(pos.line, pos.col + 1, "unexpected '-' in flow collection")
+      }
+      yaml_resolve_plain(self.flow_plain(pos))
+    }
+    '*' => {
+      let star_col = pos.col
+      let (name, after) = yaml_parse_anchor(chars, pos.line, pos.col)
+      pos.col = after
+      match self.anchors.get(name) {
+        Some(v) => yaml_clone_value(v)
+        None =>
+          yaml_fail_at(
+            pos.line,
+            star_col + 1,
+            "undefined anchor '" + name + "'",
+          )
+      }
+    }
+    '!' =>
+      yaml_fail_at(
+        pos.line,
+        pos.col + 1,
+        "tags are not supported in this YAML subset",
+      )
+    '%' =>
+      yaml_fail_at(
+        pos.line,
+        pos.col + 1,
+        "directives are not supported in this YAML subset",
+      )
+    _ => yaml_resolve_plain(self.flow_plain(pos))
+  }
+}
+
+///|
+/// Parse a flow mapping after its opening `{` has been
+/// consumed. Keys are plain or quoted scalars, taken as raw
+/// text (the way block mapping keys stay strings); a missing
+/// value is `Null`.
+fn YamlParser::flow_mapping(
+  self : YamlParser,
+  pos : YamlFlowPos,
+  depth : Int32,
+) -> JsonValue raise {
+  let table : Map[String, JsonValue] = Map([])
+  self.flow_skip_ws(pos)
+  if pos.line < self.lines.length() && self.lines[pos.line][pos.col] == '}' {
+    pos.col += 1
+    return JsonValue::Object(table)
+  }
+  let mut result : JsonValue = JsonValue::Null
+  while true {
+    let key = self.flow_key(pos)
+    self.flow_skip_ws(pos)
+    if pos.line >= self.lines.length() {
+      yaml_fail_at(
+        pos.line - 1,
+        1,
+        "unexpected end of input in flow collection",
+      )
+    }
+    let chars = self.lines[pos.line]
+    let value = if chars[pos.col] == ':' {
+      pos.col += 1
+      self.flow_skip_ws(pos)
+      if pos.line >= self.lines.length() {
+        yaml_fail_at(
+          pos.line - 1,
+          1,
+          "unexpected end of input in flow collection",
+        )
+      }
+      let c2 = self.lines[pos.line][pos.col]
+      if c2 == ',' || c2 == '}' {
+        JsonValue::Null
+      } else {
+        self.flow_value(pos, depth + 1)
+      }
+    } else if chars[pos.col] == ',' || chars[pos.col] == '}' {
+      JsonValue::Null
+    } else {
+      yaml_fail_at(pos.line, pos.col + 1, "expected ':' in flow mapping")
+    }
+    table[key] = value
+    self.flow_skip_ws(pos)
+    if pos.line >= self.lines.length() {
+      yaml_fail_at(
+        pos.line - 1,
+        1,
+        "unexpected end of input in flow collection",
+      )
+    }
+    let c3 = self.lines[pos.line][pos.col]
+    if c3 == ',' {
+      pos.col += 1
+      self.flow_skip_ws(pos)
+      if pos.line < self.lines.length() && self.lines[pos.line][pos.col] == '}' {
+        // A trailing comma is allowed in YAML flow
+        // collections (yaml-test-suite 87E4, L9U5).
+        pos.col += 1
+        result = JsonValue::Object(table)
+        break
+      }
+      continue
+    } else if c3 == '}' {
+      pos.col += 1
+      result = JsonValue::Object(table)
+      break
+    } else {
+      yaml_fail_at(pos.line, pos.col + 1, "expected ',' or '}' in flow mapping")
+    }
+  }
+  result
+}
+
+///|
+/// Parse a flow sequence after its opening `[` has been
+/// consumed. An empty entry is `Null`.
+fn YamlParser::flow_sequence(
+  self : YamlParser,
+  pos : YamlFlowPos,
+  depth : Int32,
+) -> JsonValue raise {
+  let items = []
+  self.flow_skip_ws(pos)
+  if pos.line < self.lines.length() && self.lines[pos.line][pos.col] == ']' {
+    pos.col += 1
+    return JsonValue::Array(items)
+  }
+  let mut result : JsonValue = JsonValue::Null
+  while true {
+    let item = self.flow_value(pos, depth + 1)
+    self.flow_skip_ws(pos)
+    if pos.line >= self.lines.length() {
+      yaml_fail_at(
+        pos.line - 1,
+        1,
+        "unexpected end of input in flow collection",
+      )
+    }
+    let chars = self.lines[pos.line]
+    if chars[pos.col] == ':' {
+      // A single-pair implicit mapping in a flow sequence:
+      // `[key: value]` is a sequence holding one mapping
+      // (yaml-test-suite 87E4, L9U5).
+      let key = match item {
+        String(s) => s
+        _ =>
+          yaml_fail_at(
+            pos.line,
+            pos.col + 1,
+            "complex keys are not supported in this YAML subset",
+          )
+      }
+      pos.col += 1
+      self.flow_skip_ws(pos)
+      if pos.line >= self.lines.length() {
+        yaml_fail_at(
+          pos.line - 1,
+          1,
+          "unexpected end of input in flow collection",
+        )
+      }
+      let c2 = self.lines[pos.line][pos.col]
+      let value = if c2 == ',' || c2 == ']' {
+        JsonValue::Null
+      } else {
+        self.flow_value(pos, depth + 1)
+      }
+      items.push(JsonValue::Object(Map([(key, value)])))
+    } else {
+      items.push(item)
+    }
+    self.flow_skip_ws(pos)
+    if pos.line >= self.lines.length() {
+      yaml_fail_at(
+        pos.line - 1,
+        1,
+        "unexpected end of input in flow collection",
+      )
+    }
+    let c = self.lines[pos.line][pos.col]
+    if c == ',' {
+      pos.col += 1
+      self.flow_skip_ws(pos)
+      if pos.line < self.lines.length() && self.lines[pos.line][pos.col] == ']' {
+        // A trailing comma is allowed in YAML flow
+        // collections (yaml-test-suite 87E4, L9U5).
+        pos.col += 1
+        result = JsonValue::Array(items)
+        break
+      }
+      continue
+    } else if c == ']' {
+      pos.col += 1
+      result = JsonValue::Array(items)
+      break
+    } else {
+      yaml_fail_at(
+        pos.line,
+        pos.col + 1,
+        "expected ',' or ']' in flow sequence",
+      )
+    }
+  }
+  result
+}
+
+///|
+/// Parse a flow mapping key at `pos`: a quoted scalar, or a
+/// plain scalar as raw text. An anchor prefix on a key is
+/// dropped (keys cannot be aliased in the JSON model); an
+/// alias or an explicit `?` key is an error.
+fn YamlParser::flow_key(self : YamlParser, pos : YamlFlowPos) -> String raise {
+  self.flow_skip_ws(pos)
+  if pos.line >= self.lines.length() {
+    yaml_fail_at(pos.line - 1, 1, "unexpected end of input in flow collection")
+  }
+  let chars = self.lines[pos.line]
+  let c = chars[pos.col]
+  if c == '\'' || c == '"' {
+    let q = yaml_parse_quoted(chars, pos.line, pos.col)
+    pos.col = q.end
+    q.text
+  } else if c == '*' {
+    yaml_fail_at(
+      pos.line,
+      pos.col + 1,
+      "aliases cannot be mapping keys in this YAML subset",
+    )
+  } else if c == '?' &&
+    (pos.col + 1 >= chars.length() || is_blank_char(chars[pos.col + 1])) {
+    yaml_fail_at(
+      pos.line,
+      pos.col + 1,
+      "explicit keys are not supported in this YAML subset",
+    )
+  } else {
+    let start = yaml_skip_anchor_prefix(chars, pos.col)
+    pos.col = start
+    self.flow_plain(pos)
+  }
+}
+
+///|
+/// Read a plain scalar in a flow collection, starting at
+/// `pos`. The scalar ends at `,`, `}`, `]` (not consumed),
+/// at a `:` followed by whitespace / `,` / `}` / `]` / the
+/// end of the line (not consumed), or at the end of the
+/// input. Line breaks and comments inside the scalar fold to
+/// a single space, the way a plain scalar wraps in YAML. The
+/// raw text is returned (callers resolve it, or use it as a
+/// mapping key). A plain scalar cannot contain flow
+/// indicators, so `[` and `{` end it too.
+fn YamlParser::flow_plain(self : YamlParser, pos : YamlFlowPos) -> String raise {
+  let out = []
+  let mut pending_space = false
+  let mut started = false
+  while pos.line < self.lines.length() {
+    let chars = self.lines[pos.line]
+    while pos.col < chars.length() {
+      let c = chars[pos.col]
+      if c == ',' || c == '}' || c == ']' || c == '[' || c == '{' {
+        return chars_to_string(out)
+      }
+      if c == ':' {
+        let is_sep = if pos.col + 1 >= chars.length() {
+          true
+        } else {
+          let n = chars[pos.col + 1]
+          is_blank_char(n) || n == ',' || n == '}' || n == ']'
+        }
+        if is_sep {
+          return chars_to_string(out)
+        }
+        if pending_space && started {
+          out.push(' ')
+          pending_space = false
+        }
+        out.push(c)
+        started = true
+        pos.col += 1
+        continue
+      }
+      if c == '#' && pending_space {
+        // A comment: skip to the end of the line; it folds to
+        // a space like a line break.
+        pos.col = chars.length()
+        break
+      }
+      if is_blank_char(c) {
+        pending_space = true
+        pos.col += 1
+        continue
+      }
+      if pending_space && started {
+        out.push(' ')
+        pending_space = false
+      }
+      out.push(c)
+      started = true
+      pos.col += 1
+    }
+    // End of the line: fold the line break to a space and
+    // continue on the next line.
+    if pos.line + 1 >= self.lines.length() {
+      return chars_to_string(out)
+    }
+    pending_space = true
+    pos.line += 1
+    pos.col = 0
+    while pos.line < self.lines.length() &&
+          yaml_is_blank_line(self.lines[pos.line]) {
+      pos.line += 1
+    }
+    if pos.line >= self.lines.length() {
+      return chars_to_string(out)
+    }
+    if self.is_doc_marker(pos.line) {
+      yaml_fail_at(pos.line, 1, "unexpected document marker in flow collection")
+    }
+  }
+  chars_to_string(out)
 }

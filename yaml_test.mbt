@@ -652,34 +652,22 @@ test "yaml: unexpected indentation is rejected with line and column" {
 }
 
 ///|
-test "yaml: unsupported constructs are rejected, not misread" {
-  assert_eq(
-    yaml_err_msg("a: {b: 1}\n"),
-    "flow collections are not supported in this YAML subset (line 1, column 4)",
-  )
-  assert_eq(
-    yaml_err_msg("a: [1, 2]\n"),
-    "flow collections are not supported in this YAML subset (line 1, column 4)",
-  )
-  assert_eq(
-    yaml_err_msg("a: |\n  text\n"),
-    "block scalars are not supported in this YAML subset (line 1, column 4)",
-  )
-  assert_eq(
-    yaml_err_msg("a: &x 1\n"),
-    "anchors and aliases are not supported in this YAML subset (line 1, column 4)",
-  )
-  assert_eq(
-    yaml_err_msg("a: *x\n"),
-    "anchors and aliases are not supported in this YAML subset (line 1, column 4)",
-  )
+test "yaml: tags and directives are still rejected, not misread" {
   assert_eq(
     yaml_err_msg("a: !tag 1\n"),
     "tags are not supported in this YAML subset (line 1, column 4)",
   )
   assert_eq(
-    yaml_err_msg("---\na: 1\n"),
-    "document markers are not supported in this YAML subset (line 1, column 1)",
+    yaml_err_msg("%YAML 1.2\n---\na: 1\n"),
+    "directives are not supported in this YAML subset (line 1, column 1)",
+  )
+}
+
+///|
+test "yaml: document markers now start a document (round 132)" {
+  assert_eq(
+    @moonmark.yaml_parse("---\na: 1\n"),
+    Ok(@moonmark.JsonValue::Object(Map([("a", @moonmark.JsonValue::Int(1L))]))),
   )
 }
 

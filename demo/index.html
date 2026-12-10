@@ -477,6 +477,35 @@ moonbit = "0.1.0"</textarea>
     <pre class="tools-output" id="json-output" hidden></pre>
   </section>
 
+  <section class="tools" aria-label="YAML 解析试用">
+    <div class="tools-head">YAML 解析试用 <span>输入 YAML 文本，MoonBit 现场解析并输出规范化 JSON（键已排序） · 与 <code>moon run cmd/main -- --yaml</code> 相同；支持块/流集合、块标量、锚点别名、多文档</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="yaml-samples">
+      <button class="chip" type="button" data-sample="块标量">块标量</button>
+      <button class="chip" type="button" data-sample="流集合">流集合</button>
+      <button class="chip" type="button" data-sample="锚点">锚点别名</button>
+      <button class="chip" type="button" data-sample="文档标记">文档标记</button>
+      <button class="chip" type="button" data-sample="非法">非法 YAML</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>YAML 输入
+        <textarea id="yaml-input" spellcheck="false">title: moonmark
+version: 0.27
+tags:
+  - markdown
+  - yaml
+owner:
+  name: fan
+  active: true</textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="yaml-run" type="button">解析 YAML</button>
+      <span class="hint" id="yaml-status"></span>
+    </div>
+    <pre class="tools-output" id="yaml-output" hidden></pre>
+  </section>
+
   <section class="tools" aria-label="JSON 与 TOML 互转">
     <div class="tools-head">JSON ↔ TOML 互转 <span>两种配置格式来回转换，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --json-to-toml</code> / <code>--toml-to-json</code> 相同</span></div>
     <p class="samples-label">示例（点一下就载入）</p>

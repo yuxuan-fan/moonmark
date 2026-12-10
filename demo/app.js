@@ -31,6 +31,7 @@ import {
   moonmark_toml_serialize_11,
   moonmark_json_parse,
   moonmark_json_bench,
+  moonmark_yaml_parse,
   moonmark_json_to_toml,
   moonmark_toml_to_json,
   moonmark_toml_to_json_11,
@@ -784,6 +785,38 @@ function loadJsonSample(name) {
   runJson();
 }
 
+const yamlSamples = {
+  块标量: `description: |\n  moonmark 是用 MoonBit 写的\n  Markdown 解析器。\nsummary: >\n  支持 CommonMark 与 GFM\n  还有 TOML、JSON、YAML\n`,
+  流集合: `matrix: {os: [linux, macos], arch: [x64, arm64]}\nports: [80, 443]\nempty: {}\n`,
+  锚点: `defaults: &d\n  retries: 3\n  timeout: 30\nserver: *d\n`,
+  文档标记: `---\nname: moonmark\nversion: 0.27\n`,
+  非法: `a: *undef\n`,
+};
+
+function runYaml() {
+  const src = $("yaml-input").value;
+  const t0 = performance.now();
+  const result = moonmark_yaml_parse(src);
+  const ms = performance.now() - t0;
+  const out = $("yaml-output");
+  out.hidden = false;
+  out.textContent = result;
+  const timing = `（解析耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 解析）`;
+  if (result.startsWith("error:")) {
+    $("yaml-status").textContent = `解析失败：输入不是合法的 YAML${timing}`;
+  } else {
+    $("yaml-status").textContent = `解析成功：规范化 JSON，键已排序${timing}`;
+  }
+}
+
+function loadYamlSample(name) {
+  document
+    .querySelectorAll("#yaml-samples button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
+  $("yaml-input").value = yamlSamples[name];
+  runYaml();
+}
+
 // Performance comparison: generate a ~200 KB JSON document and a
 // ~100 KB Markdown document in JS, then measure JSON parse vs
 // serialise (MoonBit, 3 runs each, via moonmark_json_bench) and
@@ -1045,6 +1078,10 @@ $("diff-run").addEventListener("click", runDiff);
 $("toml-run").addEventListener("click", runToml);
 $("toml-serialize").addEventListener("click", runTomlSerialize);
 $("json-run").addEventListener("click", runJson);
+$("yaml-run").addEventListener("click", runYaml);
+document.querySelectorAll("#yaml-samples button").forEach((b) =>
+  b.addEventListener("click", () => loadYamlSample(b.dataset.sample)),
+);
 $("schema-run").addEventListener("click", runSchema);
 $("schema-format").addEventListener("change", runSchema);
 document.querySelectorAll("#schema-samples button").forEach((b) =>

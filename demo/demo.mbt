@@ -170,6 +170,19 @@ pub fn json_parse_text(json : String) -> String {
 }
 
 ///|
+/// Parse YAML (1.2 core subset) text and return it as
+/// normalised compact JSON (keys sorted — the same text
+/// `moon run cmd/main -- --yaml` prints). On a parse error it
+/// returns "error: ..." instead, so the demo page can show it.
+#export_name("moonmark_yaml_parse")
+pub fn yaml_parse_text(yaml : String) -> String {
+  match @lib.yaml_parse(yaml) {
+    Ok(v) => @lib.yaml_to_json(v)
+    Err(msg) => "error: " + msg
+  }
+}
+
+///|
 /// Benchmark JSON parsing vs serialisation on `json` and
 /// return the result as a JSON string:
 /// `{ "bytes", "parse_ms", "serialize_ms",

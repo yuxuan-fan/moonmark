@@ -350,6 +350,8 @@ pub fn word_diff_text(String, String) -> String
 
 pub fn yaml_parse(String) -> Result[JsonValue, String]
 
+pub fn yaml_parse_all(String) -> Result[Array[JsonValue], String]
+
 pub fn yaml_to_json(JsonValue) -> String
 
 // Errors
