@@ -17,7 +17,7 @@ JSON Schema 校验 160 个测试 + 正则引擎 24 个测试。
 - [ ] `moon test` 全部通过（CommonMark 655/655，当前 10771 个测试）
 - [ ] `moon check --deny-warn` 干净（0 错误，0 警告）
 - [ ] `moon fmt` 已跑过，`moon info` 已更新 `.mbti`
-- [ ] `moon.mod` 的 `version` 与 `moonmark.mbt` 的 `version()`
+- [ ] `moon.mod` 的 `version` 与 `src/moonmark.mbt` 的 `version()`
   一致（当前 `0.27.0`）
 - [ ] `CHANGELOG.md` 有新版本的条目
 - [ ] `README.mbt.md` 里的数字是最新的（测试数、性能数字、

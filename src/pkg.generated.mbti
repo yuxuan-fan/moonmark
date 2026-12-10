@@ -1,5 +1,5 @@
 // Generated using `moon info`, DON'T EDIT IT
-package "yuxuan-fan/moonmark"
+package "yuxuan-fan/moonmark/src"
 
 import {
   "moonbitlang/core/debug",

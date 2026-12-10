@@ -4,7 +4,7 @@
 Checks (all must pass, exit code 0):
   1. README.md and README.mbt.md (the mooncakes readme named by
      moon.mod) are byte-identical.
-  2. The version in moon.mod, moonmark.mbt version(), README.md,
+  2. The version in moon.mod, src/moonmark.mbt version(), README.md,
      README.mbt.md, CHANGELOG.md (latest entry) and
      PUBLISH_CHECKLIST.md all agree.
   3. The key conformance numbers appear in both READMEs and agree
@@ -72,10 +72,10 @@ def main():
         print("FAILED")
         return 1
 
-    code = read("moonmark.mbt")
+    code = read("src/moonmark.mbt")
     m = re.search(r'fn version\(\) -> String \{\s*"([0-9]+\.[0-9]+\.[0-9]+)"', code)
     check(m is not None and m.group(1) == version,
-          f"moonmark.mbt version() == {version}")
+          f"src/moonmark.mbt version() == {version}")
 
     for name, text in [("README.md", readme), ("README.mbt.md", readme_mbt)]:
         check(f"v{version}" in text, f"{name} mentions v{version}")

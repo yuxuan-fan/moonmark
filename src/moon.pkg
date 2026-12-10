@@ -3,3 +3,7 @@ import {
   "moonbitlang/core/json",
   "moonbitlang/core/string",
 }
+
+import {
+  "yuxuan-fan/moonmark/src" @moonmark,
+} for "test"

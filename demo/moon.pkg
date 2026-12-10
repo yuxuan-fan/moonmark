@@ -1,5 +1,5 @@
 import {
-  "yuxuan-fan/moonmark" @lib,
+  "yuxuan-fan/moonmark/src" @lib,
   "moonbitlang/core/json",
 }
 

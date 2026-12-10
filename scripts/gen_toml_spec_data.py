@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate moonmark/toml_spec_data*.mbt from toml-lang/toml-test.
+"""Regenerate moonmark/src/toml_spec_data*.mbt from toml-lang/toml-test.
 
 Reads a TOML version case list (tests/files-toml-<version>)
 from an extracted toml-test checkout and embeds every case as a
@@ -89,7 +89,7 @@ def main() -> None:
         print("usage: gen_toml_spec_data.py <toml-test checkout dir> [1.0|1.1]")
         raise SystemExit(1)
     if version == "1.0":
-        out_path = ROOT / "toml_spec_data.mbt"
+        out_path = ROOT / "src" / "toml_spec_data.mbt"
         fn_name = "toml_spec_cases"
         patterns = EXCLUDE_1_0
         struct_block = [
@@ -110,7 +110,7 @@ def main() -> None:
             "/// features excluded from 1.0 by the version table).",
         )
     else:
-        out_path = ROOT / "toml_spec_data_11.mbt"
+        out_path = ROOT / "src" / "toml_spec_data_11.mbt"
         fn_name = "toml_spec_cases_11"
         patterns = EXCLUDE_1_1
         struct_block = [

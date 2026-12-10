@@ -50,17 +50,18 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000
 ## 项目结构
 
 ```
-moonmark.mbt / block.mbt / inline.mbt / html.mbt   # CommonMark 解析与渲染
-gfm.mbt / math.mbt / deflist.mbt                   # GFM 与扩展语法
-toml.mbt / toml11.mbt / json.mbt / yaml.mbt        # TOML / JSON / YAML
-schema.mbt / pattern.mbt                           # JSON Schema / 正则引擎
-lint.mbt / analyze.mbt / diff.mbt / export.mbt     # 工具：检查、分析、差异、导出
-sitegen.mbt / site_report.mbt / stream.mbt / toc.mbt  # 文档站、流式渲染、目录
+src/                                               # 主包：解析器、渲染器与工具
+  moonmark.mbt / block.mbt / inline.mbt / html.mbt # CommonMark 解析与渲染
+  gfm.mbt / math.mbt / deflist.mbt                 # GFM 与扩展语法
+  toml.mbt / toml11.mbt / json.mbt / yaml.mbt      # TOML / JSON / YAML
+  schema.mbt / pattern.mbt                         # JSON Schema / 正则引擎
+  lint.mbt / analyze.mbt / diff.mbt / export.mbt   # 工具：检查、分析、差异、导出
+  sitegen.mbt / site_report.mbt / stream.mbt / toc.mbt  # 文档站、流式渲染、目录
+  spec data: spec_data.mbt / gfm_spec_data.mbt / toml_spec_data*.mbt / json_spec_data.mbt
 cmd/main/                                          # CLI
 demo/                                              # WASM 演示页
 examples/                                          # 可运行示例（博客、文档站、聊天、幻灯片）
 scripts/                                           # 脚本（check_readme.py 等）
-spec data: spec_data.mbt / gfm_spec_data.mbt / toml_spec_data*.mbt / json_spec_data.mbt
 ```
 
 ## 变更记录
