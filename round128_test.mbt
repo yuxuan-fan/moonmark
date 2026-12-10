@@ -171,10 +171,7 @@ test "r128 blocks: fenced code with info string" {
 
 ///|
 test "r128 blocks: indented code block" {
-  assert_eq(
-    r128_md("    code line\n"),
-    "<pre><code>code line\n</code></pre>\n",
-  )
+  assert_eq(r128_md("    code line\n"), "<pre><code>code line\n</code></pre>\n")
 }
 
 ///|
@@ -225,7 +222,10 @@ test "r128 blocks: html block div passthrough" {
 
 ///|
 test "r128 blocks: link reference definition renders link" {
-  assert_eq(r128_md("[foo]: /url\n\n[foo]\n"), "<p><a href=\"/url\">foo</a></p>\n")
+  assert_eq(
+    r128_md("[foo]: /url\n\n[foo]\n"),
+    "<p><a href=\"/url\">foo</a></p>\n",
+  )
 }
 
 ///|
@@ -351,9 +351,7 @@ test "r128 gfm: simple table" {
 
 ///|
 test "r128 gfm: table center alignment" {
-  assert_true(
-    r128_contains(r128_gfm("| a |\n| :---: |\n| 1 |\n"), "center"),
-  )
+  assert_true(r128_contains(r128_gfm("| a |\n| :---: |\n| 1 |\n"), "center"))
 }
 
 ///|
@@ -383,9 +381,7 @@ test "r128 gfm: bare email autolink" {
 
 ///|
 test "r128 gfm: footnote reference present" {
-  assert_true(
-    r128_contains(r128_gfm("text[^1]\n\n[^1]: note\n"), "fn-1"),
-  )
+  assert_true(r128_contains(r128_gfm("text[^1]\n\n[^1]: note\n"), "fn-1"))
 }
 
 ///|
@@ -412,16 +408,12 @@ test "r128 gfm: math inline span" {
 
 ///|
 test "r128 gfm: math display block" {
-  assert_true(
-    r128_contains(r128_math("$$E = mc^2$$\n"), "math-display"),
-  )
+  assert_true(r128_contains(r128_math("$$E = mc^2$$\n"), "math-display"))
 }
 
 ///|
 test "r128 gfm: table right alignment" {
-  assert_true(
-    r128_contains(r128_gfm("| a |\n| ---: |\n| 1 |\n"), "right"),
-  )
+  assert_true(r128_contains(r128_gfm("| a |\n| ---: |\n| 1 |\n"), "right"))
 }
 
 ///|
@@ -666,8 +658,7 @@ test "r128 schema: minimum fails" {
 test "r128 schema: required missing fails" {
   assert_true(
     !r128_schema_ok(
-      "{\"a\": 1}",
-      "{\"type\": \"object\", \"required\": [\"b\"]}",
+      "{\"a\": 1}", "{\"type\": \"object\", \"required\": [\"b\"]}",
     ),
   )
 }
@@ -676,8 +667,7 @@ test "r128 schema: required missing fails" {
 test "r128 schema: additionalProperties false rejects extra" {
   assert_true(
     !r128_schema_ok(
-      "{\"a\": 1, \"z\": 2}",
-      "{\"type\": \"object\", \"properties\": {\"a\": {}}, \"additionalProperties\": false}",
+      "{\"a\": 1, \"z\": 2}", "{\"type\": \"object\", \"properties\": {\"a\": {}}, \"additionalProperties\": false}",
     ),
   )
 }
@@ -685,7 +675,9 @@ test "r128 schema: additionalProperties false rejects extra" {
 ///|
 test "r128 schema: pattern valid" {
   assert_true(
-    r128_schema_ok("\"abc123\"", "{\"type\": \"string\", \"pattern\": \"^[a-z]+[0-9]+$\"}"),
+    r128_schema_ok(
+      "\"abc123\"", "{\"type\": \"string\", \"pattern\": \"^[a-z]+[0-9]+$\"}",
+    ),
   )
 }
 
@@ -770,10 +762,7 @@ test "r128 tools: toc first anchor slugified" {
 
 ///|
 test "r128 tools: toc duplicate headings get numbered anchor" {
-  assert_eq(
-    @moonmark.table_of_contents("# A\n# A\n")[1].anchor,
-    "a-1",
-  )
+  assert_eq(@moonmark.table_of_contents("# A\n# A\n")[1].anchor, "a-1")
 }
 
 ///|
