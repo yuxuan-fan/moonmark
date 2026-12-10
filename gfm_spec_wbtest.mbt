@@ -18,6 +18,24 @@
 ///   harness normalises both differences away. The two forms
 ///   contradict each other, so no renderer can pass both sets:
 ///   57/59 is the ceiling for this suite as written.
+///   Verified 2026-12-10 (round 131) against cmark-gfm master,
+///   spec version 0.29 — the same version the 59 cases were
+///   taken from: spec.txt task-list example 1 is lines 9080-9096
+///   and example 2 is lines 9102-9132 (both tagged `example
+///   disabled`), while extensions.txt "Task lists" is lines
+///   1545-1561; the input `- [ ] foo\n- [x] bar` is
+///   byte-identical in both files but the expected HTML differs.
+///   A deterministic renderer yields one output string per input,
+///   so it cannot equal two different expected strings — the
+///   contradiction is in the suite, not in any renderer.
+///   cmark-gfm itself agrees: test/spec_tests.py skips every
+///   example tagged `disabled` (`if 'disabled' not in
+///   extensions`), and test/normalize.py sorts attributes and
+///   drops the self-closing slash before comparing, so the
+///   reference binary never has to satisfy both forms. Moonmark
+///   renders the form the binary actually emits (the
+///   extensions.txt form). `round131_test.mbt` locks this proof
+///   as tests; the floor below stays 96%.
 /// - Footnotes and cross-node strikethrough used to fail here
 ///   too (simpler footnote section; `~` handled as a
 ///   post-pass); both are fixed as of v0.5.0 — footnotes now

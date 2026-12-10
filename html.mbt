@@ -439,7 +439,7 @@ fn render_block(b : Block, r : Renderer) -> Unit {
       if r.opts.highlight {
         r.sb.write_string(highlight_code_block(content, info))
       } else {
-        r.sb.write_string(escape_text_chars(content))
+        escape_text_into(r.sb, content)
       }
       r.sb.write_string("</code></pre>\n")
     }
@@ -530,7 +530,7 @@ fn render_block(b : Block, r : Renderer) -> Unit {
       // extensions hook onto; without such a library the formula
       // still shows as readable source text.
       r.sb.write_string("<div class=\"math-display\">")
-      r.sb.write_string(escape_text_chars(content))
+      escape_text_into(r.sb, content)
       r.sb.write_string("</div>\n")
     }
     ThematicBreak => r.sb.write_string("<hr />\n")
@@ -747,10 +747,10 @@ fn info_first_word(info : String) -> String {
 fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
   for n in nodes {
     match n {
-      Text(chars) => r.sb.write_string(escape_text_chars(chars))
+      Text(chars) => escape_text_into(r.sb, chars)
       Code(chars) => {
         r.sb.write_string("<code>")
-        r.sb.write_string(escape_text_chars(chars))
+        escape_text_into(r.sb, chars)
         r.sb.write_string("</code>")
       }
       Emph(children) => {
@@ -770,9 +770,13 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
           // clickable link; the label renders as plain text.
           render_inline(children, r)
         } else {
-          r.sb.write_string("<a href=\"" + escape_url(dest) + "\"")
+          r.sb.write_string("<a href=\"")
+          escape_url_into(r.sb, dest)
+          r.sb.write_string("\"")
           if title != "" {
-            r.sb.write_string(" title=\"" + escape_text_str(title) + "\"")
+            r.sb.write_string(" title=\"")
+            escape_text_into(r.sb, title.to_array())
+            r.sb.write_string("\"")
           }
           r.sb.write_string(">")
           render_inline(children, r)
@@ -784,17 +788,17 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
         let alt = label_string(children, 0)
         if r.strip_html && is_dangerous_url(dest) {
           // Dangerous image source: render only the alt text.
-          r.sb.write_string(escape_text_chars(alt))
+          escape_text_into(r.sb, alt)
         } else {
-          r.sb.write_string(
-            "<img src=\"" +
-            escape_url(dest) +
-            "\" alt=\"" +
-            escape_text_chars(alt) +
-            "\"",
-          )
+          r.sb.write_string("<img src=\"")
+          escape_url_into(r.sb, dest)
+          r.sb.write_string("\" alt=\"")
+          escape_text_into(r.sb, alt)
+          r.sb.write_string("\"")
           if title != "" {
-            r.sb.write_string(" title=\"" + escape_text_str(title) + "\"")
+            r.sb.write_string(" title=\"")
+            escape_text_into(r.sb, title.to_array())
+            r.sb.write_string("\"")
           }
           r.sb.write_string(" />")
         }
@@ -804,7 +808,7 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
       Html(chars) =>
         if r.strip_html {
           // Chat rendering: raw HTML is escaped, never emitted.
-          r.sb.write_string(escape_text_chars(chars))
+          escape_text_into(r.sb, chars)
         } else if r.opts.tagfilter {
           r.sb.write_string(filter_disallowed_html(chars))
         } else {
@@ -827,12 +831,12 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
       }
       MathInline(chars) => {
         r.sb.write_string("<span class=\"math-inline\">")
-        r.sb.write_string(escape_text_chars(chars))
+        escape_text_into(r.sb, chars)
         r.sb.write_string("</span>")
       }
       MathDisplay(chars) => {
         r.sb.write_string("<span class=\"math-display\">")
-        r.sb.write_string(escape_text_chars(chars))
+        escape_text_into(r.sb, chars)
         r.sb.write_string("</span>")
       }
       FootnoteRef(label) => {
@@ -883,6 +887,18 @@ fn render_inline(nodes : Array[Inline], r : Renderer) -> Unit {
 /// Escape `&`, `<`, `>` and `"` in a char array.
 pub fn escape_text_chars(chars : Array[Char]) -> String {
   let sb = StringBuilder()
+  escape_text_into(sb, chars)
+  sb.to_string()
+}
+
+///|
+/// Escape `&`, `<`, `>` and `"` in a char array, writing directly
+/// into `sb` instead of building an intermediate string: the
+/// renderer calls this once per text/code node, so the allocating
+/// wrapper above used to cost one StringBuilder + one String +
+/// one extra copy per node. Output is identical to
+/// `escape_text_chars`.
+fn escape_text_into(sb : StringBuilder, chars : Array[Char]) -> Unit {
   for c in chars {
     if c == '&' {
       sb.write_string("&amp;")
@@ -896,7 +912,6 @@ pub fn escape_text_chars(chars : Array[Char]) -> String {
       sb.write_char(c)
     }
   }
-  sb.to_string()
 }
 
 ///|
@@ -910,8 +925,20 @@ pub fn escape_text_str(s : String) -> String {
 /// safe set is replaced by its UTF-8 bytes as `%XX`, then `&` is
 /// escaped as `&amp;` for the HTML attribute.
 pub fn escape_url(dest : String) -> String {
-  let chars = dest.to_array()
   let sb = StringBuilder()
+  escape_url_into(sb, dest)
+  sb.to_string()
+}
+
+///|
+/// Percent-encode a link destination, writing directly into `sb`.
+/// Single pass: `&` is written as `&amp;` inline (it is the only
+/// character the old two-pass version changed in its second scan —
+/// percent-encoding only produces `%XX`, never a bare `&`), so the
+/// second scan, the intermediate string and its `to_array()` are
+/// gone. Output is identical to `escape_url`.
+fn escape_url_into(sb : StringBuilder, dest : String) -> Unit {
+  let chars = dest.to_array()
   let mut i = 0
   while i < chars.length() {
     let c = chars[i]
@@ -924,6 +951,11 @@ pub fn escape_url(dest : String) -> String {
       sb.write_char(chars[i + 1])
       sb.write_char(chars[i + 2])
       i += 3
+    } else if c == '&' {
+      // Escape '&' for the attribute; '<', '>' and '"' were
+      // percent-encoded above.
+      sb.write_string("&amp;")
+      i += 1
     } else if is_url_safe(c) {
       sb.write_char(c)
       i += 1
@@ -947,17 +979,6 @@ pub fn escape_url(dest : String) -> String {
       i += 1
     }
   }
-  // Escape '&' for the attribute; '<', '>' and '"' were percent-encoded.
-  let encoded = sb.to_string()
-  let out = StringBuilder()
-  for c in encoded.to_array() {
-    if c == '&' {
-      out.write_string("&amp;")
-    } else {
-      out.write_char(c)
-    }
-  }
-  out.to_string()
 }
 
 ///|
