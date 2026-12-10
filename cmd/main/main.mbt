@@ -322,7 +322,7 @@ fn main {
   let md = if inputs.length() == 0 {
     "# moonmark\n\nA **CommonMark** parser in MoonBit.\n\n" +
     "- spec 0.31.2: 655/655 examples\n- block + inline parsing\n- HTML renderer\n- GFM: tables, strikethrough, task lists, autolinks, footnotes\n\n" +
-    "```moonbit\nmoonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
+    "```moonbit\n// moon.pkg: \"yuxuan-fan/moonmark/src\" @moonmark\n@moonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
   } else {
     join_inputs(inputs)
   }

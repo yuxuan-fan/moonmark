@@ -15,7 +15,8 @@ moon add yuxuan-fan/moonmark
 然后调用 `render`：
 
 ```moonbit
-moonmark.render("# Hello")
+// moon.pkg: "yuxuan-fan/moonmark/src" @moonmark
+@moonmark.render("# Hello")
 ```
 
 装好之后按[安装](install.md)继续。

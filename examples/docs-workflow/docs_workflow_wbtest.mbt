@@ -65,7 +65,7 @@ test "docs workflow sample report markdown lists the pages" {
   let md = find_file(files, "validation-report.md")
   assert_true(md.contains("## 页面总览"))
   assert_true(md.contains("`troubleshooting`"))
-  assert_true(md.contains("总字数：352"))
+  assert_true(md.contains("总字数：356"))
 }
 
 ///|

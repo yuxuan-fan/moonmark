@@ -37,7 +37,7 @@ fn sample_pages() -> Array[@lib.DocPage] {
       slug: "quickstart",
       section: "入门",
       order: 2,
-      markdown: "---\ntitle: 快速开始\nsection: 入门\norder: 2\n---\n\n# 快速开始\n\n安装 MoonBit 工具链，然后运行：\n\n```sh\nmoon add yuxuan-fan/moonmark\n```\n\n然后调用 `render`：\n\n```moonbit\nmoonmark.render(\"# Hello\")\n```\n\n装好之后按[安装](install.md)继续。\n",
+      markdown: "---\ntitle: 快速开始\nsection: 入门\norder: 2\n---\n\n# 快速开始\n\n安装 MoonBit 工具链，然后运行：\n\n```sh\nmoon add yuxuan-fan/moonmark\n```\n\n然后调用 `render`：\n\n```moonbit\n// moon.pkg: \"yuxuan-fan/moonmark/src\" @moonmark\n@moonmark.render(\"# Hello\")\n```\n\n装好之后按[安装](install.md)继续。\n",
     },
     @lib.DocPage::{
       slug: "install",

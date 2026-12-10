@@ -39,7 +39,7 @@
 /// // Ok(JsonValue::Object(Map([("a", JsonValue::Array(
 /// //   [JsonValue::Int(1), JsonValue::Float(2.5),
 /// //    JsonValue::String("x")]))])))
-/// moonmark.json_serialize(v.unwrap())
+/// @moonmark.json_serialize(v.unwrap())
 /// // "{\"a\":[1,2.5,\"x\"]}"
 /// ```
 

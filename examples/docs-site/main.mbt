@@ -26,7 +26,7 @@ fn sample_pages() -> Array[@lib.DocPage] {
       slug: "quickstart",
       section: "入门",
       order: 2,
-      markdown: "# 快速开始\n\n```sh\nmoon add yuxuan-fan/moonmark\n```\n\n然后调用 `render`：\n\n```moonbit\nmoonmark.render(\"# Hello\")\n```\n",
+      markdown: "# 快速开始\n\n```sh\nmoon add yuxuan-fan/moonmark\n```\n\n然后调用 `render`：\n\n```moonbit\n// moon.pkg: \"yuxuan-fan/moonmark/src\" @moonmark\n@moonmark.render(\"# Hello\")\n```\n",
     },
     @lib.DocPage::{
       slug: "install",

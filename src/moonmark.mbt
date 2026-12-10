@@ -11,7 +11,8 @@
 /// paragraphs and headings, using the complete set of definitions.
 ///
 /// ```moonbit
-/// moonmark.render("# Hello\n\nA *brave* new world.")
+/// // moon.pkg: "yuxuan-fan/moonmark/src" @moonmark
+/// @moonmark.render("# Hello\n\nA *brave* new world.")
 /// // "<h1>Hello</h1>\n<p>A <em>brave</em> new world.</p>\n"
 /// ```
 
