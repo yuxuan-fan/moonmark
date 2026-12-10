@@ -694,7 +694,7 @@ test "yaml2: yaml_parse_all errors" {
     "unexpected document end marker (line 1, column 1)",
   )
   assert_eq(
-    y2_all_err_msg("hello\nworld\n"),
+    y2_all_err_msg("hello\nworld: 1\n"),
     "unexpected content after document (line 2, column 1)",
   )
   assert_eq(
@@ -812,8 +812,11 @@ test "yaml2: anchor on an alias and alias as a key are errors" {
   // anchor, in block or flow context.
   assert_true(y2_is_err("key1: &a value\nkey2: &b *a\n"))
   assert_true(y2_is_err("key1: &a value\nkey2: [&b *a]\n"))
-  // yaml-test-suite SU74: an alias cannot be a mapping key.
-  assert_true(y2_is_err("&b *alias : value2\n"))
+  // yaml-test-suite SU74: an anchor on an alias is an error,
+  // with the anchor defined so the error is the anchor, not
+  // an undefined alias. A bare alias as a key is valid since
+  // round 136 (yaml-test-suite E76Z).
+  assert_true(y2_is_err("key1: &alias value1\n&b *alias: value2\n"))
 }
 
 ///|

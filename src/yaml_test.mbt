@@ -652,10 +652,12 @@ test "yaml: unexpected indentation is rejected with line and column" {
 }
 
 ///|
-test "yaml: tags and directives are still rejected, not misread" {
+test "yaml: non-core tags and directives are rejected, not misread (round 136)" {
+  // A local tag is not a core-schema tag, so it errors
+  // explicitly instead of being silently misread.
   assert_eq(
     yaml_err_msg("a: !tag 1\n"),
-    "tags are not supported in this YAML subset (line 1, column 4)",
+    "unsupported tag '!tag' (line 1, column 4)",
   )
   assert_eq(
     yaml_err_msg("%YAML 1.2\n---\na: 1\n"),
@@ -672,10 +674,35 @@ test "yaml: document markers now start a document (round 132)" {
 }
 
 ///|
-test "yaml: nested sequence on the same line is rejected" {
+test "yaml: nested sequence on the same line is a nested sequence (round 136)" {
+  // A nested sequence may start on a dash line (`- - a`).
   assert_eq(
-    yaml_err_msg("- - a\n"),
-    "nested block sequence on the same line is not supported in this YAML subset (line 1, column 3)",
+    @moonmark.yaml_parse("- - a\n"),
+    Ok(
+      @moonmark.JsonValue::Array([
+        @moonmark.JsonValue::Array([@moonmark.JsonValue::String("a")]),
+      ]),
+    ),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("- - a\n- b\n"),
+    Ok(
+      @moonmark.JsonValue::Array([
+        @moonmark.JsonValue::Array([@moonmark.JsonValue::String("a")]),
+        @moonmark.JsonValue::String("b"),
+      ]),
+    ),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("- - a\n - b\n"),
+    Ok(
+      @moonmark.JsonValue::Array([
+        @moonmark.JsonValue::Array([
+          @moonmark.JsonValue::String("a"),
+          @moonmark.JsonValue::String("b"),
+        ]),
+      ]),
+    ),
   )
 }
 
@@ -693,8 +720,12 @@ test "yaml: invalid escape and trailing junk after a quoted scalar" {
 
 ///|
 test "yaml: trailing content after a scalar document is rejected" {
+  // A mapping entry line after a scalar document cannot fold
+  // into the scalar, so it is trailing content. (A plain
+  // continuation line would fold: `hello\nworld` is one
+  // scalar, "hello world", since round 136.)
   assert_eq(
-    yaml_err_msg("hello\nworld\n"),
+    yaml_err_msg("hello\nworld: 1\n"),
     "unexpected content after document (line 2, column 1)",
   )
 }
