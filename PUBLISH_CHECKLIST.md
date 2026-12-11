@@ -3,7 +3,7 @@
 > 只准备、不发布。发布本身（`moon publish`）需要 fan 确认并
 > 登录 MoonBit 账号后执行。
 
-当前状态（100x 计划，2026-12-11 核实）：`moon test` 共 4255
+当前状态（100x 计划，2026-12-11 核实；第 142 轮后）：`moon test` 共 4269
 个测试，全部通过；CommonMark 655/655、GFM 57/59、TOML v1.0
 208/208 valid + 489/489 invalid、TOML v1.1 218/218 valid +
 487/487 invalid、TOML 序列化往返 208/208（v1.0）+
@@ -39,7 +39,7 @@ JSON↔TOML 互转 42 个测试 + JSON fuzz（2000 变异 + 1000
 
 ## 发布前检查（本地可完成）
 
-- [x] `moon test` 全部通过（CommonMark 655/655，当前 4255 个测试）
+- [x] `moon test` 全部通过（CommonMark 655/655，当前 4269 个测试）
 - [x] `moon check --deny-warn` 干净（0 错误，0 警告）
 - [x] `moon fmt` 已跑过，`moon info` 已更新 `.mbti`（第 139 轮
       新增公开 API：`SchemaOptions` / `SchemaRegistry` /

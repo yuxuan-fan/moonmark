@@ -652,16 +652,27 @@ test "yaml: unexpected indentation is rejected with line and column" {
 }
 
 ///|
-test "yaml: non-core tags and directives are rejected, not misread (round 136)" {
+test "yaml: non-core tags are rejected, directives are handled (round 136, 142)" {
   // A local tag is not a core-schema tag, so it errors
   // explicitly instead of being silently misread.
   assert_eq(
     yaml_err_msg("a: !tag 1\n"),
     "unsupported tag '!tag' (line 1, column 4)",
   )
+  // Round 142: `%YAML 1.2` is accepted (yaml-test-suite 27NA)
+  // and reserved directives are ignored (2LFX); any other
+  // `%YAML` version and `%TAG` are still errors.
   assert_eq(
-    yaml_err_msg("%YAML 1.2\n---\na: 1\n"),
-    "directives are not supported in this YAML subset (line 1, column 1)",
+    @moonmark.yaml_parse("%YAML 1.2\n---\na: 1\n"),
+    Ok(@moonmark.JsonValue::Object(Map([("a", @moonmark.JsonValue::Int(1L))]))),
+  )
+  assert_eq(
+    yaml_err_msg("%YAML 1.3\n---\na: 1\n"),
+    "unsupported YAML version '1.3' (line 1, column 7)",
+  )
+  assert_eq(
+    yaml_err_msg("%TAG ! tag:yaml.org,2002:str\n---\na: 1\n"),
+    "%TAG directives are not supported in this YAML subset (line 1, column 1)",
   )
 }
 

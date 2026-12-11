@@ -21,12 +21,12 @@
 | GFM（cmark-gfm 公开测试集） | **57 / 59（97%）**，仅剩 2 例为测试集自相矛盾、已证实无解的天花板 |
 | TOML v1.0（toml-test 1.0.0） | 有效 **208 / 208**、无效 **489 / 489**；序列化往返 208/208 |
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
-| JSON（JSONTestSuite `test_parsing`，抽样） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；抽样 287 个用例 |
-| YAML 1.2 核心子集（yaml-test-suite，抽样） | 52 个逐字嵌入用例全部通过（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠） |
-| `moon test` | **4255 个测试全部通过** |
+| JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
+| YAML 1.2 核心子集（yaml-test-suite，抽样） | 64 个逐字嵌入用例全部通过（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
+| `moon test` | **4269 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
-通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠；非核心标签与指令仍明确报错、不静默误读。
+通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.2` 接受、保留指令忽略、`%YAML` 其他版本与 `%TAG` 报错）、含 `:` 的锚名/别名；`!!set` 等非核心标签仍明确报错、不静默误读。
 
 ## 性能
 
@@ -103,4 +103,26 @@ scripts/                                           # 脚本（check_readme.py �
 
 ## License
 
-MIT，见 [LICENSE](LICENSE)。
+moonmark 自有代码采用 MIT 许可，见 [LICENSE](LICENSE)。
+
+## Third-party test data / licenses（第三方测试资料与许可）
+
+本仓库内嵌了第三方规范与测试套件的资料作为合规测试数据。moonmark 的
+MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料；它们仍遵循
+各自的原始许可，完整署名与许可文本见
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
+
+- **CommonMark 规范示例**（`src/spec_data.mbt`，655 例）：Copyright (C)
+  2014-16 John MacFarlane，Creative Commons Attribution-ShareAlike 4.0
+  International（CC BY-SA 4.0，
+  https://creativecommons.org/licenses/by-sa/4.0/）
+- **GitHub Flavored Markdown / cmark-gfm 示例**
+  （`src/gfm_spec_data.mbt`，59 例）：GitHub, Inc.（基于 John MacFarlane
+  的 CommonMark 规范），CC BY-SA 4.0
+- **toml-test**（`src/toml_spec_data.mbt`、`src/toml_spec_data_11.mbt`）：
+  Copyright (c) 2018 TOML authors，MIT License
+- **JSONTestSuite**（`src/json_spec_data.mbt`）：Copyright (c) 2016
+  Nicolas Seriot，MIT License
+- **yaml-test-suite**（`src/round132_test.mbt`、`src/round136_test.mbt`、
+  `src/round142_test.mbt`）：Copyright (c) 2016-2020 Ingy döt Net，
+  MIT License

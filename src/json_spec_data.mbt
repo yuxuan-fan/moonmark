@@ -1,3 +1,4 @@
+// Third-party test data: JSONTestSuite cases, Copyright (c) 2016 Nicolas Seriot, MIT License — see THIRD_PARTY_NOTICES.md.
 ///|
 /// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
 /// `test_parsing`) — SAMPLED SUBSET, not the full set.
@@ -77,6 +78,20 @@
 /// escapes, surrogate pairs), lonely top-level values,
 /// trailing commas, unclosed input, bad numbers, incomplete
 /// literals and non-JSON whitespace.
+///
+/// Round 141 (2026-12-11): full-coverage batch 1. The
+/// String-embeddable ceiling is now closed: of the 318
+/// distinct upstream tests (95 y_* + 188 n_* + 35 i_*),
+/// 287 are embedded here, 1 n_* (100000 unclosed `[`) is
+/// covered programmatically in `round141_test.mbt`, 1 i_*
+/// (500 nested arrays) programmatically in
+/// `json_impl_wbtest.mbt`; the remaining 29 cannot be
+/// embedded (11 n_* + 13 i_* invalid UTF-8, 1 n_* too
+/// large, 3 n_* verbatim bytes unverified after retry,
+/// 1 n_* gone upstream) and are recorded by name in the
+/// round-40/round-141 test files. The "抽样" label is
+/// therefore dropped in the README: this is full
+/// accounting, not a sample.
 
 ///|
 /// One embedded JSONTestSuite case. `kind` is `must_parse`

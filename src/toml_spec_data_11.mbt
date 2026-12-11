@@ -1,3 +1,4 @@
+// Third-party test data: toml-test cases, Copyright (c) 2018 TOML authors, MIT License — see THIRD_PARTY_NOTICES.md.
 ///|
 /// Embedded toml-test cases (toml-lang/toml-test master,
 /// TOML 1.1 list `tests/files-toml-1.1.0`

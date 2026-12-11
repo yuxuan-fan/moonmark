@@ -1,3 +1,4 @@
+// Third-party test data: yaml-test-suite cases embedded verbatim below, Copyright (c) 2016-2020 Ingy döt Net, MIT License — see THIRD_PARTY_NOTICES.md.
 ///|
 /// Tests for the YAML parser core subset, part 2 (`yaml.mbt`,
 /// round 132): flow collections, block scalars, anchors and

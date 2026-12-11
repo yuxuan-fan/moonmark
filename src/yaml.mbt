@@ -6,9 +6,12 @@
 /// core-schema tags (`!!str` / `!!int` / `!!bool` / `!!null` /
 /// `!!float` / `!!seq` / `!!map`, plus verbatim
 /// `!<tag:yaml.org,2002:name>`), and multi-line plain and
-/// quoted scalars with flow folding. Unsupported tags,
-/// directives and non-core tags are still rejected with an
-/// explicit error instead of being silently misread.
+/// quoted scalars with flow folding. Directives are handled
+/// at the document level: `%YAML 1.2` is accepted, any other
+/// `%YAML` version is an error, `%TAG` is still rejected, and
+/// reserved directives are ignored. Unsupported tags and
+/// non-core tags are still rejected with an explicit error
+/// instead of being silently misread.
 ///
 /// Parses a YAML document into the shared `JsonValue` (the same
 /// type `json_parse` produces), resolving plain scalars with the
@@ -55,6 +58,69 @@ pub fn yaml_parse(input : String) -> Result[JsonValue, String] {
 }
 
 ///|
+/// Consume `%` directive lines at the start of a document
+/// (yaml-test-suite 27NA, 2LFX). Returns true when at least
+/// one directive line was seen. `%YAML 1.2` is accepted; any
+/// other `%YAML` version is an error (a 1.3 directive is an
+/// error in the suite, tag `1.3-err`); `%TAG` directives are
+/// still rejected (tag directives are not supported in this
+/// subset); any other `%NAME` is a reserved directive and is
+/// ignored, as the spec requires. Blank and comment lines
+/// between directives are skipped.
+fn yaml_skip_directives(parser : YamlParser) -> Bool raise {
+  let mut saw = false
+  while parser.pos < parser.lines.length() {
+    let chars = parser.lines[parser.pos]
+    if chars.length() == 0 || chars[0] != '%' {
+      break
+    }
+    saw = true
+    let mut i = 1
+    while i < chars.length() && !is_blank_char(chars[i]) {
+      i += 1
+    }
+    let name = chars_to_string(sub_chars(chars, 1, i))
+    if name == "YAML" {
+      while i < chars.length() && is_blank_char(chars[i]) {
+        i += 1
+      }
+      let vstart = i
+      while i < chars.length() && !is_blank_char(chars[i]) && chars[i] != '#' {
+        i += 1
+      }
+      let version = chars_to_string(sub_chars(chars, vstart, i))
+      if version != "1.2" {
+        yaml_fail_at(
+          parser.pos,
+          vstart + 1,
+          "unsupported YAML version '" + version + "'",
+        )
+      }
+      while i < chars.length() && is_blank_char(chars[i]) {
+        i += 1
+      }
+      if i < chars.length() && chars[i] != '#' {
+        yaml_fail_at(
+          parser.pos,
+          i + 1,
+          "unexpected content after %YAML directive",
+        )
+      }
+    } else if name == "TAG" {
+      yaml_fail_at(
+        parser.pos,
+        1,
+        "%TAG directives are not supported in this YAML subset",
+      )
+    }
+    // Any other %NAME is a reserved directive: ignored.
+    parser.pos += 1
+    parser.skip_blank()
+  }
+  saw
+}
+
+///|
 /// Parse `input` as a YAML document stream. Returns the
 /// documents in order, or `Err(message)` for the first error.
 /// An empty stream parses as an empty list. Each document may
@@ -62,6 +128,9 @@ pub fn yaml_parse(input : String) -> Result[JsonValue, String] {
 /// same line) and end with `...`; documents without markers
 /// are separated by `---` lines. Anchors do not carry across
 /// documents: each document starts with an empty anchor table.
+/// A document may also start with `%` directive lines, which
+/// must be followed by a `---` marker (see
+/// `yaml_skip_directives`).
 pub fn yaml_parse_all(input : String) -> Result[Array[JsonValue], String] {
   let parser = YamlParser::new(input)
   try {
@@ -72,6 +141,25 @@ pub fn yaml_parse_all(input : String) -> Result[Array[JsonValue], String] {
         break
       }
       parser.anchors = Map([])
+      if yaml_skip_directives(parser) {
+        // Directives must be followed by a `---` marker.
+        parser.skip_blank()
+        if parser.pos >= parser.lines.length() {
+          yaml_fail_at(
+            parser.pos - 1,
+            1,
+            "directives must be followed by a document marker",
+          )
+        }
+        let dchars = parser.lines[parser.pos]
+        if !parser.is_doc_marker(parser.pos) || yaml_is_end_marker(dchars) {
+          yaml_fail_at(
+            parser.pos,
+            1,
+            "directives must be followed by a document marker",
+          )
+        }
+      }
       if parser.is_doc_marker(parser.pos) {
         let chars = parser.lines[parser.pos]
         let rest = yaml_marker_rest(chars)
@@ -998,8 +1086,10 @@ fn YamlParser::yaml_parse_entry(
   while i < chars.length() && is_blank_char(chars[i]) {
     i += 1
   }
-  // An empty key: the line starts with `:`.
-  if i < chars.length() && chars[i] == ':' {
+  // An empty key: the line starts with a `:` separator. A `:`
+  // followed by a plain character is part of the key's plain
+  // scalar instead (yaml-test-suite 2EBW: `:foo` is a key).
+  if i < chars.length() && yaml_is_colon_sep(chars, i) {
     let key = yaml_key_string(
       yaml_apply_tag_to_node(tag, JsonValue::Null, line),
     )
@@ -1312,6 +1402,13 @@ fn yaml_starts_mapping_entry(chars : Array[Char], start : Int32) -> Bool {
     false
   } else {
     let mut j = start
+    // Skip an anchor or alias name first: a `:` inside the
+    // name is not a mapping separator (yaml-test-suite 2SXE:
+    // `*a:` is an alias value, not a mapping entry, while
+    // `*b: *a` in E76Z is alias `b` as a key).
+    if j < chars.length() && (chars[j] == '*' || chars[j] == '&') {
+      j = yaml_anchor_name_end(chars, j)
+    }
     while j < chars.length() {
       if yaml_is_colon_sep(chars, j) {
         return true
@@ -2617,18 +2714,19 @@ fn quoted_escape(
 /// `chars` (`chars[start]` is `&` or `*`). Returns the name
 /// and the index just past it. A name runs up to whitespace,
 /// a comment, or a flow character.
-fn yaml_parse_anchor(
-  chars : Array[Char],
-  line : Int32,
-  start : Int32,
-) -> (String, Int32) raise {
+
+///|
+/// Index just past the anchor/alias name starting at `start`
+/// (`&` or `*`): the same name rule as `yaml_parse_anchor`
+/// (a `:` belongs to the name unless it is an alias mapping
+/// separator with more content after it).
+fn yaml_anchor_name_end(chars : Array[Char], start : Int32) -> Int32 {
+  let is_alias = chars[start] == '*'
   let mut i = start + 1
-  let name = []
   while i < chars.length() {
     let c = chars[i]
     if is_blank_char(c) ||
       c == '#' ||
-      c == ':' ||
       c == ',' ||
       c == '[' ||
       c == ']' ||
@@ -2636,13 +2734,42 @@ fn yaml_parse_anchor(
       c == '}' {
       break
     }
-    name.push(c)
+    if c == ':' && is_alias && yaml_is_colon_sep(chars, i) {
+      // A `:` in an alias name is the mapping separator when
+      // followed by separation space and more content; a `:`
+      // at the end of the line belongs to the name.
+      let mut k = i + 1
+      while k < chars.length() && is_blank_char(chars[k]) {
+        k += 1
+      }
+      if k < chars.length() && chars[k] != '#' {
+        break
+      }
+    }
     i += 1
   }
-  if name.length() == 0 {
+  i
+}
+
+///|
+/// Parse an anchor (`&name`) or alias (`*name`) starting at
+/// `start`. Returns the name and the index just past it. A
+/// `:` is part of an anchor name (yaml-test-suite 2SXE:
+/// `&a:` names the anchor `a:`); in an alias name a `:` is
+/// part of the name too, except when it is the mapping
+/// separator (yaml-test-suite E76Z: `*b: *a` is alias `b`
+/// as a key, while 2SXE: `*a:` at the end of a line is
+/// alias `a:` as a value).
+fn yaml_parse_anchor(
+  chars : Array[Char],
+  line : Int32,
+  start : Int32,
+) -> (String, Int32) raise {
+  let end = yaml_anchor_name_end(chars, start)
+  if end == start + 1 {
     yaml_fail_at(line, start + 1, "empty anchor name")
   }
-  (chars_to_string(name), i)
+  (chars_to_string(sub_chars(chars, start + 1, end)), end)
 }
 
 ///|
