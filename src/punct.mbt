@@ -4,6 +4,8 @@
 /// handled by `Char::is_ascii_punctuation` instead. Used by
 /// `is_punct` for emphasis flanking and related rules, where the
 /// CommonMark reference treats P and S as punctuation.
+/// Copyright © 1991-2026 Unicode, Inc.; Unicode License v3.
+/// See THIRD_PARTY_NOTICES.md.
 let punct_ranges : Array[(Int32, Int32)] = [
   (161, 169),
   (171, 172),

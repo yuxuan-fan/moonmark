@@ -2,6 +2,9 @@
 /// HTML5 named character references (from the WHATWG entities
 /// list). Generated; only the semicolon-terminated names are
 /// used, because CommonMark requires the trailing semicolon.
+/// Copyright © WHATWG (Apple, Google, Mozilla, Microsoft); the HTML
+/// Standard is CC BY 4.0, and portions incorporated into source code
+/// are BSD 3-Clause. See THIRD_PARTY_NOTICES.md.
 
 ///|
 /// All named entities, as (name, characters) pairs, sorted by name.

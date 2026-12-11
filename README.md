@@ -107,7 +107,8 @@ moonmark 自有代码采用 MIT 许可，见 [LICENSE](LICENSE)。
 
 ## Third-party test data / licenses（第三方测试资料与许可）
 
-本仓库内嵌了第三方规范与测试套件的资料作为合规测试数据。moonmark 的
+本仓库内嵌了第三方规范与测试套件的资料作为合规测试数据，以及解析器
+自用的字符引用与标点数据表。moonmark 的
 MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料；它们仍遵循
 各自的原始许可，完整署名与许可文本见
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
@@ -126,3 +127,11 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
 - **yaml-test-suite**（`src/round132_test.mbt`、`src/round136_test.mbt`、
   `src/round142_test.mbt`）：Copyright (c) 2016-2020 Ingy döt Net，
   MIT License
+- **WHATWG HTML 命名字符引用**（`src/entities.mbt`，2,125 个分号结尾
+  名称）：Copyright © WHATWG (Apple, Google, Mozilla, Microsoft)，
+  HTML Standard 为 Creative Commons Attribution 4.0 International
+  （CC BY 4.0，https://creativecommons.org/licenses/by/4.0/），并入
+  源码的部分为 BSD 3-Clause License
+- **Unicode Character Database 通用类别 P 与 S**（`src/punct.mbt`，
+  334 个码点范围）：Copyright © 1991-2026 Unicode, Inc.，
+  Unicode License v3（https://www.unicode.org/license.txt）
