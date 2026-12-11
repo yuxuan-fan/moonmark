@@ -81,9 +81,27 @@ pub fn bench_render_ms(input : String, opts : Options, count : Int32) -> Double 
 }
 
 ///|
+/// Parse `input` `count` times (block parsing only, no rendering)
+/// and return the total wall-clock time in milliseconds.
+/// Mirrors `bench_render_ms`; used by `cmd/bench` for the public
+/// benchmarks page so parse and render can be quoted separately.
+pub fn bench_parse_ms(input : String, opts : Options, count : Int32) -> Double {
+  let start = @bench.monotonic_clock_start()
+  let keeper = @bench.Bench()
+  let mut i = 0
+  while i < count {
+    let parsed = parse_document_with_options(input, opts)
+    // Keep the result alive so the parse is not optimised away.
+    keeper.keep(parsed)
+    i += 1
+  }
+  @bench.monotonic_clock_end(start) / 1000.0
+}
+
+///|
 /// Library version.
 pub fn version() -> String {
-  "0.28.0"
+  "0.29.0"
 }
 
 ///|

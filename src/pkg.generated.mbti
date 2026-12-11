@@ -22,9 +22,13 @@ pub fn base64_decode(String) -> Result[Array[Int32], String]
 
 pub fn base64_is_valid(String) -> Bool
 
+pub fn bench_html_to_markdown_ms(String, Int32) -> Double
+
 pub fn bench_json_parse_ms(String, Int32) -> Double
 
 pub fn bench_json_serialize_ms(JsonValue, Int32) -> Double
+
+pub fn bench_parse_ms(String, Options, Int32) -> Double
 
 pub fn bench_render_ms(String, Options, Int32) -> Double
 
@@ -43,6 +47,8 @@ pub fn collect_http_links(String) -> Array[LinkCheck]
 pub fn commonmark_options() -> Options
 
 pub fn count_leading_spaces(Array[Char]) -> Int32
+
+pub fn debug_ast(String, Options) -> String
 
 pub fn decode_entities(String) -> String
 
@@ -107,6 +113,8 @@ pub fn highlight_language(String) -> String?
 pub fn highlight_languages() -> Array[String]
 
 pub fn html_tag_name(Array[Char], Int32) -> Array[Char]?
+
+pub fn html_to_markdown(String) -> String
 
 pub fn http_links_report(String) -> String
 
@@ -186,6 +194,8 @@ pub fn parse_document(String) -> (Array[Block], Map[String, LinkRef])
 
 pub fn parse_document_with_options(String, Options) -> (Array[Block], Map[String, LinkRef])
 
+pub fn parse_html(String) -> Array[Block]
+
 pub fn parse_html_tag(Array[Char], Int32) -> Int32?
 
 pub fn parse_inline(Array[Char], Map[String, LinkRef]) -> Array[Inline]
@@ -233,6 +243,8 @@ pub fn render_gfm(String) -> String
 pub fn render_inline_html(Array[Inline]) -> String
 
 pub fn render_inline_nodes(Array[Inline], Map[String, LinkRef]) -> String
+
+pub fn render_markdown(Array[Block]) -> String
 
 pub fn render_math(String) -> String
 

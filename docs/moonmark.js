@@ -1126,9 +1126,14 @@ function _M0TP312yuxuan_2dfan8moonmark3src10JsonParser(param0, param1, param2) {
   this.pos = param1;
   this.depth = param2;
 }
-function $f64_convert_i64(a) {
-  return Number(BigInt.asIntN(64, a));
+function _M0DTPB6ResultGRPB5ArrayGiEsE3Err(param0) {
+  this._0 = param0;
 }
+_M0DTPB6ResultGRPB5ArrayGiEsE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGRPB5ArrayGiEsE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGRPB5ArrayGiEsE2Ok.prototype.$tag = 1;
 function _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPB7FailureE3Err(param0) {
   this._0 = param0;
 }
@@ -1234,6 +1239,9 @@ function _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodesE2Ok(param0) {
   this._0 = param0;
 }
 _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodesE2Ok.prototype.$tag = 1;
+function $f64_convert_i64(a) {
+  return Number(BigInt.asIntN(64, a));
+}
 function _M0TPB8MutLocalGRPB5ArrayGiEE(param0) {
   this.val = param0;
 }
@@ -1257,6 +1265,28 @@ function _M0DTPB6ResultGssE2Ok(param0) {
   this._0 = param0;
 }
 _M0DTPB6ResultGssE2Ok.prototype.$tag = 1;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok.prototype.$tag = 1;
+function _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(param0, param1, param2, param3) {
+  this.base = param0;
+  this.scope = param1;
+  this.ref_depth = param2;
+  this.options = param3;
+}
+function _M0TP312yuxuan_2dfan8moonmark3src14SchemaRegistry(param0) {
+  this.schemas = param0;
+}
+function _M0TP312yuxuan_2dfan8moonmark3src13SchemaOptions(param0, param1, param2) {
+  this.assert_format = param0;
+  this.max_ref_depth = param1;
+  this.registry = param2;
+}
 function _M0DTPB6ResultGRPB5ArrayGsEsE3Err(param0) {
   this._0 = param0;
 }
@@ -1273,6 +1303,42 @@ function _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9TomlValueRPB7Fail
   this._0 = param0;
 }
 _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9TomlValueRPB7FailureE2Ok.prototype.$tag = 1;
+function _M0TP312yuxuan_2dfan8moonmark3src14MdInlineWriter(param0, param1) {
+  this.out = param0;
+  this.escape_pipe = param1;
+}
+function _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGURPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeEiEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB5ArrayGRPB5ArrayGURPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeEiEEE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
+function _M0TPB8MutLocalGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeEE(param0) {
+  this.val = param0;
+}
+function _M0TPB8MutLocalGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(param0) {
+  this.val = param0;
+}
+function _M0TP312yuxuan_2dfan8moonmark3src10HtmlParser(param0, param1) {
+  this.chars = param0;
+  this.pos = param1;
+}
+function _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlText(param0) {
+  this._0 = param0;
+}
+_M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlText.prototype.$tag = 0;
+function _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlElem(param0, param1, param2) {
+  this._0 = param0;
+  this._1 = param1;
+  this._2 = param2;
+}
+_M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlElem.prototype.$tag = 1;
 function _M0TPB5ArrayGRPB5ArrayGiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -1337,12 +1403,12 @@ var _M0FP15Error13_2amethods__0 = { _0: "", _1: _M0IP016_24default__implPB4Show1
 var _M0FP15Error10_2amethods = [_M0FP15Error13_2amethods__0];
 var _M0FPB18double__max__value = $i64_reinterpret_f64(9218868437227405311n);
 var _M0FPB18double__min__value = $i64_reinterpret_f64(18442240474082181119n);
-var _M0MPB4Iter4nextN6constrS929GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4nextN6constrS930GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4nextN6constrS945GcE = 0;
-var _M0MPB4Iter4nextN6constrS946GcE = 0;
-var _M0MPB4Iter4IterN6constrS973GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4IterN6constrS991GcE = 0;
+var _M0MPB4Iter4nextN6constrS1026GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS1027GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS1042GcE = 0;
+var _M0MPB4Iter4nextN6constrS1043GcE = 0;
+var _M0MPB4Iter4IterN6constrS1070GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4IterN6constrS1088GcE = 0;
 var _M0FPC16double14not__a__number = $i64_reinterpret_f64(9221120237041090561n);
 var _M0FPC16double8infinity = $i64_reinterpret_f64(9218868437227405312n);
 var _M0FPC16double13neg__infinity = $i64_reinterpret_f64(18442240474082181120n);
@@ -1357,83 +1423,83 @@ var _M0FPC28internal7strconv25max__exponent__fast__path = 22n;
 var _M0FPC28internal7strconv36max__exponent__disguised__fast__path = 37n;
 var _M0FPC28internal7strconv25max__mantissa__fast__path = 9007199254740992n;
 var _M0FPC28internal7strconv6powtab = [1, 3, 6, 9, 13, 16, 19, 23, 26, 29, 33, 36, 39, 43, 46, 49, 53, 56, 59];
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS2998 = { _0: 0, _1: "" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS2999 = { _0: 1, _1: "5" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3000 = { _0: 1, _1: "25" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3001 = { _0: 1, _1: "125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3002 = { _0: 2, _1: "625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3003 = { _0: 2, _1: "3125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3004 = { _0: 2, _1: "15625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3005 = { _0: 3, _1: "78125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3006 = { _0: 3, _1: "390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3007 = { _0: 3, _1: "1953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3008 = { _0: 4, _1: "9765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3009 = { _0: 4, _1: "48828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3010 = { _0: 4, _1: "244140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3011 = { _0: 4, _1: "1220703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3012 = { _0: 5, _1: "6103515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3013 = { _0: 5, _1: "30517578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3014 = { _0: 5, _1: "152587890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3015 = { _0: 6, _1: "762939453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3016 = { _0: 6, _1: "3814697265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3017 = { _0: 6, _1: "19073486328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3018 = { _0: 7, _1: "95367431640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3019 = { _0: 7, _1: "476837158203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3020 = { _0: 7, _1: "2384185791015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3021 = { _0: 7, _1: "11920928955078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3022 = { _0: 8, _1: "59604644775390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3023 = { _0: 8, _1: "298023223876953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3024 = { _0: 8, _1: "1490116119384765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3025 = { _0: 9, _1: "7450580596923828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3026 = { _0: 9, _1: "37252902984619140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3027 = { _0: 9, _1: "186264514923095703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3028 = { _0: 10, _1: "931322574615478515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3029 = { _0: 10, _1: "4656612873077392578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3030 = { _0: 10, _1: "23283064365386962890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3031 = { _0: 10, _1: "116415321826934814453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3032 = { _0: 11, _1: "582076609134674072265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3033 = { _0: 11, _1: "2910383045673370361328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3034 = { _0: 11, _1: "14551915228366851806640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3035 = { _0: 12, _1: "72759576141834259033203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3036 = { _0: 12, _1: "363797880709171295166015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3037 = { _0: 12, _1: "1818989403545856475830078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3038 = { _0: 13, _1: "9094947017729282379150390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3039 = { _0: 13, _1: "45474735088646411895751953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3040 = { _0: 13, _1: "227373675443232059478759765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3041 = { _0: 13, _1: "1136868377216160297393798828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3042 = { _0: 14, _1: "5684341886080801486968994140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3043 = { _0: 14, _1: "28421709430404007434844970703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3044 = { _0: 14, _1: "142108547152020037174224853515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3045 = { _0: 15, _1: "710542735760100185871124267578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3046 = { _0: 15, _1: "3552713678800500929355621337890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3047 = { _0: 15, _1: "17763568394002504646778106689453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3048 = { _0: 16, _1: "88817841970012523233890533447265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3049 = { _0: 16, _1: "444089209850062616169452667236328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3050 = { _0: 16, _1: "2220446049250313080847263336181640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3051 = { _0: 16, _1: "11102230246251565404236316680908203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3052 = { _0: 17, _1: "55511151231257827021181583404541015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3053 = { _0: 17, _1: "277555756156289135105907917022705078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3054 = { _0: 17, _1: "1387778780781445675529539585113525390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3055 = { _0: 18, _1: "6938893903907228377647697925567626953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3056 = { _0: 18, _1: "34694469519536141888238489627838134765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3057 = { _0: 18, _1: "173472347597680709441192448139190673828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3058 = { _0: 19, _1: "867361737988403547205962240695953369140625" };
-var _M0FPC28internal7strconv19left__shift__cheats = [_M0FPC28internal7strconv19left__shift__cheatsN5tupleS2998, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS2999, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3000, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3001, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3002, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3003, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3004, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3005, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3006, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3007, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3008, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3009, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3010, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3011, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3012, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3013, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3014, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3015, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3016, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3017, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3018, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3019, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3020, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3021, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3022, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3023, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3024, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3025, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3026, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3027, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3028, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3029, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3030, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3031, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3032, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3033, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3034, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3035, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3036, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3037, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3038, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3039, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3040, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3041, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3042, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3043, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3044, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3045, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3046, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3047, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3048, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3049, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3050, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3051, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3052, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3053, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3054, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3055, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3056, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3057, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3058];
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3149 = { _0: 0, _1: "" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3150 = { _0: 1, _1: "5" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3151 = { _0: 1, _1: "25" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3152 = { _0: 1, _1: "125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3153 = { _0: 2, _1: "625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3154 = { _0: 2, _1: "3125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3155 = { _0: 2, _1: "15625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3156 = { _0: 3, _1: "78125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3157 = { _0: 3, _1: "390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3158 = { _0: 3, _1: "1953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3159 = { _0: 4, _1: "9765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3160 = { _0: 4, _1: "48828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3161 = { _0: 4, _1: "244140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3162 = { _0: 4, _1: "1220703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3163 = { _0: 5, _1: "6103515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3164 = { _0: 5, _1: "30517578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3165 = { _0: 5, _1: "152587890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3166 = { _0: 6, _1: "762939453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3167 = { _0: 6, _1: "3814697265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3168 = { _0: 6, _1: "19073486328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3169 = { _0: 7, _1: "95367431640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3170 = { _0: 7, _1: "476837158203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3171 = { _0: 7, _1: "2384185791015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3172 = { _0: 7, _1: "11920928955078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3173 = { _0: 8, _1: "59604644775390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3174 = { _0: 8, _1: "298023223876953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3175 = { _0: 8, _1: "1490116119384765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3176 = { _0: 9, _1: "7450580596923828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3177 = { _0: 9, _1: "37252902984619140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3178 = { _0: 9, _1: "186264514923095703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3179 = { _0: 10, _1: "931322574615478515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3180 = { _0: 10, _1: "4656612873077392578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3181 = { _0: 10, _1: "23283064365386962890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3182 = { _0: 10, _1: "116415321826934814453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3183 = { _0: 11, _1: "582076609134674072265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3184 = { _0: 11, _1: "2910383045673370361328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3185 = { _0: 11, _1: "14551915228366851806640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3186 = { _0: 12, _1: "72759576141834259033203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3187 = { _0: 12, _1: "363797880709171295166015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3188 = { _0: 12, _1: "1818989403545856475830078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3189 = { _0: 13, _1: "9094947017729282379150390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3190 = { _0: 13, _1: "45474735088646411895751953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3191 = { _0: 13, _1: "227373675443232059478759765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3192 = { _0: 13, _1: "1136868377216160297393798828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3193 = { _0: 14, _1: "5684341886080801486968994140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3194 = { _0: 14, _1: "28421709430404007434844970703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3195 = { _0: 14, _1: "142108547152020037174224853515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3196 = { _0: 15, _1: "710542735760100185871124267578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3197 = { _0: 15, _1: "3552713678800500929355621337890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3198 = { _0: 15, _1: "17763568394002504646778106689453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3199 = { _0: 16, _1: "88817841970012523233890533447265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3200 = { _0: 16, _1: "444089209850062616169452667236328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3201 = { _0: 16, _1: "2220446049250313080847263336181640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3202 = { _0: 16, _1: "11102230246251565404236316680908203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3203 = { _0: 17, _1: "55511151231257827021181583404541015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3204 = { _0: 17, _1: "277555756156289135105907917022705078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3205 = { _0: 17, _1: "1387778780781445675529539585113525390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3206 = { _0: 18, _1: "6938893903907228377647697925567626953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3207 = { _0: 18, _1: "34694469519536141888238489627838134765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3208 = { _0: 18, _1: "173472347597680709441192448139190673828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3209 = { _0: 19, _1: "867361737988403547205962240695953369140625" };
+var _M0FPC28internal7strconv19left__shift__cheats = [_M0FPC28internal7strconv19left__shift__cheatsN5tupleS3149, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3150, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3151, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3152, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3153, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3154, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3155, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3156, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3157, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3158, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3159, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3160, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3161, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3162, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3163, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3164, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3165, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3166, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3167, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3168, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3169, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3170, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3171, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3172, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3173, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3174, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3175, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3176, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3177, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3178, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3179, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3180, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3181, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3182, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3183, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3184, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3185, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3186, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3187, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3188, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3189, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3190, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3191, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3192, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3193, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3194, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3195, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3196, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3197, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3198, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3199, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3200, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3201, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3202, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3203, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3204, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3205, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3206, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3207, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3208, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3209];
 var _M0FPC28internal7strconv10int__pow10 = [1n, 10n, 100n, 1000n, 10000n, 100000n, 1000000n, 10000000n, 100000000n, 1000000000n, 10000000000n, 100000000000n, 1000000000000n, 10000000000000n, 100000000000000n, 1000000000000000n];
 var _M0FPC28internal7strconv5table = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1e+12, 1e+13, 1e+14, 1e+15, 1e+16, 1e+17, 1e+18, 1e+19, 1e+20, 1e+21, 1e+22, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var _M0FPC28internal7strconv12checked__mulN6constrS3256 = 0n;
+var _M0FPC28internal7strconv12checked__mulN6constrS3407 = 0n;
 var _M0FP312yuxuan_2dfan8moonmark3src16yaml__max__depth = 100;
 var _M0FP312yuxuan_2dfan8moonmark3src13punct__ranges = new _M0TPB5ArrayGUiiEE([{ _0: 161, _1: 169 }, { _0: 171, _1: 172 }, { _0: 174, _1: 177 }, { _0: 180, _1: 180 }, { _0: 182, _1: 184 }, { _0: 187, _1: 187 }, { _0: 191, _1: 191 }, { _0: 215, _1: 215 }, { _0: 247, _1: 247 }, { _0: 706, _1: 709 }, { _0: 722, _1: 735 }, { _0: 741, _1: 747 }, { _0: 749, _1: 749 }, { _0: 751, _1: 767 }, { _0: 885, _1: 885 }, { _0: 894, _1: 894 }, { _0: 900, _1: 901 }, { _0: 903, _1: 903 }, { _0: 1014, _1: 1014 }, { _0: 1154, _1: 1154 }, { _0: 1370, _1: 1375 }, { _0: 1417, _1: 1418 }, { _0: 1421, _1: 1423 }, { _0: 1470, _1: 1470 }, { _0: 1472, _1: 1472 }, { _0: 1475, _1: 1475 }, { _0: 1478, _1: 1478 }, { _0: 1523, _1: 1524 }, { _0: 1542, _1: 1551 }, { _0: 1563, _1: 1563 }, { _0: 1565, _1: 1567 }, { _0: 1642, _1: 1645 }, { _0: 1748, _1: 1748 }, { _0: 1758, _1: 1758 }, { _0: 1769, _1: 1769 }, { _0: 1789, _1: 1790 }, { _0: 1792, _1: 1805 }, { _0: 2038, _1: 2041 }, { _0: 2046, _1: 2047 }, { _0: 2096, _1: 2110 }, { _0: 2142, _1: 2142 }, { _0: 2184, _1: 2184 }, { _0: 2404, _1: 2405 }, { _0: 2416, _1: 2416 }, { _0: 2546, _1: 2547 }, { _0: 2554, _1: 2555 }, { _0: 2557, _1: 2557 }, { _0: 2678, _1: 2678 }, { _0: 2800, _1: 2801 }, { _0: 2928, _1: 2928 }, { _0: 3059, _1: 3066 }, { _0: 3191, _1: 3191 }, { _0: 3199, _1: 3199 }, { _0: 3204, _1: 3204 }, { _0: 3407, _1: 3407 }, { _0: 3449, _1: 3449 }, { _0: 3572, _1: 3572 }, { _0: 3647, _1: 3647 }, { _0: 3663, _1: 3663 }, { _0: 3674, _1: 3675 }, { _0: 3841, _1: 3863 }, { _0: 3866, _1: 3871 }, { _0: 3892, _1: 3892 }, { _0: 3894, _1: 3894 }, { _0: 3896, _1: 3896 }, { _0: 3898, _1: 3901 }, { _0: 3973, _1: 3973 }, { _0: 4030, _1: 4037 }, { _0: 4039, _1: 4044 }, { _0: 4046, _1: 4058 }, { _0: 4170, _1: 4175 }, { _0: 4254, _1: 4255 }, { _0: 4347, _1: 4347 }, { _0: 4960, _1: 4968 }, { _0: 5008, _1: 5017 }, { _0: 5120, _1: 5120 }, { _0: 5741, _1: 5742 }, { _0: 5787, _1: 5788 }, { _0: 5867, _1: 5869 }, { _0: 5941, _1: 5942 }, { _0: 6100, _1: 6102 }, { _0: 6104, _1: 6107 }, { _0: 6144, _1: 6154 }, { _0: 6464, _1: 6464 }, { _0: 6468, _1: 6469 }, { _0: 6622, _1: 6655 }, { _0: 6686, _1: 6687 }, { _0: 6816, _1: 6822 }, { _0: 6824, _1: 6829 }, { _0: 7002, _1: 7018 }, { _0: 7028, _1: 7038 }, { _0: 7164, _1: 7167 }, { _0: 7227, _1: 7231 }, { _0: 7294, _1: 7295 }, { _0: 7360, _1: 7367 }, { _0: 7379, _1: 7379 }, { _0: 8125, _1: 8125 }, { _0: 8127, _1: 8129 }, { _0: 8141, _1: 8143 }, { _0: 8157, _1: 8159 }, { _0: 8173, _1: 8175 }, { _0: 8189, _1: 8190 }, { _0: 8208, _1: 8231 }, { _0: 8240, _1: 8286 }, { _0: 8314, _1: 8318 }, { _0: 8330, _1: 8334 }, { _0: 8352, _1: 8384 }, { _0: 8448, _1: 8449 }, { _0: 8451, _1: 8454 }, { _0: 8456, _1: 8457 }, { _0: 8468, _1: 8468 }, { _0: 8470, _1: 8472 }, { _0: 8478, _1: 8483 }, { _0: 8485, _1: 8485 }, { _0: 8487, _1: 8487 }, { _0: 8489, _1: 8489 }, { _0: 8494, _1: 8494 }, { _0: 8506, _1: 8507 }, { _0: 8512, _1: 8516 }, { _0: 8522, _1: 8525 }, { _0: 8527, _1: 8527 }, { _0: 8586, _1: 8587 }, { _0: 8592, _1: 9254 }, { _0: 9280, _1: 9290 }, { _0: 9372, _1: 9449 }, { _0: 9472, _1: 10101 }, { _0: 10132, _1: 11123 }, { _0: 11126, _1: 11157 }, { _0: 11159, _1: 11263 }, { _0: 11493, _1: 11498 }, { _0: 11513, _1: 11516 }, { _0: 11518, _1: 11519 }, { _0: 11632, _1: 11632 }, { _0: 11776, _1: 11822 }, { _0: 11824, _1: 11869 }, { _0: 11904, _1: 11929 }, { _0: 11931, _1: 12019 }, { _0: 12032, _1: 12245 }, { _0: 12272, _1: 12283 }, { _0: 12289, _1: 12292 }, { _0: 12296, _1: 12320 }, { _0: 12336, _1: 12336 }, { _0: 12342, _1: 12343 }, { _0: 12349, _1: 12351 }, { _0: 12443, _1: 12444 }, { _0: 12448, _1: 12448 }, { _0: 12539, _1: 12539 }, { _0: 12688, _1: 12689 }, { _0: 12694, _1: 12703 }, { _0: 12736, _1: 12771 }, { _0: 12800, _1: 12830 }, { _0: 12842, _1: 12871 }, { _0: 12880, _1: 12880 }, { _0: 12896, _1: 12927 }, { _0: 12938, _1: 12976 }, { _0: 12992, _1: 13311 }, { _0: 19904, _1: 19967 }, { _0: 42128, _1: 42182 }, { _0: 42238, _1: 42239 }, { _0: 42509, _1: 42511 }, { _0: 42611, _1: 42611 }, { _0: 42622, _1: 42622 }, { _0: 42738, _1: 42743 }, { _0: 42752, _1: 42774 }, { _0: 42784, _1: 42785 }, { _0: 42889, _1: 42890 }, { _0: 43048, _1: 43051 }, { _0: 43062, _1: 43065 }, { _0: 43124, _1: 43127 }, { _0: 43214, _1: 43215 }, { _0: 43256, _1: 43258 }, { _0: 43260, _1: 43260 }, { _0: 43310, _1: 43311 }, { _0: 43359, _1: 43359 }, { _0: 43457, _1: 43469 }, { _0: 43486, _1: 43487 }, { _0: 43612, _1: 43615 }, { _0: 43639, _1: 43641 }, { _0: 43742, _1: 43743 }, { _0: 43760, _1: 43761 }, { _0: 43867, _1: 43867 }, { _0: 43882, _1: 43883 }, { _0: 44011, _1: 44011 }, { _0: 64297, _1: 64297 }, { _0: 64434, _1: 64450 }, { _0: 64830, _1: 64847 }, { _0: 64975, _1: 64975 }, { _0: 65020, _1: 65023 }, { _0: 65040, _1: 65049 }, { _0: 65072, _1: 65106 }, { _0: 65108, _1: 65126 }, { _0: 65128, _1: 65131 }, { _0: 65281, _1: 65295 }, { _0: 65306, _1: 65312 }, { _0: 65339, _1: 65344 }, { _0: 65371, _1: 65381 }, { _0: 65504, _1: 65510 }, { _0: 65512, _1: 65518 }, { _0: 65532, _1: 65533 }, { _0: 65792, _1: 65794 }, { _0: 65847, _1: 65855 }, { _0: 65913, _1: 65929 }, { _0: 65932, _1: 65934 }, { _0: 65936, _1: 65948 }, { _0: 65952, _1: 65952 }, { _0: 66000, _1: 66044 }, { _0: 66463, _1: 66463 }, { _0: 66512, _1: 66512 }, { _0: 66927, _1: 66927 }, { _0: 67671, _1: 67671 }, { _0: 67703, _1: 67704 }, { _0: 67871, _1: 67871 }, { _0: 67903, _1: 67903 }, { _0: 68176, _1: 68184 }, { _0: 68223, _1: 68223 }, { _0: 68296, _1: 68296 }, { _0: 68336, _1: 68342 }, { _0: 68409, _1: 68415 }, { _0: 68505, _1: 68508 }, { _0: 69293, _1: 69293 }, { _0: 69461, _1: 69465 }, { _0: 69510, _1: 69513 }, { _0: 69703, _1: 69709 }, { _0: 69819, _1: 69820 }, { _0: 69822, _1: 69825 }, { _0: 69952, _1: 69955 }, { _0: 70004, _1: 70005 }, { _0: 70085, _1: 70088 }, { _0: 70093, _1: 70093 }, { _0: 70107, _1: 70107 }, { _0: 70109, _1: 70111 }, { _0: 70200, _1: 70205 }, { _0: 70313, _1: 70313 }, { _0: 70731, _1: 70735 }, { _0: 70746, _1: 70747 }, { _0: 70749, _1: 70749 }, { _0: 70854, _1: 70854 }, { _0: 71105, _1: 71127 }, { _0: 71233, _1: 71235 }, { _0: 71264, _1: 71276 }, { _0: 71353, _1: 71353 }, { _0: 71484, _1: 71487 }, { _0: 71739, _1: 71739 }, { _0: 72004, _1: 72006 }, { _0: 72162, _1: 72162 }, { _0: 72255, _1: 72262 }, { _0: 72346, _1: 72348 }, { _0: 72350, _1: 72354 }, { _0: 72448, _1: 72457 }, { _0: 72769, _1: 72773 }, { _0: 72816, _1: 72817 }, { _0: 73463, _1: 73464 }, { _0: 73539, _1: 73551 }, { _0: 73685, _1: 73713 }, { _0: 73727, _1: 73727 }, { _0: 74864, _1: 74868 }, { _0: 77809, _1: 77810 }, { _0: 92782, _1: 92783 }, { _0: 92917, _1: 92917 }, { _0: 92983, _1: 92991 }, { _0: 92996, _1: 92997 }, { _0: 93847, _1: 93850 }, { _0: 94178, _1: 94178 }, { _0: 113820, _1: 113820 }, { _0: 113823, _1: 113823 }, { _0: 118608, _1: 118723 }, { _0: 118784, _1: 119029 }, { _0: 119040, _1: 119078 }, { _0: 119081, _1: 119140 }, { _0: 119146, _1: 119148 }, { _0: 119171, _1: 119172 }, { _0: 119180, _1: 119209 }, { _0: 119214, _1: 119274 }, { _0: 119296, _1: 119361 }, { _0: 119365, _1: 119365 }, { _0: 119552, _1: 119638 }, { _0: 120513, _1: 120513 }, { _0: 120539, _1: 120539 }, { _0: 120571, _1: 120571 }, { _0: 120597, _1: 120597 }, { _0: 120629, _1: 120629 }, { _0: 120655, _1: 120655 }, { _0: 120687, _1: 120687 }, { _0: 120713, _1: 120713 }, { _0: 120745, _1: 120745 }, { _0: 120771, _1: 120771 }, { _0: 120832, _1: 121343 }, { _0: 121399, _1: 121402 }, { _0: 121453, _1: 121460 }, { _0: 121462, _1: 121475 }, { _0: 121477, _1: 121483 }, { _0: 123215, _1: 123215 }, { _0: 123647, _1: 123647 }, { _0: 125278, _1: 125279 }, { _0: 126124, _1: 126124 }, { _0: 126128, _1: 126128 }, { _0: 126254, _1: 126254 }, { _0: 126704, _1: 126705 }, { _0: 126976, _1: 127019 }, { _0: 127024, _1: 127123 }, { _0: 127136, _1: 127150 }, { _0: 127153, _1: 127167 }, { _0: 127169, _1: 127183 }, { _0: 127185, _1: 127221 }, { _0: 127245, _1: 127405 }, { _0: 127462, _1: 127490 }, { _0: 127504, _1: 127547 }, { _0: 127552, _1: 127560 }, { _0: 127568, _1: 127569 }, { _0: 127584, _1: 127589 }, { _0: 127744, _1: 128727 }, { _0: 128732, _1: 128748 }, { _0: 128752, _1: 128764 }, { _0: 128768, _1: 128886 }, { _0: 128891, _1: 128985 }, { _0: 128992, _1: 129003 }, { _0: 129008, _1: 129008 }, { _0: 129024, _1: 129035 }, { _0: 129040, _1: 129095 }, { _0: 129104, _1: 129113 }, { _0: 129120, _1: 129159 }, { _0: 129168, _1: 129197 }, { _0: 129200, _1: 129201 }, { _0: 129280, _1: 129619 }, { _0: 129632, _1: 129645 }, { _0: 129648, _1: 129660 }, { _0: 129664, _1: 129672 }, { _0: 129680, _1: 129725 }, { _0: 129727, _1: 129733 }, { _0: 129742, _1: 129755 }, { _0: 129760, _1: 129768 }, { _0: 129776, _1: 129784 }, { _0: 129792, _1: 129938 }, { _0: 129940, _1: 129994 }], 334);
 var _M0FP312yuxuan_2dfan8moonmark3src16json__max__depth = 1000;
 var _M0FP312yuxuan_2dfan8moonmark3src19regex__step__budget = 100000;
-var _M0FP312yuxuan_2dfan8moonmark3src23schema__max__ref__depth = 32;
+var _M0FP312yuxuan_2dfan8moonmark3src32schema__default__max__ref__depth = 32;
 var _M0FPB4seed = _M0FPB12random__seed();
-var _M0MPC16string10StringView4findN6constrS1177 = 0;
-var _M0MPC16string6String4trimN6recordS1762 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3262 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FPC28internal7strconv17parse__scientificN8exp__numS3128 = 0n;
-var _M0MPC16string10StringView4trimN6recordS1738 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0MPC16string6String9trim__endN6recordS1755 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0MPC16string10StringView4findN6constrS1274 = 0;
+var _M0MPC16string6String4trimN6recordS1904 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3413 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FPC28internal7strconv17parse__scientificN8exp__numS3279 = 0n;
+var _M0MPC16string6String9trim__endN6recordS1897 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0MPC16string10StringView4trimN6recordS1880 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
 function _M0MPC15array5Array6bufferGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(self) {
   return self.buf;
 }
@@ -1815,14 +1881,29 @@ function _M0IPC14byte4BytePB3Mod3mod(self, that) {
 function _M0IPC14byte4BytePB3Sub3sub(self, that) {
   return (self - that | 0) & 255;
 }
-function _M0MPC14byte4Byte7to__hexN14to__hex__digitS861(i) {
+function _M0MPC14byte4Byte7to__hexN14to__hex__digitS948(i) {
   return i < 10 ? _M0MPC14byte4Byte8to__char(_M0IPC14byte4BytePB3Add3add(i, 48)) : _M0MPC14byte4Byte8to__char(_M0IPC14byte4BytePB3Sub3sub(_M0IPC14byte4BytePB3Add3add(i, 97), 10));
 }
 function _M0MPC14byte4Byte7to__hex(b) {
   const _self = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS861(_M0IPC14byte4BytePB3Div3div(b, 16)));
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS861(_M0IPC14byte4BytePB3Mod3mod(b, 16)));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS948(_M0IPC14byte4BytePB3Div3div(b, 16)));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS948(_M0IPC14byte4BytePB3Mod3mod(b, 16)));
   return _M0MPB13StringBuilder10to__string(_self);
+}
+function _M0MPC16string10StringView21clamped__view_2einner(self, start, end) {
+  const len = self.end - self.start | 0;
+  const str = self.str;
+  const base = self.start;
+  const lo = start <= 0 ? 0 : start >= len ? len : _M0MPC16uint166UInt1623is__trailing__surrogate(str.charCodeAt(base + start | 0)) && _M0MPC16uint166UInt1622is__leading__surrogate(str.charCodeAt((base + start | 0) - 1 | 0)) ? start + 1 | 0 : start;
+  let hi;
+  if (end === undefined) {
+    hi = len;
+  } else {
+    const _Some = end;
+    const _e = _Some;
+    hi = _e <= 0 ? 0 : _e >= len ? len : _M0MPC16uint166UInt1623is__trailing__surrogate(str.charCodeAt(base + _e | 0)) && _M0MPC16uint166UInt1622is__leading__surrogate(str.charCodeAt((base + _e | 0) - 1 | 0)) ? _e - 1 | 0 : _e;
+  }
+  return lo >= hi ? new _M0TPC16string10StringView(str, base + lo | 0, base + lo | 0) : new _M0TPC16string10StringView(str, base + lo | 0, base + hi | 0);
 }
 function _M0MPC16uint646UInt648to__byte(self) {
   return (Number(BigInt.asIntN(32, self)) | 0) & 255;
@@ -1951,13 +2032,13 @@ function _M0MPB4Iter4nextGUsRPC14json4JsonEE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === undefined) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS930GUsRPC14json4JsonEE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS1027GUsRPC14json4JsonEE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS929GUsRPC14json4JsonEE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS1026GUsRPC14json4JsonEE;
     }
   }
   return result;
@@ -1967,13 +2048,13 @@ function _M0MPB4Iter4nextGcE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === -1) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS946GcE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS1043GcE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS945GcE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS1042GcE;
     }
   }
   return result;
@@ -1991,7 +2072,7 @@ function _M0MPB4Iter4IterGUsRPC14json4JsonEE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS973GUsRPC14json4JsonEE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS1070GUsRPC14json4JsonEE;
   }
   return new _M0TPB4IterGUsRPC14json4JsonEE(f, size_hint$2);
 }
@@ -2002,7 +2083,7 @@ function _M0MPB4Iter4IterGcE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS991GcE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS1088GcE;
   }
   return new _M0TPB4IterGcE(f, size_hint$2);
 }
@@ -2385,7 +2466,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS1177;
+      return _M0MPC16string10StringView4findN6constrS1274;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -2865,7 +2946,7 @@ function _M0MPC16string10StringView12trim_2einner(self, chars) {
 function _M0MPC16string10StringView4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string10StringView4trimN6recordS1738;
+    chars = _M0MPC16string10StringView4trimN6recordS1880;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -2893,7 +2974,7 @@ function _M0MPC16string6String17trim__end_2einner(self, chars) {
 function _M0MPC16string6String9trim__end(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String9trim__endN6recordS1755;
+    chars = _M0MPC16string6String9trim__endN6recordS1897;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -2906,7 +2987,7 @@ function _M0MPC16string6String12trim_2einner(self, chars) {
 function _M0MPC16string6String4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String4trimN6recordS1762;
+    chars = _M0MPC16string6String4trimN6recordS1904;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -4917,7 +4998,7 @@ function _M0FPB23fixed__bubble__sort__byGsE(arr, cmp) {
     }
   }
 }
-function _M0FPB24fixed__choose__pivot__byN7sort__2S2862GsE(_env, a, b) {
+function _M0FPB24fixed__choose__pivot__byN7sort__2S3013GsE(_env, a, b) {
   const swaps = _env._2;
   const cmp = _env._1;
   const arr = _env._0;
@@ -4929,10 +5010,10 @@ function _M0FPB24fixed__choose__pivot__byN7sort__2S2862GsE(_env, a, b) {
     return;
   }
 }
-function _M0FPB24fixed__choose__pivot__byN7sort__3S2863GsE(_env, a, b, c) {
-  _M0FPB24fixed__choose__pivot__byN7sort__2S2862GsE(_env, a, b);
-  _M0FPB24fixed__choose__pivot__byN7sort__2S2862GsE(_env, b, c);
-  _M0FPB24fixed__choose__pivot__byN7sort__2S2862GsE(_env, a, b);
+function _M0FPB24fixed__choose__pivot__byN7sort__3S3014GsE(_env, a, b, c) {
+  _M0FPB24fixed__choose__pivot__byN7sort__2S3013GsE(_env, a, b);
+  _M0FPB24fixed__choose__pivot__byN7sort__2S3013GsE(_env, b, c);
+  _M0FPB24fixed__choose__pivot__byN7sort__2S3013GsE(_env, a, b);
 }
 function _M0FPB24fixed__choose__pivot__byGsE(arr, cmp) {
   const len = arr.end - arr.start | 0;
@@ -4952,11 +5033,11 @@ function _M0FPB24fixed__choose__pivot__byGsE(arr, cmp) {
     const c = Math.imul(len / 4 | 0, 3) | 0;
     const _env = { _0: arr, _1: cmp, _2: swaps };
     if (len > 50) {
-      _M0FPB24fixed__choose__pivot__byN7sort__3S2863GsE(_env, a - 1 | 0, a, a + 1 | 0);
-      _M0FPB24fixed__choose__pivot__byN7sort__3S2863GsE(_env, b - 1 | 0, b, b + 1 | 0);
-      _M0FPB24fixed__choose__pivot__byN7sort__3S2863GsE(_env, c - 1 | 0, c, c + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S3014GsE(_env, a - 1 | 0, a, a + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S3014GsE(_env, b - 1 | 0, b, b + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S3014GsE(_env, c - 1 | 0, c, c + 1 | 0);
     }
-    _M0FPB24fixed__choose__pivot__byN7sort__3S2863GsE(_env, a, b, c);
+    _M0FPB24fixed__choose__pivot__byN7sort__3S3014GsE(_env, a, b, c);
   }
   if (swaps.val === 12) {
     _M0MPC15array12MutArrayView14rev__in__placeGsE(arr);
@@ -5552,7 +5633,7 @@ function _M0FPC28internal7strconv17parse__scientific(s) {
     if ((_bind.end - _bind.start | 0) >= 1) {
       const _x = _bind.str.charCodeAt(_bind.start);
       if (_x >= 48 && _x <= 57) {
-        const _bind$2 = _M0EPC16string10StringViewPC28internal7strconv12fold__digitsGlE(s$2, _M0FPC28internal7strconv17parse__scientificN8exp__numS3128, (digit, exp_num) => BigInt.asIntN(64, exp_num) < BigInt.asIntN(64, 65536n) ? BigInt.asUintN(64, BigInt.asUintN(64, 10n * exp_num) + BigInt.asUintN(64, BigInt(digit))) : exp_num);
+        const _bind$2 = _M0EPC16string10StringViewPC28internal7strconv12fold__digitsGlE(s$2, _M0FPC28internal7strconv17parse__scientificN8exp__numS3279, (digit, exp_num) => BigInt.asIntN(64, exp_num) < BigInt.asIntN(64, 65536n) ? BigInt.asUintN(64, BigInt.asUintN(64, 10n * exp_num) + BigInt.asUintN(64, BigInt(digit))) : exp_num);
         const _s = _bind$2._0;
         const _exp_num = _bind$2._1;
         return neg_exp ? { _0: _s, _1: BigInt.asUintN(64, -_exp_num) } : { _0: _s, _1: _exp_num };
@@ -6147,7 +6228,7 @@ function _M0FPC28internal7strconv15parse__inf__nan(rest) {
 }
 function _M0FPC28internal7strconv12checked__mul(a, b) {
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FPC28internal7strconv12checked__mulN6constrS3256;
+    return _M0FPC28internal7strconv12checked__mulN6constrS3407;
   }
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 1n)) {
     return b;
@@ -6199,7 +6280,7 @@ function _M0FPC28internal7strconv19overflow__threshold(base, neg) {
   }
 }
 function _M0FPC28internal7strconv20parse__int64_2einner(str, radix) {
-  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3262)) {
+  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3413)) {
     let neg;
     let rest;
     _L: {
@@ -7991,15 +8072,15 @@ function _M0MPC15bench5Bench4keepGsE(self, value) {
   const trait_object = { self: _M0MPC13ref3Ref3RefGsE(value), method_table: _M0FP093moonbitlang_2fcore_2fref_2fRef_5bString_5d_24as_24_40moonbitlang_2fcore_2fbench_2eOpaqueValue };
   self._storage = trait_object;
 }
-function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_3656, _x_3657) {
-  if (_x_3656 === 0) {
-    if (_x_3657 === 0) {
+function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_4382, _x_4383) {
+  if (_x_4382 === 0) {
+    if (_x_4383 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_3657 === 1) {
+    if (_x_4383 === 1) {
       return true;
     } else {
       return false;
@@ -27893,355 +27974,75 @@ function _M0FP312yuxuan_2dfan8moonmark3src37generate__doc__site__with__validatio
   _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(files, { _0: "validation-report.json", _1: _M0FP312yuxuan_2dfan8moonmark3src30site__validation__report__json(report) });
   return files;
 }
-function _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(value) {
-  let f;
-  _L: {
-    let n;
-    _L$2: {
-      switch (value.$tag) {
-        case 2: {
-          const _Int = value;
-          const _n = _Int._0;
-          n = _n;
-          break _L$2;
-        }
-        case 3: {
-          const _Float = value;
-          const _f = _Float._0;
-          f = _f;
-          break _L;
-        }
-        default: {
-          return _M0DTPC16option6OptionGdE4None__;
-        }
-      }
-    }
-    return new _M0DTPC16option6OptionGdE4Some($f64_convert_i64(BigInt.asIntN(64, n)));
-  }
-  return new _M0DTPC16option6OptionGdE4Some(f);
+function _M0FP312yuxuan_2dfan8moonmark3src13base64__value(c) {
+  return c >= 65 && c <= 90 ? c - 65 | 0 : c >= 97 && c <= 122 ? (c - 97 | 0) + 26 | 0 : c >= 48 && c <= 57 ? (c - 48 | 0) + 52 | 0 : c === 43 ? 62 : c === 47 ? 63 : -1;
 }
-function _M0FP312yuxuan_2dfan8moonmark3src11json__equal(a, b) {
-  let xs;
-  let ys;
-  _L: {
-    let xs$2;
-    let ys$2;
-    _L$2: {
-      let x;
-      let y;
-      _L$3: {
-        let x$2;
-        let y$2;
-        _L$4: {
-          let x$3;
-          let y$3;
-          _L$5: {
-            let x$4;
-            let y$4;
-            _L$6: {
-              let x$5;
-              let y$5;
-              _L$7: {
-                let x$6;
-                let y$6;
-                _L$8: {
-                  switch (a.$tag) {
-                    case 0: {
-                      if (b.$tag === 0) {
-                        return true;
-                      } else {
-                        return false;
-                      }
-                    }
-                    case 1: {
-                      const _Bool = a;
-                      const _x = _Bool._0;
-                      if (b.$tag === 1) {
-                        const _Bool$2 = b;
-                        const _y = _Bool$2._0;
-                        x$6 = _x;
-                        y$6 = _y;
-                        break _L$8;
-                      } else {
-                        return false;
-                      }
-                    }
-                    case 2: {
-                      const _Int = a;
-                      const _x$2 = _Int._0;
-                      switch (b.$tag) {
-                        case 2: {
-                          const _Int$2 = b;
-                          const _y = _Int$2._0;
-                          x$5 = _x$2;
-                          y$5 = _y;
-                          break _L$7;
-                        }
-                        case 3: {
-                          const _Float = b;
-                          const _y$2 = _Float._0;
-                          x$3 = _x$2;
-                          y$3 = _y$2;
-                          break _L$5;
-                        }
-                        default: {
-                          return false;
-                        }
-                      }
-                    }
-                    case 3: {
-                      const _Float$2 = a;
-                      const _x$3 = _Float$2._0;
-                      switch (b.$tag) {
-                        case 3: {
-                          const _Float$3 = b;
-                          const _y$3 = _Float$3._0;
-                          x$4 = _x$3;
-                          y$4 = _y$3;
-                          break _L$6;
-                        }
-                        case 2: {
-                          const _Int$3 = b;
-                          const _y$4 = _Int$3._0;
-                          x$2 = _x$3;
-                          y$2 = _y$4;
-                          break _L$4;
-                        }
-                        default: {
-                          return false;
-                        }
-                      }
-                    }
-                    case 4: {
-                      const _String = a;
-                      const _x$4 = _String._0;
-                      if (b.$tag === 4) {
-                        const _String$2 = b;
-                        const _y$5 = _String$2._0;
-                        x = _x$4;
-                        y = _y$5;
-                        break _L$3;
-                      } else {
-                        return false;
-                      }
-                    }
-                    case 5: {
-                      const _Array = a;
-                      const _xs = _Array._0;
-                      if (b.$tag === 5) {
-                        const _Array$2 = b;
-                        const _ys = _Array$2._0;
-                        xs$2 = _xs;
-                        ys$2 = _ys;
-                        break _L$2;
-                      } else {
-                        return false;
-                      }
-                    }
-                    default: {
-                      const _Object = a;
-                      const _xs$2 = _Object._0;
-                      if (b.$tag === 6) {
-                        const _Object$2 = b;
-                        const _ys = _Object$2._0;
-                        xs = _xs$2;
-                        ys = _ys;
-                        break _L;
-                      } else {
-                        return false;
-                      }
-                    }
-                  }
-                }
-                return x$6 === y$6;
-              }
-              return BigInt.asUintN(64, x$5) === BigInt.asUintN(64, y$5);
-            }
-            return x$4 === y$4;
-          }
-          return $f64_convert_i64(BigInt.asIntN(64, x$3)) === y$3;
-        }
-        return x$2 === $f64_convert_i64(BigInt.asIntN(64, y$2));
-      }
-      return x === y;
-    }
-    if (_M0MPC15array5Array6lengthGUiiEE(xs$2) !== _M0MPC15array5Array6lengthGUiiEE(ys$2)) {
-      return false;
-    }
-    const i = new _M0TPB8MutLocalGiE(0);
-    while (true) {
-      if (i.val < _M0MPC15array5Array6lengthGUiiEE(xs$2)) {
-        if (!_M0FP312yuxuan_2dfan8moonmark3src11json__equal(_M0MPC15array5Array2atGUiiEE(xs$2, i.val), _M0MPC15array5Array2atGUiiEE(ys$2, i.val))) {
-          return false;
-        }
-        i.val = i.val + 1 | 0;
-        continue;
-      } else {
-        break;
-      }
-    }
-    return true;
+function _M0FP312yuxuan_2dfan8moonmark3src14base64__decode(s) {
+  const chars = _M0MPC16string6String9to__array(s);
+  if (4 === 0) {
+    $panic();
   }
-  const count_x = new _M0TPB8MutLocalGiE(0);
-  const _it = _M0MPB3Map4keysGssE(xs);
-  while (true) {
-    let k;
-    _L$2: {
-      const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
-      if (_bind === undefined) {
-        break;
-      } else {
-        const _Some = _bind;
-        const _k = _Some;
-        k = _k;
-        break _L$2;
-      }
-    }
-    count_x.val = count_x.val + 1 | 0;
-    _L$3: {
-      _L$4: {
-        let x;
-        let y;
-        _L$5: {
-          const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(xs, k);
-          const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(ys, k);
-          if (_bind === undefined) {
-            break _L$4;
-          } else {
-            const _Some = _bind;
-            const _x = _Some;
-            if (_bind$2 === undefined) {
-              break _L$4;
-            } else {
-              const _Some$2 = _bind$2;
-              const _y = _Some$2;
-              x = _x;
-              y = _y;
-              break _L$5;
-            }
-          }
-        }
-        if (!_M0FP312yuxuan_2dfan8moonmark3src11json__equal(x, y)) {
-          return false;
-        }
-        break _L$3;
-      }
-      return false;
-    }
-    continue;
+  if ((_M0MPC15array5Array6lengthGcE(chars) % 4 | 0) !== 0) {
+    return new _M0DTPB6ResultGRPB5ArrayGiEsE3Err("base64 length must be a multiple of 4");
   }
-  const count_y = new _M0TPB8MutLocalGiE(0);
-  const _it$2 = _M0MPB3Map4keysGssE(ys);
+  const pad = new _M0TPB8MutLocalGiE(0);
+  if (_M0MPC15array5Array6lengthGcE(chars) > 0 && _M0MPC15array5Array2atGcE(chars, _M0MPC15array5Array6lengthGcE(chars) - 1 | 0) === 61) {
+    pad.val = pad.val + 1 | 0;
+  }
+  if (_M0MPC15array5Array6lengthGcE(chars) > 1 && _M0MPC15array5Array2atGcE(chars, _M0MPC15array5Array6lengthGcE(chars) - 2 | 0) === 61) {
+    pad.val = pad.val + 1 | 0;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
   while (true) {
-    const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$2);
-    if (_bind === undefined) {
-      break;
-    } else {
-      count_y.val = count_y.val + 1 | 0;
+    if (i.val < (_M0MPC15array5Array6lengthGcE(chars) - pad.val | 0)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 61) {
+        return new _M0DTPB6ResultGRPB5ArrayGiEsE3Err("misplaced '=' in base64");
+      }
+      if (_M0FP312yuxuan_2dfan8moonmark3src13base64__value(_M0MPC15array5Array2atGcE(chars, i.val)) < 0) {
+        return new _M0DTPB6ResultGRPB5ArrayGiEsE3Err("invalid character in base64");
+      }
+      i.val = i.val + 1 | 0;
       continue;
+    } else {
+      break;
     }
   }
-  return count_x.val === count_y.val;
-}
-function _M0FP312yuxuan_2dfan8moonmark3src19json__type__matches(value, name) {
-  switch (name) {
-    case "null": {
-      if (value.$tag === 0) {
-        return true;
-      } else {
-        return false;
+  const bytes = new _M0TPB5ArrayGiE([], 0);
+  const j = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (j.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const a = _M0FP312yuxuan_2dfan8moonmark3src13base64__value(_M0MPC15array5Array2atGcE(chars, j.val));
+      const b = _M0FP312yuxuan_2dfan8moonmark3src13base64__value(_M0MPC15array5Array2atGcE(chars, j.val + 1 | 0));
+      const c = _M0MPC15array5Array2atGcE(chars, j.val + 2 | 0) !== 61 ? _M0FP312yuxuan_2dfan8moonmark3src13base64__value(_M0MPC15array5Array2atGcE(chars, j.val + 2 | 0)) : 0;
+      const d = _M0MPC15array5Array2atGcE(chars, j.val + 3 | 0) !== 61 ? _M0FP312yuxuan_2dfan8moonmark3src13base64__value(_M0MPC15array5Array2atGcE(chars, j.val + 3 | 0)) : 0;
+      const _tmp = Math.imul(a, 4) | 0;
+      if (16 === 0) {
+        $panic();
       }
-    }
-    case "boolean": {
-      if (value.$tag === 1) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    case "integer": {
-      let f;
-      _L: {
-        switch (value.$tag) {
-          case 2: {
-            return true;
-          }
-          case 3: {
-            const _Float = value;
-            const _f = _Float._0;
-            f = _f;
-            break _L;
-          }
-          default: {
-            return false;
-          }
+      _M0MPC15array5Array4pushGiE(bytes, _tmp + (b / 16 | 0) | 0);
+      if (_M0MPC15array5Array2atGcE(chars, j.val + 2 | 0) !== 61) {
+        if (16 === 0) {
+          $panic();
         }
-      }
-      return _M0IPC16double6DoublePB3Mod3mod(f, 1) === 0;
-    }
-    case "number": {
-      switch (value.$tag) {
-        case 2: {
-          return true;
+        const _tmp$2 = Math.imul(b % 16 | 0, 16) | 0;
+        if (4 === 0) {
+          $panic();
         }
-        case 3: {
-          return true;
+        _M0MPC15array5Array4pushGiE(bytes, _tmp$2 + (c / 4 | 0) | 0);
+      }
+      if (_M0MPC15array5Array2atGcE(chars, j.val + 3 | 0) !== 61) {
+        if (4 === 0) {
+          $panic();
         }
-        default: {
-          return false;
-        }
+        _M0MPC15array5Array4pushGiE(bytes, (Math.imul(c % 4 | 0, 64) | 0) + d | 0);
       }
-    }
-    case "string": {
-      if (value.$tag === 4) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    case "array": {
-      if (value.$tag === 5) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    case "object": {
-      if (value.$tag === 6) {
-        return true;
-      } else {
-        return false;
-      }
-    }
-    default: {
-      return false;
+      j.val = j.val + 4 | 0;
+      continue;
+    } else {
+      break;
     }
   }
-}
-function _M0FP312yuxuan_2dfan8moonmark3src16json__type__name(value) {
-  switch (value.$tag) {
-    case 0: {
-      return "null";
-    }
-    case 1: {
-      return "boolean";
-    }
-    case 2: {
-      return "integer";
-    }
-    case 3: {
-      return "number";
-    }
-    case 4: {
-      return "string";
-    }
-    case 5: {
-      return "array";
-    }
-    default: {
-      return "object";
-    }
-  }
+  return new _M0DTPB6ResultGRPB5ArrayGiEsE2Ok(bytes);
 }
 function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser3eof(self) {
   return self.pos >= _M0MPC15array5Array6lengthGcE(self.chars);
@@ -29101,6 +28902,1838 @@ function _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern) {
   }
   return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodesE3Err(_M0FP15Error10to__string(err));
 }
+function _M0FP312yuxuan_2dfan8moonmark3src16regex__is__valid(pattern) {
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern);
+  if (_bind.$tag === 1) {
+    return true;
+  } else {
+    return false;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos, count) {
+  if ((pos + count | 0) > _M0MPC15array5Array6lengthGcE(chars)) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < count) {
+      if (!_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, pos + i.val | 0))) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos, count) {
+  const v = new _M0TPB8MutLocalGiE(0);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < count) {
+      v.val = (Math.imul(v.val, 10) | 0) + (_M0MPC15array5Array2atGcE(chars, pos + i.val | 0) - 48 | 0) | 0;
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return v.val;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src14is__leap__year(y) {
+  let _tmp;
+  if (4 === 0) {
+    $panic();
+  }
+  if ((y % 4 | 0) === 0) {
+    if (100 === 0) {
+      $panic();
+    }
+    _tmp = (y % 100 | 0) !== 0;
+  } else {
+    _tmp = false;
+  }
+  if (_tmp) {
+    return true;
+  } else {
+    if (400 === 0) {
+      $panic();
+    }
+    return (y % 400 | 0) === 0;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src23format__days__in__month(y, m) {
+  switch (m) {
+    case 1: {
+      return 31;
+    }
+    case 3: {
+      return 31;
+    }
+    case 5: {
+      return 31;
+    }
+    case 7: {
+      return 31;
+    }
+    case 8: {
+      return 31;
+    }
+    case 10: {
+      return 31;
+    }
+    case 12: {
+      return 31;
+    }
+    case 4: {
+      return 30;
+    }
+    case 6: {
+      return 30;
+    }
+    case 9: {
+      return 30;
+    }
+    case 11: {
+      return 30;
+    }
+    case 2: {
+      return _M0FP312yuxuan_2dfan8moonmark3src14is__leap__year(y) ? 29 : 28;
+    }
+    default: {
+      return 0;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11parse__date(chars, pos) {
+  if (!_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos, 4) || (pos + 10 | 0) > _M0MPC15array5Array6lengthGcE(chars)) {
+    return -1;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, pos + 4 | 0) !== 45 || _M0MPC15array5Array2atGcE(chars, pos + 7 | 0) !== 45) {
+    return -1;
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos + 5 | 0, 2) || !_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos + 8 | 0, 2)) {
+    return -1;
+  }
+  const y = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos, 4);
+  const m = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos + 5 | 0, 2);
+  const d = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos + 8 | 0, 2);
+  if (m < 1 || m > 12) {
+    return -1;
+  }
+  if (d < 1 || d > _M0FP312yuxuan_2dfan8moonmark3src23format__days__in__month(y, m)) {
+    return -1;
+  }
+  return pos + 10 | 0;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11valid__date(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  return _M0FP312yuxuan_2dfan8moonmark3src11parse__date(chars, 0) === _M0MPC15array5Array6lengthGcE(chars);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19parse__time__offset(chars, pos) {
+  if (pos >= _M0MPC15array5Array6lengthGcE(chars)) {
+    return -1;
+  }
+  _L: {
+    _L$2: {
+      const _bind = _M0MPC15array5Array2atGcE(chars, pos);
+      switch (_bind) {
+        case 90: {
+          break _L$2;
+        }
+        case 122: {
+          break _L$2;
+        }
+        case 43: {
+          break _L;
+        }
+        case 45: {
+          break _L;
+        }
+        default: {
+          return -1;
+        }
+      }
+    }
+    return pos + 1 | 0;
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos + 1 | 0, 2) || (pos + 6 | 0) > _M0MPC15array5Array6lengthGcE(chars)) {
+    return -1;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, pos + 3 | 0) !== 58) {
+    return -1;
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos + 4 | 0, 2)) {
+    return -1;
+  }
+  const oh = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos + 1 | 0, 2);
+  const om = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos + 4 | 0, 2);
+  if (oh > 23 || om > 59) {
+    return -1;
+  }
+  return pos + 6 | 0;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11parse__time(chars, pos) {
+  if (!_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos, 2) || (pos + 8 | 0) > _M0MPC15array5Array6lengthGcE(chars)) {
+    return -1;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, pos + 2 | 0) !== 58 || _M0MPC15array5Array2atGcE(chars, pos + 5 | 0) !== 58) {
+    return -1;
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos + 3 | 0, 2) || !_M0FP312yuxuan_2dfan8moonmark3src10digits__at(chars, pos + 6 | 0, 2)) {
+    return -1;
+  }
+  const h = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos, 2);
+  const mi = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos + 3 | 0, 2);
+  const s = _M0FP312yuxuan_2dfan8moonmark3src13digits__value(chars, pos + 6 | 0, 2);
+  if (h > 23 || (mi > 59 || s > 60)) {
+    return -1;
+  }
+  const p = new _M0TPB8MutLocalGiE(pos + 8 | 0);
+  if (p.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, p.val) === 46) {
+    p.val = p.val + 1 | 0;
+    if (p.val >= _M0MPC15array5Array6lengthGcE(chars) || !_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, p.val))) {
+      return -1;
+    }
+    while (true) {
+      if (p.val < _M0MPC15array5Array6lengthGcE(chars) && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, p.val))) {
+        p.val = p.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src19parse__time__offset(chars, p.val);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17valid__date__time(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  const d = _M0FP312yuxuan_2dfan8moonmark3src11parse__date(chars, 0);
+  if (d < 0 || d >= _M0MPC15array5Array6lengthGcE(chars)) {
+    return false;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, d) !== 84 && _M0MPC15array5Array2atGcE(chars, d) !== 116) {
+    return false;
+  }
+  const t = _M0FP312yuxuan_2dfan8moonmark3src11parse__time(chars, d + 1 | 0);
+  return t === _M0MPC15array5Array6lengthGcE(chars);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src23parse__duration__number(chars, pos) {
+  if (pos >= _M0MPC15array5Array6lengthGcE(chars) || !_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, pos))) {
+    return -1;
+  }
+  const p = new _M0TPB8MutLocalGiE(pos);
+  while (true) {
+    if (p.val < _M0MPC15array5Array6lengthGcE(chars) && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, p.val))) {
+      p.val = p.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (p.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, p.val) === 46) {
+    p.val = p.val + 1 | 0;
+    if (p.val >= _M0MPC15array5Array6lengthGcE(chars) || !_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, p.val))) {
+      return -1;
+    }
+    while (true) {
+      if (p.val < _M0MPC15array5Array6lengthGcE(chars) && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, p.val))) {
+        p.val = p.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return p.val;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src15valid__duration(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) < 2 || _M0MPC15array5Array2atGcE(chars, 0) !== 80) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(1);
+  const any = new _M0TPB8MutLocalGbE(false);
+  const has_week = new _M0TPB8MutLocalGbE(false);
+  const has_other_date = new _M0TPB8MutLocalGbE(false);
+  const saw_t = new _M0TPB8MutLocalGbE(false);
+  const in_time = new _M0TPB8MutLocalGbE(false);
+  const last_date_order = new _M0TPB8MutLocalGiE(-1);
+  const last_time_order = new _M0TPB8MutLocalGiE(-1);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 84 && !in_time.val) {
+        saw_t.val = true;
+        in_time.val = true;
+        i.val = i.val + 1 | 0;
+        continue;
+      }
+      const num_end = _M0FP312yuxuan_2dfan8moonmark3src23parse__duration__number(chars, i.val);
+      if (num_end < 0 || num_end >= _M0MPC15array5Array6lengthGcE(chars)) {
+        return false;
+      }
+      const des = _M0MPC15array5Array2atGcE(chars, num_end);
+      if (!in_time.val) {
+        let order;
+        switch (des) {
+          case 89: {
+            order = 0;
+            break;
+          }
+          case 77: {
+            order = 1;
+            break;
+          }
+          case 87: {
+            order = 2;
+            break;
+          }
+          case 68: {
+            order = 3;
+            break;
+          }
+          default: {
+            order = -1;
+          }
+        }
+        if (order < 0 || order <= last_date_order.val) {
+          return false;
+        }
+        if (des === 87) {
+          has_week.val = true;
+        } else {
+          has_other_date.val = true;
+        }
+        last_date_order.val = order;
+      } else {
+        let order;
+        switch (des) {
+          case 72: {
+            order = 0;
+            break;
+          }
+          case 77: {
+            order = 1;
+            break;
+          }
+          case 83: {
+            order = 2;
+            break;
+          }
+          default: {
+            order = -1;
+          }
+        }
+        if (order < 0 || order <= last_time_order.val) {
+          return false;
+        }
+        last_time_order.val = order;
+      }
+      any.val = true;
+      i.val = num_end + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!any.val) {
+    return false;
+  }
+  if (saw_t.val && last_time_order.val < 0) {
+    return false;
+  }
+  if (has_week.val && has_other_date.val) {
+    return false;
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src9is__atext(c) {
+  if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) || c === 39) {
+    return true;
+  }
+  switch (c) {
+    case 33: {
+      return true;
+    }
+    case 35: {
+      return true;
+    }
+    case 36: {
+      return true;
+    }
+    case 37: {
+      return true;
+    }
+    case 38: {
+      return true;
+    }
+    case 42: {
+      return true;
+    }
+    case 43: {
+      return true;
+    }
+    case 45: {
+      return true;
+    }
+    case 47: {
+      return true;
+    }
+    case 61: {
+      return true;
+    }
+    case 63: {
+      return true;
+    }
+    case 94: {
+      return true;
+    }
+    case 95: {
+      return true;
+    }
+    case 96: {
+      return true;
+    }
+    case 123: {
+      return true;
+    }
+    case 124: {
+      return true;
+    }
+    case 125: {
+      return true;
+    }
+    case 126: {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21valid__domain__labels(chars, start, end) {
+  if (end <= start || (end - start | 0) > 253) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(start);
+  const label_start = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (i.val <= end) {
+      if (i.val === end || _M0MPC15array5Array2atGcE(chars, i.val) === 46) {
+        const len = i.val - label_start.val | 0;
+        if (len < 1 || len > 63) {
+          return false;
+        }
+        if (_M0MPC15array5Array2atGcE(chars, label_start.val) === 45 || _M0MPC15array5Array2atGcE(chars, i.val - 1 | 0) === 45) {
+          return false;
+        }
+        const j = new _M0TPB8MutLocalGiE(label_start.val);
+        while (true) {
+          if (j.val < i.val) {
+            const c = _M0MPC15array5Array2atGcE(chars, j.val);
+            if (!_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) && c !== 45) {
+              return false;
+            }
+            j.val = j.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        label_start.val = i.val + 1 | 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src12valid__email(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return false;
+  }
+  const at = new _M0TPB8MutLocalGiE(-1);
+  if (_M0MPC15array5Array2atGcE(chars, 0) === 34) {
+    const i = new _M0TPB8MutLocalGiE(1);
+    const closed = new _M0TPB8MutLocalGbE(false);
+    while (true) {
+      if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+        if (_M0MPC15array5Array2atGcE(chars, i.val) === 92) {
+          i.val = i.val + 2 | 0;
+          continue;
+        }
+        if (_M0MPC15array5Array2atGcE(chars, i.val) === 34) {
+          closed.val = true;
+          i.val = i.val + 1 | 0;
+          break;
+        }
+        if (_M0MPC15array5Array2atGcE(chars, i.val) < 32 || _M0MPC15array5Array2atGcE(chars, i.val) === 127) {
+          return false;
+        }
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (!closed.val || (i.val >= _M0MPC15array5Array6lengthGcE(chars) || _M0MPC15array5Array2atGcE(chars, i.val) !== 64)) {
+      return false;
+    }
+    at.val = i.val;
+  } else {
+    const j = new _M0TPB8MutLocalGiE(0);
+    const last_was_dot = new _M0TPB8MutLocalGbE(true);
+    while (true) {
+      if (j.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, j.val) !== 64) {
+        const c = _M0MPC15array5Array2atGcE(chars, j.val);
+        if (c === 46) {
+          if (last_was_dot.val) {
+            return false;
+          }
+          last_was_dot.val = true;
+        } else {
+          if (_M0FP312yuxuan_2dfan8moonmark3src9is__atext(c)) {
+            last_was_dot.val = false;
+          } else {
+            return false;
+          }
+        }
+        j.val = j.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (last_was_dot.val || j.val >= _M0MPC15array5Array6lengthGcE(chars)) {
+      return false;
+    }
+    at.val = j.val;
+  }
+  const rest_start = at.val + 1 | 0;
+  if (rest_start >= _M0MPC15array5Array6lengthGcE(chars)) {
+    return false;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, rest_start) === 91) {
+    const k = new _M0TPB8MutLocalGiE(rest_start + 1 | 0);
+    while (true) {
+      if (k.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, k.val) !== 93) {
+        const cp = _M0MPC15array5Array2atGcE(chars, k.val);
+        if (cp < 32 || (cp > 126 || _M0MPC15array5Array2atGcE(chars, k.val) === 91)) {
+          return false;
+        }
+        k.val = k.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (k.val >= _M0MPC15array5Array6lengthGcE(chars) || k.val !== (_M0MPC15array5Array6lengthGcE(chars) - 1 | 0)) {
+      return false;
+    }
+    return k.val > (rest_start + 1 | 0);
+  } else {
+    const end = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(chars));
+    if (_M0MPC15array5Array2atGcE(chars, end.val - 1 | 0) === 46) {
+      end.val = end.val - 1 | 0;
+    }
+    return _M0FP312yuxuan_2dfan8moonmark3src21valid__domain__labels(chars, rest_start, end.val);
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src15valid__hostname(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0 || _M0MPC15array5Array6lengthGcE(chars) > 253) {
+    return false;
+  }
+  const end = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(chars));
+  if (_M0MPC15array5Array2atGcE(chars, end.val - 1 | 0) === 46) {
+    end.val = end.val - 1 | 0;
+    if (end.val === 0) {
+      return false;
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src21valid__domain__labels(chars, 0, end.val);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11valid__ipv4(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  const parts = new _M0TPB8MutLocalGiE(0);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val <= _M0MPC15array5Array6lengthGcE(chars)) {
+      const start = i.val;
+      while (true) {
+        if (i.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, i.val) !== 46) {
+          i.val = i.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const len = i.val - start | 0;
+      if (len < 1 || len > 3) {
+        return false;
+      }
+      if (len > 1 && _M0MPC15array5Array2atGcE(chars, start) === 48) {
+        return false;
+      }
+      const v = new _M0TPB8MutLocalGiE(0);
+      const j = new _M0TPB8MutLocalGiE(start);
+      while (true) {
+        if (j.val < i.val) {
+          if (!_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, j.val))) {
+            return false;
+          }
+          v.val = (Math.imul(v.val, 10) | 0) + (_M0MPC15array5Array2atGcE(chars, j.val) - 48 | 0) | 0;
+          j.val = j.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (v.val > 255) {
+        return false;
+      }
+      parts.val = parts.val + 1 | 0;
+      if (i.val >= _M0MPC15array5Array6lengthGcE(chars)) {
+        break;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return parts.val === 4;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src7is__hex(c) {
+  return _M0FP312yuxuan_2dfan8moonmark3src9is__digit(c) || (c >= 97 && c <= 102 || c >= 65 && c <= 70);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17parse__ipv6__side(chars, start, end) {
+  if (start >= end) {
+    return { _0: 0, _1: false };
+  }
+  const count = new _M0TPB8MutLocalGiE(0);
+  const last_ipv4 = new _M0TPB8MutLocalGbE(false);
+  const i = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (i.val < end) {
+      const gstart = i.val;
+      while (true) {
+        if (i.val < end && _M0MPC15array5Array2atGcE(chars, i.val) !== 58) {
+          i.val = i.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const len = i.val - gstart | 0;
+      if (len === 0) {
+        return { _0: -1, _1: false };
+      }
+      const is_v4 = new _M0TPB8MutLocalGbE(false);
+      const j = new _M0TPB8MutLocalGiE(gstart);
+      while (true) {
+        if (j.val < i.val) {
+          if (_M0MPC15array5Array2atGcE(chars, j.val) === 46) {
+            is_v4.val = true;
+          }
+          j.val = j.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (is_v4.val) {
+        if (i.val < end) {
+          return { _0: -1, _1: false };
+        }
+        if (!_M0FP312yuxuan_2dfan8moonmark3src11valid__ipv4(_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, gstart, i.val)))) {
+          return { _0: -1, _1: false };
+        }
+        count.val = count.val + 2 | 0;
+        last_ipv4.val = true;
+      } else {
+        if (len > 4) {
+          return { _0: -1, _1: false };
+        }
+        const k = new _M0TPB8MutLocalGiE(gstart);
+        while (true) {
+          if (k.val < i.val) {
+            if (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, k.val))) {
+              return { _0: -1, _1: false };
+            }
+            k.val = k.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        count.val = count.val + 1 | 0;
+        last_ipv4.val = false;
+      }
+      if (i.val < end) {
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: count.val, _1: last_ipv4.val };
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11valid__ipv6(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if ((i.val + 2 | 0) < _M0MPC15array5Array6lengthGcE(chars)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 58 && (_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 58 && _M0MPC15array5Array2atGcE(chars, i.val + 2 | 0) === 58)) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const compressions = new _M0TPB8MutLocalGiE(0);
+  const comp_pos = new _M0TPB8MutLocalGiE(-1);
+  i.val = 0;
+  while (true) {
+    if ((i.val + 1 | 0) < _M0MPC15array5Array6lengthGcE(chars)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 58 && _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 58) {
+        compressions.val = compressions.val + 1 | 0;
+        comp_pos.val = i.val;
+        i.val = i.val + 2 | 0;
+      } else {
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (compressions.val > 1) {
+    return false;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, 0) === 58 && (_M0MPC15array5Array6lengthGcE(chars) < 2 || _M0MPC15array5Array2atGcE(chars, 1) !== 58)) {
+    return false;
+  }
+  const last = _M0MPC15array5Array6lengthGcE(chars) - 1 | 0;
+  if (_M0MPC15array5Array2atGcE(chars, last) === 58 && (_M0MPC15array5Array6lengthGcE(chars) < 2 || _M0MPC15array5Array2atGcE(chars, last - 1 | 0) !== 58)) {
+    return false;
+  }
+  if (compressions.val === 0) {
+    let count;
+    _L: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src17parse__ipv6__side(chars, 0, _M0MPC15array5Array6lengthGcE(chars));
+      const _count = _bind._0;
+      count = _count;
+      break _L;
+    }
+    return count === 8;
+  } else {
+    let left_count;
+    let left_v4;
+    _L: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src17parse__ipv6__side(chars, 0, comp_pos.val);
+      const _left_count = _bind._0;
+      const _left_v4 = _bind._1;
+      left_count = _left_count;
+      left_v4 = _left_v4;
+      break _L;
+    }
+    let right_count;
+    _L$2: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src17parse__ipv6__side(chars, comp_pos.val + 2 | 0, _M0MPC15array5Array6lengthGcE(chars));
+      const _right_count = _bind._0;
+      right_count = _right_count;
+      break _L$2;
+    }
+    if (left_count < 0 || right_count < 0) {
+      return false;
+    }
+    if (left_v4) {
+      return false;
+    }
+    return (left_count + right_count | 0) < 8;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src20valid__json__pointer(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return true;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, 0) !== 47) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 126) {
+        if ((i.val + 1 | 0) >= _M0MPC15array5Array6lengthGcE(chars)) {
+          return false;
+        }
+        if (_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) !== 48 && _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) !== 49) {
+          return false;
+        }
+        i.val = i.val + 2 | 0;
+      } else {
+        i.val = i.val + 1 | 0;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src30valid__relative__json__pointer(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0 || !_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, 0))) {
+    return false;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, 0) === 48 && (_M0MPC15array5Array6lengthGcE(chars) > 1 && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, 1)))) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars) && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, i.val))) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (i.val === _M0MPC15array5Array6lengthGcE(chars)) {
+    return true;
+  }
+  return _M0MPC15array5Array2atGcE(chars, i.val) === 35 ? i.val === (_M0MPC15array5Array6lengthGcE(chars) - 1 | 0) : _M0FP312yuxuan_2dfan8moonmark3src20valid__json__pointer(_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, i.val, _M0MPC15array5Array6lengthGcE(chars))));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11valid__time(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  return _M0FP312yuxuan_2dfan8moonmark3src11parse__time(chars, 0) === _M0MPC15array5Array6lengthGcE(chars);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17is__valid__scheme(chars, start, end) {
+  if (end <= start || !_M0FP312yuxuan_2dfan8moonmark3src9is__alpha(_M0MPC15array5Array2atGcE(chars, start))) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(start + 1 | 0);
+  while (true) {
+    if (i.val < end) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (!_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) && (c !== 43 && (c !== 45 && c !== 46))) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17valid__ip__future(text) {
+  const chars = _M0MPC16string6String9to__array(text);
+  if (_M0MPC15array5Array6lengthGcE(chars) < 3 || _M0MPC15array5Array2atGcE(chars, 0) !== 118 && _M0MPC15array5Array2atGcE(chars, 0) !== 86) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(1);
+  if (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val))) {
+    return false;
+  }
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars) && _M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val))) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (i.val >= _M0MPC15array5Array6lengthGcE(chars) || _M0MPC15array5Array2atGcE(chars, i.val) !== 46) {
+    return false;
+  }
+  i.val = i.val + 1 | 0;
+  if (i.val >= _M0MPC15array5Array6lengthGcE(chars)) {
+    return false;
+  }
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (!_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) && (c !== 45 && (c !== 46 && (c !== 95 && (c !== 126 && (c !== 33 && (c !== 36 && (c !== 38 && (c !== 40 && (c !== 41 && (c !== 42 && (c !== 43 && (c !== 44 && (c !== 59 && (c !== 61 && c !== 58))))))))))))))) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16valid__authority(chars, start) {
+  const end = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (end.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, end.val) !== 47 && (_M0MPC15array5Array2atGcE(chars, end.val) !== 63 && _M0MPC15array5Array2atGcE(chars, end.val) !== 35))) {
+      end.val = end.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const host_start = new _M0TPB8MutLocalGiE(start);
+  const i = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (i.val < end.val) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 64) {
+        host_start.val = i.val + 1 | 0;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (host_start.val >= end.val) {
+    return false;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, host_start.val) === 91) {
+    const j = new _M0TPB8MutLocalGiE(host_start.val + 1 | 0);
+    while (true) {
+      if (j.val < end.val && _M0MPC15array5Array2atGcE(chars, j.val) !== 93) {
+        j.val = j.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (j.val >= end.val) {
+      return false;
+    }
+    const inside = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, host_start.val + 1 | 0, j.val));
+    const ok = _M0MPC16string6String11has__prefix(inside, new _M0TPC16string10StringView("v", 0, 1)) || _M0MPC16string6String11has__prefix(inside, new _M0TPC16string10StringView("V", 0, 1)) ? _M0FP312yuxuan_2dfan8moonmark3src17valid__ip__future(inside) : _M0FP312yuxuan_2dfan8moonmark3src11valid__ipv6(inside);
+    if (!ok) {
+      return false;
+    }
+    if ((j.val + 1 | 0) < end.val) {
+      if (_M0MPC15array5Array2atGcE(chars, j.val + 1 | 0) !== 58) {
+        return false;
+      }
+      const k = new _M0TPB8MutLocalGiE(j.val + 2 | 0);
+      while (true) {
+        if (k.val < end.val) {
+          if (!_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, k.val))) {
+            return false;
+          }
+          k.val = k.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+    }
+    return true;
+  } else {
+    const colon = new _M0TPB8MutLocalGiE(-1);
+    i.val = host_start.val;
+    while (true) {
+      if (i.val < end.val) {
+        if (_M0MPC15array5Array2atGcE(chars, i.val) === 58) {
+          colon.val = i.val;
+        }
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (colon.val >= 0) {
+      if (colon.val === host_start.val) {
+        return false;
+      }
+      const k = new _M0TPB8MutLocalGiE(colon.val + 1 | 0);
+      while (true) {
+        if (k.val < end.val) {
+          if (!_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, k.val))) {
+            return false;
+          }
+          k.val = k.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+    }
+    return true;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13is__uri__char(c) {
+  if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) || c === 39) {
+    return true;
+  }
+  switch (c) {
+    case 45: {
+      return true;
+    }
+    case 46: {
+      return true;
+    }
+    case 95: {
+      return true;
+    }
+    case 126: {
+      return true;
+    }
+    case 33: {
+      return true;
+    }
+    case 36: {
+      return true;
+    }
+    case 38: {
+      return true;
+    }
+    case 40: {
+      return true;
+    }
+    case 41: {
+      return true;
+    }
+    case 42: {
+      return true;
+    }
+    case 43: {
+      return true;
+    }
+    case 44: {
+      return true;
+    }
+    case 59: {
+      return true;
+    }
+    case 61: {
+      return true;
+    }
+    case 58: {
+      return true;
+    }
+    case 64: {
+      return true;
+    }
+    case 47: {
+      return true;
+    }
+    case 63: {
+      return true;
+    }
+    case 35: {
+      return true;
+    }
+    case 91: {
+      return true;
+    }
+    case 93: {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17valid__uri__chars(chars, start, end) {
+  const i = new _M0TPB8MutLocalGiE(start);
+  while (true) {
+    if (i.val < end) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 37) {
+        if ((i.val + 2 | 0) >= end || (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)) || !_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 2 | 0)))) {
+          return false;
+        }
+        i.val = i.val + 3 | 0;
+      } else {
+        if (_M0FP312yuxuan_2dfan8moonmark3src13is__uri__char(c)) {
+          i.val = i.val + 1 | 0;
+        } else {
+          return false;
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src10valid__uri(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  const colon = new _M0TPB8MutLocalGiE(-1);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 58) {
+        colon.val = i.val;
+        break;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (colon.val < 0) {
+    return false;
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src17is__valid__scheme(chars, 0, colon.val)) {
+    return false;
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src17valid__uri__chars(chars, colon.val + 1 | 0, _M0MPC15array5Array6lengthGcE(chars))) {
+    return false;
+  }
+  return (colon.val + 2 | 0) < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, colon.val + 1 | 0) === 47 && _M0MPC15array5Array2atGcE(chars, colon.val + 2 | 0) === 47) ? _M0FP312yuxuan_2dfan8moonmark3src16valid__authority(chars, colon.val + 3 | 0) : true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21valid__uri__reference(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return true;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  const colon = new _M0TPB8MutLocalGiE(-1);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 58) {
+        colon.val = i.val;
+        break;
+      }
+      if (c === 47 || (c === 63 || c === 35)) {
+        break;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (colon.val >= 0) {
+    if (!_M0FP312yuxuan_2dfan8moonmark3src17is__valid__scheme(chars, 0, colon.val)) {
+      return false;
+    }
+    if (!_M0FP312yuxuan_2dfan8moonmark3src17valid__uri__chars(chars, colon.val + 1 | 0, _M0MPC15array5Array6lengthGcE(chars))) {
+      return false;
+    }
+    return (colon.val + 2 | 0) < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, colon.val + 1 | 0) === 47 && _M0MPC15array5Array2atGcE(chars, colon.val + 2 | 0) === 47) ? _M0FP312yuxuan_2dfan8moonmark3src16valid__authority(chars, colon.val + 3 | 0) : true;
+  } else {
+    if (!_M0FP312yuxuan_2dfan8moonmark3src17valid__uri__chars(chars, 0, _M0MPC15array5Array6lengthGcE(chars))) {
+      return false;
+    }
+    return _M0MPC15array5Array6lengthGcE(chars) >= 2 && (_M0MPC15array5Array2atGcE(chars, 0) === 47 && _M0MPC15array5Array2atGcE(chars, 1) === 47) ? _M0FP312yuxuan_2dfan8moonmark3src16valid__authority(chars, 2) : true;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src27is__template__literal__char(c) {
+  if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) || c === 39) {
+    return true;
+  }
+  switch (c) {
+    case 45: {
+      return true;
+    }
+    case 46: {
+      return true;
+    }
+    case 95: {
+      return true;
+    }
+    case 126: {
+      return true;
+    }
+    case 58: {
+      return true;
+    }
+    case 47: {
+      return true;
+    }
+    case 63: {
+      return true;
+    }
+    case 35: {
+      return true;
+    }
+    case 91: {
+      return true;
+    }
+    case 93: {
+      return true;
+    }
+    case 64: {
+      return true;
+    }
+    case 33: {
+      return true;
+    }
+    case 36: {
+      return true;
+    }
+    case 38: {
+      return true;
+    }
+    case 40: {
+      return true;
+    }
+    case 41: {
+      return true;
+    }
+    case 42: {
+      return true;
+    }
+    case 43: {
+      return true;
+    }
+    case 44: {
+      return true;
+    }
+    case 59: {
+      return true;
+    }
+    case 61: {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src24parse__template__varname(chars, start, end) {
+  const i = new _M0TPB8MutLocalGiE(start);
+  if (i.val >= end) {
+    return -1;
+  }
+  if (_M0MPC15array5Array2atGcE(chars, i.val) === 37) {
+    if ((i.val + 2 | 0) >= end || (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)) || !_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 2 | 0)))) {
+      return -1;
+    }
+    i.val = i.val + 3 | 0;
+  } else {
+    if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(_M0MPC15array5Array2atGcE(chars, i.val)) || _M0MPC15array5Array2atGcE(chars, i.val) === 95) {
+      i.val = i.val + 1 | 0;
+    } else {
+      return -1;
+    }
+  }
+  while (true) {
+    if (i.val < end) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 46) {
+        i.val = i.val + 1 | 0;
+        if (i.val >= end) {
+          return -1;
+        }
+        if (_M0MPC15array5Array2atGcE(chars, i.val) === 37) {
+          if ((i.val + 2 | 0) >= end || (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)) || !_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 2 | 0)))) {
+            return -1;
+          }
+          i.val = i.val + 3 | 0;
+        } else {
+          if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(_M0MPC15array5Array2atGcE(chars, i.val)) || _M0MPC15array5Array2atGcE(chars, i.val) === 95) {
+            i.val = i.val + 1 | 0;
+          } else {
+            return -1;
+          }
+        }
+      } else {
+        if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(_M0MPC15array5Array2atGcE(chars, i.val)) || _M0MPC15array5Array2atGcE(chars, i.val) === 95) {
+          i.val = i.val + 1 | 0;
+        } else {
+          if (_M0MPC15array5Array2atGcE(chars, i.val) === 37) {
+            if ((i.val + 2 | 0) >= end || (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)) || !_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 2 | 0)))) {
+              return -1;
+            }
+            i.val = i.val + 3 | 0;
+          } else {
+            break;
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return i.val;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21valid__template__expr(chars, start, end) {
+  if (start >= end) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(start);
+  _L: {
+    _L$2: {
+      const _bind = _M0MPC15array5Array2atGcE(chars, i.val);
+      switch (_bind) {
+        case 43: {
+          break _L$2;
+        }
+        case 35: {
+          break _L$2;
+        }
+        case 46: {
+          break _L$2;
+        }
+        case 47: {
+          break _L$2;
+        }
+        case 59: {
+          break _L$2;
+        }
+        case 63: {
+          break _L$2;
+        }
+        case 38: {
+          break _L$2;
+        }
+        case 61: {
+          break _L$2;
+        }
+        case 44: {
+          break _L$2;
+        }
+        case 33: {
+          break _L$2;
+        }
+        case 64: {
+          break _L$2;
+        }
+        case 124: {
+          break _L$2;
+        }
+      }
+      break _L;
+    }
+    i.val = i.val + 1 | 0;
+  }
+  if (i.val >= end) {
+    return false;
+  }
+  while (true) {
+    const name_end = _M0FP312yuxuan_2dfan8moonmark3src24parse__template__varname(chars, i.val, end);
+    if (name_end < 0) {
+      return false;
+    }
+    i.val = name_end;
+    if (i.val < end && _M0MPC15array5Array2atGcE(chars, i.val) === 58) {
+      i.val = i.val + 1 | 0;
+      if (i.val >= end || (!_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, i.val)) || _M0MPC15array5Array2atGcE(chars, i.val) === 48)) {
+        return false;
+      }
+      const ndig = new _M0TPB8MutLocalGiE(0);
+      while (true) {
+        if (i.val < end && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, i.val))) {
+          i.val = i.val + 1 | 0;
+          ndig.val = ndig.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (ndig.val > 4) {
+        return false;
+      }
+    }
+    if (i.val < end && _M0MPC15array5Array2atGcE(chars, i.val) === 42) {
+      i.val = i.val + 1 | 0;
+    }
+    if (i.val >= end) {
+      return true;
+    }
+    if (_M0MPC15array5Array2atGcE(chars, i.val) === 44) {
+      i.val = i.val + 1 | 0;
+      if (i.val >= end) {
+        return false;
+      }
+      continue;
+    }
+    return false;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src20valid__uri__template(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 123) {
+        const j = new _M0TPB8MutLocalGiE(i.val + 1 | 0);
+        while (true) {
+          if (j.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, j.val) !== 125) {
+            j.val = j.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (j.val >= _M0MPC15array5Array6lengthGcE(chars)) {
+          return false;
+        }
+        if (!_M0FP312yuxuan_2dfan8moonmark3src21valid__template__expr(chars, i.val + 1 | 0, j.val)) {
+          return false;
+        }
+        i.val = j.val + 1 | 0;
+      } else {
+        if (c === 125) {
+          return false;
+        } else {
+          if (c === 37) {
+            if ((i.val + 2 | 0) >= _M0MPC15array5Array6lengthGcE(chars) || (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 1 | 0)) || !_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val + 2 | 0)))) {
+              return false;
+            }
+            i.val = i.val + 3 | 0;
+          } else {
+            if (_M0FP312yuxuan_2dfan8moonmark3src27is__template__literal__char(c)) {
+              i.val = i.val + 1 | 0;
+            } else {
+              return false;
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11valid__uuid(value) {
+  const chars = _M0MPC16string6String9to__array(value);
+  if (_M0MPC15array5Array6lengthGcE(chars) !== 36) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < 36) {
+      if (i.val === 8 || (i.val === 13 || (i.val === 18 || i.val === 23))) {
+        if (_M0MPC15array5Array2atGcE(chars, i.val) !== 45) {
+          return false;
+        }
+      } else {
+        if (!_M0FP312yuxuan_2dfan8moonmark3src7is__hex(_M0MPC15array5Array2atGcE(chars, i.val))) {
+          return false;
+        }
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src24format__value__is__valid(format, value) {
+  switch (format) {
+    case "date-time": {
+      return _M0FP312yuxuan_2dfan8moonmark3src17valid__date__time(value);
+    }
+    case "date": {
+      return _M0FP312yuxuan_2dfan8moonmark3src11valid__date(value);
+    }
+    case "time": {
+      return _M0FP312yuxuan_2dfan8moonmark3src11valid__time(value);
+    }
+    case "duration": {
+      return _M0FP312yuxuan_2dfan8moonmark3src15valid__duration(value);
+    }
+    case "email": {
+      return _M0FP312yuxuan_2dfan8moonmark3src12valid__email(value);
+    }
+    case "hostname": {
+      return _M0FP312yuxuan_2dfan8moonmark3src15valid__hostname(value);
+    }
+    case "ipv4": {
+      return _M0FP312yuxuan_2dfan8moonmark3src11valid__ipv4(value);
+    }
+    case "ipv6": {
+      return _M0FP312yuxuan_2dfan8moonmark3src11valid__ipv6(value);
+    }
+    case "uri": {
+      return _M0FP312yuxuan_2dfan8moonmark3src10valid__uri(value);
+    }
+    case "uri-reference": {
+      return _M0FP312yuxuan_2dfan8moonmark3src21valid__uri__reference(value);
+    }
+    case "uuid": {
+      return _M0FP312yuxuan_2dfan8moonmark3src11valid__uuid(value);
+    }
+    case "regex": {
+      return _M0FP312yuxuan_2dfan8moonmark3src16regex__is__valid(value);
+    }
+    case "json-pointer": {
+      return _M0FP312yuxuan_2dfan8moonmark3src20valid__json__pointer(value);
+    }
+    case "relative-json-pointer": {
+      return _M0FP312yuxuan_2dfan8moonmark3src30valid__relative__json__pointer(value);
+    }
+    case "uri-template": {
+      return _M0FP312yuxuan_2dfan8moonmark3src20valid__uri__template(value);
+    }
+    default: {
+      return true;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(value) {
+  let f;
+  _L: {
+    let n;
+    _L$2: {
+      switch (value.$tag) {
+        case 2: {
+          const _Int = value;
+          const _n = _Int._0;
+          n = _n;
+          break _L$2;
+        }
+        case 3: {
+          const _Float = value;
+          const _f = _Float._0;
+          f = _f;
+          break _L;
+        }
+        default: {
+          return _M0DTPC16option6OptionGdE4None__;
+        }
+      }
+    }
+    return new _M0DTPC16option6OptionGdE4Some($f64_convert_i64(BigInt.asIntN(64, n)));
+  }
+  return new _M0DTPC16option6OptionGdE4Some(f);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11json__equal(a, b) {
+  let xs;
+  let ys;
+  _L: {
+    let xs$2;
+    let ys$2;
+    _L$2: {
+      let x;
+      let y;
+      _L$3: {
+        let x$2;
+        let y$2;
+        _L$4: {
+          let x$3;
+          let y$3;
+          _L$5: {
+            let x$4;
+            let y$4;
+            _L$6: {
+              let x$5;
+              let y$5;
+              _L$7: {
+                let x$6;
+                let y$6;
+                _L$8: {
+                  switch (a.$tag) {
+                    case 0: {
+                      if (b.$tag === 0) {
+                        return true;
+                      } else {
+                        return false;
+                      }
+                    }
+                    case 1: {
+                      const _Bool = a;
+                      const _x = _Bool._0;
+                      if (b.$tag === 1) {
+                        const _Bool$2 = b;
+                        const _y = _Bool$2._0;
+                        x$6 = _x;
+                        y$6 = _y;
+                        break _L$8;
+                      } else {
+                        return false;
+                      }
+                    }
+                    case 2: {
+                      const _Int = a;
+                      const _x$2 = _Int._0;
+                      switch (b.$tag) {
+                        case 2: {
+                          const _Int$2 = b;
+                          const _y = _Int$2._0;
+                          x$5 = _x$2;
+                          y$5 = _y;
+                          break _L$7;
+                        }
+                        case 3: {
+                          const _Float = b;
+                          const _y$2 = _Float._0;
+                          x$3 = _x$2;
+                          y$3 = _y$2;
+                          break _L$5;
+                        }
+                        default: {
+                          return false;
+                        }
+                      }
+                    }
+                    case 3: {
+                      const _Float$2 = a;
+                      const _x$3 = _Float$2._0;
+                      switch (b.$tag) {
+                        case 3: {
+                          const _Float$3 = b;
+                          const _y$3 = _Float$3._0;
+                          x$4 = _x$3;
+                          y$4 = _y$3;
+                          break _L$6;
+                        }
+                        case 2: {
+                          const _Int$3 = b;
+                          const _y$4 = _Int$3._0;
+                          x$2 = _x$3;
+                          y$2 = _y$4;
+                          break _L$4;
+                        }
+                        default: {
+                          return false;
+                        }
+                      }
+                    }
+                    case 4: {
+                      const _String = a;
+                      const _x$4 = _String._0;
+                      if (b.$tag === 4) {
+                        const _String$2 = b;
+                        const _y$5 = _String$2._0;
+                        x = _x$4;
+                        y = _y$5;
+                        break _L$3;
+                      } else {
+                        return false;
+                      }
+                    }
+                    case 5: {
+                      const _Array = a;
+                      const _xs = _Array._0;
+                      if (b.$tag === 5) {
+                        const _Array$2 = b;
+                        const _ys = _Array$2._0;
+                        xs$2 = _xs;
+                        ys$2 = _ys;
+                        break _L$2;
+                      } else {
+                        return false;
+                      }
+                    }
+                    default: {
+                      const _Object = a;
+                      const _xs$2 = _Object._0;
+                      if (b.$tag === 6) {
+                        const _Object$2 = b;
+                        const _ys = _Object$2._0;
+                        xs = _xs$2;
+                        ys = _ys;
+                        break _L;
+                      } else {
+                        return false;
+                      }
+                    }
+                  }
+                }
+                return x$6 === y$6;
+              }
+              return BigInt.asUintN(64, x$5) === BigInt.asUintN(64, y$5);
+            }
+            return x$4 === y$4;
+          }
+          return $f64_convert_i64(BigInt.asIntN(64, x$3)) === y$3;
+        }
+        return x$2 === $f64_convert_i64(BigInt.asIntN(64, y$2));
+      }
+      return x === y;
+    }
+    if (_M0MPC15array5Array6lengthGUiiEE(xs$2) !== _M0MPC15array5Array6lengthGUiiEE(ys$2)) {
+      return false;
+    }
+    const i = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if (i.val < _M0MPC15array5Array6lengthGUiiEE(xs$2)) {
+        if (!_M0FP312yuxuan_2dfan8moonmark3src11json__equal(_M0MPC15array5Array2atGUiiEE(xs$2, i.val), _M0MPC15array5Array2atGUiiEE(ys$2, i.val))) {
+          return false;
+        }
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return true;
+  }
+  const count_x = new _M0TPB8MutLocalGiE(0);
+  const _it = _M0MPB3Map4keysGssE(xs);
+  while (true) {
+    let k;
+    _L$2: {
+      const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+      if (_bind === undefined) {
+        break;
+      } else {
+        const _Some = _bind;
+        const _k = _Some;
+        k = _k;
+        break _L$2;
+      }
+    }
+    count_x.val = count_x.val + 1 | 0;
+    _L$3: {
+      _L$4: {
+        let x;
+        let y;
+        _L$5: {
+          const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(xs, k);
+          const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(ys, k);
+          if (_bind === undefined) {
+            break _L$4;
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            if (_bind$2 === undefined) {
+              break _L$4;
+            } else {
+              const _Some$2 = _bind$2;
+              const _y = _Some$2;
+              x = _x;
+              y = _y;
+              break _L$5;
+            }
+          }
+        }
+        if (!_M0FP312yuxuan_2dfan8moonmark3src11json__equal(x, y)) {
+          return false;
+        }
+        break _L$3;
+      }
+      return false;
+    }
+    continue;
+  }
+  const count_y = new _M0TPB8MutLocalGiE(0);
+  const _it$2 = _M0MPB3Map4keysGssE(ys);
+  while (true) {
+    const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$2);
+    if (_bind === undefined) {
+      break;
+    } else {
+      count_y.val = count_y.val + 1 | 0;
+      continue;
+    }
+  }
+  return count_x.val === count_y.val;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19json__type__matches(value, name) {
+  switch (name) {
+    case "null": {
+      if (value.$tag === 0) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case "boolean": {
+      if (value.$tag === 1) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case "integer": {
+      let f;
+      _L: {
+        switch (value.$tag) {
+          case 2: {
+            return true;
+          }
+          case 3: {
+            const _Float = value;
+            const _f = _Float._0;
+            f = _f;
+            break _L;
+          }
+          default: {
+            return false;
+          }
+        }
+      }
+      return _M0IPC16double6DoublePB3Mod3mod(f, 1) === 0;
+    }
+    case "number": {
+      switch (value.$tag) {
+        case 2: {
+          return true;
+        }
+        case 3: {
+          return true;
+        }
+        default: {
+          return false;
+        }
+      }
+    }
+    case "string": {
+      if (value.$tag === 4) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case "array": {
+      if (value.$tag === 5) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    case "object": {
+      if (value.$tag === 6) {
+        return true;
+      } else {
+        return false;
+      }
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16json__type__name(value) {
+  switch (value.$tag) {
+    case 0: {
+      return "null";
+    }
+    case 1: {
+      return "boolean";
+    }
+    case 2: {
+      return "integer";
+    }
+    case 3: {
+      return "number";
+    }
+    case 4: {
+      return "string";
+    }
+    case 5: {
+      return "array";
+    }
+    default: {
+      return "object";
+    }
+  }
+}
 function _M0FP312yuxuan_2dfan8moonmark3src16is__regex__space(c) {
   return c === 32 || (c === 9 || (c === 10 || (c === 13 || (c === 11 || c === 12))));
 }
@@ -29544,6 +31177,202 @@ function _M0FP312yuxuan_2dfan8moonmark3src13regex__search(pattern, text) {
   }
   return new _M0DTPB6ResultGbsE2Ok(false);
 }
+function _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(doc, name, dynamic_only) {
+  let items;
+  _L: {
+    let table;
+    _L$2: {
+      switch (doc.$tag) {
+        case 6: {
+          const _Object = doc;
+          const _table = _Object._0;
+          table = _table;
+          break _L$2;
+        }
+        case 5: {
+          const _Array = doc;
+          const _items = _Array._0;
+          items = _items;
+          break _L;
+        }
+        default: {
+          return undefined;
+        }
+      }
+    }
+    const found = new _M0TPB8MutLocalGbE(false);
+    if (dynamic_only) {
+      let a;
+      _L$3: {
+        _L$4: {
+          const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, "$dynamicAnchor");
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            if (_x.$tag === 4) {
+              const _String = _x;
+              const _a = _String._0;
+              if (_a === name) {
+                a = _a;
+                break _L$4;
+              }
+            }
+          }
+          break _L$3;
+        }
+        found.val = true;
+      }
+    } else {
+      let a;
+      _L$3: {
+        _L$4: {
+          const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, "$anchor");
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x = _Some;
+            if (_x.$tag === 4) {
+              const _String = _x;
+              const _a = _String._0;
+              if (_a === name) {
+                a = _a;
+                break _L$4;
+              }
+            }
+          }
+          break _L$3;
+        }
+        found.val = true;
+      }
+      if (!found.val) {
+        let a$2;
+        _L$4: {
+          _L$5: {
+            const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, "$dynamicAnchor");
+            if (_bind === undefined) {
+            } else {
+              const _Some = _bind;
+              const _x = _Some;
+              if (_x.$tag === 4) {
+                const _String = _x;
+                const _a = _String._0;
+                if (_a === name) {
+                  a$2 = _a;
+                  break _L$5;
+                }
+              }
+            }
+            break _L$4;
+          }
+          found.val = true;
+        }
+      }
+    }
+    if (found.val) {
+      return doc;
+    }
+    const _it = _M0MPB3Map4keysGssE(table);
+    while (true) {
+      let k;
+      _L$3: {
+        const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+        if (_bind === undefined) {
+          break;
+        } else {
+          const _Some = _bind;
+          const _k = _Some;
+          k = _k;
+          break _L$3;
+        }
+      }
+      let v;
+      _L$4: {
+        _L$5: {
+          const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _v = _Some;
+            v = _v;
+            break _L$5;
+          }
+          break _L$4;
+        }
+        let t;
+        _L$6: {
+          _L$7: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(v, name, dynamic_only);
+            if (_bind === undefined) {
+            } else {
+              const _Some = _bind;
+              const _t = _Some;
+              t = _t;
+              break _L$7;
+            }
+            break _L$6;
+          }
+          return t;
+        }
+      }
+      continue;
+    }
+    return undefined;
+  }
+  const _bind = items.len;
+  const _bind$2 = items.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const item = _bind$2[_];
+      let t;
+      _L$2: {
+        _L$3: {
+          const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(item, name, dynamic_only);
+          if (_bind$3 === undefined) {
+          } else {
+            const _Some = _bind$3;
+            const _t = _Some;
+            t = _t;
+            break _L$3;
+          }
+          break _L$2;
+        }
+        return t;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src23is__valid__anchor__name(name) {
+  const chars = _M0MPC16string6String9to__array(name);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return false;
+  }
+  const first = _M0MPC15array5Array2atGcE(chars, 0);
+  if (!_M0FP312yuxuan_2dfan8moonmark3src9is__alpha(first) && first !== 95) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(1);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (!_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) && (c !== 95 && (c !== 45 && c !== 46))) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
 function _M0FP312yuxuan_2dfan8moonmark3src20json__pointer__index(segment) {
   const chars = _M0MPC16string6String9to__array(segment);
   if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
@@ -29609,18 +31438,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src23json__pointer__unescape(segment) {
   }
   return new _M0DTPB6ResultGssE2Ok(_M0MPC16string6String11from__array(new _M0TPB9ArrayViewGcE(out.buf, 0, out.len)));
 }
-function _M0FP312yuxuan_2dfan8moonmark3src20resolve__schema__ref(root, ref_text) {
-  if (ref_text === "#") {
-    return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9JsonValuesE2Ok(root);
-  }
-  if (!_M0MPC16string6String11has__prefix(ref_text, new _M0TPC16string10StringView("#/", 0, 2))) {
-    if (_M0MPC16string6String11has__prefix(ref_text, new _M0TPC16string10StringView("#", 0, 1))) {
-      return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9JsonValuesE3Err(`schema \"$ref\" \"${ref_text}\" is a plain-name fragment; $anchor is not supported`);
-    }
-    return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9JsonValuesE3Err(`schema \"$ref\" \"${ref_text}\" is not a local reference; external references are not supported`);
-  }
-  const ref_chars = _M0MPC16string6String9to__array(ref_text);
-  const pointer = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(ref_chars, 2, _M0MPC15array5Array6lengthGcE(ref_chars)));
+function _M0FP312yuxuan_2dfan8moonmark3src16resolve__pointer(doc, ref_text, pointer) {
   const segments = new _M0TPB5ArrayGsE([], 0);
   const pointer_chars = _M0MPC16string6String9to__array(pointer);
   const start = new _M0TPB8MutLocalGiE(0);
@@ -29637,7 +31455,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src20resolve__schema__ref(root, ref_text)
       break;
     }
   }
-  const current = new _M0TPB8MutLocalGRP312yuxuan_2dfan8moonmark3src9JsonValueE(root);
+  const current = new _M0TPB8MutLocalGRP312yuxuan_2dfan8moonmark3src9JsonValueE(doc);
   const _bind = segments.len;
   const _bind$2 = segments.buf;
   let _tmp = 0;
@@ -29729,6 +31547,266 @@ function _M0FP312yuxuan_2dfan8moonmark3src20resolve__schema__ref(root, ref_text)
   }
   return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9JsonValuesE2Ok(current.val);
 }
+function _M0FP312yuxuan_2dfan8moonmark3src11scope__push(scope, doc) {
+  const out = new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src9JsonValueE([], 0);
+  const _bind = scope.len;
+  const _bind$2 = scope.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const d = _bind$2[_];
+      _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(out, d);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(out, doc);
+  return out;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src10split__ref(ref_text) {
+  const chars = _M0MPC16string6String9to__array(ref_text);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      if (_M0MPC15array5Array2atGcE(chars, i.val) === 35) {
+        return { _0: _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, 0, i.val)), _1: _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, i.val + 1 | 0, _M0MPC15array5Array6lengthGcE(chars))) };
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: ref_text, _1: "" };
+}
+function _M0FP312yuxuan_2dfan8moonmark3src12resolve__ref(ctx, ref_text) {
+  if (ref_text === "#") {
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: ctx.base, _1: ctx });
+  }
+  if (_M0MPC16string6String11has__prefix(ref_text, new _M0TPC16string10StringView("#/", 0, 2))) {
+    const chars = _M0MPC16string6String9to__array(ref_text);
+    const pointer = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, 2, _M0MPC15array5Array6lengthGcE(chars)));
+    let _tmp;
+    let msg;
+    _L: {
+      _L$2: {
+        let target;
+        _L$3: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src16resolve__pointer(ctx.base, ref_text, pointer);
+          if (_bind.$tag === 1) {
+            const _Ok = _bind;
+            const _target = _Ok._0;
+            target = _target;
+            break _L$3;
+          } else {
+            const _Err = _bind;
+            const _msg = _Err._0;
+            msg = _msg;
+            break _L$2;
+          }
+        }
+        _tmp = new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: ctx });
+        break _L;
+      }
+      _tmp = new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(msg);
+    }
+    return _tmp;
+  }
+  if (_M0MPC16string6String11has__prefix(ref_text, new _M0TPC16string10StringView("#", 0, 1))) {
+    const chars = _M0MPC16string6String9to__array(ref_text);
+    const name = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, 1, _M0MPC15array5Array6lengthGcE(chars)));
+    if (!_M0FP312yuxuan_2dfan8moonmark3src23is__valid__anchor__name(name)) {
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$ref\" \"${ref_text}\" is not a valid plain-name fragment`);
+    }
+    let _tmp;
+    let target;
+    _L: {
+      _L$2: {
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(ctx.base, name, false);
+        if (_bind === undefined) {
+          _tmp = new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$ref\" \"${ref_text}\" cannot be resolved: no $anchor \"${name}\" in the schema`);
+        } else {
+          const _Some = _bind;
+          const _target = _Some;
+          target = _target;
+          break _L$2;
+        }
+        break _L;
+      }
+      _tmp = new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: ctx });
+    }
+    return _tmp;
+  }
+  let uri;
+  let fragment;
+  _L: {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src10split__ref(ref_text);
+    const _uri = _bind._0;
+    const _fragment = _bind._1;
+    uri = _uri;
+    fragment = _fragment;
+    break _L;
+  }
+  let doc;
+  _L$2: {
+    const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(ctx.options.registry.schemas, uri);
+    if (_bind === undefined) {
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$ref\" \"${ref_text}\" refers to external document \"${uri}\" which is not registered; register it with SchemaRegistry::register first`);
+    } else {
+      const _Some = _bind;
+      const _doc = _Some;
+      doc = _doc;
+      break _L$2;
+    }
+  }
+  const new_ctx = new _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(doc, _M0FP312yuxuan_2dfan8moonmark3src11scope__push(ctx.scope, doc), ctx.ref_depth, ctx.options);
+  if (fragment === "") {
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: doc, _1: new_ctx });
+  } else {
+    if (_M0MPC16string6String11has__prefix(fragment, new _M0TPC16string10StringView("/", 0, 1))) {
+      const fchars = _M0MPC16string6String9to__array(fragment);
+      const pointer = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(fchars, 1, _M0MPC15array5Array6lengthGcE(fchars)));
+      let msg;
+      _L$3: {
+        let target;
+        _L$4: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src16resolve__pointer(doc, ref_text, pointer);
+          if (_bind.$tag === 1) {
+            const _Ok = _bind;
+            const _target = _Ok._0;
+            target = _target;
+            break _L$4;
+          } else {
+            const _Err = _bind;
+            const _msg = _Err._0;
+            msg = _msg;
+            break _L$3;
+          }
+        }
+        return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: new_ctx });
+      }
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(msg);
+    } else {
+      if (!_M0FP312yuxuan_2dfan8moonmark3src23is__valid__anchor__name(fragment)) {
+        return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$ref\" \"${ref_text}\" is not a valid plain-name fragment`);
+      }
+      let target;
+      _L$3: {
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(doc, fragment, false);
+        if (_bind === undefined) {
+          return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$ref\" \"${ref_text}\" cannot be resolved: no $anchor \"${fragment}\" in \"${uri}\"`);
+        } else {
+          const _Some = _bind;
+          const _target = _Some;
+          target = _target;
+          break _L$3;
+        }
+      }
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: new_ctx });
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11scope__take(scope, count) {
+  const out = new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src9JsonValueE([], 0);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < count && i.val < _M0MPC15array5Array6lengthGUiiEE(scope)) {
+      _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(out, _M0MPC15array5Array2atGUiiEE(scope, i.val));
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21resolve__dynamic__ref(ctx, ref_text) {
+  let uri;
+  let fragment;
+  _L: {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src10split__ref(ref_text);
+    const _uri = _bind._0;
+    const _fragment = _bind._1;
+    uri = _uri;
+    fragment = _fragment;
+    break _L;
+  }
+  if (fragment === "" || _M0MPC16string6String11has__prefix(fragment, new _M0TPC16string10StringView("/", 0, 1))) {
+    return _M0FP312yuxuan_2dfan8moonmark3src12resolve__ref(ctx, ref_text);
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src23is__valid__anchor__name(fragment)) {
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$dynamicRef\" \"${ref_text}\" is not a valid plain-name fragment`);
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGUiiEE(ctx.scope)) {
+      const base = _M0MPC15array5Array2atGUiiEE(ctx.scope, i.val);
+      let target;
+      _L$2: {
+        _L$3: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(base, fragment, true);
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _target = _Some;
+            target = _target;
+            break _L$3;
+          }
+          break _L$2;
+        }
+        return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: new _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(base, _M0FP312yuxuan_2dfan8moonmark3src11scope__take(ctx.scope, i.val + 1 | 0), ctx.ref_depth, ctx.options) });
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (uri === "") {
+    let target;
+    _L$2: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(ctx.base, fragment, false);
+      if (_bind === undefined) {
+        return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$dynamicRef\" \"${ref_text}\" cannot be resolved: no $dynamicAnchor or $anchor \"${fragment}\" in the schema`);
+      } else {
+        const _Some = _bind;
+        const _target = _Some;
+        target = _target;
+        break _L$2;
+      }
+    }
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: ctx });
+  } else {
+    let doc;
+    _L$2: {
+      const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(ctx.options.registry.schemas, uri);
+      if (_bind === undefined) {
+        return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$dynamicRef\" \"${ref_text}\" refers to external document \"${uri}\" which is not registered; register it with SchemaRegistry::register first`);
+      } else {
+        const _Some = _bind;
+        const _doc = _Some;
+        doc = _doc;
+        break _L$2;
+      }
+    }
+    let target;
+    _L$3: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src12find__anchor(doc, fragment, false);
+      if (_bind === undefined) {
+        return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE3Err(`schema \"$dynamicRef\" \"${ref_text}\" cannot be resolved: no $dynamicAnchor or $anchor \"${fragment}\" in \"${uri}\"`);
+      } else {
+        const _Some = _bind;
+        const _target = _Some;
+        target = _target;
+        break _L$3;
+      }
+    }
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9JsonValueRP312yuxuan_2dfan8moonmark3src9SchemaCtxEsE2Ok({ _0: target, _1: new _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(doc, _M0FP312yuxuan_2dfan8moonmark3src11scope__push(ctx.scope, doc), ctx.ref_depth, ctx.options) });
+  }
+}
 function _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, key) {
   let table;
   _L: {
@@ -29772,7 +31850,79 @@ function _M0FP312yuxuan_2dfan8moonmark3src19schema__value__text(value) {
     return _M0FP312yuxuan_2dfan8moonmark3src15json__serialize(value);
   }
 }
-function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema, path, errors, root, ref_depth) {
+function _M0FP312yuxuan_2dfan8moonmark3src23utf8__bytes__to__string(bytes) {
+  const chars = new _M0TPB5ArrayGcE([], 0);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGiE(bytes)) {
+      const b0 = _M0MPC15array5Array2atGiE(bytes, i.val);
+      if (b0 < 0 || b0 > 255) {
+        return new _M0DTPB6ResultGssE3Err("byte out of range");
+      }
+      if (b0 < 128) {
+        _M0MPC15array5Array4pushGcE(chars, _M0FP312yuxuan_2dfan8moonmark3src13int__to__char(b0));
+        i.val = i.val + 1 | 0;
+      } else {
+        if (b0 >= 194 && b0 <= 223) {
+          if ((i.val + 1 | 0) >= _M0MPC15array5Array6lengthGiE(bytes)) {
+            return new _M0DTPB6ResultGssE3Err("truncated UTF-8 sequence");
+          }
+          const b1 = _M0MPC15array5Array2atGiE(bytes, i.val + 1 | 0);
+          if (b1 < 128 || b1 > 191) {
+            return new _M0DTPB6ResultGssE3Err("invalid UTF-8 continuation byte");
+          }
+          _M0MPC15array5Array4pushGcE(chars, _M0FP312yuxuan_2dfan8moonmark3src13int__to__char((Math.imul(b0 - 192 | 0, 64) | 0) + (b1 - 128 | 0) | 0));
+          i.val = i.val + 2 | 0;
+        } else {
+          if (b0 >= 224 && b0 <= 239) {
+            if ((i.val + 2 | 0) >= _M0MPC15array5Array6lengthGiE(bytes)) {
+              return new _M0DTPB6ResultGssE3Err("truncated UTF-8 sequence");
+            }
+            const b1 = _M0MPC15array5Array2atGiE(bytes, i.val + 1 | 0);
+            const b2 = _M0MPC15array5Array2atGiE(bytes, i.val + 2 | 0);
+            if (b1 < 128 || (b1 > 191 || (b2 < 128 || b2 > 191))) {
+              return new _M0DTPB6ResultGssE3Err("invalid UTF-8 continuation byte");
+            }
+            const cp = ((Math.imul(b0 - 224 | 0, 4096) | 0) + (Math.imul(b1 - 128 | 0, 64) | 0) | 0) + (b2 - 128 | 0) | 0;
+            if (cp < 2048) {
+              return new _M0DTPB6ResultGssE3Err("overlong UTF-8 sequence");
+            }
+            if (cp >= 55296 && cp <= 57343) {
+              return new _M0DTPB6ResultGssE3Err("UTF-8 surrogate");
+            }
+            _M0MPC15array5Array4pushGcE(chars, _M0FP312yuxuan_2dfan8moonmark3src13int__to__char(cp));
+            i.val = i.val + 3 | 0;
+          } else {
+            if (b0 >= 240 && b0 <= 244) {
+              if ((i.val + 3 | 0) >= _M0MPC15array5Array6lengthGiE(bytes)) {
+                return new _M0DTPB6ResultGssE3Err("truncated UTF-8 sequence");
+              }
+              const b1 = _M0MPC15array5Array2atGiE(bytes, i.val + 1 | 0);
+              const b2 = _M0MPC15array5Array2atGiE(bytes, i.val + 2 | 0);
+              const b3 = _M0MPC15array5Array2atGiE(bytes, i.val + 3 | 0);
+              if (b1 < 128 || (b1 > 191 || (b2 < 128 || (b2 > 191 || (b3 < 128 || b3 > 191))))) {
+                return new _M0DTPB6ResultGssE3Err("invalid UTF-8 continuation byte");
+              }
+              const cp = (((Math.imul(b0 - 240 | 0, 262144) | 0) + (Math.imul(b1 - 128 | 0, 4096) | 0) | 0) + (Math.imul(b2 - 128 | 0, 64) | 0) | 0) + (b3 - 128 | 0) | 0;
+              if (cp < 65536 || cp > 1114111) {
+                return new _M0DTPB6ResultGssE3Err("invalid UTF-8 code point");
+              }
+              _M0MPC15array5Array4pushGcE(chars, _M0FP312yuxuan_2dfan8moonmark3src13int__to__char(cp));
+              i.val = i.val + 4 | 0;
+            } else {
+              return new _M0DTPB6ResultGssE3Err("invalid UTF-8 leading byte");
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTPB6ResultGssE2Ok(_M0MPC16string6String11from__array(new _M0TPB9ArrayViewGcE(chars.buf, 0, chars.len)));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema, path, errors, ctx) {
   switch (schema.$tag) {
     case 1: {
       const _Bool = schema;
@@ -29808,12 +31958,16 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         _L$3: {
           _L$4: {
             let target;
+            let target_ctx;
             _L$5: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src20resolve__schema__ref(root, ref_text);
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src12resolve__ref(ctx, ref_text);
               if (_bind.$tag === 1) {
                 const _Ok = _bind;
-                const _target = _Ok._0;
+                const _x$2 = _Ok._0;
+                const _target = _x$2._0;
+                const _target_ctx = _x$2._1;
                 target = _target;
+                target_ctx = _target_ctx;
                 break _L$5;
               } else {
                 const _Err = _bind;
@@ -29822,22 +31976,73 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 break _L$4;
               }
             }
-            if (ref_depth >= _M0FP312yuxuan_2dfan8moonmark3src23schema__max__ref__depth) {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: circular $ref: reference depth exceeds 32 at \"${ref_text}\"`);
+            if (ctx.ref_depth >= ctx.options.max_ref_depth) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: circular $ref: reference depth exceeds ${_M0MPC13int3Int18to__string_2einner(ctx.options.max_ref_depth, 10)} at \"${ref_text}\"`);
             } else {
-              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, target, path, errors, root, ref_depth + 1 | 0);
+              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, target, path, errors, new _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(target_ctx.base, target_ctx.scope, ctx.ref_depth + 1 | 0, ctx.options));
             }
             break _L$3;
           }
           _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${msg}`);
         }
       }
-      let names;
+      let ref_text$2;
       _L$2: {
         _L$3: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "$dynamicRef");
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _x$2 = _Some;
+            if (_x$2.$tag === 4) {
+              const _String = _x$2;
+              const _ref_text = _String._0;
+              ref_text$2 = _ref_text;
+              break _L$3;
+            } else {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"$dynamicRef\" must be a string`);
+            }
+          }
+          break _L$2;
+        }
+        let msg;
+        _L$4: {
+          _L$5: {
+            let target;
+            let target_ctx;
+            _L$6: {
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src21resolve__dynamic__ref(ctx, ref_text$2);
+              if (_bind.$tag === 1) {
+                const _Ok = _bind;
+                const _x$2 = _Ok._0;
+                const _target = _x$2._0;
+                const _target_ctx = _x$2._1;
+                target = _target;
+                target_ctx = _target_ctx;
+                break _L$6;
+              } else {
+                const _Err = _bind;
+                const _msg = _Err._0;
+                msg = _msg;
+                break _L$5;
+              }
+            }
+            if (ctx.ref_depth >= ctx.options.max_ref_depth) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: circular $dynamicRef: reference depth exceeds ${_M0MPC13int3Int18to__string_2einner(ctx.options.max_ref_depth, 10)} at \"${ref_text$2}\"`);
+            } else {
+              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, target, path, errors, new _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(target_ctx.base, target_ctx.scope, ctx.ref_depth + 1 | 0, ctx.options));
+            }
+            break _L$4;
+          }
+          _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${msg}`);
+        }
+      }
+      let names;
+      _L$3: {
+        _L$4: {
           let name;
-          _L$4: {
-            _L$5: {
+          _L$5: {
+            _L$6: {
               const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "type");
               if (_bind === undefined) {
               } else {
@@ -29848,26 +32053,26 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                     const _String = _x$2;
                     const _name = _String._0;
                     name = _name;
-                    break _L$5;
+                    break _L$6;
                   }
                   case 5: {
                     const _Array = _x$2;
                     const _names = _Array._0;
                     names = _names;
-                    break _L$3;
+                    break _L$4;
                   }
                   default: {
                     _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"type\" must be a string or an array of strings`);
                   }
                 }
               }
-              break _L$4;
+              break _L$5;
             }
             if (!_M0FP312yuxuan_2dfan8moonmark3src19json__type__matches(value, name)) {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: expected type ${name}, got ${_M0FP312yuxuan_2dfan8moonmark3src16json__type__name(value)}`);
             }
           }
-          break _L$2;
+          break _L$3;
         }
         const ok = new _M0TPB8MutLocalGbE(false);
         const _bind = names.len;
@@ -29878,15 +32083,15 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           if (_ < _bind) {
             const n = _bind$2[_];
             let name;
-            _L$4: {
-              _L$5: {
+            _L$5: {
+              _L$6: {
                 if (n.$tag === 4) {
                   const _String = n;
                   const _name = _String._0;
                   name = _name;
-                  break _L$5;
+                  break _L$6;
                 }
-                break _L$4;
+                break _L$5;
               }
               if (_M0FP312yuxuan_2dfan8moonmark3src19json__type__matches(value, name)) {
                 ok.val = true;
@@ -29903,8 +32108,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let options;
-      _L$3: {
-        _L$4: {
+      _L$4: {
+        _L$5: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "enum");
           if (_bind === undefined) {
           } else {
@@ -29914,12 +32119,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Array = _x$2;
               const _options = _Array._0;
               options = _options;
-              break _L$4;
+              break _L$5;
             } else {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"enum\" must be an array`);
             }
           }
-          break _L$3;
+          break _L$4;
         }
         const ok = new _M0TPB8MutLocalGbE(false);
         const _bind = options.len;
@@ -29943,25 +32148,25 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let expected;
-      _L$4: {
-        _L$5: {
+      _L$5: {
+        _L$6: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "const");
           if (_bind === undefined) {
           } else {
             const _Some = _bind;
             const _expected = _Some;
             expected = _expected;
-            break _L$5;
+            break _L$6;
           }
-          break _L$4;
+          break _L$5;
         }
         if (!_M0FP312yuxuan_2dfan8moonmark3src11json__equal(value, expected)) {
           _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: expected the constant value ${_M0FP312yuxuan_2dfan8moonmark3src15json__serialize(expected)}, got ${_M0FP312yuxuan_2dfan8moonmark3src19schema__value__text(value)}`);
         }
       }
       let subs;
-      _L$5: {
-        _L$6: {
+      _L$6: {
+        _L$7: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "allOf");
           if (_bind === undefined) {
           } else {
@@ -29971,12 +32176,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Array = _x$2;
               const _subs = _Array._0;
               subs = _subs;
-              break _L$6;
+              break _L$7;
             } else {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"allOf\" must be an array of schemas`);
             }
           }
-          break _L$5;
+          break _L$6;
         }
         const _bind = subs.len;
         const _bind$2 = subs.buf;
@@ -29985,7 +32190,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           const _ = _tmp;
           if (_ < _bind) {
             const s = _bind$2[_];
-            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, s, path, errors, root, ref_depth);
+            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, s, path, errors, ctx);
             _tmp = _ + 1 | 0;
             continue;
           } else {
@@ -29994,8 +32199,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let subs$2;
-      _L$6: {
-        _L$7: {
+      _L$7: {
+        _L$8: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "anyOf");
           if (_bind === undefined) {
           } else {
@@ -30005,12 +32210,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Array = _x$2;
               const _subs = _Array._0;
               subs$2 = _subs;
-              break _L$7;
+              break _L$8;
             } else {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"anyOf\" must be an array of schemas`);
             }
           }
-          break _L$6;
+          break _L$7;
         }
         const ok = new _M0TPB8MutLocalGbE(false);
         const _bind = subs$2.len;
@@ -30021,7 +32226,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           if (_ < _bind) {
             const s = _bind$2[_];
             const trial = new _M0TPB5ArrayGsE([], 0);
-            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, s, path, trial, root, ref_depth);
+            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, s, path, trial, ctx);
             if (_M0MPC15array5Array6lengthGUiiEE(trial) === 0) {
               ok.val = true;
             }
@@ -30036,8 +32241,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let subs$3;
-      _L$7: {
-        _L$8: {
+      _L$8: {
+        _L$9: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "oneOf");
           if (_bind === undefined) {
           } else {
@@ -30047,12 +32252,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Array = _x$2;
               const _subs = _Array._0;
               subs$3 = _subs;
-              break _L$8;
+              break _L$9;
             } else {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"oneOf\" must be an array of schemas`);
             }
           }
-          break _L$7;
+          break _L$8;
         }
         const count = new _M0TPB8MutLocalGiE(0);
         const _bind = subs$3.len;
@@ -30063,7 +32268,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           if (_ < _bind) {
             const s = _bind$2[_];
             const trial = new _M0TPB5ArrayGsE([], 0);
-            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, s, path, trial, root, ref_depth);
+            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, s, path, trial, ctx);
             if (_M0MPC15array5Array6lengthGUiiEE(trial) === 0) {
               count.val = count.val + 1 | 0;
             }
@@ -30078,126 +32283,94 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let sub;
-      _L$8: {
-        _L$9: {
+      _L$9: {
+        _L$10: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "not");
           if (_bind === undefined) {
           } else {
             const _Some = _bind;
             const _sub = _Some;
             sub = _sub;
-            break _L$9;
+            break _L$10;
           }
-          break _L$8;
+          break _L$9;
         }
         const trial = new _M0TPB5ArrayGsE([], 0);
-        _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, sub, path, trial, root, ref_depth);
+        _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, sub, path, trial, ctx);
         if (_M0MPC15array5Array6lengthGUiiEE(trial) === 0) {
           _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: value matches the \"not\" schema`);
         }
       }
       let cond;
-      _L$9: {
-        _L$10: {
+      _L$10: {
+        _L$11: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "if");
           if (_bind === undefined) {
           } else {
             const _Some = _bind;
             const _cond = _Some;
             cond = _cond;
-            break _L$10;
+            break _L$11;
           }
-          break _L$9;
+          break _L$10;
         }
         const trial = new _M0TPB5ArrayGsE([], 0);
-        _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, cond, path, trial, root, ref_depth);
+        _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, cond, path, trial, ctx);
         if (_M0MPC15array5Array6lengthGUiiEE(trial) === 0) {
           let then_schema;
-          _L$11: {
-            _L$12: {
+          _L$12: {
+            _L$13: {
               const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "then");
               if (_bind === undefined) {
               } else {
                 const _Some = _bind;
                 const _then_schema = _Some;
                 then_schema = _then_schema;
-                break _L$12;
+                break _L$13;
               }
-              break _L$11;
+              break _L$12;
             }
-            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, then_schema, path, errors, root, ref_depth);
+            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, then_schema, path, errors, ctx);
           }
         } else {
           let else_schema;
-          _L$11: {
-            _L$12: {
+          _L$12: {
+            _L$13: {
               const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "else");
               if (_bind === undefined) {
               } else {
                 const _Some = _bind;
                 const _else_schema = _Some;
                 else_schema = _else_schema;
-                break _L$12;
+                break _L$13;
               }
-              break _L$11;
+              break _L$12;
             }
-            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, else_schema, path, errors, root, ref_depth);
+            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, else_schema, path, errors, ctx);
           }
         }
       }
       let num;
-      _L$10: {
-        _L$11: {
+      _L$11: {
+        _L$12: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(value);
           if (_bind.$tag === 1) {
             const _Some = _bind;
             const _num = _Some._0;
             num = _num;
-            break _L$11;
+            break _L$12;
           }
-          break _L$10;
+          break _L$11;
         }
         let bound;
-        _L$12: {
-          _L$13: {
+        _L$13: {
+          _L$14: {
             const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "minimum");
             if (_bind === undefined) {
             } else {
               const _Some = _bind;
               const _bound = _Some;
               bound = _bound;
-              break _L$13;
-            }
-            break _L$12;
-          }
-          let b;
-          _L$14: {
-            _L$15: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
-              if (_bind.$tag === 1) {
-                const _Some = _bind;
-                const _b = _Some._0;
-                b = _b;
-                break _L$15;
-              } else {
-                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minimum\" must be a number`);
-              }
-              break _L$14;
-            }
-            if (num < b) {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is less than the minimum ${String(b)}`);
-            }
-          }
-        }
-        let bound$2;
-        _L$13: {
-          _L$14: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maximum");
-            if (_bind === undefined) {
-            } else {
-              const _Some = _bind;
-              const _bound = _Some;
-              bound$2 = _bound;
               break _L$14;
             }
             break _L$13;
@@ -30205,31 +32378,31 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           let b;
           _L$15: {
             _L$16: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
               if (_bind.$tag === 1) {
                 const _Some = _bind;
                 const _b = _Some._0;
                 b = _b;
                 break _L$16;
               } else {
-                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maximum\" must be a number`);
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minimum\" must be a number`);
               }
               break _L$15;
             }
-            if (num > b) {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is greater than the maximum ${String(b)}`);
+            if (num < b) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is less than the minimum ${String(b)}`);
             }
           }
         }
-        let bound$3;
+        let bound$2;
         _L$14: {
           _L$15: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "exclusiveMinimum");
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maximum");
             if (_bind === undefined) {
             } else {
               const _Some = _bind;
               const _bound = _Some;
-              bound$3 = _bound;
+              bound$2 = _bound;
               break _L$15;
             }
             break _L$14;
@@ -30237,29 +32410,31 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           let b;
           _L$16: {
             _L$17: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$3);
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
               if (_bind.$tag === 1) {
                 const _Some = _bind;
                 const _b = _Some._0;
                 b = _b;
                 break _L$17;
+              } else {
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maximum\" must be a number`);
               }
               break _L$16;
             }
-            if (num <= b) {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is not greater than the exclusive minimum ${String(b)}`);
+            if (num > b) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is greater than the maximum ${String(b)}`);
             }
           }
         }
-        let bound$4;
+        let bound$3;
         _L$15: {
           _L$16: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "exclusiveMaximum");
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "exclusiveMinimum");
             if (_bind === undefined) {
             } else {
               const _Some = _bind;
               const _bound = _Some;
-              bound$4 = _bound;
+              bound$3 = _bound;
               break _L$16;
             }
             break _L$15;
@@ -30267,7 +32442,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           let b;
           _L$17: {
             _L$18: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$4);
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$3);
               if (_bind.$tag === 1) {
                 const _Some = _bind;
                 const _b = _Some._0;
@@ -30276,37 +32451,67 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               }
               break _L$17;
             }
+            if (num <= b) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is not greater than the exclusive minimum ${String(b)}`);
+            }
+          }
+        }
+        let bound$4;
+        _L$16: {
+          _L$17: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "exclusiveMaximum");
+            if (_bind === undefined) {
+            } else {
+              const _Some = _bind;
+              const _bound = _Some;
+              bound$4 = _bound;
+              break _L$17;
+            }
+            break _L$16;
+          }
+          let b;
+          _L$18: {
+            _L$19: {
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$4);
+              if (_bind.$tag === 1) {
+                const _Some = _bind;
+                const _b = _Some._0;
+                b = _b;
+                break _L$19;
+              }
+              break _L$18;
+            }
             if (num >= b) {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: ${String(num)} is not less than the exclusive maximum ${String(b)}`);
             }
           }
         }
         let divisor;
-        _L$16: {
-          _L$17: {
+        _L$17: {
+          _L$18: {
             const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "multipleOf");
             if (_bind === undefined) {
             } else {
               const _Some = _bind;
               const _divisor = _Some;
               divisor = _divisor;
-              break _L$17;
+              break _L$18;
             }
-            break _L$16;
+            break _L$17;
           }
           let d;
-          _L$18: {
-            _L$19: {
+          _L$19: {
+            _L$20: {
               const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(divisor);
               if (_bind.$tag === 1) {
                 const _Some = _bind;
                 const _d = _Some._0;
                 d = _d;
-                break _L$19;
+                break _L$20;
               } else {
                 _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"multipleOf\" must be a number`);
               }
-              break _L$18;
+              break _L$19;
             }
             if (d === 0) {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"multipleOf\" must not be zero`);
@@ -30319,58 +32524,26 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let s;
-      _L$11: {
-        _L$12: {
+      _L$12: {
+        _L$13: {
           if (value.$tag === 4) {
             const _String = value;
             const _s = _String._0;
             s = _s;
-            break _L$12;
+            break _L$13;
           }
-          break _L$11;
+          break _L$12;
         }
         const len = s.length + 0;
         let bound;
-        _L$13: {
-          _L$14: {
+        _L$14: {
+          _L$15: {
             const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "minLength");
             if (_bind === undefined) {
             } else {
               const _Some = _bind;
               const _bound = _Some;
               bound = _bound;
-              break _L$14;
-            }
-            break _L$13;
-          }
-          let b;
-          _L$15: {
-            _L$16: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
-              if (_bind.$tag === 1) {
-                const _Some = _bind;
-                const _b = _Some._0;
-                b = _b;
-                break _L$16;
-              } else {
-                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minLength\" must be a number`);
-              }
-              break _L$15;
-            }
-            if (len < b) {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: string length ${_M0MPC13int3Int18to__string_2einner(s.length, 10)} is less than the minimum length ${String(b)}`);
-            }
-          }
-        }
-        let bound$2;
-        _L$14: {
-          _L$15: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxLength");
-            if (_bind === undefined) {
-            } else {
-              const _Some = _bind;
-              const _bound = _Some;
-              bound$2 = _bound;
               break _L$15;
             }
             break _L$14;
@@ -30378,16 +32551,48 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           let b;
           _L$16: {
             _L$17: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
               if (_bind.$tag === 1) {
                 const _Some = _bind;
                 const _b = _Some._0;
                 b = _b;
                 break _L$17;
               } else {
-                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maxLength\" must be a number`);
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minLength\" must be a number`);
               }
               break _L$16;
+            }
+            if (len < b) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: string length ${_M0MPC13int3Int18to__string_2einner(s.length, 10)} is less than the minimum length ${String(b)}`);
+            }
+          }
+        }
+        let bound$2;
+        _L$15: {
+          _L$16: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxLength");
+            if (_bind === undefined) {
+            } else {
+              const _Some = _bind;
+              const _bound = _Some;
+              bound$2 = _bound;
+              break _L$16;
+            }
+            break _L$15;
+          }
+          let b;
+          _L$17: {
+            _L$18: {
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+              if (_bind.$tag === 1) {
+                const _Some = _bind;
+                const _b = _Some._0;
+                b = _b;
+                break _L$18;
+              } else {
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maxLength\" must be a number`);
+              }
+              break _L$17;
             }
             if (len > b) {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: string length ${_M0MPC13int3Int18to__string_2einner(s.length, 10)} is greater than the maximum length ${String(b)}`);
@@ -30395,8 +32600,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           }
         }
         let pattern;
-        _L$15: {
-          _L$16: {
+        _L$16: {
+          _L$17: {
             const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "pattern");
             if (_bind === undefined) {
             } else {
@@ -30406,16 +32611,16 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 const _String = _x$2;
                 const _pattern = _String._0;
                 pattern = _pattern;
-                break _L$16;
+                break _L$17;
               } else {
                 _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"pattern\" must be a string`);
               }
             }
-            break _L$15;
+            break _L$16;
           }
           let msg;
-          _L$17: {
-            _L$18: {
+          _L$18: {
+            _L$19: {
               const _bind = _M0FP312yuxuan_2dfan8moonmark3src13regex__search(pattern, s);
               if (_bind.$tag === 1) {
                 const _Ok = _bind;
@@ -30428,67 +32633,196 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 const _Err = _bind;
                 const _msg = _Err._0;
                 msg = _msg;
-                break _L$18;
+                break _L$19;
               }
-              break _L$17;
+              break _L$18;
             }
             _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"pattern\" is not a valid regular expression: ${msg}`);
           }
         }
+        let fmt;
+        _L$17: {
+          _L$18: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "format");
+            if (_bind === undefined) {
+            } else {
+              const _Some = _bind;
+              const _x$2 = _Some;
+              if (_x$2.$tag === 4) {
+                const _String = _x$2;
+                const _fmt = _String._0;
+                fmt = _fmt;
+                break _L$18;
+              } else {
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"format\" must be a string`);
+              }
+            }
+            break _L$17;
+          }
+          if (ctx.options.assert_format && !_M0FP312yuxuan_2dfan8moonmark3src24format__value__is__valid(fmt, s)) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: \"${s}\" is not a valid ${fmt} (format assertion enabled)`);
+          }
+        }
+        const content = new _M0TPB8MutLocalGOsE(s);
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "contentEncoding");
+        if (_bind === undefined) {
+        } else {
+          const _Some = _bind;
+          const _x$2 = _Some;
+          if (_x$2.$tag === 4) {
+            const _String = _x$2;
+            const _x$3 = _String._0;
+            if (_x$3 === "base64") {
+              let msg;
+              _L$18: {
+                _L$19: {
+                  let bytes;
+                  _L$20: {
+                    const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src14base64__decode(s);
+                    if (_bind$2.$tag === 1) {
+                      const _Ok = _bind$2;
+                      const _bytes = _Ok._0;
+                      bytes = _bytes;
+                      break _L$20;
+                    } else {
+                      const _Err = _bind$2;
+                      const _msg = _Err._0;
+                      msg = _msg;
+                      break _L$19;
+                    }
+                  }
+                  let msg$2;
+                  _L$21: {
+                    _L$22: {
+                      let text;
+                      _L$23: {
+                        const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src23utf8__bytes__to__string(bytes);
+                        if (_bind$2.$tag === 1) {
+                          const _Ok = _bind$2;
+                          const _text = _Ok._0;
+                          text = _text;
+                          break _L$23;
+                        } else {
+                          const _Err = _bind$2;
+                          const _msg = _Err._0;
+                          msg$2 = _msg;
+                          break _L$22;
+                        }
+                      }
+                      content.val = text;
+                      break _L$21;
+                    }
+                    _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: content is not valid UTF-8 after base64 decoding: ${msg$2}`);
+                    content.val = undefined;
+                  }
+                  break _L$18;
+                }
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: content is not valid base64: ${msg}`);
+                content.val = undefined;
+              }
+            } else {
+              content.val = undefined;
+            }
+          } else {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"contentEncoding\" must be a string`);
+            content.val = undefined;
+          }
+        }
+        const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "contentMediaType");
+        if (_bind$2 === undefined) {
+        } else {
+          const _Some = _bind$2;
+          const _x$2 = _Some;
+          if (_x$2.$tag === 4) {
+            const _String = _x$2;
+            const _x$3 = _String._0;
+            if (_x$3 === "application/json") {
+              let text;
+              _L$18: {
+                _L$19: {
+                  const _bind$3 = content.val;
+                  if (_bind$3 === undefined) {
+                  } else {
+                    const _Some$2 = _bind$3;
+                    const _text = _Some$2;
+                    text = _text;
+                    break _L$19;
+                  }
+                  break _L$18;
+                }
+                let decoded;
+                _L$20: {
+                  _L$21: {
+                    const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src11json__parse(text);
+                    if (_bind$3.$tag === 0) {
+                      _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: content is not valid JSON (contentMediaType is \"application/json\")`);
+                    } else {
+                      const _Ok = _bind$3;
+                      const _decoded = _Ok._0;
+                      decoded = _decoded;
+                      break _L$21;
+                    }
+                    break _L$20;
+                  }
+                  let sub$2;
+                  _L$22: {
+                    _L$23: {
+                      const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "contentSchema");
+                      if (_bind$3 === undefined) {
+                      } else {
+                        const _Some$2 = _bind$3;
+                        const _sub = _Some$2;
+                        sub$2 = _sub;
+                        break _L$23;
+                      }
+                      break _L$22;
+                    }
+                    const trial = new _M0TPB5ArrayGsE([], 0);
+                    _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(decoded, sub$2, path, trial, ctx);
+                    const _bind$3 = trial.len;
+                    const _bind$4 = trial.buf;
+                    let _tmp = 0;
+                    while (true) {
+                      const _ = _tmp;
+                      if (_ < _bind$3) {
+                        const e = _bind$4[_];
+                        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: content does not match \"contentSchema\": ${e}`);
+                        _tmp = _ + 1 | 0;
+                        continue;
+                      } else {
+                        break;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          } else {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"contentMediaType\" must be a string`);
+          }
+        }
       }
       let items;
-      _L$12: {
-        _L$13: {
+      _L$13: {
+        _L$14: {
           if (value.$tag === 5) {
             const _Array = value;
             const _items = _Array._0;
             items = _items;
-            break _L$13;
+            break _L$14;
           }
-          break _L$12;
+          break _L$13;
         }
         const len = _M0MPC15array5Array6lengthGUiiEE(items) + 0;
         let bound;
-        _L$14: {
-          _L$15: {
+        _L$15: {
+          _L$16: {
             const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "minItems");
             if (_bind === undefined) {
             } else {
               const _Some = _bind;
               const _bound = _Some;
               bound = _bound;
-              break _L$15;
-            }
-            break _L$14;
-          }
-          let b;
-          _L$16: {
-            _L$17: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
-              if (_bind.$tag === 1) {
-                const _Some = _bind;
-                const _b = _Some._0;
-                b = _b;
-                break _L$17;
-              } else {
-                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minItems\" must be a number`);
-              }
-              break _L$16;
-            }
-            if (len < b) {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: array has ${_M0MPC13int3Int18to__string_2einner(_M0MPC15array5Array6lengthGUiiEE(items), 10)} items, less than the minimum ${String(b)}`);
-            }
-          }
-        }
-        let bound$2;
-        _L$15: {
-          _L$16: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxItems");
-            if (_bind === undefined) {
-            } else {
-              const _Some = _bind;
-              const _bound = _Some;
-              bound$2 = _bound;
               break _L$16;
             }
             break _L$15;
@@ -30496,16 +32830,48 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           let b;
           _L$17: {
             _L$18: {
-              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
               if (_bind.$tag === 1) {
                 const _Some = _bind;
                 const _b = _Some._0;
                 b = _b;
                 break _L$18;
               } else {
-                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maxItems\" must be a number`);
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minItems\" must be a number`);
               }
               break _L$17;
+            }
+            if (len < b) {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: array has ${_M0MPC13int3Int18to__string_2einner(_M0MPC15array5Array6lengthGUiiEE(items), 10)} items, less than the minimum ${String(b)}`);
+            }
+          }
+        }
+        let bound$2;
+        _L$16: {
+          _L$17: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxItems");
+            if (_bind === undefined) {
+            } else {
+              const _Some = _bind;
+              const _bound = _Some;
+              bound$2 = _bound;
+              break _L$17;
+            }
+            break _L$16;
+          }
+          let b;
+          _L$18: {
+            _L$19: {
+              const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+              if (_bind.$tag === 1) {
+                const _Some = _bind;
+                const _b = _Some._0;
+                b = _b;
+                break _L$19;
+              } else {
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maxItems\" must be a number`);
+              }
+              break _L$18;
             }
             if (len > b) {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: array has ${_M0MPC13int3Int18to__string_2einner(_M0MPC15array5Array6lengthGUiiEE(items), 10)} items, more than the maximum ${String(b)}`);
@@ -30549,8 +32915,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
         let prefix_len;
         let subs$4;
-        _L$16: {
-          _L$17: {
+        _L$17: {
+          _L$18: {
             const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "prefixItems");
             if (_bind$2 === undefined) {
               prefix_len = 0;
@@ -30561,18 +32927,18 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 const _Array = _x$2;
                 const _subs = _Array._0;
                 subs$4 = _subs;
-                break _L$17;
+                break _L$18;
               } else {
                 _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"prefixItems\" must be an array of schemas`);
                 prefix_len = 0;
               }
             }
-            break _L$16;
+            break _L$17;
           }
           const i = new _M0TPB8MutLocalGiE(0);
           while (true) {
             if (i.val < _M0MPC15array5Array6lengthGUiiEE(subs$4) && i.val < _M0MPC15array5Array6lengthGUiiEE(items)) {
-              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(_M0MPC15array5Array2atGUiiEE(items, i.val), _M0MPC15array5Array2atGUiiEE(subs$4, i.val), `${path}[${_M0MPC13int3Int18to__string_2einner(i.val, 10)}]`, errors, root, ref_depth);
+              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(_M0MPC15array5Array2atGUiiEE(items, i.val), _M0MPC15array5Array2atGUiiEE(subs$4, i.val), `${path}[${_M0MPC13int3Int18to__string_2einner(i.val, 10)}]`, errors, ctx);
               i.val = i.val + 1 | 0;
               continue;
             } else {
@@ -30582,22 +32948,22 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           prefix_len = _M0MPC15array5Array6lengthGUiiEE(subs$4);
         }
         let item_schema;
-        _L$17: {
-          _L$18: {
+        _L$18: {
+          _L$19: {
             const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "items");
             if (_bind$2 === undefined) {
             } else {
               const _Some = _bind$2;
               const _item_schema = _Some;
               item_schema = _item_schema;
-              break _L$18;
+              break _L$19;
             }
-            break _L$17;
+            break _L$18;
           }
           const i = new _M0TPB8MutLocalGiE(prefix_len);
           while (true) {
             if (i.val < _M0MPC15array5Array6lengthGUiiEE(items)) {
-              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(_M0MPC15array5Array2atGUiiEE(items, i.val), item_schema, `${path}[${_M0MPC13int3Int18to__string_2einner(i.val, 10)}]`, errors, root, ref_depth);
+              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(_M0MPC15array5Array2atGUiiEE(items, i.val), item_schema, `${path}[${_M0MPC13int3Int18to__string_2einner(i.val, 10)}]`, errors, ctx);
               i.val = i.val + 1 | 0;
               continue;
             } else {
@@ -30606,17 +32972,17 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           }
         }
         let item_schema$2;
-        _L$18: {
-          _L$19: {
+        _L$19: {
+          _L$20: {
             const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "contains");
             if (_bind$2 === undefined) {
             } else {
               const _Some = _bind$2;
               const _item_schema = _Some;
               item_schema$2 = _item_schema;
-              break _L$19;
+              break _L$20;
             }
-            break _L$18;
+            break _L$19;
           }
           const count = new _M0TPB8MutLocalGiE(0);
           const _bind$2 = items.len;
@@ -30627,7 +32993,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
             if (_ < _bind$2) {
               const item = _bind$3[_];
               const trial = new _M0TPB5ArrayGsE([], 0);
-              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(item, item_schema$2, path, trial, root, ref_depth);
+              _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(item, item_schema$2, path, trial, ctx);
               if (_M0MPC15array5Array6lengthGUiiEE(trial) === 0) {
                 count.val = count.val + 1 | 0;
               }
@@ -30639,8 +33005,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           }
           let min_contains;
           let bound$3;
-          _L$20: {
-            _L$21: {
+          _L$21: {
+            _L$22: {
               const _bind$4 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "minContains");
               if (_bind$4 === undefined) {
                 min_contains = 1;
@@ -30648,9 +33014,9 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 const _Some = _bind$4;
                 const _bound = _Some;
                 bound$3 = _bound;
-                break _L$21;
+                break _L$22;
               }
-              break _L$20;
+              break _L$21;
             }
             const _bind$4 = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$3);
             if (_bind$4.$tag === 1) {
@@ -30663,8 +33029,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           }
           let max_contains;
           let bound$4;
-          _L$21: {
-            _L$22: {
+          _L$22: {
+            _L$23: {
               const _bind$4 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxContains");
               if (_bind$4 === undefined) {
                 max_contains = -1;
@@ -30672,9 +33038,9 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 const _Some = _bind$4;
                 const _bound = _Some;
                 bound$4 = _bound;
-                break _L$22;
+                break _L$23;
               }
-              break _L$21;
+              break _L$22;
             }
             const _bind$4 = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$4);
             if (_bind$4.$tag === 1) {
@@ -30694,12 +33060,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let table;
-      _L$13: {
+      _L$14: {
         if (value.$tag === 6) {
           const _Object = value;
           const _table = _Object._0;
           table = _table;
-          break _L$13;
+          break _L$14;
         } else {
           return;
         }
@@ -30716,46 +33082,14 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let bound;
-      _L$14: {
-        _L$15: {
+      _L$15: {
+        _L$16: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "minProperties");
           if (_bind === undefined) {
           } else {
             const _Some = _bind;
             const _bound = _Some;
             bound = _bound;
-            break _L$15;
-          }
-          break _L$14;
-        }
-        let b;
-        _L$16: {
-          _L$17: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
-            if (_bind.$tag === 1) {
-              const _Some = _bind;
-              const _b = _Some._0;
-              b = _b;
-              break _L$17;
-            } else {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minProperties\" must be a number`);
-            }
-            break _L$16;
-          }
-          if (count.val + 0 < b) {
-            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: object has ${_M0MPC13int3Int18to__string_2einner(count.val, 10)} properties, less than the minimum ${String(b)}`);
-          }
-        }
-      }
-      let bound$2;
-      _L$15: {
-        _L$16: {
-          const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxProperties");
-          if (_bind === undefined) {
-          } else {
-            const _Some = _bind;
-            const _bound = _Some;
-            bound$2 = _bound;
             break _L$16;
           }
           break _L$15;
@@ -30763,16 +33097,48 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         let b;
         _L$17: {
           _L$18: {
-            const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound);
             if (_bind.$tag === 1) {
               const _Some = _bind;
               const _b = _Some._0;
               b = _b;
               break _L$18;
             } else {
-              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maxProperties\" must be a number`);
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"minProperties\" must be a number`);
             }
             break _L$17;
+          }
+          if (count.val + 0 < b) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: object has ${_M0MPC13int3Int18to__string_2einner(count.val, 10)} properties, less than the minimum ${String(b)}`);
+          }
+        }
+      }
+      let bound$2;
+      _L$16: {
+        _L$17: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "maxProperties");
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _bound = _Some;
+            bound$2 = _bound;
+            break _L$17;
+          }
+          break _L$16;
+        }
+        let b;
+        _L$18: {
+          _L$19: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src16json__as__number(bound$2);
+            if (_bind.$tag === 1) {
+              const _Some = _bind;
+              const _b = _Some._0;
+              b = _b;
+              break _L$19;
+            } else {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"maxProperties\" must be a number`);
+            }
+            break _L$18;
           }
           if (count.val + 0 > b) {
             _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: object has ${_M0MPC13int3Int18to__string_2einner(count.val, 10)} properties, more than the maximum ${String(b)}`);
@@ -30780,8 +33146,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
         }
       }
       let names$2;
-      _L$16: {
-        _L$17: {
+      _L$17: {
+        _L$18: {
           const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "required");
           if (_bind === undefined) {
           } else {
@@ -30791,12 +33157,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Array = _x$2;
               const _names = _Array._0;
               names$2 = _names;
-              break _L$17;
+              break _L$18;
             } else {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"required\" must be an array of strings`);
             }
           }
-          break _L$16;
+          break _L$17;
         }
         const _bind = names$2.len;
         const _bind$2 = names$2.buf;
@@ -30806,17 +33172,17 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           if (_ < _bind) {
             const n = _bind$2[_];
             let key;
-            _L$18: {
-              _L$19: {
+            _L$19: {
+              _L$20: {
                 if (n.$tag === 4) {
                   const _String = n;
                   const _key = _String._0;
                   key = _key;
-                  break _L$19;
+                  break _L$20;
                 } else {
                   _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"required\" must be an array of strings`);
                 }
-                break _L$18;
+                break _L$19;
               }
               const _bind$3 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, key);
               if (_bind$3 === undefined) {
@@ -30830,11 +33196,57 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           }
         }
       }
+      let sub$2;
+      _L$18: {
+        _L$19: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "propertyNames");
+          if (_bind === undefined) {
+          } else {
+            const _Some = _bind;
+            const _sub = _Some;
+            sub$2 = _sub;
+            break _L$19;
+          }
+          break _L$18;
+        }
+        const _it$2 = _M0MPB3Map4keysGssE(table);
+        while (true) {
+          let k;
+          _L$20: {
+            const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$2);
+            if (_bind === undefined) {
+              break;
+            } else {
+              const _Some = _bind;
+              const _k = _Some;
+              k = _k;
+              break _L$20;
+            }
+          }
+          const trial = new _M0TPB5ArrayGsE([], 0);
+          _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(new _M0DTP312yuxuan_2dfan8moonmark3src9JsonValue6String(k), sub$2, `${path} (property name \"${k}\")`, trial, ctx);
+          const _bind = trial.len;
+          const _bind$2 = trial.buf;
+          let _tmp = 0;
+          while (true) {
+            const _ = _tmp;
+            if (_ < _bind) {
+              const e = _bind$2[_];
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, e);
+              _tmp = _ + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          continue;
+        }
+      }
       const props = _M0FP312yuxuan_2dfan8moonmark3src21schema__object__field(schema, "properties");
       const _it$2 = _M0MPB3Map4keysGssE(props);
       while (true) {
         let k;
-        _L$17: {
+        _L$19: {
           const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$2);
           if (_bind === undefined) {
             break;
@@ -30842,13 +33254,13 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
             const _Some = _bind;
             const _k = _Some;
             k = _k;
-            break _L$17;
+            break _L$19;
           }
         }
-        let sub$2;
+        let sub$3;
         let v;
-        _L$18: {
-          _L$19: {
+        _L$20: {
+          _L$21: {
             const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(props, k);
             const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
             if (_bind === undefined) {
@@ -30859,22 +33271,22 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               } else {
                 const _Some$2 = _bind$2;
                 const _v = _Some$2;
-                sub$2 = _sub;
+                sub$3 = _sub;
                 v = _v;
-                break _L$19;
+                break _L$21;
               }
             }
-            break _L$18;
+            break _L$20;
           }
-          _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(v, sub$2, `${path}.${k}`, errors, root, ref_depth);
+          _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(v, sub$3, `${path}.${k}`, errors, ctx);
         }
         continue;
       }
       const _bind = [];
       const matched_by_pattern = _M0MPB3Map3MapGsbE(new _M0TPB9ArrayViewGUsbEE(_bind, 0, 0), undefined);
       let patterns;
-      _L$17: {
-        _L$18: {
+      _L$19: {
+        _L$20: {
           const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "patternProperties");
           if (_bind$2 === undefined) {
           } else {
@@ -30884,17 +33296,17 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Object = _x$2;
               const _patterns = _Object._0;
               patterns = _patterns;
-              break _L$18;
+              break _L$20;
             } else {
               _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"patternProperties\" must be an object`);
             }
           }
-          break _L$17;
+          break _L$19;
         }
         const _it$3 = _M0MPB3Map4keysGssE(table);
         while (true) {
           let key;
-          _L$19: {
+          _L$21: {
             const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$3);
             if (_bind$2 === undefined) {
               break;
@@ -30902,26 +33314,26 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Some = _bind$2;
               const _key = _Some;
               key = _key;
-              break _L$19;
+              break _L$21;
             }
           }
           let v;
-          _L$20: {
-            _L$21: {
+          _L$22: {
+            _L$23: {
               const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, key);
               if (_bind$2 === undefined) {
               } else {
                 const _Some = _bind$2;
                 const _v = _Some;
                 v = _v;
-                break _L$21;
+                break _L$23;
               }
-              break _L$20;
+              break _L$22;
             }
             const _it$4 = _M0MPB3Map4keysGssE(patterns);
             while (true) {
               let pat;
-              _L$22: {
+              _L$24: {
                 const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$4);
                 if (_bind$2 === undefined) {
                   break;
@@ -30929,40 +33341,40 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                   const _Some = _bind$2;
                   const _pat = _Some;
                   pat = _pat;
-                  break _L$22;
+                  break _L$24;
                 }
               }
-              let sub$2;
-              _L$23: {
-                _L$24: {
+              let sub$3;
+              _L$25: {
+                _L$26: {
                   const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(patterns, pat);
                   if (_bind$2 === undefined) {
                   } else {
                     const _Some = _bind$2;
                     const _sub = _Some;
-                    sub$2 = _sub;
-                    break _L$24;
+                    sub$3 = _sub;
+                    break _L$26;
                   }
-                  break _L$23;
+                  break _L$25;
                 }
                 let msg;
-                _L$25: {
-                  _L$26: {
+                _L$27: {
+                  _L$28: {
                     const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13regex__search(pat, key);
                     if (_bind$2.$tag === 1) {
                       const _Ok = _bind$2;
                       const _x$2 = _Ok._0;
                       if (_x$2 === true) {
                         _M0MPB3Map3setGsbE(matched_by_pattern, key, true);
-                        _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(v, sub$2, `${path}.${key}`, errors, root, ref_depth);
+                        _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(v, sub$3, `${path}.${key}`, errors, ctx);
                       }
                     } else {
                       const _Err = _bind$2;
                       const _msg = _Err._0;
                       msg = _msg;
-                      break _L$26;
+                      break _L$28;
                     }
-                    break _L$25;
+                    break _L$27;
                   }
                   _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"patternProperties\" pattern \"${pat}\" is not a valid regular expression: ${msg}`);
                 }
@@ -30973,9 +33385,9 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
           continue;
         }
       }
-      let sub$2;
-      _L$18: {
-        _L$19: {
+      let sub$3;
+      _L$20: {
+        _L$21: {
           const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13schema__field(schema, "additionalProperties");
           if (_bind$2 === undefined) {
           } else {
@@ -30988,7 +33400,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 const _it$3 = _M0MPB3Map4keysGssE(table);
                 while (true) {
                   let k;
-                  _L$20: {
+                  _L$22: {
                     const _bind$3 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$3);
                     if (_bind$3 === undefined) {
                       break;
@@ -30996,7 +33408,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                       const _Some$2 = _bind$3;
                       const _k = _Some$2;
                       k = _k;
-                      break _L$20;
+                      break _L$22;
                     }
                   }
                   const _bind$3 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(props, k);
@@ -31010,16 +33422,16 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                 }
               }
             } else {
-              sub$2 = _x$2;
-              break _L$19;
+              sub$3 = _x$2;
+              break _L$21;
             }
           }
-          break _L$18;
+          break _L$20;
         }
         const _it$3 = _M0MPB3Map4keysGssE(table);
         while (true) {
           let k;
-          _L$20: {
+          _L$22: {
             const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$3);
             if (_bind$2 === undefined) {
               break;
@@ -31027,7 +33439,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               const _Some = _bind$2;
               const _k = _Some;
               k = _k;
-              break _L$20;
+              break _L$22;
             }
           }
           const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(props, k);
@@ -31035,19 +33447,19 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
             const _bind$3 = _M0MPB3Map3getGsbE(matched_by_pattern, k);
             if (_bind$3 === -1) {
               let v;
-              _L$21: {
-                _L$22: {
+              _L$23: {
+                _L$24: {
                   const _bind$4 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
                   if (_bind$4 === undefined) {
                   } else {
                     const _Some = _bind$4;
                     const _v = _Some;
                     v = _v;
-                    break _L$22;
+                    break _L$24;
                   }
-                  break _L$21;
+                  break _L$23;
                 }
-                _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(v, sub$2, `${path}.${k}`, errors, root, ref_depth);
+                _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(v, sub$3, `${path}.${k}`, errors, ctx);
               }
             }
           }
@@ -31058,7 +33470,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
       const _it$3 = _M0MPB3Map4keysGssE(dep_req);
       while (true) {
         let k;
-        _L$19: {
+        _L$21: {
           const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$3);
           if (_bind$2 === undefined) {
             break;
@@ -31066,15 +33478,15 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
             const _Some = _bind$2;
             const _k = _Some;
             k = _k;
-            break _L$19;
+            break _L$21;
           }
         }
         const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
         if (_bind$2 === undefined) {
         } else {
           let names$3;
-          _L$20: {
-            _L$21: {
+          _L$22: {
+            _L$23: {
               const _bind$3 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(dep_req, k);
               if (_bind$3 === undefined) {
               } else {
@@ -31084,12 +33496,12 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
                   const _Array = _x$2;
                   const _names = _Array._0;
                   names$3 = _names;
-                  break _L$21;
+                  break _L$23;
                 } else {
                   _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"dependentRequired\" values must be arrays of strings`);
                 }
               }
-              break _L$20;
+              break _L$22;
             }
             const _bind$3 = names$3.len;
             const _bind$4 = names$3.buf;
@@ -31099,17 +33511,17 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
               if (_ < _bind$3) {
                 const n = _bind$4[_];
                 let key;
-                _L$22: {
-                  _L$23: {
+                _L$24: {
+                  _L$25: {
                     if (n.$tag === 4) {
                       const _String = n;
                       const _key = _String._0;
                       key = _key;
-                      break _L$23;
+                      break _L$25;
                     } else {
                       _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errors, `${path}: schema \"dependentRequired\" values must be arrays of strings`);
                     }
-                    break _L$22;
+                    break _L$24;
                   }
                   const _bind$5 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, key);
                   if (_bind$5 === undefined) {
@@ -31130,7 +33542,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
       const _it$4 = _M0MPB3Map4keysGssE(dep_schemas);
       while (true) {
         let k;
-        _L$19: {
+        _L$21: {
           const _bind$2 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it$4);
           if (_bind$2 === undefined) {
             return;
@@ -31138,26 +33550,26 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
             const _Some = _bind$2;
             const _k = _Some;
             k = _k;
-            break _L$19;
+            break _L$21;
           }
         }
         const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
         if (_bind$2 === undefined) {
         } else {
-          let sub$3;
-          _L$20: {
-            _L$21: {
+          let sub$4;
+          _L$22: {
+            _L$23: {
               const _bind$3 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(dep_schemas, k);
               if (_bind$3 === undefined) {
               } else {
                 const _Some = _bind$3;
                 const _sub = _Some;
-                sub$3 = _sub;
-                break _L$21;
+                sub$4 = _sub;
+                break _L$23;
               }
-              break _L$20;
+              break _L$22;
             }
-            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, sub$3, path, errors, root, ref_depth);
+            _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, sub$4, path, errors, ctx);
           }
         }
         continue;
@@ -31169,15 +33581,22 @@ function _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema,
     }
   }
 }
-function _M0FP312yuxuan_2dfan8moonmark3src22schema__validate__into(value, schema, path, errors) {
-  _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema, path, errors, schema, 0);
+function _M0FP312yuxuan_2dfan8moonmark3src37schema__validate__with__options__into(value, schema, path, errors, options) {
+  _M0FP312yuxuan_2dfan8moonmark3src21schema__validate__ctx(value, schema, path, errors, new _M0TP312yuxuan_2dfan8moonmark3src9SchemaCtx(schema, new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src9JsonValueE([schema], 1), 0, options));
 }
-function _M0FP312yuxuan_2dfan8moonmark3src22json__schema__validate(value, schema) {
+function _M0MP312yuxuan_2dfan8moonmark3src14SchemaRegistry3new() {
+  const _bind = [];
+  return new _M0TP312yuxuan_2dfan8moonmark3src14SchemaRegistry(_M0MPB3Map3MapGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(new _M0TPB9ArrayViewGUsRP312yuxuan_2dfan8moonmark3src9JsonValueEE(_bind, 0, 0), undefined));
+}
+function _M0MP312yuxuan_2dfan8moonmark3src13SchemaOptions7default() {
+  return new _M0TP312yuxuan_2dfan8moonmark3src13SchemaOptions(false, _M0FP312yuxuan_2dfan8moonmark3src32schema__default__max__ref__depth, _M0MP312yuxuan_2dfan8moonmark3src14SchemaRegistry3new());
+}
+function _M0FP312yuxuan_2dfan8moonmark3src37json__schema__validate__with__options(value, schema, options) {
   const errors = new _M0TPB5ArrayGsE([], 0);
-  _M0FP312yuxuan_2dfan8moonmark3src22schema__validate__into(value, schema, "$", errors);
+  _M0FP312yuxuan_2dfan8moonmark3src37schema__validate__with__options__into(value, schema, "$", errors, options);
   return errors;
 }
-function _M0FP312yuxuan_2dfan8moonmark3src28json__schema__validate__text(value_text, schema_text) {
+function _M0FP312yuxuan_2dfan8moonmark3src43json__schema__validate__text__with__options(value_text, schema_text, options) {
   let value;
   _L: {
     let msg;
@@ -31216,7 +33635,10 @@ function _M0FP312yuxuan_2dfan8moonmark3src28json__schema__validate__text(value_t
     }
     return new _M0DTPB6ResultGRPB5ArrayGsEsE3Err(`schema is not valid JSON: ${msg}`);
   }
-  return new _M0DTPB6ResultGRPB5ArrayGsEsE2Ok(_M0FP312yuxuan_2dfan8moonmark3src22json__schema__validate(value, schema));
+  return new _M0DTPB6ResultGRPB5ArrayGsEsE2Ok(_M0FP312yuxuan_2dfan8moonmark3src37json__schema__validate__with__options(value, schema, options));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src28json__schema__validate__text(value_text, schema_text) {
+  return _M0FP312yuxuan_2dfan8moonmark3src43json__schema__validate__text__with__options(value_text, schema_text, _M0MP312yuxuan_2dfan8moonmark3src13SchemaOptions7default());
 }
 function _M0FP312yuxuan_2dfan8moonmark3src13fail__convertGuE(msg) {
   return new _M0DTPC16result6ResultGuRPB7FailureE3Err(new _M0DTPC15error5Error48moonbitlang_2fcore_2fbuiltin_2eFailure_2eFailure(msg));
@@ -31403,7 +33825,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src21toml__value__to__json(value) {
   }
   return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9JsonValuesE3Err(_M0FP15Error10to__string(err));
 }
-function _M0FP312yuxuan_2dfan8moonmark3src28toml__schema__validate__text(toml_text, schema_text, version) {
+function _M0FP312yuxuan_2dfan8moonmark3src43toml__schema__validate__text__with__options(toml_text, schema_text, version, options) {
   let table;
   _L: {
     let msg;
@@ -31442,7 +33864,10 @@ function _M0FP312yuxuan_2dfan8moonmark3src28toml__schema__validate__text(toml_te
     }
     return new _M0DTPB6ResultGRPB5ArrayGsEsE3Err(`TOML cannot be represented as JSON: ${msg}`);
   }
-  return _M0FP312yuxuan_2dfan8moonmark3src28json__schema__validate__text(_M0FP312yuxuan_2dfan8moonmark3src15json__serialize(value), schema_text);
+  return _M0FP312yuxuan_2dfan8moonmark3src43json__schema__validate__text__with__options(_M0FP312yuxuan_2dfan8moonmark3src15json__serialize(value), schema_text, options);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src28toml__schema__validate__text(toml_text, schema_text, version) {
+  return _M0FP312yuxuan_2dfan8moonmark3src43toml__schema__validate__text__with__options(toml_text, schema_text, version, _M0MP312yuxuan_2dfan8moonmark3src13SchemaOptions7default());
 }
 function _M0FP312yuxuan_2dfan8moonmark3src6render(input) {
   return _M0FP312yuxuan_2dfan8moonmark3src21render__with__options(input, _M0FP312yuxuan_2dfan8moonmark3src19commonmark__options());
@@ -31467,7 +33892,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17bench__render__ms(input, opts, count
   return _M0FPC15bench21monotonic__clock__end(start) / 1000;
 }
 function _M0FP312yuxuan_2dfan8moonmark3src7version() {
-  return "0.27.0";
+  return "0.29.0";
 }
 function _M0FP312yuxuan_2dfan8moonmark3src13spec__version() {
   return "0.31.2";
@@ -31536,6 +33961,2686 @@ function _M0FP312yuxuan_2dfan8moonmark3src22bench__json__parse__ms(input, count)
     }
   }
   return _M0FPC15bench21monotonic__clock__end(start) / 1000;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src14is__block__tag(tag) {
+  switch (tag) {
+    case "p": {
+      return true;
+    }
+    case "h1": {
+      return true;
+    }
+    case "h2": {
+      return true;
+    }
+    case "h3": {
+      return true;
+    }
+    case "h4": {
+      return true;
+    }
+    case "h5": {
+      return true;
+    }
+    case "h6": {
+      return true;
+    }
+    case "pre": {
+      return true;
+    }
+    case "blockquote": {
+      return true;
+    }
+    case "ul": {
+      return true;
+    }
+    case "ol": {
+      return true;
+    }
+    case "li": {
+      return true;
+    }
+    case "table": {
+      return true;
+    }
+    case "thead": {
+      return true;
+    }
+    case "tbody": {
+      return true;
+    }
+    case "tfoot": {
+      return true;
+    }
+    case "tr": {
+      return true;
+    }
+    case "td": {
+      return true;
+    }
+    case "th": {
+      return true;
+    }
+    case "hr": {
+      return true;
+    }
+    case "dl": {
+      return true;
+    }
+    case "dt": {
+      return true;
+    }
+    case "dd": {
+      return true;
+    }
+    case "div": {
+      return true;
+    }
+    case "section": {
+      return true;
+    }
+    case "article": {
+      return true;
+    }
+    case "main": {
+      return true;
+    }
+    case "header": {
+      return true;
+    }
+    case "footer": {
+      return true;
+    }
+    case "nav": {
+      return true;
+    }
+    case "aside": {
+      return true;
+    }
+    case "figure": {
+      return true;
+    }
+    case "figcaption": {
+      return true;
+    }
+    case "body": {
+      return true;
+    }
+    case "html": {
+      return true;
+    }
+    case "center": {
+      return true;
+    }
+    case "fieldset": {
+      return true;
+    }
+    case "details": {
+      return true;
+    }
+    case "summary": {
+      return true;
+    }
+    case "address": {
+      return true;
+    }
+    case "form": {
+      return true;
+    }
+    case "hgroup": {
+      return true;
+    }
+    case "caption": {
+      return true;
+    }
+    case "colgroup": {
+      return true;
+    }
+    case "col": {
+      return true;
+    }
+    case "legend": {
+      return true;
+    }
+    case "dialog": {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src24children__contain__block(children) {
+  const _bind = children.len;
+  const _bind$2 = children.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const child = _bind$2[_];
+      let tag;
+      _L: {
+        _L$2: {
+          if (child.$tag === 1) {
+            const _HtmlElem = child;
+            const _tag = _HtmlElem._0;
+            tag = _tag;
+            break _L$2;
+          }
+          break _L;
+        }
+        if (_M0FP312yuxuan_2dfan8moonmark3src14is__block__tag(tag)) {
+          return true;
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter3new(escape_pipe) {
+  return new _M0TP312yuxuan_2dfan8moonmark3src14MdInlineWriter(new _M0TPB5ArrayGcE([], 0), escape_pipe);
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, chars) {
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      _M0MPC15array5Array4pushGcE(self.out, c);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, s) {
+  const _bind = _M0MPC16string6String9to__array(s);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const c = _bind$3[_];
+      _M0MPC15array5Array4pushGcE(self.out, c);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src9raw__text(nodes) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const _bind = nodes.len;
+  const _bind$2 = nodes.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const node = _bind$2[_];
+      let children;
+      _L: {
+        _L$2: {
+          let chars;
+          _L$3: {
+            if (node.$tag === 0) {
+              const _HtmlText = node;
+              const _chars = _HtmlText._0;
+              chars = _chars;
+              break _L$3;
+            } else {
+              const _HtmlElem = node;
+              const _children = _HtmlElem._2;
+              children = _children;
+              break _L$2;
+            }
+          }
+          _M0FP312yuxuan_2dfan8moonmark3src11push__chars(out, chars);
+          break _L;
+        }
+        _M0FP312yuxuan_2dfan8moonmark3src11push__chars(out, _M0FP312yuxuan_2dfan8moonmark3src9raw__text(children));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return out;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter17write__code__span(self, children) {
+  const content = _M0FP312yuxuan_2dfan8moonmark3src9raw__text(children);
+  const max_run = new _M0TPB8MutLocalGiE(0);
+  const run = new _M0TPB8MutLocalGiE(0);
+  const _bind = content.len;
+  const _bind$2 = content.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (c === 96) {
+        run.val = run.val + 1 | 0;
+        if (run.val > max_run.val) {
+          max_run.val = run.val;
+        }
+      } else {
+        run.val = 0;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const fence_len = max_run.val + 1 | 0;
+  const pad = _M0MPC15array5Array6lengthGcE(content) > 0 && (_M0MPC15array5Array2atGcE(content, 0) === 96 || (_M0MPC15array5Array2atGcE(content, 0) === 32 || (_M0MPC15array5Array2atGcE(content, _M0MPC15array5Array6lengthGcE(content) - 1 | 0) === 96 || _M0MPC15array5Array2atGcE(content, _M0MPC15array5Array6lengthGcE(content) - 1 | 0) === 32)));
+  const k = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (k.val < fence_len) {
+      _M0MPC15array5Array4pushGcE(self.out, 96);
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (pad) {
+    _M0MPC15array5Array4pushGcE(self.out, 32);
+  }
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, content);
+  if (pad) {
+    _M0MPC15array5Array4pushGcE(self.out, 32);
+  }
+  k.val = 0;
+  while (true) {
+    if (k.val < fence_len) {
+      _M0MPC15array5Array4pushGcE(self.out, 96);
+      k.val = k.val + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(chars) {
+  const s = new _M0TPB8MutLocalGiE(0);
+  const e = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(chars));
+  while (true) {
+    if (s.val < e.val) {
+      const c = _M0MPC15array5Array2atGcE(chars, s.val);
+      if (c === 32 || (c === 9 || (c === 10 || c === 13))) {
+        s.val = s.val + 1 | 0;
+      } else {
+        break;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (e.val > s.val) {
+      const c = _M0MPC15array5Array2atGcE(chars, e.val - 1 | 0);
+      if (c === 32 || (c === 9 || (c === 10 || c === 13))) {
+        e.val = e.val - 1 | 0;
+      } else {
+        break;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, s.val, e.val);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17escape__alt__text(alt) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  const last_space = new _M0TPB8MutLocalGbE(true);
+  const _bind = _M0MPC16string6String9to__array(alt);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const c = _bind$3[_];
+      if (c === 32 || (c === 9 || (c === 10 || c === 13))) {
+        if (!last_space.val) {
+          _M0MPC15array5Array4pushGcE(out, 32);
+          last_space.val = true;
+        }
+      } else {
+        if (c === 92 || (c === 91 || c === 93)) {
+          _M0MPC15array5Array4pushGcE(out, 92);
+        }
+        _M0MPC15array5Array4pushGcE(out, c);
+        last_space.val = false;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(out);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19escape__link__title(title) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = _M0MPC16string6String9to__array(title);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const c = _bind$3[_];
+      if (c === 92 || c === 34) {
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, 92);
+      }
+      _M0IPB13StringBuilderPB6Logger11write__char(sb, c);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, name) {
+  const _bind = attrs.len;
+  const _bind$2 = attrs.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const _foreach_element = _bind$2[_];
+      let k;
+      let v;
+      _L: {
+        const _k = _foreach_element._0;
+        const _v = _foreach_element._1;
+        k = _k;
+        v = _v;
+        break _L;
+      }
+      if (k === name) {
+        return v;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src14link__dest__md(dest) {
+  const chars = _M0MPC16string6String9to__array(dest);
+  const needs_wrap = new _M0TPB8MutLocalGbE(false);
+  const needs_encode = new _M0TPB8MutLocalGbE(false);
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (c === 32 || (c === 40 || c === 41)) {
+        needs_wrap.val = true;
+      }
+      if (c === 60 || (c === 62 || c < 32)) {
+        needs_encode.val = true;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (needs_encode.val) {
+    const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+    const _bind$3 = chars.len;
+    const _bind$4 = chars.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$3) {
+        const c = _bind$4[_];
+        switch (c) {
+          case 32: {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "%20");
+            break;
+          }
+          case 40: {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "%28");
+            break;
+          }
+          case 41: {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "%29");
+            break;
+          }
+          case 60: {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "%3C");
+            break;
+          }
+          case 62: {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "%3E");
+            break;
+          }
+          case 34: {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "%22");
+            break;
+          }
+          default: {
+            if (c < 32) {
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, `%${_M0FP312yuxuan_2dfan8moonmark3src4hex2(c)}`);
+            } else {
+              _M0IPB13StringBuilderPB6Logger11write__char(sb, c);
+            }
+          }
+        }
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0MPB13StringBuilder10to__string(sb);
+  } else {
+    return needs_wrap.val ? `<${dest}>` : dest;
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12write__image(self, attrs) {
+  let src;
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "src");
+  if (_bind === undefined) {
+    src = "";
+  } else {
+    const _Some = _bind;
+    const _s = _Some;
+    src = _s;
+  }
+  let alt;
+  const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "alt");
+  if (_bind$2 === undefined) {
+    alt = "";
+  } else {
+    const _Some = _bind$2;
+    const _a = _Some;
+    alt = _a;
+  }
+  if (src === "") {
+    _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, _M0FP312yuxuan_2dfan8moonmark3src17escape__alt__text(alt));
+    return undefined;
+  }
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "![");
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, _M0FP312yuxuan_2dfan8moonmark3src17escape__alt__text(alt));
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "](");
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, _M0FP312yuxuan_2dfan8moonmark3src14link__dest__md(src));
+  let title;
+  _L: {
+    _L$2: {
+      const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "title");
+      if (_bind$3 === undefined) {
+      } else {
+        const _Some = _bind$3;
+        const _title = _Some;
+        title = _title;
+        break _L$2;
+      }
+      break _L;
+    }
+    if (_M0IP016_24default__implPB2Eq10not__equalGsE(title, "")) {
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, ` \"${_M0FP312yuxuan_2dfan8moonmark3src19escape__link__title(title)}\"`);
+    }
+  }
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, ")");
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13entity__ahead(chars, i) {
+  const len = _M0MPC15array5Array6lengthGcE(chars);
+  if ((i + 1 | 0) >= len) {
+    return false;
+  }
+  const next = _M0MPC15array5Array2atGcE(chars, i + 1 | 0);
+  if (next === 35) {
+    const j = new _M0TPB8MutLocalGiE(i + 2 | 0);
+    if (j.val < len && (_M0MPC15array5Array2atGcE(chars, j.val) === 120 || _M0MPC15array5Array2atGcE(chars, j.val) === 88)) {
+      j.val = j.val + 1 | 0;
+      const start = j.val;
+      while (true) {
+        if (j.val < len && _M0FP312yuxuan_2dfan8moonmark3src19is__ascii__hexdigit(_M0MPC15array5Array2atGcE(chars, j.val))) {
+          j.val = j.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return j.val > start && (j.val < len && _M0MPC15array5Array2atGcE(chars, j.val) === 59);
+    } else {
+      const start = j.val;
+      while (true) {
+        if (j.val < len && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(chars, j.val))) {
+          j.val = j.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return j.val > start && (j.val < len && _M0MPC15array5Array2atGcE(chars, j.val) === 59);
+    }
+  } else {
+    if (_M0FP312yuxuan_2dfan8moonmark3src9is__alpha(next)) {
+      const j = new _M0TPB8MutLocalGiE(i + 1 | 0);
+      while (true) {
+        if (j.val < len && (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(_M0MPC15array5Array2atGcE(chars, j.val)) && (j.val - (i + 1 | 0) | 0) < 32)) {
+          j.val = j.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      if (j.val >= len || _M0MPC15array5Array2atGcE(chars, j.val) !== 59) {
+        return false;
+      }
+      const name = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, i + 1 | 0, j.val));
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src14lookup__entity(name);
+      return !(_bind === undefined);
+    } else {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17needs__md__escape(c) {
+  switch (c) {
+    case 92: {
+      return true;
+    }
+    case 96: {
+      return true;
+    }
+    case 42: {
+      return true;
+    }
+    case 95: {
+      return true;
+    }
+    case 91: {
+      return true;
+    }
+    case 93: {
+      return true;
+    }
+    case 60: {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src24next__is__space__or__end(chars, i) {
+  return (i + 1 | 0) >= _M0MPC15array5Array6lengthGcE(chars) || (_M0MPC15array5Array2atGcE(chars, i + 1 | 0) === 32 || (_M0MPC15array5Array2atGcE(chars, i + 1 | 0) === 9 || (_M0MPC15array5Array2atGcE(chars, i + 1 | 0) === 10 || _M0MPC15array5Array2atGcE(chars, i + 1 | 0) === 13)));
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter10last__char(self) {
+  return _M0MPC15array5Array6lengthGcE(self.out) === 0 ? -1 : _M0MPC15array5Array2atGcE(self.out, _M0MPC15array5Array6lengthGcE(self.out) - 1 | 0);
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter15at__line__start(self) {
+  let c;
+  _L: {
+    const _bind = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter10last__char(self);
+    if (_bind === -1) {
+      return true;
+    } else {
+      const _Some = _bind;
+      const _c = _Some;
+      c = _c;
+      break _L;
+    }
+  }
+  return c === 10;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter31ends__with__line__start__digits(self) {
+  const j = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(self.out) - 1 | 0);
+  if (j.val < 0 || !_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(self.out, j.val))) {
+    return false;
+  }
+  while (true) {
+    if (j.val >= 0 && _M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(self.out, j.val))) {
+      j.val = j.val - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return j.val < 0 || _M0MPC15array5Array2atGcE(self.out, j.val) === 10;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11write__text(self, chars) {
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c === 32 || (c === 9 || (c === 10 || c === 13))) {
+        let last;
+        _L: {
+          _L$2: {
+            const _bind = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter10last__char(self);
+            if (_bind === -1) {
+            } else {
+              const _Some = _bind;
+              const _last = _Some;
+              last = _last;
+              break _L$2;
+            }
+            break _L;
+          }
+          if (last !== 32 && last !== 10) {
+            _M0MPC15array5Array4pushGcE(self.out, 32);
+          }
+        }
+        i.val = i.val + 1 | 0;
+        continue;
+      }
+      if (_M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter15at__line__start(self)) {
+        if (c === 35 || (c === 62 || (c === 45 || c === 43))) {
+          _M0MPC15array5Array4pushGcE(self.out, 92);
+        }
+      }
+      if ((c === 46 || c === 41) && (_M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter31ends__with__line__start__digits(self) && _M0FP312yuxuan_2dfan8moonmark3src24next__is__space__or__end(chars, i.val))) {
+        _M0MPC15array5Array4pushGcE(self.out, 92);
+      }
+      if (c === 38 && _M0FP312yuxuan_2dfan8moonmark3src13entity__ahead(chars, i.val)) {
+        _M0MPC15array5Array4pushGcE(self.out, 92);
+        _M0MPC15array5Array4pushGcE(self.out, 38);
+        i.val = i.val + 1 | 0;
+        continue;
+      }
+      if (_M0FP312yuxuan_2dfan8moonmark3src17needs__md__escape(c) || c === 124 && self.escape_pipe) {
+        _M0MPC15array5Array4pushGcE(self.out, 92);
+      }
+      _M0MPC15array5Array4pushGcE(self.out, c);
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12write__nodes(self, nodes) {
+  const _bind = nodes.len;
+  const _bind$2 = nodes.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const node = _bind$2[_];
+      let attrs;
+      let tag;
+      let children;
+      _L: {
+        _L$2: {
+          let chars;
+          _L$3: {
+            if (node.$tag === 0) {
+              const _HtmlText = node;
+              const _chars = _HtmlText._0;
+              chars = _chars;
+              break _L$3;
+            } else {
+              const _HtmlElem = node;
+              const _tag = _HtmlElem._0;
+              const _attrs = _HtmlElem._1;
+              const _children = _HtmlElem._2;
+              attrs = _attrs;
+              tag = _tag;
+              children = _children;
+              break _L$2;
+            }
+          }
+          _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11write__text(self, chars);
+          break _L;
+        }
+        _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11write__elem(self, tag, attrs, children);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11write__elem(self, tag, attrs, children) {
+  _L: {
+    _L$2: {
+      _L$3: {
+        switch (tag) {
+          case "em": {
+            break _L$3;
+          }
+          case "i": {
+            break _L$3;
+          }
+          case "strong": {
+            break _L$2;
+          }
+          case "b": {
+            break _L$2;
+          }
+          case "del": {
+            break _L;
+          }
+          case "s": {
+            break _L;
+          }
+          case "strike": {
+            break _L;
+          }
+          case "code": {
+            _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter17write__code__span(self, children);
+            return;
+          }
+          case "a": {
+            _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11write__link(self, attrs, children);
+            return;
+          }
+          case "img": {
+            _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12write__image(self, attrs);
+            return;
+          }
+          case "br": {
+            _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "  \n");
+            return;
+          }
+          case "input": {
+            return;
+          }
+          case "script": {
+            return;
+          }
+          case "style": {
+            return;
+          }
+          default: {
+            _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12write__nodes(self, children);
+            return;
+          }
+        }
+      }
+      const inner = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12children__md(self, children);
+      if (_M0MPC15array5Array6lengthGcE(inner) > 0) {
+        _M0MPC15array5Array4pushGcE(self.out, 42);
+        _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, inner);
+        _M0MPC15array5Array4pushGcE(self.out, 42);
+        return;
+      } else {
+        return;
+      }
+    }
+    const inner = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12children__md(self, children);
+    if (_M0MPC15array5Array6lengthGcE(inner) > 0) {
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "**");
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, inner);
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "**");
+      return;
+    } else {
+      return;
+    }
+  }
+  const inner = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12children__md(self, children);
+  if (_M0MPC15array5Array6lengthGcE(inner) > 0) {
+    _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "~~");
+    _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, inner);
+    _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, "~~");
+    return;
+  } else {
+    return;
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12children__md(self, children) {
+  const w = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter3new(self.escape_pipe);
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12write__nodes(w, children);
+  return w.out;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11write__link(self, attrs, children) {
+  let href;
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "href");
+  if (_bind === undefined) {
+    href = "";
+  } else {
+    const _Some = _bind;
+    const _h = _Some;
+    href = _h;
+  }
+  const label = _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12children__md(self, children));
+  if (href === "") {
+    _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, label);
+    return undefined;
+  }
+  const label_str = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(label);
+  if (label_str === "") {
+    if (_M0FP312yuxuan_2dfan8moonmark3src14link__dest__md(href) === href) {
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, `<${href}>`);
+    } else {
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, `[](${_M0FP312yuxuan_2dfan8moonmark3src14link__dest__md(href)})`);
+    }
+    return undefined;
+  }
+  if (label_str === href && _M0FP312yuxuan_2dfan8moonmark3src14link__dest__md(href) === href) {
+    _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, `<${href}>`);
+    return undefined;
+  }
+  _M0MPC15array5Array4pushGcE(self.out, 91);
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter11push__chars(self, label);
+  _M0MPC15array5Array4pushGcE(self.out, 93);
+  _M0MPC15array5Array4pushGcE(self.out, 40);
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, _M0FP312yuxuan_2dfan8moonmark3src14link__dest__md(href));
+  let title;
+  _L: {
+    _L$2: {
+      const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "title");
+      if (_bind$2 === undefined) {
+      } else {
+        const _Some = _bind$2;
+        const _title = _Some;
+        title = _title;
+        break _L$2;
+      }
+      break _L;
+    }
+    if (_M0IP016_24default__implPB2Eq10not__equalGsE(title, "")) {
+      _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter9push__str(self, ` \"${_M0FP312yuxuan_2dfan8moonmark3src19escape__link__title(title)}\"`);
+    }
+  }
+  _M0MPC15array5Array4pushGcE(self.out, 41);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src10inline__md(nodes, escape_pipe) {
+  const w = _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter3new(escape_pipe);
+  _M0MP312yuxuan_2dfan8moonmark3src14MdInlineWriter12write__nodes(w, nodes);
+  return w.out;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src14deflist__block(children) {
+  const terms = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+  const defs = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+  const _bind = children.len;
+  const _bind$2 = children.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const child = _bind$2[_];
+      let def_children;
+      _L: {
+        _L$2: {
+          let term_children;
+          _L$3: {
+            _L$4: {
+              if (child.$tag === 1) {
+                const _HtmlElem = child;
+                const _x = _HtmlElem._0;
+                switch (_x) {
+                  case "dt": {
+                    const _term_children = _HtmlElem._2;
+                    term_children = _term_children;
+                    break _L$4;
+                  }
+                  case "dd": {
+                    const _def_children = _HtmlElem._2;
+                    def_children = _def_children;
+                    break _L$2;
+                  }
+                }
+              }
+              break _L$3;
+            }
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(terms, _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(term_children, false)));
+          }
+          break _L;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(defs, _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(def_children, false)));
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC15array5Array6lengthGUiiEE(terms) === 0 || _M0MPC15array5Array6lengthGUiiEE(defs) === 0 ? undefined : new _M0DTP312yuxuan_2dfan8moonmark3src5Block14DefinitionList(terms, defs);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21prepend__task__marker(item_blocks, checked) {
+  const marker = _M0MPC16string6String9to__array(checked ? "[x] " : "[ ] ");
+  if (_M0MPC15array5Array6lengthGUiiEE(item_blocks) === 0) {
+    return new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockE([new _M0DTP312yuxuan_2dfan8moonmark3src5Block9Paragraph(marker)], 1);
+  }
+  let text;
+  _L: {
+    const _bind = _M0MPC15array5Array2atGUiiEE(item_blocks, 0);
+    if (_bind.$tag === 1) {
+      const _Paragraph = _bind;
+      const _text = _Paragraph._0;
+      text = _text;
+      break _L;
+    } else {
+      const out = new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockE([new _M0DTP312yuxuan_2dfan8moonmark3src5Block9Paragraph(marker)], 1);
+      const _bind$2 = item_blocks.len;
+      const _bind$3 = item_blocks.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind$2) {
+          const b = _bind$3[_];
+          _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(out, b);
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return out;
+    }
+  }
+  const prefixed = new _M0TPB5ArrayGcE([], 0);
+  _M0FP312yuxuan_2dfan8moonmark3src11push__chars(prefixed, marker);
+  _M0FP312yuxuan_2dfan8moonmark3src11push__chars(prefixed, text);
+  _M0MPC15array5Array3setGRP312yuxuan_2dfan8moonmark3src6InlineE(item_blocks, 0, new _M0DTP312yuxuan_2dfan8moonmark3src5Block9Paragraph(prefixed));
+  return item_blocks;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src20take__task__checkbox(children) {
+  if (_M0MPC15array5Array6lengthGUiiEE(children) === 0) {
+    return { _0: false, _1: false, _2: children };
+  }
+  _L: {
+    let attrs;
+    _L$2: {
+      const _bind = _M0MPC15array5Array2atGUiiEE(children, 0);
+      if (_bind.$tag === 1) {
+        const _HtmlElem = _bind;
+        const _x = _HtmlElem._0;
+        if (_x === "input") {
+          const _attrs = _HtmlElem._1;
+          attrs = _attrs;
+          break _L$2;
+        } else {
+          break _L;
+        }
+      } else {
+        break _L;
+      }
+    }
+    let t;
+    _L$3: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "type");
+      if (_bind === undefined) {
+        return { _0: false, _1: false, _2: children };
+      } else {
+        const _Some = _bind;
+        const _t = _Some;
+        t = _t;
+        break _L$3;
+      }
+    }
+    if (_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src12ascii__lower(_M0MPC16string6String9to__array(t))) === "checkbox") {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "checked");
+      const checked = !(_bind === undefined);
+      const rest = new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([], 0);
+      const i = new _M0TPB8MutLocalGiE(1);
+      while (true) {
+        if (i.val < _M0MPC15array5Array6lengthGUiiEE(children)) {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(rest, _M0MPC15array5Array2atGUiiEE(children, i.val));
+          i.val = i.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      return { _0: true, _1: checked, _2: rest };
+    } else {
+      return { _0: false, _1: false, _2: children };
+    }
+  }
+  return { _0: false, _1: false, _2: children };
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18parse__nonneg__int(s, fallback) {
+  const chars = _M0MPC16string6String9to__array(s);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return fallback;
+  }
+  const v = new _M0TPB8MutLocalGiE(0);
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (!_M0FP312yuxuan_2dfan8moonmark3src9is__digit(c)) {
+        return fallback;
+      }
+      v.val = (Math.imul(v.val, 10) | 0) + (c - 48 | 0) | 0;
+      if (v.val > 1000000) {
+        return fallback;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return v.val;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11list__start(attrs) {
+  let s;
+  _L: {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "start");
+    if (_bind === undefined) {
+      return 1;
+    } else {
+      const _Some = _bind;
+      const _s = _Some;
+      s = _s;
+      break _L;
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src18parse__nonneg__int(s, 1);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src21language__from__class(cls) {
+  const _it = _M0MPC16string6String5split(cls, new _M0TPC16string10StringView(" ", 0, 1));
+  while (true) {
+    let token;
+    _L: {
+      const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+      if (_bind === undefined) {
+        break;
+      } else {
+        const _Some = _bind;
+        const _token = _Some;
+        token = _token;
+        break _L;
+      }
+    }
+    if (_M0MPC16string10StringView11has__prefix(token, new _M0TPC16string10StringView("language-", 0, 9))) {
+      return _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView21clamped__view_2einner(token, 9, undefined));
+    }
+    if (_M0MPC16string10StringView11has__prefix(token, new _M0TPC16string10StringView("lang-", 0, 5))) {
+      return _M0MPC16string10StringView9to__owned(_M0MPC16string10StringView21clamped__view_2einner(token, 5, undefined));
+    }
+    continue;
+  }
+  return "";
+}
+function _M0FP312yuxuan_2dfan8moonmark3src10pre__parts(children) {
+  const _bind = children.len;
+  const _bind$2 = children.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const child = _bind$2[_];
+      let attrs;
+      let code_children;
+      _L: {
+        _L$2: {
+          if (child.$tag === 1) {
+            const _HtmlElem = child;
+            const _x = _HtmlElem._0;
+            if (_x === "code") {
+              const _attrs = _HtmlElem._1;
+              const _code_children = _HtmlElem._2;
+              attrs = _attrs;
+              code_children = _code_children;
+              break _L$2;
+            }
+          }
+          break _L;
+        }
+        let info;
+        let cls;
+        _L$3: {
+          _L$4: {
+            const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "class");
+            if (_bind$3 === undefined) {
+              info = "";
+            } else {
+              const _Some = _bind$3;
+              const _cls = _Some;
+              cls = _cls;
+              break _L$4;
+            }
+            break _L$3;
+          }
+          info = _M0FP312yuxuan_2dfan8moonmark3src21language__from__class(cls);
+        }
+        return { _0: info, _1: _M0FP312yuxuan_2dfan8moonmark3src9raw__text(code_children) };
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return { _0: "", _1: _M0FP312yuxuan_2dfan8moonmark3src9raw__text(children) };
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11cell__align(attrs) {
+  let a;
+  _L: {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src9get__attr(attrs, "align");
+    if (_bind === undefined) {
+      return 0;
+    } else {
+      const _Some = _bind;
+      const _a = _Some;
+      a = _a;
+      break _L;
+    }
+  }
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src12ascii__lower(_M0MPC16string6String9to__array(a)));
+  switch (_bind) {
+    case "left": {
+      return 1;
+    }
+    case "center": {
+      return 2;
+    }
+    case "right": {
+      return 3;
+    }
+    default: {
+      return 0;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13collect__rows(nodes, rows) {
+  const _bind = nodes.len;
+  const _bind$2 = nodes.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const node = _bind$2[_];
+      let tr_children;
+      _L: {
+        _L$2: {
+          if (node.$tag === 1) {
+            const _HtmlElem = node;
+            const _x = _HtmlElem._0;
+            if (_x === "tr") {
+              const _tr_children = _HtmlElem._2;
+              tr_children = _tr_children;
+              break _L$2;
+            }
+          }
+          break _L;
+        }
+        const cells = new _M0TPB5ArrayGURPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeEiEE([], 0);
+        const _bind$3 = tr_children.len;
+        const _bind$4 = tr_children.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _$2 = _tmp$2;
+          if (_$2 < _bind$3) {
+            const cell = _bind$4[_$2];
+            let attrs;
+            let cell_children;
+            _L$3: {
+              _L$4: {
+                let attrs$2;
+                let cell_children$2;
+                _L$5: {
+                  _L$6: {
+                    if (cell.$tag === 1) {
+                      const _HtmlElem = cell;
+                      const _x = _HtmlElem._0;
+                      switch (_x) {
+                        case "th": {
+                          const _attrs = _HtmlElem._1;
+                          const _cell_children = _HtmlElem._2;
+                          attrs$2 = _attrs;
+                          cell_children$2 = _cell_children;
+                          break _L$6;
+                        }
+                        case "td": {
+                          const _attrs$2 = _HtmlElem._1;
+                          const _cell_children$2 = _HtmlElem._2;
+                          attrs = _attrs$2;
+                          cell_children = _cell_children$2;
+                          break _L$4;
+                        }
+                      }
+                    }
+                    break _L$5;
+                  }
+                  _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(cells, { _0: cell_children$2, _1: _M0FP312yuxuan_2dfan8moonmark3src11cell__align(attrs$2) });
+                }
+                break _L$3;
+              }
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(cells, { _0: cell_children, _1: _M0FP312yuxuan_2dfan8moonmark3src11cell__align(attrs) });
+            }
+            _tmp$2 = _$2 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(rows, cells);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16find__thead__row(children) {
+  const count = new _M0TPB8MutLocalGiE(0);
+  const _bind = children.len;
+  const _bind$2 = children.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const child = _bind$2[_];
+      let tfoot_children;
+      _L: {
+        _L$2: {
+          let tbody_children;
+          _L$3: {
+            _L$4: {
+              let thead_children;
+              _L$5: {
+                _L$6: {
+                  if (child.$tag === 1) {
+                    const _HtmlElem = child;
+                    const _x = _HtmlElem._0;
+                    switch (_x) {
+                      case "thead": {
+                        const _thead_children = _HtmlElem._2;
+                        thead_children = _thead_children;
+                        break _L$6;
+                      }
+                      case "tbody": {
+                        const _tbody_children = _HtmlElem._2;
+                        tbody_children = _tbody_children;
+                        break _L$4;
+                      }
+                      case "tfoot": {
+                        const _tfoot_children = _HtmlElem._2;
+                        tfoot_children = _tfoot_children;
+                        break _L$2;
+                      }
+                      case "tr": {
+                        count.val = count.val + 1 | 0;
+                        break;
+                      }
+                    }
+                  }
+                  break _L$5;
+                }
+                const _bind$3 = thead_children.len;
+                const _bind$4 = thead_children.buf;
+                let _tmp$2 = 0;
+                while (true) {
+                  const _$2 = _tmp$2;
+                  if (_$2 < _bind$3) {
+                    const grandchild = _bind$4[_$2];
+                    if (grandchild.$tag === 1) {
+                      const _HtmlElem = grandchild;
+                      const _x = _HtmlElem._0;
+                      if (_x === "tr") {
+                        return count.val;
+                      }
+                    }
+                    _tmp$2 = _$2 + 1 | 0;
+                    continue;
+                  } else {
+                    break;
+                  }
+                }
+              }
+              break _L$3;
+            }
+            const _bind$3 = tbody_children.len;
+            const _bind$4 = tbody_children.buf;
+            let _tmp$2 = 0;
+            while (true) {
+              const _$2 = _tmp$2;
+              if (_$2 < _bind$3) {
+                const grandchild = _bind$4[_$2];
+                if (grandchild.$tag === 1) {
+                  const _HtmlElem = grandchild;
+                  const _x = _HtmlElem._0;
+                  if (_x === "tr") {
+                    count.val = count.val + 1 | 0;
+                  }
+                }
+                _tmp$2 = _$2 + 1 | 0;
+                continue;
+              } else {
+                break;
+              }
+            }
+          }
+          break _L;
+        }
+        const _bind$3 = tfoot_children.len;
+        const _bind$4 = tfoot_children.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _$2 = _tmp$2;
+          if (_$2 < _bind$3) {
+            const grandchild = _bind$4[_$2];
+            if (grandchild.$tag === 1) {
+              const _HtmlElem = grandchild;
+              const _x = _HtmlElem._0;
+              if (_x === "tr") {
+                count.val = count.val + 1 | 0;
+              }
+            }
+            _tmp$2 = _$2 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return undefined;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src12table__block(children) {
+  const rows = new _M0TPB5ArrayGRPB5ArrayGURPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeEiEEE([], 0);
+  const _bind = children.len;
+  const _bind$2 = children.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const child = _bind$2[_];
+      let tfoot_children;
+      _L: {
+        _L$2: {
+          let tbody_children;
+          _L$3: {
+            _L$4: {
+              let thead_children;
+              _L$5: {
+                _L$6: {
+                  if (child.$tag === 1) {
+                    const _HtmlElem = child;
+                    const _x = _HtmlElem._0;
+                    switch (_x) {
+                      case "thead": {
+                        const _thead_children = _HtmlElem._2;
+                        thead_children = _thead_children;
+                        break _L$6;
+                      }
+                      case "tbody": {
+                        const _tbody_children = _HtmlElem._2;
+                        tbody_children = _tbody_children;
+                        break _L$4;
+                      }
+                      case "tfoot": {
+                        const _tfoot_children = _HtmlElem._2;
+                        tfoot_children = _tfoot_children;
+                        break _L$2;
+                      }
+                      case "tr": {
+                        _M0FP312yuxuan_2dfan8moonmark3src13collect__rows(new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([child], 1), rows);
+                        break;
+                      }
+                    }
+                  }
+                  break _L$5;
+                }
+                _M0FP312yuxuan_2dfan8moonmark3src13collect__rows(thead_children, rows);
+              }
+              break _L$3;
+            }
+            _M0FP312yuxuan_2dfan8moonmark3src13collect__rows(tbody_children, rows);
+          }
+          break _L;
+        }
+        _M0FP312yuxuan_2dfan8moonmark3src13collect__rows(tfoot_children, rows);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (_M0MPC15array5Array6lengthGUiiEE(rows) === 0) {
+    return undefined;
+  }
+  let header_idx;
+  const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src16find__thead__row(children);
+  if (_bind$3 === undefined) {
+    header_idx = 0;
+  } else {
+    const _Some = _bind$3;
+    const _i = _Some;
+    header_idx = _i;
+  }
+  const header_cells = _M0MPC15array5Array2atGUiiEE(rows, header_idx);
+  const n = _M0MPC15array5Array6lengthGUiiEE(header_cells);
+  if (n === 0) {
+    return undefined;
+  }
+  const headers = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+  const aligns = new _M0TPB5ArrayGiE([], 0);
+  const _bind$4 = header_cells.len;
+  const _bind$5 = header_cells.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$4) {
+      const cell = _bind$5[_];
+      let cell_nodes;
+      let align;
+      _L: {
+        const _cell_nodes = cell._0;
+        const _align = cell._1;
+        cell_nodes = _cell_nodes;
+        align = _align;
+        break _L;
+      }
+      _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(headers, _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(cell_nodes, true)));
+      _M0MPC15array5Array4pushGiE(aligns, align);
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const body = new _M0TPB5ArrayGRPB5ArrayGRPB5ArrayGcEEE([], 0);
+  const ri = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (ri.val < _M0MPC15array5Array6lengthGUiiEE(rows)) {
+      if (ri.val !== header_idx) {
+        const row_cells = new _M0TPB5ArrayGRPB5ArrayGcEE([], 0);
+        const ci = new _M0TPB8MutLocalGiE(0);
+        while (true) {
+          if (ci.val < n) {
+            if (ci.val < _M0MPC15array5Array6lengthGUiiEE(_M0MPC15array5Array2atGUiiEE(rows, ri.val))) {
+              let cell_nodes;
+              _L: {
+                const _bind$6 = _M0MPC15array5Array2atGUiiEE(_M0MPC15array5Array2atGUiiEE(rows, ri.val), ci.val);
+                const _cell_nodes = _bind$6._0;
+                cell_nodes = _cell_nodes;
+                break _L;
+              }
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(row_cells, _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(cell_nodes, true)));
+            } else {
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(row_cells, new _M0TPB5ArrayGcE([], 0));
+            }
+            ci.val = ci.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(body, row_cells);
+      }
+      ri.val = ri.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTP312yuxuan_2dfan8moonmark3src5Block5Table(headers, aligns, body);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19flush__inline__para(blocks, acc) {
+  if (_M0MPC15array5Array6lengthGUiiEE(acc) > 0) {
+    const text = _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(acc, false));
+    if (_M0MPC15array5Array6lengthGcE(text) > 0) {
+      _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, new _M0DTP312yuxuan_2dfan8moonmark3src5Block9Paragraph(text));
+    }
+  }
+  return new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([], 0);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(nodes) {
+  const blocks = new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockE([], 0);
+  const acc = new _M0TPB8MutLocalGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeEE(new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([], 0));
+  const _bind = nodes.len;
+  const _bind$2 = nodes.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const node = _bind$2[_];
+      let attrs;
+      let tag;
+      let children;
+      _L: {
+        _L$2: {
+          if (node.$tag === 0) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(acc.val, node);
+          } else {
+            const _HtmlElem = node;
+            const _tag = _HtmlElem._0;
+            const _attrs = _HtmlElem._1;
+            const _children = _HtmlElem._2;
+            attrs = _attrs;
+            tag = _tag;
+            children = _children;
+            break _L$2;
+          }
+          break _L;
+        }
+        if (_M0FP312yuxuan_2dfan8moonmark3src14is__block__tag(tag)) {
+          acc.val = _M0FP312yuxuan_2dfan8moonmark3src19flush__inline__para(blocks, acc.val);
+          _M0FP312yuxuan_2dfan8moonmark3src19append__block__elem(blocks, tag, attrs, children);
+        } else {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(acc.val, node);
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0FP312yuxuan_2dfan8moonmark3src19flush__inline__para(blocks, acc.val);
+  return blocks;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19append__block__elem(blocks, tag, attrs, children) {
+  _L: {
+    switch (tag) {
+      case "h1": {
+        break _L;
+      }
+      case "h2": {
+        break _L;
+      }
+      case "h3": {
+        break _L;
+      }
+      case "h4": {
+        break _L;
+      }
+      case "h5": {
+        break _L;
+      }
+      case "h6": {
+        break _L;
+      }
+      case "p": {
+        if (_M0FP312yuxuan_2dfan8moonmark3src24children__contain__block(children)) {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(children);
+          const _bind$2 = _bind.len;
+          const _bind$3 = _bind.buf;
+          let _tmp = 0;
+          while (true) {
+            const _ = _tmp;
+            if (_ < _bind$2) {
+              const b = _bind$3[_];
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, b);
+              _tmp = _ + 1 | 0;
+              continue;
+            } else {
+              return;
+            }
+          }
+        } else {
+          const text = _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(children, false));
+          if (_M0MPC15array5Array6lengthGcE(text) > 0) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, new _M0DTP312yuxuan_2dfan8moonmark3src5Block9Paragraph(text));
+            return;
+          } else {
+            return;
+          }
+        }
+      }
+      case "pre": {
+        let info;
+        let content;
+        _L$2: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src10pre__parts(children);
+          const _info = _bind._0;
+          const _content = _bind._1;
+          info = _info;
+          content = _content;
+          break _L$2;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, new _M0DTP312yuxuan_2dfan8moonmark3src5Block9CodeBlock(content, info));
+        return;
+      }
+      case "blockquote": {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, new _M0DTP312yuxuan_2dfan8moonmark3src5Block10BlockQuote(_M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(children)));
+        return;
+      }
+      case "ul": {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, _M0FP312yuxuan_2dfan8moonmark3src11list__block(false, 1, children));
+        return;
+      }
+      case "ol": {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, _M0FP312yuxuan_2dfan8moonmark3src11list__block(true, _M0FP312yuxuan_2dfan8moonmark3src11list__start(attrs), children));
+        return;
+      }
+      case "table": {
+        let t;
+        _L$3: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src12table__block(children);
+          if (_bind === undefined) {
+            const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(children);
+            const _bind$3 = _bind$2.len;
+            const _bind$4 = _bind$2.buf;
+            let _tmp = 0;
+            while (true) {
+              const _ = _tmp;
+              if (_ < _bind$3) {
+                const b = _bind$4[_];
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, b);
+                _tmp = _ + 1 | 0;
+                continue;
+              } else {
+                return;
+              }
+            }
+          } else {
+            const _Some = _bind;
+            const _t = _Some;
+            t = _t;
+            break _L$3;
+          }
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, t);
+        return;
+      }
+      case "hr": {
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, _M0DTP312yuxuan_2dfan8moonmark3src5Block13ThematicBreak__);
+        return;
+      }
+      case "dl": {
+        let d;
+        _L$4: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src14deflist__block(children);
+          if (_bind === undefined) {
+            const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(children);
+            const _bind$3 = _bind$2.len;
+            const _bind$4 = _bind$2.buf;
+            let _tmp = 0;
+            while (true) {
+              const _ = _tmp;
+              if (_ < _bind$3) {
+                const b = _bind$4[_];
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, b);
+                _tmp = _ + 1 | 0;
+                continue;
+              } else {
+                return;
+              }
+            }
+          } else {
+            const _Some = _bind;
+            const _d = _Some;
+            d = _d;
+            break _L$4;
+          }
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, d);
+        return;
+      }
+      default: {
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(children);
+        const _bind$2 = _bind.len;
+        const _bind$3 = _bind.buf;
+        let _tmp = 0;
+        while (true) {
+          const _ = _tmp;
+          if (_ < _bind$2) {
+            const b = _bind$3[_];
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, b);
+            _tmp = _ + 1 | 0;
+            continue;
+          } else {
+            return;
+          }
+        }
+      }
+    }
+  }
+  const level = _M0MPC15array5Array2atGcE(_M0MPC16string6String9to__array(tag), 1) - 48 | 0;
+  const text = _M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(_M0FP312yuxuan_2dfan8moonmark3src10inline__md(children, false));
+  if (_M0MPC15array5Array6lengthGcE(text) > 0) {
+    _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(blocks, new _M0DTP312yuxuan_2dfan8moonmark3src5Block7Heading(level, text));
+    return;
+  } else {
+    return;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11list__block(ordered, start, children) {
+  const items = new _M0TPB5ArrayGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE([], 0);
+  const loose = new _M0TPB8MutLocalGbE(false);
+  const _bind = children.len;
+  const _bind$2 = children.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const child = _bind$2[_];
+      let li_children;
+      _L: {
+        _L$2: {
+          if (child.$tag === 1) {
+            const _HtmlElem = child;
+            const _x = _HtmlElem._0;
+            if (_x === "li") {
+              const _li_children = _HtmlElem._2;
+              li_children = _li_children;
+              break _L$2;
+            }
+          }
+          break _L;
+        }
+        let checked;
+        let is_task;
+        let rest;
+        _L$3: {
+          const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src20take__task__checkbox(li_children);
+          const _is_task = _bind$3._0;
+          const _checked = _bind$3._1;
+          const _rest = _bind$3._2;
+          checked = _checked;
+          is_task = _is_task;
+          rest = _rest;
+          break _L$3;
+        }
+        const item_blocks = new _M0TPB8MutLocalGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(_M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(rest));
+        if (is_task) {
+          item_blocks.val = _M0FP312yuxuan_2dfan8moonmark3src21prepend__task__marker(item_blocks.val, checked);
+        }
+        const paras = new _M0TPB8MutLocalGiE(0);
+        const _bind$3 = item_blocks.val;
+        const _bind$4 = _bind$3.len;
+        const _bind$5 = _bind$3.buf;
+        let _tmp$2 = 0;
+        while (true) {
+          const _$2 = _tmp$2;
+          if (_$2 < _bind$4) {
+            const b = _bind$5[_$2];
+            if (b.$tag === 1) {
+              paras.val = paras.val + 1 | 0;
+            }
+            _tmp$2 = _$2 + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (paras.val >= 2) {
+          loose.val = true;
+        }
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(items, item_blocks.val);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return new _M0DTP312yuxuan_2dfan8moonmark3src5Block4List(ordered, start, items, loose.val);
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3new(html) {
+  return new _M0TP312yuxuan_2dfan8moonmark3src10HtmlParser(_M0MPC16string6String9to__array(html), 0);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src22is__skip__content__tag(tag) {
+  switch (tag) {
+    case "script": {
+      return true;
+    }
+    case "style": {
+      return true;
+    }
+    case "head": {
+      return true;
+    }
+    case "textarea": {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13is__void__tag(tag) {
+  switch (tag) {
+    case "area": {
+      return true;
+    }
+    case "base": {
+      return true;
+    }
+    case "br": {
+      return true;
+    }
+    case "col": {
+      return true;
+    }
+    case "embed": {
+      return true;
+    }
+    case "hr": {
+      return true;
+    }
+    case "img": {
+      return true;
+    }
+    case "input": {
+      return true;
+    }
+    case "link": {
+      return true;
+    }
+    case "meta": {
+      return true;
+    }
+    case "param": {
+      return true;
+    }
+    case "source": {
+      return true;
+    }
+    case "track": {
+      return true;
+    }
+    case "wbr": {
+      return true;
+    }
+    default: {
+      return false;
+    }
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) {
+  return self.pos >= _M0MPC15array5Array6lengthGcE(self.chars);
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser15read__tag__name(self) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+      const c = _M0MPC15array5Array2atGcE(self.chars, self.pos);
+      if (_M0FP312yuxuan_2dfan8moonmark3src9is__alnum(c) || (c === 45 || (c === 95 || (c === 58 || c === 46)))) {
+        _M0MPC15array5Array4pushGcE(out, _M0MPC14char4Char20to__ascii__lowercase(c));
+        self.pos = self.pos + 1 | 0;
+      } else {
+        break;
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(out);
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser16skip__inline__ws(self) {
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+      const c = _M0MPC15array5Array2atGcE(self.chars, self.pos);
+      if (c === 32 || (c === 9 || (c === 10 || c === 13))) {
+        self.pos = self.pos + 1 | 0;
+      } else {
+        return;
+      }
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12skip__to__gt(self) {
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) && _M0MPC15array5Array2atGcE(self.chars, self.pos) !== 62) {
+      self.pos = self.pos + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+    self.pos = self.pos + 1 | 0;
+    return;
+  } else {
+    return;
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser17parse__close__tag(self) {
+  self.pos = self.pos + 2 | 0;
+  _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser16skip__inline__ws(self);
+  const name = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser15read__tag__name(self);
+  _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12skip__to__gt(self);
+  return name;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser10read__text(self) {
+  const raw = new _M0TPB5ArrayGcE([], 0);
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) && _M0MPC15array5Array2atGcE(self.chars, self.pos) !== 60) {
+      _M0MPC15array5Array4pushGcE(raw, _M0MPC15array5Array2atGcE(self.chars, self.pos));
+      self.pos = self.pos + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPC16string6String9to__array(_M0FP312yuxuan_2dfan8moonmark3src16decode__entities(_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(raw)));
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, s) {
+  const w = _M0MPC16string6String9to__array(s);
+  if ((self.pos + _M0MPC15array5Array6lengthGcE(w) | 0) > _M0MPC15array5Array6lengthGcE(self.chars)) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(w)) {
+      if (_M0MPC15array5Array2atGcE(self.chars, self.pos + i.val | 0) !== _M0MPC15array5Array2atGcE(w, i.val)) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return true;
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser13skip__comment(self) {
+  self.pos = self.pos + 4 | 0;
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) && !_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "-->")) {
+      self.pos = self.pos + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "-->")) {
+    self.pos = self.pos + 3 | 0;
+    return;
+  } else {
+    return;
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser20skip__to__close__tag(self, name) {
+  const needle = _M0MPC16string6String9to__array(`</${name}`);
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+      if (_M0MPC15array5Array2atGcE(self.chars, self.pos) === 60 && (self.pos + _M0MPC15array5Array6lengthGcE(needle) | 0) <= _M0MPC15array5Array6lengthGcE(self.chars)) {
+        const ok = new _M0TPB8MutLocalGbE(true);
+        const k = new _M0TPB8MutLocalGiE(0);
+        while (true) {
+          if (k.val < _M0MPC15array5Array6lengthGcE(needle)) {
+            if (_M0MPC14char4Char20to__ascii__lowercase(_M0MPC15array5Array2atGcE(self.chars, self.pos + k.val | 0)) !== _M0MPC15array5Array2atGcE(needle, k.val)) {
+              ok.val = false;
+              break;
+            }
+            k.val = k.val + 1 | 0;
+            continue;
+          } else {
+            break;
+          }
+        }
+        if (ok.val) {
+          const after = self.pos + _M0MPC15array5Array6lengthGcE(needle) | 0;
+          if (after >= _M0MPC15array5Array6lengthGcE(self.chars)) {
+            self.pos = _M0MPC15array5Array6lengthGcE(self.chars);
+            return undefined;
+          }
+          const c = _M0MPC15array5Array2atGcE(self.chars, after);
+          if (c === 32 || (c === 9 || (c === 10 || (c === 13 || (c === 62 || c === 47))))) {
+            _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12skip__to__gt(self);
+            return undefined;
+          }
+        }
+      }
+      self.pos = self.pos + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser10read__attr(self) {
+  const name = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser15read__tag__name(self);
+  if (name === "") {
+    return undefined;
+  }
+  _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser16skip__inline__ws(self);
+  if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) || _M0MPC15array5Array2atGcE(self.chars, self.pos) !== 61) {
+    return { _0: name, _1: "" };
+  }
+  self.pos = self.pos + 1 | 0;
+  _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser16skip__inline__ws(self);
+  if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+    return { _0: name, _1: "" };
+  }
+  const quote = _M0MPC15array5Array2atGcE(self.chars, self.pos);
+  if (quote === 34 || quote === 39) {
+    self.pos = self.pos + 1 | 0;
+    const raw = new _M0TPB5ArrayGcE([], 0);
+    while (true) {
+      if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) && _M0MPC15array5Array2atGcE(self.chars, self.pos) !== quote) {
+        _M0MPC15array5Array4pushGcE(raw, _M0MPC15array5Array2atGcE(self.chars, self.pos));
+        self.pos = self.pos + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+      self.pos = self.pos + 1 | 0;
+    }
+    return { _0: name, _1: _M0FP312yuxuan_2dfan8moonmark3src16decode__entities(_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(raw)) };
+  } else {
+    const raw = new _M0TPB5ArrayGcE([], 0);
+    while (true) {
+      if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+        const c = _M0MPC15array5Array2atGcE(self.chars, self.pos);
+        if (c === 32 || (c === 9 || (c === 10 || (c === 13 || c === 62)))) {
+          break;
+        }
+        _M0MPC15array5Array4pushGcE(raw, c);
+        self.pos = self.pos + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return { _0: name, _1: _M0FP312yuxuan_2dfan8moonmark3src16decode__entities(_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(raw)) };
+  }
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser21try__parse__open__tag(self) {
+  const start = self.pos;
+  const next = (self.pos + 1 | 0) < _M0MPC15array5Array6lengthGcE(self.chars) ? _M0MPC15array5Array2atGcE(self.chars, self.pos + 1 | 0) : -1;
+  let c;
+  _L: {
+    if (next === -1) {
+      return undefined;
+    } else {
+      const _Some = next;
+      const _c = _Some;
+      c = _c;
+      break _L;
+    }
+  }
+  if (!_M0FP312yuxuan_2dfan8moonmark3src9is__alpha(c)) {
+    return undefined;
+  }
+  self.pos = self.pos + 1 | 0;
+  const name = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser15read__tag__name(self);
+  const attrs = new _M0TPB5ArrayGUssEE([], 0);
+  const self_closing = new _M0TPB8MutLocalGbE(false);
+  const done = new _M0TPB8MutLocalGbE(false);
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self) && !done.val) {
+      _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser16skip__inline__ws(self);
+      if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+        done.val = true;
+      } else {
+        if (_M0MPC15array5Array2atGcE(self.chars, self.pos) === 62) {
+          self.pos = self.pos + 1 | 0;
+          done.val = true;
+        } else {
+          if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "/>")) {
+            self.pos = self.pos + 2 | 0;
+            self_closing.val = true;
+            done.val = true;
+          } else {
+            if (_M0MPC15array5Array2atGcE(self.chars, self.pos) === 47) {
+              self.pos = self.pos + 1 | 0;
+            } else {
+              let pair;
+              _L$2: {
+                _L$3: {
+                  const _bind = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser10read__attr(self);
+                  if (_bind === undefined) {
+                    self.pos = self.pos + 1 | 0;
+                  } else {
+                    const _Some = _bind;
+                    const _pair = _Some;
+                    pair = _pair;
+                    break _L$3;
+                  }
+                  break _L$2;
+                }
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(attrs, pair);
+              }
+            }
+          }
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (name === "") {
+    self.pos = start;
+    return undefined;
+  }
+  return { _0: name, _1: attrs, _2: self_closing.val };
+}
+function _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12parse__nodes(self, stop, depth) {
+  const nodes = new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([], 0);
+  while (true) {
+    if (!_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3eof(self)) {
+      if (_M0MPC15array5Array2atGcE(self.chars, self.pos) === 60) {
+        if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "<!--")) {
+          _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser13skip__comment(self);
+          continue;
+        }
+        if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "<!") || _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "<?")) {
+          _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12skip__to__gt(self);
+          continue;
+        }
+        if (_M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12starts__with(self, "</")) {
+          const name = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser17parse__close__tag(self);
+          let s;
+          _L: {
+            if (stop === undefined) {
+              continue;
+            } else {
+              const _Some = stop;
+              const _s = _Some;
+              s = _s;
+              break _L;
+            }
+          }
+          if (name === s) {
+            return nodes;
+          } else {
+            return nodes;
+          }
+        }
+        let attrs;
+        let name;
+        let self_closing;
+        _L: {
+          _L$2: {
+            const _bind = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser21try__parse__open__tag(self);
+            if (_bind === undefined) {
+              self.pos = self.pos + 1 | 0;
+              _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(nodes, new _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlText(new _M0TPB5ArrayGcE([60], 1)));
+            } else {
+              const _Some = _bind;
+              const _x = _Some;
+              const _name = _x._0;
+              const _attrs = _x._1;
+              const _self_closing = _x._2;
+              attrs = _attrs;
+              name = _name;
+              self_closing = _self_closing;
+              break _L$2;
+            }
+            break _L;
+          }
+          if (_M0FP312yuxuan_2dfan8moonmark3src13is__void__tag(name) || self_closing) {
+            _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(nodes, new _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlElem(name, attrs, new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([], 0)));
+          } else {
+            if (_M0FP312yuxuan_2dfan8moonmark3src22is__skip__content__tag(name)) {
+              _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser20skip__to__close__tag(self, name);
+            } else {
+              if (depth >= 200) {
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(nodes, new _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlElem(name, attrs, new _M0TPB5ArrayGRP312yuxuan_2dfan8moonmark3src8HtmlNodeE([], 0)));
+              } else {
+                const children = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12parse__nodes(self, name, depth + 1 | 0);
+                _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(nodes, new _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlElem(name, attrs, children));
+              }
+            }
+          }
+        }
+      } else {
+        const text = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser10read__text(self);
+        if (_M0MPC15array5Array6lengthGcE(text) > 0) {
+          _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(nodes, new _M0DTP312yuxuan_2dfan8moonmark3src8HtmlNode8HtmlText(text));
+        }
+      }
+      continue;
+    } else {
+      break;
+    }
+  }
+  return nodes;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src11parse__html(html) {
+  const p = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser3new(html);
+  const nodes = _M0MP312yuxuan_2dfan8moonmark3src10HtmlParser12parse__nodes(p, undefined, 0);
+  return _M0FP312yuxuan_2dfan8moonmark3src17nodes__to__blocks(nodes);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src12single__line(chars) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      if (c === 10 || c === 13) {
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, 32);
+      } else {
+        _M0IPB13StringBuilderPB6Logger11write__char(sb, c);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src6spaces(n) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < n) {
+      _M0IPB13StringBuilderPB6Logger11write__char(sb, 32);
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src23write__md__table__cells(cells, sb) {
+  const first = new _M0TPB8MutLocalGbE(true);
+  const _bind = cells.len;
+  const _bind$2 = cells.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const cell = _bind$2[_];
+      if (!first.val) {
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, " | ");
+      }
+      first.val = false;
+      _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src12single__line(cell));
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18render__blocks__md(blocks, tight, sb) {
+  const first = new _M0TPB8MutLocalGbE(true);
+  const _bind = blocks.len;
+  const _bind$2 = blocks.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const b = _bind$2[_];
+      if (!first.val) {
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+        if (!tight) {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+        }
+      }
+      first.val = false;
+      _M0FP312yuxuan_2dfan8moonmark3src17render__block__md(b, sb);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (_M0MPC15array5Array6lengthGUiiEE(blocks) > 0) {
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+    return;
+  } else {
+    return;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17render__block__md(b, sb) {
+  let terms;
+  let definitions;
+  _L: {
+    let aligns;
+    let headers;
+    let rows;
+    _L$2: {
+      let items;
+      let ordered;
+      let start;
+      let loose;
+      _L$3: {
+        let inner;
+        _L$4: {
+          let content;
+          _L$5: {
+            let content$2;
+            _L$6: {
+              let content$3;
+              let info;
+              _L$7: {
+                let text;
+                _L$8: {
+                  let level;
+                  let text$2;
+                  _L$9: {
+                    switch (b.$tag) {
+                      case 0: {
+                        const _Heading = b;
+                        const _level = _Heading._0;
+                        const _text = _Heading._1;
+                        level = _level;
+                        text$2 = _text;
+                        break _L$9;
+                      }
+                      case 1: {
+                        const _Paragraph = b;
+                        const _text$2 = _Paragraph._0;
+                        text = _text$2;
+                        break _L$8;
+                      }
+                      case 2: {
+                        const _CodeBlock = b;
+                        const _content = _CodeBlock._0;
+                        const _info = _CodeBlock._1;
+                        content$3 = _content;
+                        info = _info;
+                        break _L$7;
+                      }
+                      case 3: {
+                        const _HtmlBlock = b;
+                        const _content$2 = _HtmlBlock._0;
+                        content$2 = _content$2;
+                        break _L$6;
+                      }
+                      case 9: {
+                        const _MathBlock = b;
+                        const _content$3 = _MathBlock._0;
+                        content = _content$3;
+                        break _L$5;
+                      }
+                      case 4: {
+                        _M0IPB13StringBuilderPB6Logger13write__string(sb, "---");
+                        return;
+                      }
+                      case 5: {
+                        const _BlockQuote = b;
+                        const _inner = _BlockQuote._0;
+                        inner = _inner;
+                        break _L$4;
+                      }
+                      case 6: {
+                        const _List = b;
+                        const _ordered = _List._0;
+                        const _start = _List._1;
+                        const _items = _List._2;
+                        const _loose = _List._3;
+                        items = _items;
+                        ordered = _ordered;
+                        start = _start;
+                        loose = _loose;
+                        break _L$3;
+                      }
+                      case 7: {
+                        const _Table = b;
+                        const _headers = _Table._0;
+                        const _aligns = _Table._1;
+                        const _rows = _Table._2;
+                        aligns = _aligns;
+                        headers = _headers;
+                        rows = _rows;
+                        break _L$2;
+                      }
+                      default: {
+                        const _DefinitionList = b;
+                        const _terms = _DefinitionList._0;
+                        const _definitions = _DefinitionList._1;
+                        terms = _terms;
+                        definitions = _definitions;
+                        break _L;
+                      }
+                    }
+                  }
+                  const n = new _M0TPB8MutLocalGiE(0);
+                  while (true) {
+                    if (n.val < level && n.val < 6) {
+                      _M0IPB13StringBuilderPB6Logger11write__char(sb, 35);
+                      n.val = n.val + 1 | 0;
+                      continue;
+                    } else {
+                      break;
+                    }
+                  }
+                  _M0IPB13StringBuilderPB6Logger13write__string(sb, ` ${_M0FP312yuxuan_2dfan8moonmark3src12single__line(text$2)}`);
+                  return;
+                }
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(text));
+                return;
+              }
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, `\`\`\`${info}\n`);
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(content$3));
+              if (_M0MPC15array5Array6lengthGcE(content$3) > 0 && _M0MPC15array5Array2atGcE(content$3, _M0MPC15array5Array6lengthGcE(content$3) - 1 | 0) !== 10) {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+              }
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, "```");
+              return;
+            }
+            const s = _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src15trim__md__chars(content$2));
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, s);
+            return;
+          }
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "$$\n");
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(content));
+          if (_M0MPC15array5Array6lengthGcE(content) > 0 && _M0MPC15array5Array2atGcE(content, _M0MPC15array5Array6lengthGcE(content) - 1 | 0) !== 10) {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+          }
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "$$");
+          return;
+        }
+        const rendered = _M0FP312yuxuan_2dfan8moonmark3src18blocks__md__string(inner, false);
+        const body = _M0MPC16string6String11has__suffix(rendered, new _M0TPC16string10StringView("\n", 0, 1)) ? _M0MPC16string10StringView9to__owned(_M0MPC16string6String21clamped__view_2einner(rendered, 0, rendered.length - 1 | 0)) : rendered;
+        const first_line = new _M0TPB8MutLocalGbE(true);
+        const _it = _M0MPC16string6String5split(body, new _M0TPC16string10StringView("\n", 0, 1));
+        while (true) {
+          let line;
+          _L$5: {
+            const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+            if (_bind === undefined) {
+              return;
+            } else {
+              const _Some = _bind;
+              const _line = _Some;
+              line = _line;
+              break _L$5;
+            }
+          }
+          if (!first_line.val) {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+          }
+          first_line.val = false;
+          if (_M0IPC16string10StringViewPB2Eq5equal(line, new _M0TPC16string10StringView("", 0, 0))) {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, ">");
+          } else {
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, `> ${_M0MPC16string10StringView9to__owned(line)}`);
+          }
+          continue;
+        }
+      }
+      const n = new _M0TPB8MutLocalGiE(start);
+      const first_item = new _M0TPB8MutLocalGbE(true);
+      const _bind = items.len;
+      const _bind$2 = items.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind) {
+          const item = _bind$2[_];
+          _L$4: {
+            if (!first_item.val) {
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+              if (loose) {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+              }
+            }
+            first_item.val = false;
+            const marker = ordered ? `${_M0MPC13int3Int18to__string_2einner(n.val, 10)}. ` : "- ";
+            n.val = n.val + 1 | 0;
+            const content = _M0FP312yuxuan_2dfan8moonmark3src18blocks__md__string(item, !loose);
+            const body = _M0MPC16string6String11has__suffix(content, new _M0TPC16string10StringView("\n", 0, 1)) ? _M0MPC16string10StringView9to__owned(_M0MPC16string6String21clamped__view_2einner(content, 0, content.length - 1 | 0)) : content;
+            if (body === "") {
+              _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0MPC16string10StringView9to__owned(_M0MPC16string6String9trim__end(marker, undefined)));
+              break _L$4;
+            }
+            const indent = _M0FP312yuxuan_2dfan8moonmark3src6spaces(marker.length);
+            const is_first = new _M0TPB8MutLocalGbE(true);
+            const _it = _M0MPC16string6String5split(body, new _M0TPC16string10StringView("\n", 0, 1));
+            while (true) {
+              let line;
+              _L$5: {
+                const _bind$3 = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+                if (_bind$3 === undefined) {
+                  break;
+                } else {
+                  const _Some = _bind$3;
+                  const _line = _Some;
+                  line = _line;
+                  break _L$5;
+                }
+              }
+              if (!is_first.val) {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+              }
+              const first_line = is_first.val;
+              is_first.val = false;
+              if (_M0IPC16string10StringViewPB2Eq5equal(line, new _M0TPC16string10StringView("", 0, 0))) {
+                continue;
+              }
+              if (first_line) {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `${marker}${_M0MPC16string10StringView9to__owned(line)}`);
+              } else {
+                _M0IPB13StringBuilderPB6Logger13write__string(sb, `${indent}${_M0MPC16string10StringView9to__owned(line)}`);
+              }
+              continue;
+            }
+            break _L$4;
+          }
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    }
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "| ");
+    _M0FP312yuxuan_2dfan8moonmark3src23write__md__table__cells(headers, sb);
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, " |");
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n| ");
+    const first_col = new _M0TPB8MutLocalGbE(true);
+    const _bind = aligns.len;
+    const _bind$2 = aligns.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind) {
+        const a = _bind$2[_];
+        if (!first_col.val) {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, " | ");
+        }
+        first_col.val = false;
+        let _tmp$2;
+        switch (a) {
+          case 1: {
+            _tmp$2 = ":---";
+            break;
+          }
+          case 2: {
+            _tmp$2 = ":---:";
+            break;
+          }
+          case 3: {
+            _tmp$2 = "---:";
+            break;
+          }
+          default: {
+            _tmp$2 = "---";
+          }
+        }
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, _tmp$2);
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, " |");
+    const _bind$3 = rows.len;
+    const _bind$4 = rows.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$3) {
+        const row = _bind$4[_];
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n| ");
+        _M0FP312yuxuan_2dfan8moonmark3src23write__md__table__cells(row, sb);
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, " |");
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+  const first_entry = new _M0TPB8MutLocalGbE(true);
+  const _bind = terms.len;
+  const _bind$2 = terms.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const term = _bind$2[_];
+      if (!first_entry.val) {
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+      }
+      first_entry.val = false;
+      _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src12single__line(term));
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  const _bind$3 = definitions.len;
+  const _bind$4 = definitions.buf;
+  let _tmp$2 = 0;
+  while (true) {
+    const _ = _tmp$2;
+    if (_ < _bind$3) {
+      const definition = _bind$4[_];
+      _M0IPB13StringBuilderPB6Logger13write__string(sb, `\n:   ${_M0FP312yuxuan_2dfan8moonmark3src12single__line(definition)}`);
+      _tmp$2 = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18blocks__md__string(blocks, tight) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0FP312yuxuan_2dfan8moonmark3src18render__blocks__md(blocks, tight, sb);
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16render__markdown(blocks) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0FP312yuxuan_2dfan8moonmark3src18render__blocks__md(blocks, false, sb);
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18html__to__markdown(html) {
+  return _M0FP312yuxuan_2dfan8moonmark3src16render__markdown(_M0FP312yuxuan_2dfan8moonmark3src11parse__html(html));
 }
 function _M0FP312yuxuan_2dfan8moonmark3src14extra__options() {
   return new _M0TP312yuxuan_2dfan8moonmark3src7Options(true, true, true, true, true, true, true, false, true, false, true, false);
@@ -33110,6 +38215,539 @@ function _M0FP312yuxuan_2dfan8moonmark3src26bench__json__serialize__ms(value, co
   }
   return _M0FPC15bench21monotonic__clock__end(start) / 1000;
 }
+function _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, text) {
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < (Math.imul(depth, 2) | 0)) {
+      _M0IPB13StringBuilderPB6Logger11write__char(sb, 32);
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, text);
+  _M0IPB13StringBuilderPB6Logger11write__char(sb, 10);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(chars) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0IPB13StringBuilderPB6Logger11write__char(sb, 34);
+  const _bind = chars.len;
+  const _bind$2 = chars.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const c = _bind$2[_];
+      switch (c) {
+        case 92: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\\\\");
+          break;
+        }
+        case 34: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\\\"");
+          break;
+        }
+        case 10: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\\n");
+          break;
+        }
+        case 13: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\\r");
+          break;
+        }
+        case 9: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\\t");
+          break;
+        }
+        default: {
+          _M0IPB13StringBuilderPB6Logger11write__char(sb, c);
+        }
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  _M0IPB13StringBuilderPB6Logger11write__char(sb, 34);
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(nodes, depth, sb) {
+  const _bind = nodes.len;
+  const _bind$2 = nodes.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const node = _bind$2[_];
+      let _tmp$2;
+      if (node.$tag === 9) {
+        _tmp$2 = true;
+      } else {
+        _tmp$2 = false;
+      }
+      if (!_tmp$2) {
+        _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__inline(node, depth, sb);
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__inline(node, depth, sb) {
+  let chars;
+  _L: {
+    let chars$2;
+    _L$2: {
+      let children;
+      _L$3: {
+        let children$2;
+        _L$4: {
+          let label;
+          _L$5: {
+            let children$3;
+            _L$6: {
+              let chars$3;
+              _L$7: {
+                let dest;
+                let children$4;
+                let title;
+                _L$8: {
+                  let dest$2;
+                  let children$5;
+                  let title$2;
+                  _L$9: {
+                    let children$6;
+                    _L$10: {
+                      let children$7;
+                      _L$11: {
+                        let chars$4;
+                        _L$12: {
+                          let chars$5;
+                          _L$13: {
+                            switch (node.$tag) {
+                              case 0: {
+                                const _Text = node;
+                                const _chars = _Text._0;
+                                chars$5 = _chars;
+                                break _L$13;
+                              }
+                              case 1: {
+                                const _Code = node;
+                                const _chars$2 = _Code._0;
+                                chars$4 = _chars$2;
+                                break _L$12;
+                              }
+                              case 2: {
+                                const _Emph = node;
+                                const _children = _Emph._0;
+                                children$7 = _children;
+                                break _L$11;
+                              }
+                              case 3: {
+                                const _Strong = node;
+                                const _children$2 = _Strong._0;
+                                children$6 = _children$2;
+                                break _L$10;
+                              }
+                              case 4: {
+                                const _Link = node;
+                                const _children$3 = _Link._0;
+                                const _dest = _Link._1;
+                                const _title = _Link._2;
+                                dest$2 = _dest;
+                                children$5 = _children$3;
+                                title$2 = _title;
+                                break _L$9;
+                              }
+                              case 5: {
+                                const _Image = node;
+                                const _children$4 = _Image._0;
+                                const _dest$2 = _Image._1;
+                                const _title$2 = _Image._2;
+                                dest = _dest$2;
+                                children$4 = _children$4;
+                                title = _title$2;
+                                break _L$8;
+                              }
+                              case 6: {
+                                _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "HardBreak");
+                                return;
+                              }
+                              case 7: {
+                                _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "SoftBreak");
+                                return;
+                              }
+                              case 8: {
+                                const _Html = node;
+                                const _chars$3 = _Html._0;
+                                chars$3 = _chars$3;
+                                break _L$7;
+                              }
+                              case 9: {
+                                _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Removed");
+                                return;
+                              }
+                              case 10: {
+                                const _Strikethrough = node;
+                                const _children$5 = _Strikethrough._0;
+                                children$3 = _children$5;
+                                break _L$6;
+                              }
+                              case 11: {
+                                const _FootnoteRef = node;
+                                const _label = _FootnoteRef._0;
+                                label = _label;
+                                break _L$5;
+                              }
+                              case 12: {
+                                const _Subscript = node;
+                                const _children$6 = _Subscript._0;
+                                children$2 = _children$6;
+                                break _L$4;
+                              }
+                              case 13: {
+                                const _Superscript = node;
+                                const _children$7 = _Superscript._0;
+                                children = _children$7;
+                                break _L$3;
+                              }
+                              case 14: {
+                                const _MathInline = node;
+                                const _chars$4 = _MathInline._0;
+                                chars$2 = _chars$4;
+                                break _L$2;
+                              }
+                              default: {
+                                const _MathDisplay = node;
+                                const _chars$5 = _MathDisplay._0;
+                                chars = _chars$5;
+                                break _L;
+                              }
+                            }
+                          }
+                          _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Text(${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(chars$5)})`);
+                          return;
+                        }
+                        _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Code(${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(chars$4)})`);
+                        return;
+                      }
+                      _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Emph");
+                      _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children$7, depth + 1 | 0, sb);
+                      return;
+                    }
+                    _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Strong");
+                    _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children$6, depth + 1 | 0, sb);
+                    return;
+                  }
+                  _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Link(dest=${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(_M0MPC16string6String9to__array(dest$2))}, title=${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(_M0MPC16string6String9to__array(title$2))})`);
+                  _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children$5, depth + 1 | 0, sb);
+                  return;
+                }
+                _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Image(dest=${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(_M0MPC16string6String9to__array(dest))}, title=${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(_M0MPC16string6String9to__array(title))})`);
+                _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children$4, depth + 1 | 0, sb);
+                return;
+              }
+              _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Html(${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(chars$3)})`);
+              return;
+            }
+            _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Strikethrough");
+            _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children$3, depth + 1 | 0, sb);
+            return;
+          }
+          _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `FootnoteRef(${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(_M0MPC16string6String9to__array(label))})`);
+          return;
+        }
+        _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Subscript");
+        _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children$2, depth + 1 | 0, sb);
+        return;
+      }
+      _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Superscript");
+      _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(children, depth + 1 | 0, sb);
+      return;
+    }
+    _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `MathInline(${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(chars$2)})`);
+    return;
+  }
+  _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `MathDisplay(${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(chars)})`);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(text, refs, opts, labels, depth, sb) {
+  _M0FP312yuxuan_2dfan8moonmark3src18dump__ast__inlines(_M0FP312yuxuan_2dfan8moonmark3src28parse__inline__with__options(text, refs, opts, labels), depth, sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__blocks(blocks, refs, opts, labels, depth, sb) {
+  const _bind = blocks.len;
+  const _bind$2 = blocks.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind) {
+      const b = _bind$2[_];
+      _M0FP312yuxuan_2dfan8moonmark3src16dump__ast__block(b, refs, opts, labels, depth, sb);
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16dump__ast__block(b, refs, opts, labels, depth, sb) {
+  let content;
+  _L: {
+    let terms;
+    let definitions;
+    _L$2: {
+      let aligns;
+      let headers;
+      let rows;
+      _L$3: {
+        let items;
+        let ordered;
+        let start;
+        let loose;
+        _L$4: {
+          let inner;
+          _L$5: {
+            let content$2;
+            _L$6: {
+              let content$3;
+              let info;
+              _L$7: {
+                let text;
+                _L$8: {
+                  let level;
+                  let text$2;
+                  _L$9: {
+                    switch (b.$tag) {
+                      case 0: {
+                        const _Heading = b;
+                        const _level = _Heading._0;
+                        const _text = _Heading._1;
+                        level = _level;
+                        text$2 = _text;
+                        break _L$9;
+                      }
+                      case 1: {
+                        const _Paragraph = b;
+                        const _text$2 = _Paragraph._0;
+                        text = _text$2;
+                        break _L$8;
+                      }
+                      case 2: {
+                        const _CodeBlock = b;
+                        const _content = _CodeBlock._0;
+                        const _info = _CodeBlock._1;
+                        content$3 = _content;
+                        info = _info;
+                        break _L$7;
+                      }
+                      case 3: {
+                        const _HtmlBlock = b;
+                        const _content$2 = _HtmlBlock._0;
+                        content$2 = _content$2;
+                        break _L$6;
+                      }
+                      case 4: {
+                        _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "ThematicBreak");
+                        return;
+                      }
+                      case 5: {
+                        const _BlockQuote = b;
+                        const _inner = _BlockQuote._0;
+                        inner = _inner;
+                        break _L$5;
+                      }
+                      case 6: {
+                        const _List = b;
+                        const _ordered = _List._0;
+                        const _start = _List._1;
+                        const _items = _List._2;
+                        const _loose = _List._3;
+                        items = _items;
+                        ordered = _ordered;
+                        start = _start;
+                        loose = _loose;
+                        break _L$4;
+                      }
+                      case 7: {
+                        const _Table = b;
+                        const _headers = _Table._0;
+                        const _aligns = _Table._1;
+                        const _rows = _Table._2;
+                        aligns = _aligns;
+                        headers = _headers;
+                        rows = _rows;
+                        break _L$3;
+                      }
+                      case 8: {
+                        const _DefinitionList = b;
+                        const _terms = _DefinitionList._0;
+                        const _definitions = _DefinitionList._1;
+                        terms = _terms;
+                        definitions = _definitions;
+                        break _L$2;
+                      }
+                      default: {
+                        const _MathBlock = b;
+                        const _content$3 = _MathBlock._0;
+                        content = _content$3;
+                        break _L;
+                      }
+                    }
+                  }
+                  _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Heading(${_M0MPC13int3Int18to__string_2einner(level, 10)})`);
+                  _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(text$2, refs, opts, labels, depth + 1 | 0, sb);
+                  return;
+                }
+                _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "Paragraph");
+                _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(text, refs, opts, labels, depth + 1 | 0, sb);
+                return;
+              }
+              const info_word = _M0FP312yuxuan_2dfan8moonmark3src17info__first__word(info);
+              const label = info_word === "" ? "CodeBlock" : `CodeBlock(info=${_M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(_M0MPC16string6String9to__array(info_word))})`;
+              _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, label);
+              _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(content$3));
+              return;
+            }
+            _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "HtmlBlock");
+            _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(content$2));
+            return;
+          }
+          _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "BlockQuote");
+          _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__blocks(inner, refs, opts, labels, depth + 1 | 0, sb);
+          return;
+        }
+        const label = ordered ? `List(ordered=true, start=${_M0MPC13int3Int18to__string_2einner(start, 10)}, loose=${loose ? "true" : "false"})` : `List(ordered=false, loose=${loose ? "true" : "false"})`;
+        _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, label);
+        const _bind = items.len;
+        const _bind$2 = items.buf;
+        let _tmp = 0;
+        while (true) {
+          const _ = _tmp;
+          if (_ < _bind) {
+            const item = _bind$2[_];
+            _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, "Item");
+            _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__blocks(item, refs, opts, labels, depth + 2 | 0, sb);
+            _tmp = _ + 1 | 0;
+            continue;
+          } else {
+            return;
+          }
+        }
+      }
+      _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, `Table(cols=${_M0MPC13int3Int18to__string_2einner(_M0MPC15array5Array6lengthGUiiEE(headers), 10)}, rows=${_M0MPC13int3Int18to__string_2einner(_M0MPC15array5Array6lengthGUiiEE(rows), 10)})`);
+      _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, "Header");
+      const ci = new _M0TPB8MutLocalGiE(0);
+      while (true) {
+        if (ci.val < _M0MPC15array5Array6lengthGUiiEE(headers)) {
+          _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 2 | 0, `Cell(align=${_M0MPC13int3Int18to__string_2einner(_M0MPC15array5Array2atGiE(aligns, ci.val), 10)})`);
+          _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(_M0MPC15array5Array2atGUiiEE(headers, ci.val), refs, opts, labels, depth + 3 | 0, sb);
+          ci.val = ci.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      const _bind = rows.len;
+      const _bind$2 = rows.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind) {
+          const row = _bind$2[_];
+          _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, "Row");
+          const _bind$3 = row.len;
+          const _bind$4 = row.buf;
+          let _tmp$2 = 0;
+          while (true) {
+            const _$2 = _tmp$2;
+            if (_$2 < _bind$3) {
+              const cell = _bind$4[_$2];
+              _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 2 | 0, "Cell");
+              _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(cell, refs, opts, labels, depth + 3 | 0, sb);
+              _tmp$2 = _$2 + 1 | 0;
+              continue;
+            } else {
+              break;
+            }
+          }
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    }
+    _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "DefinitionList");
+    const _bind = terms.len;
+    const _bind$2 = terms.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind) {
+        const term = _bind$2[_];
+        _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, "Term");
+        _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(term, refs, opts, labels, depth + 2 | 0, sb);
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$3 = definitions.len;
+    const _bind$4 = definitions.buf;
+    let _tmp$2 = 0;
+    while (true) {
+      const _ = _tmp$2;
+      if (_ < _bind$3) {
+        const definition = _bind$4[_];
+        _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, "Definition");
+        _M0FP312yuxuan_2dfan8moonmark3src23dump__ast__inline__text(definition, refs, opts, labels, depth + 2 | 0, sb);
+        _tmp$2 = _ + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+  _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, "MathBlock");
+  _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth + 1 | 0, _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__quoted(content));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src10debug__ast(input, opts) {
+  let cleaned;
+  let defs;
+  _L: {
+    let _bind;
+    if (opts.footnotes) {
+      _bind = _M0FP312yuxuan_2dfan8moonmark3src18extract__footnotes(input);
+    } else {
+      const _bind$2 = [];
+      _bind = { _0: input, _1: _M0MPB3Map3MapGssE(new _M0TPB9ArrayViewGUssEE(_bind$2, 0, 0), undefined) };
+    }
+    const _cleaned = _bind._0;
+    const _defs = _bind._1;
+    cleaned = _cleaned;
+    defs = _defs;
+    break _L;
+  }
+  let blocks;
+  let refs;
+  _L$2: {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src30parse__document__with__options(cleaned, opts);
+    const _blocks = _bind._0;
+    const _refs = _bind._1;
+    blocks = _blocks;
+    refs = _refs;
+    break _L$2;
+  }
+  const labels = _M0MPB4Iter9to__arrayGsE(_M0MPB3Map4keysGssE(defs));
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, "Document\n");
+  _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__blocks(blocks, refs, opts, labels, 1, sb);
+  return _M0MPB13StringBuilder10to__string(sb);
+}
 function _M0FP312yuxuan_2dfan8moonmark3src17analyze__document(input) {
   return _M0FP312yuxuan_2dfan8moonmark3src32analyze__document__with__options(input, _M0FP312yuxuan_2dfan8moonmark3src12gfm__options());
 }
@@ -33419,6 +39057,9 @@ function _M0FP312yuxuan_2dfan8moonmark4demo24toml__to__json__text__11(toml) {
   }
   return `error: ${msg}`;
 }
+function _M0FP312yuxuan_2dfan8moonmark4demo24html__to__markdown__text(html) {
+  return _M0FP312yuxuan_2dfan8moonmark3src18html__to__markdown(html);
+}
 function _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__json__text(json, schema) {
   let msg;
   _L: {
@@ -33696,6 +39337,27 @@ function _M0FP312yuxuan_2dfan8moonmark4demo25doc__site__workflow__json() {
   _M0IPB13StringBuilderPB6Logger13write__string(sb, `],\"report_md\":\"${_M0FP312yuxuan_2dfan8moonmark4demo17json__escape__str(_M0FP312yuxuan_2dfan8moonmark3src28site__validation__report__md(report))}\",\"ok\":${report.ok ? "true" : "false"},\"pages\":${_M0MPC13int3Int18to__string_2einner(report.total_pages, 10)},\"broken_links\":${_M0MPC13int3Int18to__string_2einner(report.total_broken_links, 10)},\"lint_issues\":${_M0MPC13int3Int18to__string_2einner(report.total_lint_issues, 10)},\"external_links\":${_M0MPC13int3Int18to__string_2einner(report.total_external_links, 10)}}`);
   return _M0MPB13StringBuilder10to__string(sb);
 }
+function _M0FP312yuxuan_2dfan8moonmark4demo16ast__debug__text(md, mode) {
+  let opts;
+  switch (mode) {
+    case "math": {
+      opts = _M0FP312yuxuan_2dfan8moonmark3src13math__options();
+      break;
+    }
+    case "extra": {
+      opts = _M0FP312yuxuan_2dfan8moonmark3src14extra__options();
+      break;
+    }
+    case "gfm": {
+      opts = _M0FP312yuxuan_2dfan8moonmark3src12gfm__options();
+      break;
+    }
+    default: {
+      opts = _M0FP312yuxuan_2dfan8moonmark3src19commonmark__options();
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src10debug__ast(md, opts);
+}
 function _M0FP312yuxuan_2dfan8moonmark4demo23split__at__blank__lines(md) {
   const lines = _M0FP312yuxuan_2dfan8moonmark3src12split__lines(md);
   const chunks = new _M0TPB5ArrayGsE([], 0);
@@ -33804,5 +39466,5 @@ function _M0FP312yuxuan_2dfan8moonmark4demo10diff__json(a, b) {
   const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 6), undefined));
   return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
 }
-export { _M0FP312yuxuan_2dfan8moonmark4demo12render__html as moonmark_render, _M0FP312yuxuan_2dfan8moonmark4demo17render__html__gfm as moonmark_render_gfm, _M0FP312yuxuan_2dfan8moonmark4demo11stats__json as moonmark_stats, _M0FP312yuxuan_2dfan8moonmark4demo16stats__json__gfm as moonmark_stats_gfm, _M0FP312yuxuan_2dfan8moonmark4demo16render__html__hl as moonmark_render_hl, _M0FP312yuxuan_2dfan8moonmark4demo21render__html__gfm__hl as moonmark_render_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo15stats__json__hl as moonmark_stats_hl, _M0FP312yuxuan_2dfan8moonmark4demo20stats__json__gfm__hl as moonmark_stats_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo18lint__report__json as moonmark_lint, _M0FP312yuxuan_2dfan8moonmark4demo13toc__markdown as moonmark_toc, _M0FP312yuxuan_2dfan8moonmark4demo21analyze__report__text as moonmark_analyze, _M0FP312yuxuan_2dfan8moonmark4demo17toml__parse__json as moonmark_toml_parse, _M0FP312yuxuan_2dfan8moonmark4demo21toml__parse__json__11 as moonmark_toml_parse_11, _M0FP312yuxuan_2dfan8moonmark4demo21toml__serialize__text as moonmark_toml_serialize, _M0FP312yuxuan_2dfan8moonmark4demo25toml__serialize__text__11 as moonmark_toml_serialize_11, _M0FP312yuxuan_2dfan8moonmark4demo17json__parse__text as moonmark_json_parse, _M0FP312yuxuan_2dfan8moonmark4demo17yaml__parse__text as moonmark_yaml_parse, _M0FP312yuxuan_2dfan8moonmark4demo17json__bench__json as moonmark_json_bench, _M0FP312yuxuan_2dfan8moonmark4demo20json__to__toml__text as moonmark_json_to_toml, _M0FP312yuxuan_2dfan8moonmark4demo20toml__to__json__text as moonmark_toml_to_json, _M0FP312yuxuan_2dfan8moonmark4demo24toml__to__json__text__11 as moonmark_toml_to_json_11, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__json__text as moonmark_schema_validate_json, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__toml__text as moonmark_schema_validate_toml, _M0FP312yuxuan_2dfan8moonmark4demo32schema__validate__toml__text__11 as moonmark_schema_validate_toml_11, _M0FP312yuxuan_2dfan8moonmark4demo19render__html__extra as moonmark_render_extra, _M0FP312yuxuan_2dfan8moonmark4demo18stats__json__extra as moonmark_stats_extra, _M0FP312yuxuan_2dfan8moonmark4demo18render__html__math as moonmark_render_math, _M0FP312yuxuan_2dfan8moonmark4demo17stats__json__math as moonmark_stats_math, _M0FP312yuxuan_2dfan8moonmark4demo15doc__site__json as moonmark_doc_site, _M0FP312yuxuan_2dfan8moonmark4demo25doc__site__workflow__json as moonmark_doc_site_workflow, _M0FP312yuxuan_2dfan8moonmark4demo18stream__demo__json as moonmark_stream_demo, _M0FP312yuxuan_2dfan8moonmark4demo10diff__json as moonmark_diff }
+export { _M0FP312yuxuan_2dfan8moonmark4demo12render__html as moonmark_render, _M0FP312yuxuan_2dfan8moonmark4demo17render__html__gfm as moonmark_render_gfm, _M0FP312yuxuan_2dfan8moonmark4demo11stats__json as moonmark_stats, _M0FP312yuxuan_2dfan8moonmark4demo16stats__json__gfm as moonmark_stats_gfm, _M0FP312yuxuan_2dfan8moonmark4demo16render__html__hl as moonmark_render_hl, _M0FP312yuxuan_2dfan8moonmark4demo21render__html__gfm__hl as moonmark_render_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo15stats__json__hl as moonmark_stats_hl, _M0FP312yuxuan_2dfan8moonmark4demo20stats__json__gfm__hl as moonmark_stats_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo18lint__report__json as moonmark_lint, _M0FP312yuxuan_2dfan8moonmark4demo13toc__markdown as moonmark_toc, _M0FP312yuxuan_2dfan8moonmark4demo21analyze__report__text as moonmark_analyze, _M0FP312yuxuan_2dfan8moonmark4demo17toml__parse__json as moonmark_toml_parse, _M0FP312yuxuan_2dfan8moonmark4demo21toml__parse__json__11 as moonmark_toml_parse_11, _M0FP312yuxuan_2dfan8moonmark4demo21toml__serialize__text as moonmark_toml_serialize, _M0FP312yuxuan_2dfan8moonmark4demo25toml__serialize__text__11 as moonmark_toml_serialize_11, _M0FP312yuxuan_2dfan8moonmark4demo17json__parse__text as moonmark_json_parse, _M0FP312yuxuan_2dfan8moonmark4demo17yaml__parse__text as moonmark_yaml_parse, _M0FP312yuxuan_2dfan8moonmark4demo17json__bench__json as moonmark_json_bench, _M0FP312yuxuan_2dfan8moonmark4demo20json__to__toml__text as moonmark_json_to_toml, _M0FP312yuxuan_2dfan8moonmark4demo20toml__to__json__text as moonmark_toml_to_json, _M0FP312yuxuan_2dfan8moonmark4demo24toml__to__json__text__11 as moonmark_toml_to_json_11, _M0FP312yuxuan_2dfan8moonmark4demo24html__to__markdown__text as moonmark_html_to_markdown, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__json__text as moonmark_schema_validate_json, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__toml__text as moonmark_schema_validate_toml, _M0FP312yuxuan_2dfan8moonmark4demo32schema__validate__toml__text__11 as moonmark_schema_validate_toml_11, _M0FP312yuxuan_2dfan8moonmark4demo19render__html__extra as moonmark_render_extra, _M0FP312yuxuan_2dfan8moonmark4demo18stats__json__extra as moonmark_stats_extra, _M0FP312yuxuan_2dfan8moonmark4demo18render__html__math as moonmark_render_math, _M0FP312yuxuan_2dfan8moonmark4demo17stats__json__math as moonmark_stats_math, _M0FP312yuxuan_2dfan8moonmark4demo15doc__site__json as moonmark_doc_site, _M0FP312yuxuan_2dfan8moonmark4demo25doc__site__workflow__json as moonmark_doc_site_workflow, _M0FP312yuxuan_2dfan8moonmark4demo16ast__debug__text as moonmark_ast_debug, _M0FP312yuxuan_2dfan8moonmark4demo18stream__demo__json as moonmark_stream_demo, _M0FP312yuxuan_2dfan8moonmark4demo10diff__json as moonmark_diff }
 //# sourceMappingURL=demo.js.map

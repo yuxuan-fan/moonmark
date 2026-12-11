@@ -1,0 +1,82 @@
+---
+title: API 概览
+section: 参考
+order: 1
+---
+
+# API 概览
+
+moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark` 引用。下面是常用入口；完整清单见 `src/` 各模块的公开函数与 `pkg.generated.mbti`。用法示例见[使用指南](guide.md)。
+
+## 渲染
+
+| 函数 | 说明 |
+| --- | --- |
+| `render(input : String) -> String` | CommonMark 0.31.2 渲染 |
+| `render_gfm(input : String) -> String` | GFM 渲染（表格、删除线、任务列表、自动链接、脚注） |
+| `render_with_options(input, opts) -> String` | 按 `Options` 渲染 |
+| `render_with_stats(input) -> (String, Stats)` | 渲染 + 文档统计（块、标题、链接、图片、代码块、列表项、表格） |
+| `render_page(md, title) -> String` | 完整 HTML 文档（含样式，认 front matter 的 `title` / `description`） |
+| `render_site(pages) -> Array[(String, String)]` | 简单静态站（一页一文件 + 首页） |
+| `render_slides(input, opts) -> Array[String]` | 幻灯片（按 `---` 分页） |
+| `render_chat(input) -> String` | 安全聊天渲染（原始 HTML 转义，`javascript:` 链接不生效） |
+
+## 解析与 AST
+
+| 函数 | 说明 |
+| --- | --- |
+| `parse(input) -> (Array[Block], Map[String, LinkRef])` | 解析成块树 + 链接引用定义 |
+| `parse_with_options(input, opts)` | 按 `Options` 解析 |
+| `render_ast(blocks, refs) -> String` | 把解析好的块树渲染成 HTML |
+| `parse_inline_text(text) -> Array[Inline]` | 解析一段行内文本 |
+| `render_inline_html(nodes) -> String` | 把行内节点渲染成 HTML |
+| `debug_ast(input, opts) -> String` | 块树 + 行内树的缩进文本 dump（演示页 AST 视图用的就是它） |
+
+## HTML → Markdown
+
+| 函数 | 说明 |
+| --- | --- |
+| `html_to_markdown(html : String) -> String` | HTML 转回 Markdown |
+| `parse_html(html : String) -> Array[Block]` | HTML 解析进自家 AST |
+| `render_markdown(blocks : Array[Block]) -> String` | AST 渲染成 Markdown |
+| `bench_html_to_markdown_ms(html, count) -> Double` | 计时辅助 |
+
+## 文档工具
+
+| 函数 | 说明 |
+| --- | --- |
+| `lint(input) -> Array[LintIssue]` | 7 条规则的 linter（空链接、未定义引用、标题跳级、未闭合围栏等） |
+| `lint_report(input) -> String` | linter 的可读报告 |
+| `table_of_contents(input) -> Array[TocEntry]` | 标题目录（含锚点） |
+| `render_toc(entries) -> String` | 目录渲染成 HTML |
+| `render_toc_markdown(entries) -> String` | 目录渲染成 Markdown 列表 |
+| `analyze_document(input) -> DocAnalysis` | 字数、阅读时长、标题结构问题 |
+| `diff_documents(a, b) -> Array[DiffEntry]` | 块级差异（LCS），改动块内逐词 |
+| `diff_report(a, b) -> String` | 差异的可读报告 |
+| `diff_html(a, b) -> String` | 差异渲染成 HTML |
+| `stream_new(opts) -> Stream` | 增量渲染：`stream_feed` / `stream_finish` |
+| `to_latex(input) -> String` | 导出 LaTeX |
+| `generate_doc_site(pages, config)` | 文档站生成器（导航、搜索页、搜索索引、站点地图） |
+| `validate_doc_site(pages, config)` | 文档站校验（断链、标题结构、lint） |
+
+## TOML / JSON / YAML
+
+| 函数 | 说明 |
+| --- | --- |
+| `toml_parse(toml) -> Result[Map[String, TomlValue], String]` | TOML v1.0 解析 |
+| `toml_parse_11(toml) -> Result[Map[String, TomlValue], String]` | TOML v1.1 解析（`\e` / `\xHH` 转义、无秒时间、多行内联表） |
+| `toml_serialize(table : Map[String, TomlValue]) -> String` | TOML 规范化序列化（键已排序） |
+| `json_parse(json) -> Result[JsonValue, String]` | 严格 RFC 8259 JSON 解析 |
+| `json_serialize(value) -> String` | JSON 序列化（键已排序） |
+| `json_schema_validate_text(json, schema)` | JSON Schema 校验（draft 2020-12 子集） |
+| `yaml_parse(yaml) -> Result[JsonValue, String]` | YAML 1.2 核心子集解析 |
+| `json_to_toml_text(json)` / `toml_to_json_text(toml, version)` | JSON ↔ TOML 互转 |
+
+## 版本与规格
+
+| 函数 | 说明 |
+| --- | --- |
+| `version() -> String` | 库版本，如 `"0.28.0"` |
+| `spec_version() -> String` | 目标 CommonMark 规格，如 `"0.31.2"` |
+
+合规数字（实测，见仓库 README）：CommonMark 0.31.2 官方示例 655/655，GFM 对照 cmark-gfm 57/59（另 2 例为测试集自相矛盾），TOML v1.0 有效 208/208、无效 489/489，TOML v1.1 有效 218/218、无效 487/487，JSONTestSuite 抽样 287 个用例（必须解析 95/95、必须拒绝 171/171），yaml-test-suite 抽样 52 个用例全部通过。

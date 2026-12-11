@@ -24,6 +24,7 @@ import {
   moonmark_stream_demo,
   moonmark_diff,
   moonmark_analyze,
+  moonmark_ast_debug,
   moonmark_doc_site,
   moonmark_toml_parse,
   moonmark_toml_parse_11,
@@ -35,6 +36,7 @@ import {
   moonmark_json_to_toml,
   moonmark_toml_to_json,
   moonmark_toml_to_json_11,
+  moonmark_html_to_markdown,
   moonmark_schema_validate_json,
   moonmark_schema_validate_toml,
   moonmark_schema_validate_toml_11,
@@ -409,6 +411,81 @@ fn main {
 
 最后一段：点「流式播放」，看预览区一块一块出现，最后拼出的结果和整篇渲染完全一致。
 `,
+  "表格 + 任务列表": `# 本周进度
+
+| 任务 | 负责人 | 状态 |
+| :--- | :---: | ---: |
+| 表格渲染 | 小明 | ✅ |
+| 任务列表 | 小红 | 🔄 |
+| 脚注 | 小刚 | ⏳ |
+
+- [x] 表格对齐（左 / 居中 / 右）
+- [x] 单元格里用 *强调* 和 \`代码\`
+- [ ] 空表格（只有表头、没有数据行）
+- [ ] 表格里的任务列表
+`,
+  "代码块": `# 代码块示例
+
+\`\`\`moonbit
+fn main {
+  let xs = [1, 2, 3]
+  println(xs.length())
+}
+\`\`\`
+
+\`\`\`javascript
+function greet(name) {
+  return \`Hello, \${name}!\`;
+}
+\`\`\`
+
+\`\`\`python
+def fib(n):
+    a, b = 0, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a
+\`\`\`
+
+行内代码 \`render\` 和围栏代码块都会高亮（打开「代码高亮」开关）。
+`,
+  "项目说明": `# moonmark 项目说明
+
+moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，可作库使用，也可在浏览器里实时演示。
+
+## 核心能力
+
+- **解析**：CommonMark 0.31.2 官方示例 655/655 全部通过
+- **扩展**：GFM（表格、删除线、任务列表、自动链接、脚注）、定义列表、上标、下标、数学公式
+- **逆向**：HTML → Markdown（\`html_to_markdown\`），往返保留含义
+- **工具**：linter、目录、文档分析、差异对比、流式渲染、代码高亮
+
+## 性能
+
+| 操作 | 100 KB 文档 | 1 MB 文档 |
+| --- | --- | --- |
+| 渲染（CommonMark） | 2.77 ms | 29.6 ms |
+| 渲染（GFM） | 14.3 ms | 147.5 ms |
+| HTML → Markdown | 7.33 ms | 80.4 ms |
+
+数字是 2026-12-11 在本机实测的中位值，完整表格见[性能基准页](benchmarks.html)。
+
+## 快速开始
+
+\`\`\`sh
+moon test        # 全部测试
+moon run cmd/main -- "# Hello *world*"
+sh demo/build.sh && cd demo && python3 -m http.server 8000
+\`\`\`
+
+> 解析器不是玩具，是基础设施：别的 MoonBit 项目可以直接依赖它做内容渲染，而不用自己再写一个解析器。
+
+更多用法见[使用指南](guide.html)与 [API 概览](api.html)。
+`,
+  // Special value: loading this sample does not fill the main
+  // editor — it loads HTML into the HTML → Markdown section
+  // below and runs the conversion there.
+  "HTML → Markdown": "HTML2MD",
 };
 
 const $ = (id) => document.getElementById(id);
@@ -424,6 +501,34 @@ const inputMetaEl = $("input-meta");
 
 let currentSample = "入门";
 let streamTimer = null;
+// The preview's current HTML, kept so the view-source toggle
+// can show it without re-rendering.
+let lastHtml = "";
+let showSource = false;
+
+function setSource(on) {
+  showSource = on;
+  $("view-source").textContent = on ? "查看渲染" : "查看源码";
+  preview.classList.toggle("source", on);
+  if (on) {
+    preview.textContent = lastHtml;
+  } else {
+    preview.innerHTML = lastHtml;
+  }
+}
+
+function toggleSource() {
+  setSource(!showSource);
+}
+
+// The AST mode mirrors the render toggles, so the AST view
+// always shows the tree the preview renders.
+function astMode() {
+  if (mathToggle.checked) return "math";
+  if (extraToggle.checked) return "extra";
+  if (gfmToggle.checked) return "gfm";
+  return "commonmark";
+}
 
 function statsFor(md) {
   if (mathToggle.checked) {
@@ -453,8 +558,18 @@ function htmlFor(md) {
 
 function render() {
   const md = input.value;
+  // Measured here in the page with performance.now(), around
+  // one full page render (MoonBit render + stats + DOM
+  // update), using this page's JS build — not the native
+  // release numbers quoted on the benchmarks page.
+  const t0 = performance.now();
   const stats = statsFor(md);
-  preview.innerHTML = stats.html;
+  lastHtml = stats.html;
+  if (showSource) {
+    preview.textContent = lastHtml;
+  } else {
+    preview.innerHTML = lastHtml;
+  }
   const rows = [
     ["字符", stats.chars],
     ["块", stats.blocks],
@@ -468,7 +583,8 @@ function render() {
   statsEl.innerHTML = rows
     .map(([label, n]) => `<span class="stat"><b>${n}</b>${label}</span>`)
     .join("");
-  renderMsEl.textContent = stats.ms.toFixed(2) + " ms";
+  renderMsEl.textContent = (performance.now() - t0).toFixed(2) + " ms";
+  $("ast-output").textContent = moonmark_ast_debug(md, astMode());
   inputMetaEl.textContent = stats.chars + " 字符";
   $("version").textContent = "v" + stats.version;
   $("spec-version").textContent = stats.spec_version;
@@ -479,15 +595,26 @@ function render() {
 
 function loadSample(name) {
   currentSample = name;
+  document.querySelectorAll("#samples button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.sample === name),
+  );
+  // The HTML → Markdown sample is a direction switch, not a
+  // document: it loads HTML into the HTML → Markdown section
+  // and runs the conversion there, in one click.
+  if (name === "HTML → Markdown") {
+    $("html2md-input").value = html2mdSamples["表格与任务列表"];
+    runHtml2md();
+    document
+      .querySelector('[aria-label="HTML 转 Markdown"]')
+      .scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
   input.value = samples[name];
   // The extensions sample needs the extra switch on, the math
   // sample needs the math switch on; every other sample turns
   // both back off.
   extraToggle.checked = name === "扩展语法";
   mathToggle.checked = name === "数学公式";
-  document.querySelectorAll("#samples button").forEach((b) =>
-    b.classList.toggle("active", b.dataset.sample === name),
-  );
   render();
 }
 
@@ -580,6 +707,9 @@ function runAnalyze() {
 
 function runStream() {
   stopStream();
+  // Streaming appends HTML chunk by chunk; the source view
+  // would show escaped text instead, so switch back to render.
+  if (showSource) setSource(false);
   const demo = JSON.parse(moonmark_stream_demo(input.value));
   const parts = [...demo.chunks, demo.finish];
   const total = parts.length;
@@ -988,6 +1118,57 @@ function loadToml11Sample(name) {
   runToml();
 }
 
+// ---------- HTML -> Markdown conversion showcase ----------
+
+// HTML -> Markdown samples for the playground.
+const html2mdSamples = {
+  文章: `<h1>你好</h1>\n<p>一段 <em>强调</em> 和 <strong>加粗</strong>，还有一个 <a href="https://example.com">链接</a>。</p>\n<ul>\n<li>第一项</li>\n<li>第二项</li>\n</ul>\n`,
+  表格与任务列表: `<table>\n<thead>\n<tr><th align="left">任务</th><th align="right">状态</th></tr>\n</thead>\n<tbody>\n<tr><td>写文档</td><td>完成</td></tr>\n</tbody>\n</table>\n<ul>\n<li><input type="checkbox" disabled="" /> 待办</li>\n<li><input type="checkbox" checked="" disabled="" /> 已完成</li>\n</ul>\n`,
+};
+
+function runHtml2md() {
+  const src = $("html2md-input").value;
+  const t0 = performance.now();
+  const result = moonmark_html_to_markdown(src);
+  const ms = performance.now() - t0;
+  const out = $("html2md-output");
+  out.hidden = false;
+  out.textContent = result;
+  $("html2md-status").textContent =
+    `转换成功：${result.length} 字符（转换耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+}
+
+function runHtml2mdRoundtrip() {
+  // Main editor's Markdown -> HTML (GFM) -> Markdown, then
+  // compare by re-rendering both: the Markdown text itself
+  // is normalised on the way (reference links become inline
+  // links, soft breaks become spaces), so equality is checked
+  // on the re-rendered HTML, not on the text.
+  const md = input.value;
+  const t0 = performance.now();
+  const html = gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
+  const back = moonmark_html_to_markdown(html);
+  const htmlBack = gfmToggle.checked
+    ? moonmark_render_gfm(back)
+    : moonmark_render(back);
+  const ms = performance.now() - t0;
+  const out = $("html2md-output");
+  out.hidden = false;
+  out.textContent = back;
+  $("html2md-status").textContent =
+    htmlBack === html
+      ? `往返一致：转过去再转回来，渲染出的 HTML 完全相同（耗时 ${ms.toFixed(2)} ms）`
+      : `往返不一致：转回来之后渲染出的 HTML 变了（耗时 ${ms.toFixed(2)} ms）——可能的原因见 README 的往返损失说明`;
+}
+
+function loadHtml2mdSample(name) {
+  document
+    .querySelectorAll("#html2md-samples button")
+    .forEach((b) => b.classList.toggle("active", b.dataset.sample === name));
+  $("html2md-input").value = html2mdSamples[name];
+  runHtml2md();
+}
+
 // ---------- documentation-site generator showcase ----------
 
 let docSiteFiles = null;
@@ -1096,12 +1277,18 @@ $("convert-roundtrip").addEventListener("click", runConvertRoundtrip);
 document.querySelectorAll("#convert-samples button").forEach((b) =>
   b.addEventListener("click", () => loadConvertSample(b.dataset.sample)),
 );
+$("html2md-run").addEventListener("click", runHtml2md);
+$("html2md-roundtrip").addEventListener("click", runHtml2mdRoundtrip);
+document.querySelectorAll("#html2md-samples button").forEach((b) =>
+  b.addEventListener("click", () => loadHtml2mdSample(b.dataset.sample)),
+);
 $("convert-direction").addEventListener("change", runConvert);
 $("toml-version").addEventListener("change", runToml);
 document.querySelectorAll("#toml-samples button").forEach((b) =>
   b.addEventListener("click", () => loadToml11Sample(b.dataset.sample)),
 );
 $("highlight-sample").addEventListener("click", loadHighlightSample);
+$("view-source").addEventListener("click", toggleSource);
 $("export-html").addEventListener("click", exportHtml);
 $("copy-html").addEventListener("click", copyHtml);
 $("theme-toggle").addEventListener("click", toggleTheme);
@@ -1221,6 +1408,30 @@ console.assert(
     moonmark_toml_to_json_11('a = "\\e"\n') === '{"a":"\\u001b"}' &&
     moonmark_toml_to_json("x = inf\n").startsWith("error:"),
   "moonmark convert smoke check failed",
+);
+console.assert(
+  moonmark_html_to_markdown(
+    "<h1>Hi</h1>\n<p>A <em>brave</em> new world.</p>\n",
+  ) === "# Hi\n\nA *brave* new world.\n",
+  "moonmark_html_to_markdown smoke check failed",
+);
+console.assert(
+  moonmark_ast_debug("# Hi\n\nHello *world*.\n", "commonmark") ===
+    "Document\n" +
+      "  Heading(1)\n" +
+      "    Text(\"Hi\")\n" +
+      "  Paragraph\n" +
+      "    Text(\"Hello \")\n" +
+      "    Emph\n" +
+      "      Text(\"world\")\n" +
+      "    Text(\".\")\n" &&
+    moonmark_ast_debug("| a |\n| --- |\n| 1 |\n", "gfm").includes(
+      "Table(cols=1, rows=1)",
+    ) &&
+    moonmark_ast_debug("| a |\n| --- |\n| 1 |\n", "commonmark").includes(
+      "Paragraph",
+    ),
+  "moonmark_ast_debug smoke check failed",
 );
 
 loadSample("入门");

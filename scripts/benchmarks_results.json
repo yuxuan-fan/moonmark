@@ -1,0 +1,327 @@
+{
+  "date": "2026-12-11",
+  "measured_at_cst": "2026-12-11 00:37:50",
+  "machine": {
+    "cpu": "AMD EPYC 9D25 126-Core Processor",
+    "cores": 4,
+    "mem_mb": 7997,
+    "uname": "Linux htch-runtime 7.0.0-56-generic #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "moon": "moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon",
+    "node": "v24.22.1"
+  },
+  "commands": {
+    "native": "/home/hatch/.moon/bin/moon run --release --target native cmd/bench",
+    "docs": "/home/hatch/.moon/bin/moon run --release --target native cmd/bench -- --docs",
+    "js": "node scripts/benchmarks_js.mjs <docs-dir>"
+  },
+  "native": {
+    "engine": "native",
+    "docs": [
+      {
+        "label": "1 KB",
+        "bytes": 1201,
+        "ops": [
+          {
+            "op": "parse",
+            "median_ms": 0.013397245,
+            "min_ms": 0.013081720000000002,
+            "max_ms": 0.023396945000000002,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 89.64529647699955
+          },
+          {
+            "op": "render",
+            "median_ms": 0.02260676,
+            "min_ms": 0.022105210000000004,
+            "max_ms": 0.06472689,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 53.125702223582685
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 0.19876725,
+            "min_ms": 0.17885112499999997,
+            "max_ms": 0.291145515,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 6.042242874517808
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 0.06026149,
+            "min_ms": 0.060018675,
+            "max_ms": 0.061538405000000004,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 19.929809236379654
+          }
+        ]
+      },
+      {
+        "label": "10 KB",
+        "bytes": 10347,
+        "ops": [
+          {
+            "op": "parse",
+            "median_ms": 0.1524661,
+            "min_ms": 0.14994772,
+            "max_ms": 0.23571316,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 67.86426622049099
+          },
+          {
+            "op": "render",
+            "median_ms": 0.24702773999999977,
+            "min_ms": 0.24481242000000003,
+            "max_ms": 0.261873,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 41.88598414089045
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 1.4148066,
+            "min_ms": 1.39085868,
+            "max_ms": 1.47176224,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 7.313367070806709
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 0.693209,
+            "min_ms": 0.67817084,
+            "max_ms": 0.7160700999999999,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 14.92623436799003
+          }
+        ]
+      },
+      {
+        "label": "100 KB",
+        "bytes": 102417,
+        "ops": [
+          {
+            "op": "parse",
+            "median_ms": 1.6446090000000002,
+            "min_ms": 1.5413802,
+            "max_ms": 1.8303936,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 62.274376462733684
+          },
+          {
+            "op": "render",
+            "median_ms": 2.7719638,
+            "min_ms": 2.5855444,
+            "max_ms": 3.2680160000000003,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 36.9474521997726
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 14.305341799999999,
+            "min_ms": 13.636003800000001,
+            "max_ms": 14.713600200000002,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 7.159353577976026
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 7.3335502,
+            "min_ms": 7.2025818,
+            "max_ms": 7.6304596,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 13.965541546303179
+          }
+        ]
+      },
+      {
+        "label": "1 MB",
+        "bytes": 1048864,
+        "ops": [
+          {
+            "op": "parse",
+            "median_ms": 17.588994,
+            "min_ms": 17.105448,
+            "max_ms": 21.631617000000002,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 59.6318356808809
+          },
+          {
+            "op": "render",
+            "median_ms": 29.589574,
+            "min_ms": 28.571797000000004,
+            "max_ms": 31.951677,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 35.44708011004146
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 147.518336,
+            "min_ms": 145.69063500000001,
+            "max_ms": 155.48606799999996,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 7.110058508252154
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 80.36094100000001,
+            "min_ms": 78.13335000000001,
+            "max_ms": 83.082082,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 13.051912868964537
+          }
+        ]
+      }
+    ]
+  },
+  "js": {
+    "engine": "js",
+    "docs": [
+      {
+        "label": "1 KB",
+        "bytes": 1201,
+        "ops": [
+          {
+            "op": "render",
+            "median_ms": 0.0750702050000001,
+            "min_ms": 0.07117781500000006,
+            "max_ms": 0.32771552,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 15.9983578038717
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 0.7607730049999998,
+            "min_ms": 0.7333694500000001,
+            "max_ms": 0.9019097099999999,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 1.5786574866704166
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 0.22532603499999823,
+            "min_ms": 0.21629574499999762,
+            "max_ms": 0.2822601399999985,
+            "runs": 21,
+            "batch": 200,
+            "throughput_mbs": 5.3300542922170955
+          }
+        ]
+      },
+      {
+        "label": "10 KB",
+        "bytes": 10347,
+        "ops": [
+          {
+            "op": "render",
+            "median_ms": 0.942537799999991,
+            "min_ms": 0.8190203400000065,
+            "max_ms": 1.6012356400000136,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 10.977809059753465
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 5.5117001200000235,
+            "min_ms": 5.3549836399999915,
+            "max_ms": 9.00609128,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 1.8772792014671429
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 2.693762820000011,
+            "min_ms": 2.605886819999978,
+            "max_ms": 3.0591130400000113,
+            "runs": 21,
+            "batch": 50,
+            "throughput_mbs": 3.8410954086893057
+          }
+        ]
+      },
+      {
+        "label": "100 KB",
+        "bytes": 102417,
+        "ops": [
+          {
+            "op": "render",
+            "median_ms": 8.704795199999717,
+            "min_ms": 8.6239840000002,
+            "max_ms": 9.608694799999649,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 11.765584100129468
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 59.249085200000266,
+            "min_ms": 57.777547799999596,
+            "max_ms": 66.54064840000065,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 1.7285836507733885
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 29.675619200000074,
+            "min_ms": 28.935270599999786,
+            "max_ms": 31.508063800000674,
+            "runs": 11,
+            "batch": 5,
+            "throughput_mbs": 3.451216950512687
+          }
+        ]
+      },
+      {
+        "label": "1 MB",
+        "bytes": 1048864,
+        "ops": [
+          {
+            "op": "render",
+            "median_ms": 126.0988380000017,
+            "min_ms": 100.34519700000237,
+            "max_ms": 163.99271800000133,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 8.317792746036135
+          },
+          {
+            "op": "render_gfm",
+            "median_ms": 683.3041310000008,
+            "min_ms": 627.3821889999999,
+            "max_ms": 719.6945159999996,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 1.5349885247510655
+          },
+          {
+            "op": "html_to_markdown",
+            "median_ms": 325.75142499999856,
+            "min_ms": 321.10330199999953,
+            "max_ms": 341.8916449999997,
+            "runs": 7,
+            "batch": 1,
+            "throughput_mbs": 3.2198293530105193
+          }
+        ]
+      }
+    ]
+  }
+}

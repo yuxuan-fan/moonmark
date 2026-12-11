@@ -1,16 +1,17 @@
 # moonmark 🌙
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。当前版本 v0.28.0。
+用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。当前版本 v0.29.0。
 
 ## 核心功能
 
 - **Markdown**：CommonMark 0.31.2 解析与 HTML 渲染；GFM 扩展（表格、删除线、任务列表、自动链接、脚注、tagfilter）；定义列表、上标、下标、数学公式扩展
+- **HTML → Markdown**：`html_to_markdown` 把 HTML 转回 Markdown（标题、段落、强调、链接、图片、列表、引用、代码、GFM 表格、删除线、任务列表），`parse_html` / `render_markdown` 暴露中间步骤；往返保留含义、不保证逐字相同（损失清单见下）
 - **工具**：公开 AST API、linter（7 条规则）、目录与搜索索引、流式/增量渲染、8 种语言代码高亮、文档差异对比、LaTeX/纯文本导出、文档分析、死链检测
 - **站点**：整页/静态站/幻灯片/安全聊天渲染、文档站生成器（一键生成并校验）、博客引擎示例
 - **TOML**：1.0/1.1 解析与序列化、JSON ↔ TOML 互转
 - **JSON**：严格 RFC 8259 解析与序列化、JSON Schema 校验（draft 2020-12：`$ref`/`$defs`/`$anchor`/`$dynamicRef`、外部 `$ref` 注册表、`format` 断言可选、`propertyNames`、`content*`、可配引用深度）、小型正则引擎
 - **YAML**：1.2 核心子集解析器（`yaml_parse` / `yaml_parse_all` / `yaml_to_json`），支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠
-- **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；WASM 演示页，浏览器里实时渲染
+- **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；WASM 演示页，浏览器里实时渲染（AST 视图、渲染耗时实测、一键示例、HTML → Markdown）
 
 ## 合规对照
 
@@ -22,10 +23,23 @@
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`，抽样） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；抽样 287 个用例 |
 | YAML 1.2 核心子集（yaml-test-suite，抽样） | 52 个逐字嵌入用例全部通过（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠） |
-| `moon test` | **4231 个测试全部通过** |
+| `moon test` | **4255 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠；非核心标签与指令仍明确报错、不静默误读。
+
+## 性能
+
+实测数字（2026-12-11，本机，native release，各操作的中位值；完整表格与测量方法见 [性能基准页](docs/benchmarks.html)，在线版：https://yuxuan-fan.github.io/moonmark/benchmarks.html）：
+
+| 操作 | 100 KB 文档（102,417 字节） | 1 MB 文档（1,048,864 字节） |
+| --- | --- | --- |
+| 解析（CommonMark） | 1.64 ms（62.3 MB/s） | 17.6 ms（59.6 MB/s） |
+| 渲染（CommonMark） | 2.77 ms（36.9 MB/s） | 29.6 ms（35.4 MB/s） |
+| 渲染（GFM，全部扩展） | 14.3 ms（7.2 MB/s） | 147.5 ms（7.1 MB/s） |
+| HTML → Markdown | 7.33 ms（14.0 MB/s） | 80.4 ms（13.1 MB/s） |
+
+JS 演示构建（node，同一份文档）渲染 100 KB 约 8.70 ms，比 native 慢约 3–4 倍。数字随机器而变；复现方法：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——cmark、pulldown-cmark 等没有在这台机器上跑过。
 
 ## 快速开始
 
@@ -40,15 +54,29 @@ moon run cmd/main -- --gfm "| a |\n| --- |\n| 1 |"   # GFM 渲染
 moon run cmd/main -- --toml 'a = 1'     # TOML v1.0 → 规范化 JSON
 moon run cmd/main -- --json '{"a": 1}'  # JSON → 规范化 JSON（键已排序）
 moon run cmd/main -- --yaml 'a: [1, 2]' # YAML → 规范化 JSON
+moon run cmd/main -- --html-to-md "<h1>Hi</h1>"  # HTML → Markdown
 moon run cmd/main                        # 渲染内置示例
 
 # 在线演示：https://yuxuan-fan.github.io/moonmark/
+# 文档：https://yuxuan-fan.github.io/moonmark/guide.html（使用指南）· https://yuxuan-fan.github.io/moonmark/api.html（API 概览）
 # （GitHub Pages；需先在仓库 Settings → Pages 开启：源选 main 分支 /docs 目录）
 #
 # 本地演示：
 sh demo/build.sh && cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
+
+## HTML → Markdown 往返说明
+
+`Markdown → HTML → Markdown` 保留含义，但不保证逐字相同。已知的损失（测试里逐项钉住，见 `src/html2md_test.mbt` 的 roundtrip known losses 一节）：
+
+- 引用式链接变行内链接（`[a][ref]` + 定义 → `[a](url)`）
+- 软换行变空格（段落内换行在 HTML 里只是空白）
+- 代码围栏信息串只留首词（` ```rust ignore` → ` ```rust`；`language-*` 类只带首词）
+- 仅由空行分隔的列表变紧凑列表（HTML 不保留空行信息；一项含两个段落时仍判为松散列表）
+- 原始 HTML 块只保留文字内容（标签去掉）
+- 脚注、数学公式、`sub` / `sup` 没有 Markdown 写法：文字保留，结构不保留
+- `script` / `style` / `head` 内容直接丢弃；未知标签去掉、文字保留；畸形 HTML 按宽容规则解析（见 `src/html2md.mbt` 模块注释）
 
 ## 项目结构
 
@@ -63,7 +91,8 @@ src/                                               # 主包：解析器、渲染
   spec data: spec_data.mbt / gfm_spec_data.mbt / toml_spec_data*.mbt / json_spec_data.mbt
 cmd/main/                                          # CLI
 demo/                                              # WASM 演示页
-docs/                                              # GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh）
+docs-src/                                          # 文档站 Markdown 源（指南 + API 概览，由 moonmark 自己生成）
+docs/                                              # GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh；含生成的 guide.html / api.html）
 examples/                                          # 可运行示例（博客、文档站、聊天、幻灯片）
 scripts/                                           # 脚本（check_readme.py 等）
 ```

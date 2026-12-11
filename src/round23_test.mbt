@@ -1249,6 +1249,6 @@ test "round23: slides with no separator are a single slide" {
 
 ///|
 test "round23: version and spec version pinned for round 23" {
-  assert_eq(@moonmark.version(), "0.28.0")
+  assert_eq(@moonmark.version(), "0.29.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }

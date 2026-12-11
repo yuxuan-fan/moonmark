@@ -91,6 +91,7 @@
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
   .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
   .btn:disabled { opacity: .55; cursor: default; }
+  .btn.small { padding: 4px 10px; font-size: .8rem; box-shadow: none; }
 
   .switch { display: inline-flex; align-items: center; gap: 8px; font-size: .88rem; font-weight: 600; cursor: pointer; user-select: none; }
   .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
@@ -153,6 +154,16 @@
     background: var(--surface-muted); border: 1px solid var(--border);
     font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     white-space: pre-wrap; overflow-wrap: break-word; color: var(--text);
+  }
+  .ast-output {
+    margin: 12px 0 0; padding: 12px 14px; border-radius: var(--radius-sm);
+    background: var(--surface-muted); border: 1px solid var(--border);
+    font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre; overflow: auto; max-height: 420px; color: var(--text);
+  }
+  .preview.source {
+    font: 13px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: break-word;
   }
 
   /* ---------- diff ---------- */
@@ -266,6 +277,7 @@
   .preview .footnote-ref a, .preview .footnote-backref { text-decoration: none; }
 
   footer { margin-top: 24px; color: var(--muted); font-size: .85rem; }
+  footer a { color: var(--accent); }
   footer code { background: var(--code-bg); padding: 1px 6px; border-radius: 6px; font-size: .85em; }
   footer p { margin: .4em 0; }
 
@@ -318,8 +330,8 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">701</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
-    <div class="card"><div class="num">~8<small> ms</small></div><div class="label">native release 渲染 118 KB 文档 · 约 15 MB/s</div></div>
+    <div class="card"><div class="num">4255</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
+    <div class="card"><div class="num">2.77<small> ms</small></div><div class="label">native release 渲染 100 KB 文档（36.9 MB/s，2026-12-11 实测）</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
 
@@ -362,7 +374,7 @@
       <button class="btn" id="highlight-sample" type="button">插入示例代码</button>
     </span>
     <span class="spacer"></span>
-    <span class="render-time">渲染耗时 <b id="render-ms">—</b></span>
+    <span class="render-time" title="浏览器里实测：performance.now() 包住一次页面渲染（含 MoonBit 统计计算与 DOM 更新），用的是 JS 演示构建 moonmark.js，不是 native release。">渲染耗时（浏览器 JS 构建实测） <b id="render-ms">—</b></span>
     <div class="group">
       <button class="btn" id="copy-html" type="button">复制 HTML</button>
       <button class="btn primary" id="export-html" type="button">⬇ 导出 HTML</button>
@@ -539,6 +551,31 @@ owner:
     <pre class="tools-output" id="convert-output" hidden></pre>
   </section>
 
+  <section class="tools" aria-label="HTML 转 Markdown">
+    <div class="tools-head">HTML → Markdown <span>把 HTML 转回 Markdown，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --html-to-md</code> 相同；往返保留含义、不保证逐字相同（引用式链接变行内链接、软换行变空格、代码围栏信息串只留首词，见 README）</span></div>
+    <p class="samples-label">示例（点一下就载入）</p>
+    <div class="samples" id="html2md-samples">
+      <button class="chip" type="button" data-sample="文章">文章</button>
+      <button class="chip" type="button" data-sample="表格与任务列表">表格与任务列表</button>
+    </div>
+    <div class="diff-inputs" style="grid-template-columns: 1fr">
+      <label>HTML 输入
+        <textarea id="html2md-input" spellcheck="false"><h1>你好</h1>
+<p>一段 <em>强调</em> 和 <strong>加粗</strong>，还有一个 <a href="https://example.com">链接</a>。</p>
+<ul>
+<li>第一项</li>
+<li>第二项</li>
+</ul></textarea>
+      </label>
+    </div>
+    <div class="tools-buttons">
+      <button class="btn primary" id="html2md-run" type="button">转换为 Markdown</button>
+      <button class="btn" id="html2md-roundtrip" type="button">Markdown → HTML → Markdown 往返验证</button>
+      <span class="hint" id="html2md-status"></span>
+    </div>
+    <pre class="tools-output" id="html2md-output" hidden></pre>
+  </section>
+
   <section class="tools" aria-label="Schema 校验">
     <div class="tools-head">Schema 校验 <span>用 JSON Schema 校验 JSON 或 TOML 配置，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --schema-check</code> / <code>--toml-schema-check</code> 相同；TOML 会先转成 JSON（日期时间算字符串）</span></div>
     <p class="samples-label">示例（点一下就载入）</p>
@@ -626,12 +663,18 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义<
       <textarea id="input" spellcheck="false" placeholder="# 在这里写 Markdown……"></textarea>
     </section>
     <section class="pane" aria-label="渲染预览">
-      <div class="pane-head">渲染预览 <span>由 MoonBit 实时计算</span></div>
+      <div class="pane-head">渲染预览 <span>由 MoonBit 实时计算</span><button class="btn small" id="view-source" type="button">查看源码</button></div>
       <div class="preview" id="preview"></div>
     </section>
   </div>
 
+  <section class="tools" aria-label="AST 视图">
+    <div class="tools-head">AST 视图 <span>解析出的抽象语法树，随输入实时更新 · 与渲染用的是同一棵树（GFM / 扩展 / 数学开关同样生效）</span></div>
+    <pre class="ast-output" id="ast-output"></pre>
+  </section>
+
   <footer>
+    <p>文档：<a href="./guide.html">使用指南</a> · <a href="./api.html">API 概览</a> · <a href="./benchmarks.html">性能基准</a></p>
     <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
     <p>命令行：<code>moon run cmd/main -- "# Hello"</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 一键文档站（含校验报告）：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code> · 导出 LaTeX：<code>sh scripts/moonmark --latex notes.md</code> · 导出纯文本：<code>sh scripts/moonmark --text notes.md</code></p>
   </footer>

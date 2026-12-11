@@ -14,6 +14,7 @@
 ///   moon run cmd/main -- --diff "# A" "# B"           diff two documents (block-level)
 ///   moon run cmd/main -- --latex "# Hi"              export to LaTeX
 ///   moon run cmd/main -- --text "# Hi"               export to plain text
+///   moon run cmd/main -- --html-to-md "<h1>Hi</h1>"  convert HTML to Markdown
 ///   moon run cmd/main -- --analyze "# Hi"           outline + reading stats
 ///   moon run cmd/main -- --analyze-json "# Hi"      same, as JSON
 ///   moon run cmd/main -- --deflist "T\n: D"        definition lists
@@ -68,6 +69,7 @@ fn main {
   let mut diff_mode = false
   let mut latex_only = false
   let mut text_only = false
+  let mut html_to_md = false
   let mut analyze_only = false
   let mut analyze_json_only = false
   let mut show_help = false
@@ -122,6 +124,7 @@ fn main {
       "--diff" => diff_mode = true
       "--latex" => latex_only = true
       "--text" => text_only = true
+      "--html-to-md" => html_to_md = true
       "--analyze" => analyze_only = true
       "--analyze-json" => analyze_json_only = true
       "--deflist" => deflist = true
@@ -399,6 +402,16 @@ fn main {
     "```moonbit\n// moon.pkg: \"yuxuan-fan/moonmark/src\" @moonmark\n@moonmark.render(\"# Hi\")\n```\n\n> Try: `moon run cmd/main -- --gfm \"# Hello\"`\n"
   } else {
     join_inputs(inputs)
+  }
+  if html_to_md {
+    if inputs.length() == 0 {
+      println("error: --html-to-md needs an input (HTML text)")
+      println("")
+      println(usage_text())
+      return
+    }
+    println(@lib.html_to_markdown(md))
+    return
   }
   if json_to_toml_mode {
     if inputs.length() == 0 {
@@ -780,6 +793,8 @@ fn usage_text() -> String {
   "               '- ' removed, '~ ' changed, '  ' unchanged\n" +
   "  --latex      export to LaTeX instead of rendering HTML\n" +
   "  --text       export to plain text instead of HTML\n" +
+  "  --html-to-md convert the input from HTML to Markdown\n" +
+  "               instead of rendering Markdown to HTML\n" +
   "  --analyze    print outline + reading statistics instead\n" +
   "               of rendering (word count, reading time,\n" +
   "               heading levels, heading-structure issues)\n" +

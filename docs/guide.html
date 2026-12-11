@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>使用指南 — moonmark 文档</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#222;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#0b5fff}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h2>参考</h2>
+<ul>
+<li><a href="api.html">API 概览</a></li>
+</ul>
+<h2>指南</h2>
+<ul>
+<li><a href="guide.html" class="active">使用指南</a></li>
+</ul>
+</nav>
+<main>
+<aside>
+<h2>本页目录</h2>
+<ul>
+<li><a href="#使用指南">使用指南</a>
+<ul>
+<li><a href="#安装">安装</a></li>
+<li><a href="#渲染-markdown">渲染 Markdown</a></li>
+<li><a href="#html-转回-markdown">HTML 转回 Markdown</a></li>
+<li><a href="#命令行">命令行</a></li>
+<li><a href="#在线演示">在线演示</a></li>
+<li><a href="#生成文档站">生成文档站</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+<h1 id="使用指南">使用指南</h1>
+<p>moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一个工具箱：GFM 扩展、HTML → Markdown 逆向转换、linter、目录、文档站生成器、TOML / JSON / YAML 解析都在同一个库里。本页讲怎么用；函数清单见 <a href="api.html">API 概览</a>。</p>
+<h2 id="安装">安装</h2>
+<p>需要 MoonBit 工具链，然后在你的项目里添加依赖：</p>
+<pre><code class="language-sh">moon add yuxuan-fan/moonmark
+</code></pre>
+<p>也可以直接克隆仓库跑测试与演示：</p>
+<pre><code class="language-sh">git clone https://github.com/yuxuan-fan/moonmark
+cd moonmark
+moon test
+sh demo/build.sh &amp;&amp; cd demo &amp;&amp; python3 -m http.server 8000
+</code></pre>
+<h2 id="渲染-markdown">渲染 Markdown</h2>
+<p>最常用的入口是 <code>render</code>（纯 CommonMark）和 <code>render_gfm</code>（GFM 扩展全开）：</p>
+<pre><code class="language-moonbit">let html = @moonmark.render(&quot;# Hello&quot;)
+let gfm = @moonmark.render_gfm(&quot;| a |\n| --- |\n| 1 |\n&quot;)
+</code></pre>
+<p>想自己选扩展，用 <code>render_with_options</code> 配 <code>Options</code>：</p>
+<pre><code class="language-moonbit">let opts = @moonmark.gfm_options()
+let html = @moonmark.render_with_options(&quot;# Hi&quot;, opts)
+</code></pre>
+<p>GFM 扩展包括表格、删除线、任务列表、自动链接、脚注和 tagfilter；再往上还有定义列表、上标、下标、数学公式（<code>$...$</code> / <code>$$...$$</code>），见 <a href="api.html">API 概览</a>。</p>
+<h2 id="html-转回-markdown">HTML 转回 Markdown</h2>
+<p><code>html_to_markdown</code> 把 HTML 转回 Markdown：</p>
+<pre><code class="language-moonbit">let md = @moonmark.html_to_markdown(&quot;&lt;h1&gt;Hi&lt;/h1&gt;\n&lt;p&gt;A &lt;em&gt;brave&lt;/em&gt; new world.&lt;/p&gt;\n&quot;)
+// &quot;# Hi\n\nA *brave* new world.\n&quot;
+</code></pre>
+<p>往返保留含义、不保证逐字相同：引用式链接变行内链接、软换行变空格、代码围栏信息串只留首词，完整损失清单见仓库 README 的「HTML → Markdown 往返说明」一节。</p>
+<h2 id="命令行">命令行</h2>
+<p>仓库自带 <code>cmd/main</code>，不用写代码也能用：</p>
+<pre><code class="language-sh">moon run cmd/main -- &quot;# Hello *world*&quot;
+moon run cmd/main -- --gfm &quot;| a |\n| --- |\n| 1 |&quot;
+moon run cmd/main -- --html-to-md &quot;&lt;h1&gt;Hi&lt;/h1&gt;&quot;
+moon run cmd/main -- --lint notes.md
+moon run cmd/main -- --toml 'a = 1'
+moon run cmd/main -- --json '{&quot;a&quot;: 1}'
+</code></pre>
+<h2 id="在线演示">在线演示</h2>
+<p><a href="https://yuxuan-fan.github.io/moonmark/">演示页</a>可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。性能数字见<a href="https://yuxuan-fan.github.io/moonmark/benchmarks.html">性能基准页</a>。</p>
+<h2 id="生成文档站">生成文档站</h2>
+<p><code>generate_doc_site</code> 把一组 Markdown 页面变成带导航、搜索、站点地图的静态站；本页和 <a href="api.html">API 概览</a>就是用它生成的，源文件在仓库的 <code>docs-src/</code>，构建步骤在 <code>scripts/build_docs_pages.sh</code>，<code>demo/build.sh</code> 会一起跑：</p>
+<pre><code class="language-sh">sh scripts/moonmark-docs.sh docs-src /tmp/my-docs &quot;moonmark 文档&quot;
+</code></pre>
+<p>这条命令还会出一份校验报告：断链、标题跳级、lint 问题都会被抓出来，报告不通过时退出码为 1。</p>
+<div class="prevnext">
+<a href="api.html">← API 概览</a>
+</div>
+</main>
+</div>
+</body>
+</html>
+

@@ -263,6 +263,19 @@ pub fn toml_to_json_text_11(toml : String) -> String {
 }
 
 ///|
+/// Convert HTML to Markdown (the reverse of `render_html`):
+/// the same text `moon run cmd/main -- --html-to-md` prints.
+/// The round-trip is meaning-preserving, not lossless — see
+/// the `html2md` module doc for the known losses (reference
+/// links become inline links, soft breaks become spaces,
+/// fenced-code info keeps only the first word, raw HTML blocks
+/// keep only their text).
+#export_name("moonmark_html_to_markdown")
+pub fn html_to_markdown_text(html : String) -> String {
+  @lib.html_to_markdown(html)
+}
+
+///|
 /// Validate a JSON document against a JSON Schema and
 /// return the result as text: `valid`, or `invalid: N
 /// error(s)` followed by one error per line (each naming
@@ -520,6 +533,25 @@ pub fn doc_site_workflow_json() -> String {
     "}",
   )
   sb.to_string()
+}
+
+///|
+/// Parse Markdown and return its AST as indented debug text
+/// (see `debug_ast` in the core library). `mode` selects the
+/// render options, mirroring the demo page's toggles: "math"
+/// (everything on), "extra" (GFM + definition lists +
+/// superscript), "gfm", or anything else for plain CommonMark.
+/// The demo page's AST view calls this on every keystroke, so
+/// the tree shown is always the tree the preview renders.
+#export_name("moonmark_ast_debug")
+pub fn ast_debug_text(md : String, mode : String) -> String {
+  let opts = match mode {
+    "math" => @lib.math_options()
+    "extra" => @lib.extra_options()
+    "gfm" => @lib.gfm_options()
+    _ => @lib.commonmark_options()
+  }
+  @lib.debug_ast(md, opts)
 }
 
 ///|

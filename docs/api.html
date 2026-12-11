@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 概览 — moonmark 文档</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#222;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#0b5fff}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<h2>参考</h2>
+<ul>
+<li><a href="api.html" class="active">API 概览</a></li>
+</ul>
+<h2>指南</h2>
+<ul>
+<li><a href="guide.html">使用指南</a></li>
+</ul>
+</nav>
+<main>
+<aside>
+<h2>本页目录</h2>
+<ul>
+<li><a href="#api-概览">API 概览</a>
+<ul>
+<li><a href="#渲染">渲染</a></li>
+<li><a href="#解析与-ast">解析与 AST</a></li>
+<li><a href="#html-→-markdown">HTML → Markdown</a></li>
+<li><a href="#文档工具">文档工具</a></li>
+<li><a href="#toml--json--yaml">TOML / JSON / YAML</a></li>
+<li><a href="#版本与规格">版本与规格</a></li>
+</ul>
+</li>
+</ul>
+</aside>
+<h1 id="api-概览">API 概览</h1>
+<p>moonmark 的主包是 <code>yuxuan-fan/moonmark/src</code>，在 MoonBit 里以 <code>@moonmark</code> 引用。下面是常用入口；完整清单见 <code>src/</code> 各模块的公开函数与 <code>pkg.generated.mbti</code>。用法示例见<a href="guide.html">使用指南</a>。</p>
+<h2 id="渲染">渲染</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>render(input : String) -&gt; String</code></td>
+<td>CommonMark 0.31.2 渲染</td>
+</tr>
+<tr>
+<td><code>render_gfm(input : String) -&gt; String</code></td>
+<td>GFM 渲染（表格、删除线、任务列表、自动链接、脚注）</td>
+</tr>
+<tr>
+<td><code>render_with_options(input, opts) -&gt; String</code></td>
+<td>按 <code>Options</code> 渲染</td>
+</tr>
+<tr>
+<td><code>render_with_stats(input) -&gt; (String, Stats)</code></td>
+<td>渲染 + 文档统计（块、标题、链接、图片、代码块、列表项、表格）</td>
+</tr>
+<tr>
+<td><code>render_page(md, title) -&gt; String</code></td>
+<td>完整 HTML 文档（含样式，认 front matter 的 <code>title</code> / <code>description</code>）</td>
+</tr>
+<tr>
+<td><code>render_site(pages) -&gt; Array[(String, String)]</code></td>
+<td>简单静态站（一页一文件 + 首页）</td>
+</tr>
+<tr>
+<td><code>render_slides(input, opts) -&gt; Array[String]</code></td>
+<td>幻灯片（按 <code>---</code> 分页）</td>
+</tr>
+<tr>
+<td><code>render_chat(input) -&gt; String</code></td>
+<td>安全聊天渲染（原始 HTML 转义，<code>javascript:</code> 链接不生效）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="解析与-ast">解析与 AST</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>parse(input) -&gt; (Array[Block], Map[String, LinkRef])</code></td>
+<td>解析成块树 + 链接引用定义</td>
+</tr>
+<tr>
+<td><code>parse_with_options(input, opts)</code></td>
+<td>按 <code>Options</code> 解析</td>
+</tr>
+<tr>
+<td><code>render_ast(blocks, refs) -&gt; String</code></td>
+<td>把解析好的块树渲染成 HTML</td>
+</tr>
+<tr>
+<td><code>parse_inline_text(text) -&gt; Array[Inline]</code></td>
+<td>解析一段行内文本</td>
+</tr>
+<tr>
+<td><code>render_inline_html(nodes) -&gt; String</code></td>
+<td>把行内节点渲染成 HTML</td>
+</tr>
+<tr>
+<td><code>debug_ast(input, opts) -&gt; String</code></td>
+<td>块树 + 行内树的缩进文本 dump（演示页 AST 视图用的就是它）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="html-→-markdown">HTML → Markdown</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>html_to_markdown(html : String) -&gt; String</code></td>
+<td>HTML 转回 Markdown</td>
+</tr>
+<tr>
+<td><code>parse_html(html : String) -&gt; Array[Block]</code></td>
+<td>HTML 解析进自家 AST</td>
+</tr>
+<tr>
+<td><code>render_markdown(blocks : Array[Block]) -&gt; String</code></td>
+<td>AST 渲染成 Markdown</td>
+</tr>
+<tr>
+<td><code>bench_html_to_markdown_ms(html, count) -&gt; Double</code></td>
+<td>计时辅助</td>
+</tr>
+</tbody>
+</table>
+<h2 id="文档工具">文档工具</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lint(input) -&gt; Array[LintIssue]</code></td>
+<td>7 条规则的 linter（空链接、未定义引用、标题跳级、未闭合围栏等）</td>
+</tr>
+<tr>
+<td><code>lint_report(input) -&gt; String</code></td>
+<td>linter 的可读报告</td>
+</tr>
+<tr>
+<td><code>table_of_contents(input) -&gt; Array[TocEntry]</code></td>
+<td>标题目录（含锚点）</td>
+</tr>
+<tr>
+<td><code>render_toc(entries) -&gt; String</code></td>
+<td>目录渲染成 HTML</td>
+</tr>
+<tr>
+<td><code>render_toc_markdown(entries) -&gt; String</code></td>
+<td>目录渲染成 Markdown 列表</td>
+</tr>
+<tr>
+<td><code>analyze_document(input) -&gt; DocAnalysis</code></td>
+<td>字数、阅读时长、标题结构问题</td>
+</tr>
+<tr>
+<td><code>diff_documents(a, b) -&gt; Array[DiffEntry]</code></td>
+<td>块级差异（LCS），改动块内逐词</td>
+</tr>
+<tr>
+<td><code>diff_report(a, b) -&gt; String</code></td>
+<td>差异的可读报告</td>
+</tr>
+<tr>
+<td><code>diff_html(a, b) -&gt; String</code></td>
+<td>差异渲染成 HTML</td>
+</tr>
+<tr>
+<td><code>stream_new(opts) -&gt; Stream</code></td>
+<td>增量渲染：<code>stream_feed</code> / <code>stream_finish</code></td>
+</tr>
+<tr>
+<td><code>to_latex(input) -&gt; String</code></td>
+<td>导出 LaTeX</td>
+</tr>
+<tr>
+<td><code>generate_doc_site(pages, config)</code></td>
+<td>文档站生成器（导航、搜索页、搜索索引、站点地图）</td>
+</tr>
+<tr>
+<td><code>validate_doc_site(pages, config)</code></td>
+<td>文档站校验（断链、标题结构、lint）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="toml--json--yaml">TOML / JSON / YAML</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>toml_parse(toml) -&gt; Result[Map[String, TomlValue], String]</code></td>
+<td>TOML v1.0 解析</td>
+</tr>
+<tr>
+<td><code>toml_parse_11(toml) -&gt; Result[Map[String, TomlValue], String]</code></td>
+<td>TOML v1.1 解析（<code>\e</code> / <code>\xHH</code> 转义、无秒时间、多行内联表）</td>
+</tr>
+<tr>
+<td><code>toml_serialize(table : Map[String, TomlValue]) -&gt; String</code></td>
+<td>TOML 规范化序列化（键已排序）</td>
+</tr>
+<tr>
+<td><code>json_parse(json) -&gt; Result[JsonValue, String]</code></td>
+<td>严格 RFC 8259 JSON 解析</td>
+</tr>
+<tr>
+<td><code>json_serialize(value) -&gt; String</code></td>
+<td>JSON 序列化（键已排序）</td>
+</tr>
+<tr>
+<td><code>json_schema_validate_text(json, schema)</code></td>
+<td>JSON Schema 校验（draft 2020-12 子集）</td>
+</tr>
+<tr>
+<td><code>yaml_parse(yaml) -&gt; Result[JsonValue, String]</code></td>
+<td>YAML 1.2 核心子集解析</td>
+</tr>
+<tr>
+<td><code>json_to_toml_text(json)</code> / <code>toml_to_json_text(toml, version)</code></td>
+<td>JSON ↔ TOML 互转</td>
+</tr>
+</tbody>
+</table>
+<h2 id="版本与规格">版本与规格</h2>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>version() -&gt; String</code></td>
+<td>库版本，如 <code>&quot;0.28.0&quot;</code></td>
+</tr>
+<tr>
+<td><code>spec_version() -&gt; String</code></td>
+<td>目标 CommonMark 规格，如 <code>&quot;0.31.2&quot;</code></td>
+</tr>
+</tbody>
+</table>
+<p>合规数字（实测，见仓库 README）：CommonMark 0.31.2 官方示例 655/655，GFM 对照 cmark-gfm 57/59（另 2 例为测试集自相矛盾），TOML v1.0 有效 208/208、无效 489/489，TOML v1.1 有效 218/218、无效 487/487，JSONTestSuite 抽样 287 个用例（必须解析 95/95、必须拒绝 171/171），yaml-test-suite 抽样 52 个用例全部通过。</p>
+<div class="prevnext">
+<span></span>
+<a href="guide.html">使用指南 →</a>
+</div>
+</main>
+</div>
+</body>
+</html>
+
