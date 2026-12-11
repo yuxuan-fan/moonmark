@@ -149,6 +149,8 @@ def main():
     cst = timezone(timedelta(hours=8))
     now_cst = now_utc.astimezone(cst)
     date_str = now_cst.strftime("%Y-%m-%d")
+    mod_text = (ROOT / "moon.mod").read_text(encoding="utf-8")
+    version = re.search(r'^version\s*=\s*"([^"]+)"', mod_text, re.M).group(1)
     machine_lines = (
         f"CPU：{cpu} × {nproc} 核\n"
         f"内存：{mem_total} MB\n"
@@ -211,6 +213,7 @@ def main():
 
     html = TEMPLATE
     html = html.replace("%%DATE%%", date_str)
+    html = html.replace("%%VERSION%%", version)
     html = html.replace("%%SHOWCASE%%", showcase)
     html = html.replace("%%NATIVE_ROWS%%", table_rows(native["docs"]))
     html = html.replace("%%JS_ROWS%%", table_rows(js["docs"]))
@@ -372,7 +375,7 @@ TEMPLATE = r"""<!DOCTYPE html>
         <p class="sub">本机实测的性能数字，不是宣称值：同一份文档、同一份代码，在 native release 与 JS 演示构建下各跑若干次取中位。数字随机器而变，复现方法见下。</p>
         <div class="badges">
           <span class="badge">测量日期 %%DATE%%</span>
-          <span class="badge neutral">v0.28.0</span>
+          <span class="badge neutral">v%%VERSION%%</span>
           <span class="badge neutral">native release + JS 演示构建</span>
         </div>
       </div>
@@ -430,7 +433,7 @@ TEMPLATE = r"""<!DOCTYPE html>
   </section>
 
   <footer>
-    <p>moonmark v0.28.0 · 性能基准 · 测量日期 %%DATE%% · <a href="./index.html">演示页</a> · <a href="https://github.com/yuxuan-fan/moonmark">GitHub</a></p>
+    <p>moonmark v%%VERSION%% · 性能基准 · 测量日期 %%DATE%% · <a href="./index.html">演示页</a> · <a href="https://github.com/yuxuan-fan/moonmark">GitHub</a></p>
     <p>复现：<code>python3 scripts/benchmarks.py</code>（仓库根目录）</p>
   </footer>
 </div>

@@ -464,9 +464,9 @@ moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，可作库
 
 | 操作 | 100 KB 文档 | 1 MB 文档 |
 | --- | --- | --- |
-| 渲染（CommonMark） | 2.77 ms | 29.6 ms |
-| 渲染（GFM） | 14.3 ms | 147.5 ms |
-| HTML → Markdown | 7.33 ms | 80.4 ms |
+| 渲染（CommonMark） | 2.63 ms | 30.0 ms |
+| 渲染（GFM） | 14.5 ms | 151.5 ms |
+| HTML → Markdown | 7.56 ms | 82.0 ms |
 
 数字是 2026-12-11 在本机实测的中位值，完整表格见[性能基准页](benchmarks.html)。
 

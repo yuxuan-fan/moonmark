@@ -34,12 +34,12 @@
 
 | 操作 | 100 KB 文档（102,417 字节） | 1 MB 文档（1,048,864 字节） |
 | --- | --- | --- |
-| 解析（CommonMark） | 1.64 ms（62.3 MB/s） | 17.6 ms（59.6 MB/s） |
-| 渲染（CommonMark） | 2.77 ms（36.9 MB/s） | 29.6 ms（35.4 MB/s） |
-| 渲染（GFM，全部扩展） | 14.3 ms（7.2 MB/s） | 147.5 ms（7.1 MB/s） |
-| HTML → Markdown | 7.33 ms（14.0 MB/s） | 80.4 ms（13.1 MB/s） |
+| 解析（CommonMark） | 1.62 ms（63.4 MB/s） | 16.8 ms（62.5 MB/s） |
+| 渲染（CommonMark） | 2.63 ms（38.9 MB/s） | 30.0 ms（35.0 MB/s） |
+| 渲染（GFM，全部扩展） | 14.5 ms（7.0 MB/s） | 151.5 ms（6.9 MB/s） |
+| HTML → Markdown | 7.56 ms（13.5 MB/s） | 82.0 ms（12.8 MB/s） |
 
-JS 演示构建（node，同一份文档）渲染 100 KB 约 8.70 ms，比 native 慢约 3–4 倍。数字随机器而变；复现方法：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——cmark、pulldown-cmark 等没有在这台机器上跑过。
+JS 演示构建（node，同一份文档）渲染 100 KB 约 9.23 ms，比 native 慢约 3–4 倍。数字随机器而变；复现方法：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——cmark、pulldown-cmark 等没有在这台机器上跑过。
 
 ## 快速开始
 
