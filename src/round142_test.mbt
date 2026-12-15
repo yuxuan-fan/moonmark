@@ -1,23 +1,25 @@
 // Third-party test data: yaml-test-suite cases embedded verbatim below, Copyright (c) 2016-2020 Ingy döt Net, MIT License — see THIRD_PARTY_NOTICES.md.
 ///|
-/// Tests for the YAML parser core subset, part 4 (`yaml.mbt`,
+/// Tests for the YAML 1.2 parser, part 4 (`yaml.mbt`,
 /// round 142): yaml-test-suite full-coverage batch 1.
 ///
 /// Batch 1 covers 12 suite cases fetched individually from the
 /// yaml-test-suite repository (`src/*.yaml` on main, each file
 /// read on its own — no bulk download): 229Q, 236B, 26DV, 27NA,
 /// 2EBW, 2G84 (4 subtests), 2JQS, 2LFX, 2SXE, 36F6, 3ALJ.
-/// 2XXW (Spec Example 2.25, `!!set`) is NOT embedded: `!!set`
-/// is a non-core tag and non-core tags still error explicitly;
-/// it is recorded in the accounting test below instead.
+/// 2XXW (Spec Example 2.25, `!!set`) is NOT embedded here
+/// (`!!set` is supported since round 144, but the case was
+/// not fetched verbatim); it is recorded in the accounting
+/// test below instead.
 ///
 /// Two cases drove a real fix in this round: 27NA (`%YAML 1.2`
 /// directive) and 2LFX (reserved `%FOO` directive ignored).
 /// Directives are now handled at the document level in
 /// `yaml_parse_all`: `%YAML 1.2` is accepted, any other `%YAML`
-/// version is an error, `%TAG` is still rejected, and any other
-/// `%NAME` is a reserved directive and is ignored, as the spec
-/// requires. A directive must be followed by a `---` marker.
+/// version is an error, and any other `%NAME` is a reserved
+/// directive and is ignored, as the spec requires (`%TAG`
+/// support landed in round 144). A directive must be
+/// followed by a `---` marker.
 ///
 /// In the suite's `src/*.yaml` files the marker `␣` means a
 /// trailing space and `∎` means no final newline; both are

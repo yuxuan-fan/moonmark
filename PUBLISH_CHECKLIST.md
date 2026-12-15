@@ -3,7 +3,7 @@
 > 只准备、不发布。发布本身（`moon publish`）需要 fan 确认并
 > 登录 MoonBit 账号后执行。
 
-当前状态（100x 计划，2026-12-11 核实；第 142 轮后）：`moon test` 共 4269
+当前状态（2026-12-15 核实；第 144 轮后）：`moon test` 共 4512
 个测试，全部通过；CommonMark 655/655、GFM 57/59、TOML v1.0
 208/208 valid + 489/489 invalid、TOML v1.1 218/218 valid +
 487/487 invalid、TOML 序列化往返 208/208（v1.0）+
@@ -15,7 +15,7 @@ JSON↔TOML 互转 42 个测试 + JSON fuzz（2000 变异 + 1000
 （format 断言、propertyNames、content、$anchor/$dynamicRef、
 外部 $ref 注册表、可配引用深度）；100x 新增：HTML → Markdown
 逆向转换 15 个测试、性能基准页 2 个测试、playground AST 视图
-7 个测试；YAML 1.2 核心子集抽样 52 个用例全部通过。
+7 个测试；YAML 1.2 解析器交付目标为完整标准兼容，yaml-test-suite 逐字嵌入 283 个用例全部通过（第 143 轮全量覆盖第 2 批 +219，第 144 轮 `%TAG` 指令与标签句柄解析）。
 0.27.0 已于 2026-12-10 由 fan 登录发布到 mooncakes；0.28.0
 未发布（fan 决定等 100x 计划出一个大版本再发）；公开演示页
 已开启并上线（GitHub Pages，见下“公开演示页”一节）。
@@ -39,7 +39,7 @@ JSON↔TOML 互转 42 个测试 + JSON fuzz（2000 变异 + 1000
 
 ## 发布前检查（本地可完成）
 
-- [x] `moon test` 全部通过（CommonMark 655/655，当前 4269 个测试）
+- [x] `moon test` 全部通过（CommonMark 655/655，当前 4512 个测试）
 - [x] `moon check --deny-warn` 干净（0 错误，0 警告）
 - [x] `moon fmt` 已跑过，`moon info` 已更新 `.mbti`（第 139 轮
       新增公开 API：`SchemaOptions` / `SchemaRegistry` /

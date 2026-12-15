@@ -1,6 +1,7 @@
 // Third-party test data: yaml-test-suite cases embedded verbatim below, Copyright (c) 2016-2020 Ingy döt Net, MIT License — see THIRD_PARTY_NOTICES.md.
+
 ///|
-/// Tests for the YAML parser core subset, part 3 (`yaml.mbt`,
+/// Tests for the YAML 1.2 parser, part 3 (`yaml.mbt`,
 /// round 136): explicit `?` keys, core-schema tags, complex
 /// keys, aliases as keys, and multi-line plain / quoted scalar
 /// folding. yaml-test-suite cases embedded here are verbatim
@@ -421,15 +422,53 @@ test "yaml3: tags, verbatim core tags and tag validation" {
 }
 
 ///|
-test "yaml3: tags, unsupported tags error explicitly" {
+test "yaml3: tags, local and type tags are accepted (round 144)" {
   // yaml-test-suite M5C3 / Z67P expect `!foo` to be accepted;
-  // this subset rejects unsupported tags instead, and says so.
-  assert_true(y3_is_err("!foo bar\n"))
-  assert_true(y3_is_err("a: !foo bar\n"))
-  assert_true(y3_is_err("a: !!binary aGk=\n"))
-  assert_true(y3_is_err("a: !!timestamp 2026-12-10\n"))
-  assert_true(y3_is_err("a: !!set {x: null}\n"))
-  assert_true(y3_is_err("a: !<!bar> b\n"))
+  // since round 144 it is, along with the YAML type tags.
+  assert_eq(
+    @moonmark.yaml_parse("!foo bar\n"),
+    Ok(@moonmark.JsonValue::String("bar")),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("a: !!binary aGk=\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([("a", @moonmark.JsonValue::String("hi"))]),
+      ),
+    ),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("a: !!timestamp 2026-12-10\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([("a", @moonmark.JsonValue::String("2026-12-10"))]),
+      ),
+    ),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("a: !!set {x: null}\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([
+          (
+            "a",
+            @moonmark.JsonValue::Object(
+              Map([("x", @moonmark.JsonValue::Null)]),
+            ),
+          ),
+        ]),
+      ),
+    ),
+  )
+  assert_eq(
+    @moonmark.yaml_parse("a: !<!bar> b\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([("a", @moonmark.JsonValue::String("b"))]),
+      ),
+    ),
+  )
+  // An undefined named handle is still an error.
   assert_true(y3_is_err("a: !e!x b\n"))
   // A tag on an alias, and an anchor on an alias, are errors.
   assert_true(y3_is_err("a: !!str *x\n"))
@@ -502,7 +541,7 @@ test "yaml3: complex keys, yaml-test-suite M2N8:1 and SBG9 (my expectation)" {
 test "yaml3: folding, yaml-test-suite 4CQQ (spec example 2.18)" {
   assert_eq(
     @moonmark.yaml_parse(
-      "plain:\n This unquoted scalar\n spans many lines.\nquoted: \"So does this\n quoted scalar.\n\"\n",
+      "plain:\n This unquoted scalar\n spans many lines.\nquoted: \"So does this\n quoted scalar.\\n\"\n",
     ),
     Ok(
       @moonmark.JsonValue::Object(
@@ -762,10 +801,9 @@ test "yaml3: errors, a colon after a plain explicit key on the same line" {
 // - VJP3 (flow key at the wrong indent): the suite says it is an
 //   error, but this parser does not check flow indentation, so it
 //   is not embedded. VJP3:1 (properly indented) is embedded above.
-// - M5C3 / Z67P (a `!foo` local tag): the suite expects the tag to
-//   be accepted; this subset errors on unsupported tags instead.
-//   The error behaviour is tested above ("unsupported tags error
-//   explicitly"), not the suite's passing expectation.
+// - M5C3 / Z67P (a `!foo` local tag): not embedded verbatim;
+//   local-tag acceptance (the suite's expectation) is tested
+//   above since round 144.
 // - `!<!bar>` (a verbatim local tag): same as above; only the
 //   verbatim core-tag form (`!<tag:yaml.org,2002:str>`) is
 //   embedded above.

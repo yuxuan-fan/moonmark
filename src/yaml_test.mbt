@@ -1,5 +1,5 @@
 ///|
-/// Tests for the YAML parser core subset, part 1 (`yaml.mbt`):
+/// Tests for the YAML 1.2 parser, part 1 (`yaml.mbt`):
 /// block mappings, block sequences with one level of nesting,
 /// plain / single-quoted / double-quoted scalars, `#` comments,
 /// core-schema scalar resolution, and errors with line/column
@@ -652,16 +652,22 @@ test "yaml: unexpected indentation is rejected with line and column" {
 }
 
 ///|
-test "yaml: non-core tags are rejected, directives are handled (round 136, 142)" {
-  // A local tag is not a core-schema tag, so it errors
-  // explicitly instead of being silently misread.
+test "yaml: local tags are accepted, directives are handled (round 136, 142, 144)" {
+  // Round 144: a local tag is accepted (yaml-test-suite
+  // M5C3 / Z67P); the explicitly tagged plain scalar keeps
+  // its text form.
   assert_eq(
-    yaml_err_msg("a: !tag 1\n"),
-    "unsupported tag '!tag' (line 1, column 4)",
+    @moonmark.yaml_parse("a: !tag 1\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([("a", @moonmark.JsonValue::String("1"))]),
+      ),
+    ),
   )
   // Round 142: `%YAML 1.2` is accepted (yaml-test-suite 27NA)
   // and reserved directives are ignored (2LFX); any other
-  // `%YAML` version and `%TAG` are still errors.
+  // `%YAML` version is an error. Round 144: `%TAG` declares
+  // a tag handle for the document.
   assert_eq(
     @moonmark.yaml_parse("%YAML 1.2\n---\na: 1\n"),
     Ok(@moonmark.JsonValue::Object(Map([("a", @moonmark.JsonValue::Int(1L))]))),
@@ -671,8 +677,12 @@ test "yaml: non-core tags are rejected, directives are handled (round 136, 142)"
     "unsupported YAML version '1.3' (line 1, column 7)",
   )
   assert_eq(
-    yaml_err_msg("%TAG ! tag:yaml.org,2002:str\n---\na: 1\n"),
-    "%TAG directives are not supported in this YAML subset (line 1, column 1)",
+    @moonmark.yaml_parse("%TAG ! tag:yaml.org,2002:\n---\na: !str 1\n"),
+    Ok(
+      @moonmark.JsonValue::Object(
+        Map([("a", @moonmark.JsonValue::String("1"))]),
+      ),
+    ),
   )
 }
 

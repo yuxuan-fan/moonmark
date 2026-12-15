@@ -1,6 +1,7 @@
 // Third-party test data: yaml-test-suite cases embedded verbatim below, Copyright (c) 2016-2020 Ingy döt Net, MIT License — see THIRD_PARTY_NOTICES.md.
+
 ///|
-/// Tests for the YAML parser core subset, part 2 (`yaml.mbt`,
+/// Tests for the YAML 1.2 parser, part 2 (`yaml.mbt`,
 /// round 132): flow collections, block scalars, anchors and
 /// aliases, and multi-document streams. Tags, directives and
 /// explicit `?` keys are still rejected; yaml-test-suite
@@ -320,12 +321,13 @@ test "yaml2: folded block scalar" {
       ),
     ),
   )
-  // A blank line between folded lines stays an empty line.
+  // A blank line between folded lines keeps one line feed
+  // (the break is preserved, not doubled).
   assert_eq(
     @moonmark.yaml_parse("a: >\n  one\n\n  two\n"),
     Ok(
       @moonmark.JsonValue::Object(
-        Map([("a", @moonmark.JsonValue::String("one\n\ntwo\n"))]),
+        Map([("a", @moonmark.JsonValue::String("one\ntwo\n"))]),
       ),
     ),
   )
@@ -690,10 +692,9 @@ test "yaml2: yaml_parse_all anchors do not cross documents" {
 
 ///|
 test "yaml2: yaml_parse_all errors" {
-  assert_eq(
-    y2_all_err_msg("...\n"),
-    "unexpected document end marker (line 1, column 1)",
-  )
+  // A lone `...` is an empty stream, not an error
+  // (yaml-test-suite QT73).
+  assert_eq(@moonmark.yaml_parse_all("...\n"), Ok([]))
   assert_eq(
     y2_all_err_msg("hello\nworld: 1\n"),
     "unexpected content after document (line 2, column 1)",
@@ -838,10 +839,10 @@ test "yaml2: block sequence entry on a value line is an error" {
 // `---` markers and the expected JSON, read one by one from
 // the yaml-test-suite repository and its mirror at
 // markz.amitkaps.com). This is a sample, not full coverage:
-// the suite has hundreds of cases, and this subset does not
-// cover explicit `?` keys, tags, complex keys, aliases as
-// keys, or multi-line plain/quoted scalars, which the parser
-// rejects or does not implement (see README).
+// the suite has hundreds of cases; explicit `?` keys, tags,
+// complex keys, aliases as keys, and multi-line plain/quoted
+// scalars are covered by the later YAML test files
+// (round136, round142, round143a-g, round144).
 // ---------------------------------------------------------------------
 
 ///|

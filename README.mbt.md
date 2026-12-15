@@ -10,7 +10,7 @@
 - **站点**：整页/静态站/幻灯片/安全聊天渲染、文档站生成器（一键生成并校验）、博客引擎示例
 - **TOML**：1.0/1.1 解析与序列化、JSON ↔ TOML 互转
 - **JSON**：严格 RFC 8259 解析与序列化、JSON Schema 校验（draft 2020-12：`$ref`/`$defs`/`$anchor`/`$dynamicRef`、外部 `$ref` 注册表、`format` 断言可选、`propertyNames`、`content*`、可配引用深度）、小型正则引擎
-- **YAML**：1.2 核心子集解析器（`yaml_parse` / `yaml_parse_all` / `yaml_to_json`），支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠
+- **YAML**：1.2 解析器（`yaml_parse` / `yaml_parse_all` / `yaml_to_json`），交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、复杂键、多行标量折叠、`%YAML`/`%TAG`/保留指令、标签句柄解析（主句柄 `!`、次句柄 `!!`、命名句柄 `!e!`、逐字标签 `!<...>`）、核心标签与 `!!binary`/`!!timestamp`/`!!set`/`!!omap`/`!!pairs`、本地与自定义标签
 - **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；WASM 演示页，浏览器里实时渲染（AST 视图、渲染耗时实测、一键示例、HTML → Markdown）
 
 ## 合规对照
@@ -22,11 +22,11 @@
 | TOML v1.0（toml-test 1.0.0） | 有效 **208 / 208**、无效 **489 / 489**；序列化往返 208/208 |
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
-| YAML 1.2 核心子集（yaml-test-suite，抽样） | 64 个逐字嵌入用例全部通过（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
-| `moon test` | **4269 个测试全部通过** |
+| YAML 1.2（yaml-test-suite） | 283 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
+| `moon test` | **4512 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
-通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.2` 接受、保留指令忽略、`%YAML` 其他版本与 `%TAG` 报错）、含 `:` 的锚名/别名；`!!set` 等非核心标签仍明确报错、不静默误读。
+通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 219 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账：未嵌入的用例按名记录原因——未逐字读取、套件无 JSON 期望、或需要中央修复），合计 283 个；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试（套件的 `%TAG` 用例未逐字读取，不冒充嵌入）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 283 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
 
 ## 性能
 

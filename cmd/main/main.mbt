@@ -31,7 +31,7 @@
 ///   moon run cmd/main -- --toml-serialize-bench 'a=1'  time 100 TOML serialisations
 ///   moon run cmd/main -- --json '{"a": 1}'         parse input as JSON, print normalised JSON
 ///   moon run cmd/main -- --json-bench '{"a": 1}'   time 100 JSON parses
-///   moon run cmd/main -- --yaml 'a: 1'             parse input as YAML (1.2 core subset),
+///   moon run cmd/main -- --yaml 'a: 1'             parse input as YAML 1.2,
 ///                                                 print JSON
 ///   moon run cmd/main -- --yaml-json 'a: 1'        same as --yaml, explicit
 ///   moon run cmd/main -- --json-to-toml '{"a": 1}' convert JSON to TOML (null is an error)
@@ -824,9 +824,10 @@ fn usage_text() -> String {
   "               and print compact JSON (sorted keys; combine\n" +
   "               with --toml11 for v1.1; TOML inf/nan are\n" +
   "               an error, datetimes become strings)\n" +
-  "  --yaml       parse the input as YAML (1.2 core subset:\n" +
-  "               block/flow collections, block scalars,\n" +
-  "               anchors/aliases, multi-document streams)\n" +
+  "  --yaml       parse the input as YAML 1.2 (block/flow\n" +
+  "               collections, block scalars, tags and\n" +
+  "               %TAG directives, anchors/aliases,\n" +
+  "               multi-document streams)\n" +
   "               and print it as normalized JSON; on error\n" +
   "               print 'error: ...'\n" +
   "  --yaml-json  same as --yaml (explicit)\n" +

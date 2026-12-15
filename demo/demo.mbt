@@ -170,7 +170,7 @@ pub fn json_parse_text(json : String) -> String {
 }
 
 ///|
-/// Parse YAML (1.2 core subset) text and return it as
+/// Parse YAML 1.2 text and return it as
 /// normalised compact JSON (keys sorted — the same text
 /// `moon run cmd/main -- --yaml` prints). On a parse error it
 /// returns "error: ..." instead, so the demo page can show it.

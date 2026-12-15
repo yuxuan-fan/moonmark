@@ -69,7 +69,7 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | `json_parse(json) -> Result[JsonValue, String]` | 严格 RFC 8259 JSON 解析 |
 | `json_serialize(value) -> String` | JSON 序列化（键已排序） |
 | `json_schema_validate_text(json, schema)` | JSON Schema 校验（draft 2020-12 子集） |
-| `yaml_parse(yaml) -> Result[JsonValue, String]` | YAML 1.2 核心子集解析 |
+| `yaml_parse(yaml) -> Result[JsonValue, String]` | YAML 1.2 解析（交付目标：完整标准兼容） |
 | `json_to_toml_text(json)` / `toml_to_json_text(toml, version)` | JSON ↔ TOML 互转 |
 
 ## 版本与规格
