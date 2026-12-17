@@ -10,9 +10,9 @@
 /// embedded here as passing tests; 8 are recorded, not
 /// embedded (see the accounting test at the end of this file):
 ///
-/// - J7PZ (`!!omap`, Spec Example 2.26) is out of scope: a
-///   non-core tag, and non-core tags still error explicitly.
-/// - JEF9 and K858 need a central fix: a block scalar whose
+/// - J7PZ (`!!omap`, Spec Example 2.26) is not embedded;
+///   `!!omap` support landed in round 144.
+/// - JEF9 and K858 await parser fixes: a block scalar whose
 ///   content is only blank lines returns `""` for every
 ///   chomping mode, but keep (`|+`) must preserve one `\n`
 ///   per blank line (JEF9: `"\n\n"` and `"\n"`; K858 keep:
@@ -22,15 +22,17 @@
 ///   final newline (JEF9 subtest 3, `""`) from one with a
 ///   newline (JEF9 subtest 2, `"\n"`), which the parser's
 ///   line array does not record.
-/// - M7A3 needs a central fix: a `...` end marker that ends
+/// - M7A3 awaits a parser fix: a `...` end marker that ends
 ///   an empty (comment-only) document after a previous
 ///   document's `...` is rejected as "unexpected document
 ///   end marker" by `yaml_parse_all`.
-/// - MUS6 needs a central fix: `%YAML 1.1` is rejected, but
+/// - MUS6 was not embedded in this batch (`%YAML 1.1` is
+///   accepted since round 143's parser fixes; the case
+///   awaits verbatim embedding), but
 ///   the suite accepts it (MUS6 subtest 3, `null`); the fix
 ///   must also reject a `#` glued to the version
 ///   (`%YAML 1.1#...`, MUS6 subtest 1, still an error).
-/// - NAT4 needs a central fix: `parse_quoted_block` keeps
+/// - NAT4 awaits a parser fix: `parse_quoted_block` keeps
 ///   trailing whitespace before a line break as content and
 ///   folds a break before the closing quote to `\n` even
 ///   when the scalar has no non-whitespace content, so

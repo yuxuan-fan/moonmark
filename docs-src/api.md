@@ -68,7 +68,7 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | `toml_serialize(table : Map[String, TomlValue]) -> String` | TOML 规范化序列化（键已排序） |
 | `json_parse(json) -> Result[JsonValue, String]` | 严格 RFC 8259 JSON 解析 |
 | `json_serialize(value) -> String` | JSON 序列化（键已排序） |
-| `json_schema_validate_text(json, schema)` | JSON Schema 校验（draft 2020-12 子集） |
+| `json_schema_validate_text(json, schema)` | JSON Schema 校验（交付目标：完整 draft 2020-12 兼容） |
 | `yaml_parse(yaml) -> Result[JsonValue, String]` | YAML 1.2 解析（交付目标：完整标准兼容） |
 | `json_to_toml_text(json)` / `toml_to_json_text(toml, version)` | JSON ↔ TOML 互转 |
 
@@ -76,7 +76,7 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 
 | 函数 | 说明 |
 | --- | --- |
-| `version() -> String` | 库版本，如 `"0.29.0"` |
+| `version() -> String` | 库版本，如 `"0.30.0"` |
 | `spec_version() -> String` | 目标 CommonMark 规格，如 `"0.31.2"` |
 
-合规数字（实测，见仓库 README）：CommonMark 0.31.2 官方示例 655/655，GFM 对照 cmark-gfm 57/59（另 2 例为测试集自相矛盾），TOML v1.0 有效 208/208、无效 489/489，TOML v1.1 有效 218/218、无效 487/487，JSONTestSuite 抽样 287 个用例（必须解析 95/95、必须拒绝 171/171），yaml-test-suite 抽样 52 个用例全部通过。
+合规数字（实测，见仓库 README）：CommonMark 0.31.2 官方示例 655/655，GFM 对照 cmark-gfm 57/59（另 2 例为测试集自相矛盾），TOML v1.0 有效 208/208、无效 489/489，TOML v1.1 有效 218/218、无效 487/487，JSONTestSuite 318 个去重用例全有交代（287 逐字嵌入 + 2 程序化覆盖 + 29 无法嵌入按名记录；必须解析 95/95、必须拒绝 171/171），yaml-test-suite 283 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展。

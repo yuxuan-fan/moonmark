@@ -3,7 +3,7 @@
 
 name = "yuxuan-fan/moonmark"
 
-version = "0.29.0"
+version = "0.30.0"
 
 readme = "README.mbt.md"
 
@@ -16,7 +16,6 @@ keywords = [
   "commonmark",
   "parser",
   "html",
-  "wasm",
   "gfm",
   "linter",
   "toc",
@@ -35,4 +34,4 @@ keywords = [
 
 preferred_target = "wasm"
 
-description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, a linter, TOC/search-index tools, streaming rendering, code highlighting, document diff, a TOML v1.0/v1.1 parser, a JSON parser, a YAML 1.2 parser, JSON<->TOML conversion, a JSON Schema validator and a small regex engine"
+description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, HTML-to-Markdown conversion, a linter, TOC/search-index tools, streaming rendering, code highlighting, document diff, a TOML v1.0/v1.1 parser, a JSON parser, a YAML 1.2 parser, JSON<->TOML conversion, a JSON Schema validator and a regex engine"

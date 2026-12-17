@@ -160,6 +160,8 @@ def main() -> None:
     valid_n = sum(1 for c in cases if c[3])
     invalid_n = len(cases) - valid_n
     lines = [
+        "// Third-party test data: toml-test cases, Copyright (c) 2018 TOML authors, MIT License — see THIRD_PARTY_NOTICES.md.",
+        "",
         "///|",
         "/// Embedded toml-test cases (toml-lang/toml-test master,",
         f"/// TOML {version} list `tests/files-toml-{version}.0`" +

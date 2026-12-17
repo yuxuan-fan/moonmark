@@ -1,7 +1,7 @@
 ///|
 /// Syntax highlighting for fenced code blocks (opt-in).
 ///
-/// A small hand-written tokenizer, not a grammar: it recognises
+/// A hand-written tokenizer: it recognises
 /// keywords, strings, line/block comments and numbers for
 /// MoonBit, JavaScript, Python, Go, Rust, Java, CSS and HTML,
 /// and wraps them in `<span class="tok-k">` (keyword),

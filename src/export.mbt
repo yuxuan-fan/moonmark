@@ -15,7 +15,7 @@
 /// `\footnote{body}` when the definition is known, otherwise
 /// `\textsuperscript{label}`. Raw HTML is dropped (a `%`
 /// comment says so); LaTeX-special characters in text are
-/// escaped. One honest limit: a code block containing the
+/// escaped. Note: a code block containing the
 /// literal text `\end{verbatim}` cannot appear inside a
 /// verbatim environment, so that sequence is rewritten as
 /// `\end{verb}atim}` (which typesets the same, but the source

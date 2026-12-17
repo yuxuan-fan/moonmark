@@ -80,7 +80,7 @@ test "r16b: object keywords ignore non-objects" {
 
 ///|
 test "r16b: exclusiveMinimum boolean form is ignored, as documented" {
-  // Pre-2019-09 boolean form: this subset only reads the
+  // Pre-2019-09 boolean form: draft 2020-12 reads only the
   // numeric form, so {"exclusiveMinimum": true} adds no
   // constraint beyond "minimum" itself.
   assert_true(r16b_ok("{\"exclusiveMinimum\": true}", "1"))

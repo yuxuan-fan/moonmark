@@ -28,7 +28,7 @@ mkdir -p docs
 # there are no `.md` files next to the pages — rewrite the two
 # in-site links to their `.html` targets before publishing.
 for f in "$TMP/guide.html" "$TMP/api.html"; do
-  sed -i 's/href="\(guide\|api\)\.md"/href="\1.html"/g' "$f"
+  sed 's/href="\(guide\|api\)\.md"/href="\1.html"/g' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 done
 cp "$TMP/guide.html" "$TMP/api.html" docs/
 echo "docs pages built: docs/guide.html docs/api.html"

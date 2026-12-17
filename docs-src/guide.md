@@ -16,6 +16,16 @@ moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一
 moon add yuxuan-fan/moonmark
 ```
 
+并在你的 `moon.pkg` 里导入主包：
+
+```
+import {
+  "yuxuan-fan/moonmark/src",
+}
+```
+
+下文的 `@moonmark.` 即指这个包。
+
 也可以直接克隆仓库跑测试与演示：
 
 ```sh
@@ -60,9 +70,10 @@ let md = @moonmark.html_to_markdown("<h1>Hi</h1>\n<p>A <em>brave</em> new world.
 
 ```sh
 moon run cmd/main -- "# Hello *world*"
-moon run cmd/main -- --gfm "| a |\n| --- |\n| 1 |"
+moon run cmd/main -- --gfm $'| a |\n| --- |\n| 1 |'   # bash 换行写法
 moon run cmd/main -- --html-to-md "<h1>Hi</h1>"
-moon run cmd/main -- --lint notes.md
+moon run cmd/main -- --lint $'# Hi\n\ntext'   # lint 一段 Markdown 文本
+sh scripts/moonmark --gfm notes.md   # 渲染文件（包装脚本读文件）
 moon run cmd/main -- --toml 'a = 1'
 moon run cmd/main -- --json '{"a": 1}'
 ```

@@ -452,9 +452,7 @@ test "yaml3: tags, local and type tags are accepted (round 144)" {
         Map([
           (
             "a",
-            @moonmark.JsonValue::Object(
-              Map([("x", @moonmark.JsonValue::Null)]),
-            ),
+            @moonmark.JsonValue::Object(Map([("x", @moonmark.JsonValue::Null)])),
           ),
         ]),
       ),

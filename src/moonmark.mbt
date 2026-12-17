@@ -1,6 +1,6 @@
 ///|
 /// moonmark: a CommonMark Markdown parser and HTML renderer in
-/// MoonBit, with opt-in GFM extensions and small tools built on
+/// MoonBit, with opt-in GFM extensions and tools built on
 /// top of the same core (full-page rendering, static-site pages,
 /// slide decks, sanitized chat rendering).
 ///
@@ -101,7 +101,7 @@ pub fn bench_parse_ms(input : String, opts : Options, count : Int32) -> Double {
 ///|
 /// Library version.
 pub fn version() -> String {
-  "0.29.0"
+  "0.30.0"
 }
 
 ///|

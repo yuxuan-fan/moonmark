@@ -19,7 +19,7 @@
 /// embedded: it expects `%YAML 1.3` to parse, but the parser
 /// rejects any `%YAML` version but 1.2 per another suite case
 /// (tag `1.3-err`, `src/yaml_test.mbt:670`), so the two cases
-/// conflict. 9C9N is not embedded: it needs a central fix
+/// conflict. 9C9N is not embedded: it awaits a parser fix
 /// (see the accounting test).
 ///
 /// This slice drove seven parser fixes in `src/yaml.mbt`:
@@ -503,7 +503,7 @@ test "yamlC: suite slice C accounting" {
   // tags, supported since round 144: 9WXW, C4HZ, CC74,
   // CUP7), 1 is ambiguous
   // (BEC7: `%YAML 1.3` accepted here but rejected by another
-  // suite case tagged `1.3-err`), and 1 needs a central fix
+  // suite case tagged `1.3-err`), and 1 awaits a parser fix
   // (9C9N: flow-sequence continuation lines at column 0 must
   // be rejected, which needs the enclosing block indent
   // threaded through flow parsing). 34 + 4 + 1 + 1 = 40 files.

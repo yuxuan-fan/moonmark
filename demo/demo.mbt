@@ -11,7 +11,7 @@
 
 ///|
 /// Render Markdown to HTML. This is the whole parser + renderer,
-/// running in the browser as WebAssembly.
+/// running in the browser as compiled JavaScript.
 #export_name("moonmark_render")
 pub fn render_html(md : String) -> String {
   @lib.render(md)

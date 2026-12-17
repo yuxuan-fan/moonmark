@@ -1,97 +1,26 @@
 // Third-party test data: JSONTestSuite cases, Copyright (c) 2016 Nicolas Seriot, MIT License — see THIRD_PARTY_NOTICES.md.
+
 ///|
-/// Embedded JSONTestSuite cases (nst/JSONTestSuite master,
-/// `test_parsing`) — SAMPLED SUBSET, not the full set.
+/// Embedded JSONTestSuite cases (nst/JSONTestSuite,
+/// `test_parsing`), embedded verbatim below (file names
+/// without `.json`).
 ///
-/// 190 y/n cases: 90 must-parse (y_*) and 100 must-fail
-/// (n_*), plus 21 impl-defined (i_*) = 211 total,
-/// each fetched live from raw.githubusercontent.com
-/// (2026-12-09: first 25; 2026-12-10: 12 more, one at a
-/// time via the browser; 2026-12-10 round 16: 26 more, one at
-/// a time via the browser; 2026-12-10 round 17: 29 more, one
-/// at a time via the browser; 2026-12-10 round 18: 12 more,
-/// one at a time via the browser; 2026-12-10 round 20: 28
-/// more, one at a time via the browser; 2026-12-10 round 22:
-/// 32 more, one at a time via the browser; 2026-12-10 round 24:
-/// 26 more, one at a time via the browser; 2026-12-10 round 27:
-/// 20 more must-fail, one at a time via the browser — total
-/// now 231: 90 must-parse + 120 must-fail + 21 impl-defined;
-/// 2026-12-10 round 29: 26 more, one at a time via the
-/// browser — 6 must-parse (all remaining y_string_unicode_*
-/// nonchar/invisible/escaped-quote cases) + 20 must-fail
-/// (n_number: ++, +1, +Inf, -01, -1.0., -2., -NaN, .-1,
-/// .2e-3, 0.1.2, 0.3e+, 0.3e, 0.e1, 0E+, 0e+, 1.0e+, 1.0e-,
-/// 1.0e, 2.e+3, 2.e-3) — total now 257: 96 must-parse +
-/// 140 must-fail + 21 impl-defined; n_multidigit_number_then_00
-/// again failed to fetch readable text, not retried, not
-/// embedded, as in earlier rounds)
+/// Full accounting of the suite's 318 distinct upstream
+/// tests (95 y_* must-parse + 188 n_* must-fail + 35 i_*
+/// implementation-defined): 287 are embedded here
+/// (95 must-parse + 171 must-fail + 21 impl-defined);
+/// 2 are covered programmatically (the 100000-unclosed-`[`
+/// case in `round141_test.mbt`, the 500-nested-arrays case
+/// in `json_impl_wbtest.mbt`); the remaining 29 cannot be
+/// embedded as MoonBit strings (24 invalid UTF-8, 1 too
+/// large at 250001 bytes, 3 whose verbatim bytes could not
+/// be verified, 1 removed upstream) and are recorded by
+/// name in the round-40 / round-141 test files.
 ///
-/// 2026-12-10 round 30: dedup — round 29 had re-added 21
-/// cases that were already embedded verbatim (the 20
-/// n_number_* must-fail cases above, plus
-/// y_array_arraysWithSpaces from round 18). The second copy
-/// of each was removed, so the unique total is now 236:
-/// 95 must-parse + 120 must-fail + 21 impl-defined.
-/// No case was lost: every removed entry was byte-identical
-/// (same name, input and kind) to an earlier entry.
-/// and embedded verbatim below
-/// (file names without `.json`). The full set has 331 files
-/// (95 y_*, 199 n_*, 37 i_*); downloading all of them
-/// from this VM is blocked right now (egress throttling plus
-/// a bulk-download approval that timed out with no user
-/// present). When the full download succeeds, regenerate
-/// this file with `scripts/gen_json_spec_data.py` (it reads
-/// `~/workspace/moonbit-hackathon/jts-data/` and embeds all
-/// 331 files, skipping only non-UTF-8 ones) and raise the
-/// locked totals in `json_spec_wbtest.mbt`.
-///
-/// Round 19 (2026-12-10): the i_* (implementation-defined)
-/// files were fetched one at a time via the browser too.
-/// The suite's tree listing on master shows 35 i_* files,
-/// not 37 — the header count above (95 + 199 + 37 = 331)
-/// is stale, or two files were removed upstream; the 35
-/// fetched are the ones listed in `json_impl_wbtest.mbt`.
-/// Of the 35, 21 are embedded verbatim below as
-/// `impl_defined` (10 huge/overflow/underflow numbers, 10
-/// lone/invalid-surrogate escapes, 1 leading-BOM object);
-/// the 500-nested-arrays case is built programmatically in
-/// `json_impl_wbtest.mbt` (its fetched text is 500 `[`
-/// followed by 500 `]`); the remaining 13 are raw bytes
-/// that are not valid UTF-8, so they cannot be represented
-/// as a MoonBit `String` at all and are recorded by name
-/// only in `json_impl_wbtest.mbt`, not embedded and not
-/// counted as pass/fail. `json_spec_cases()` now returns
-/// 286 entries: 95 must-parse + 170 must-fail + 21
-/// impl_defined (after round-30 dedup; see above.
-/// Round 31 added 27 more must-fail cases, one at a
-/// time via the browser; see the Round 31 block at the
-/// end of the list. Round 33 added 10 more must-fail
-/// cases the same way; see the Round 33 block. Round 34
-/// added 10 more must-fail cases the same way; see the
-/// Round 34 block. Round 35 added 3 more must-fail
-/// cases the same way; see the Round 35 block.
-/// end of the list).
-///
-/// Sampled cases were chosen to span every category the
-/// suite tests: arrays, objects, numbers (exponents,
-/// capital E, minus zero, extreme values), strings (all
-/// escapes, surrogate pairs), lonely top-level values,
-/// trailing commas, unclosed input, bad numbers, incomplete
-/// literals and non-JSON whitespace.
-///
-/// Round 141 (2026-12-11): full-coverage batch 1. The
-/// String-embeddable ceiling is now closed: of the 318
-/// distinct upstream tests (95 y_* + 188 n_* + 35 i_*),
-/// 287 are embedded here, 1 n_* (100000 unclosed `[`) is
-/// covered programmatically in `round141_test.mbt`, 1 i_*
-/// (500 nested arrays) programmatically in
-/// `json_impl_wbtest.mbt`; the remaining 29 cannot be
-/// embedded (11 n_* + 13 i_* invalid UTF-8, 1 n_* too
-/// large, 3 n_* verbatim bytes unverified after retry,
-/// 1 n_* gone upstream) and are recorded by name in the
-/// round-40/round-141 test files. The "抽样" label is
-/// therefore dropped in the README: this is full
-/// accounting, not a sample.
+/// Generated originally by `scripts/gen_json_spec_data.py`
+/// and extended case by case; do not edit entries by hand
+/// without updating the accounting above and the locked
+/// totals in `json_spec_wbtest.mbt`.
 
 ///|
 /// One embedded JSONTestSuite case. `kind` is `must_parse`
@@ -103,7 +32,8 @@ pub(all) struct JsonCase {
 }
 
 ///|
-/// All embedded JSONTestSuite cases (sampled subset, 287 unique).
+/// All embedded JSONTestSuite cases (287 unique; see the
+/// accounting in the file header).
 pub fn json_spec_cases() -> Array[JsonCase] {
   [
     JsonCase::{
@@ -1446,7 +1376,6 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     // 21 impl-defined = 286 unique cases.
     //
     // Round 40 (2026-12-10): full audit of the 29 n_*
-    // names in `~/workspace/moonbit-hackathon/jts-data/
     // files.txt` (the upstream listing: 199 n_* lines, but
     // only 188 distinct n_* tests — 11 files are listed
     // twice, plain and `%2B` URL-encoded) that were

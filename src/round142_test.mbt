@@ -1,4 +1,5 @@
 // Third-party test data: yaml-test-suite cases embedded verbatim below, Copyright (c) 2016-2020 Ingy döt Net, MIT License — see THIRD_PARTY_NOTICES.md.
+
 ///|
 /// Tests for the YAML 1.2 parser, part 4 (`yaml.mbt`,
 /// round 142): yaml-test-suite full-coverage batch 1.
@@ -232,8 +233,9 @@ test "yaml4: suite 3ALJ block sequence in block sequence" {
 test "yaml4: suite batch 1 accounting" {
   // Round 132 embedded 14 cases, round 136 embedded 38, this
   // round embeds 12 more (2G84 counts once: 4 subtests, 1 file).
-  // 2XXW (`!!set`, a non-core tag) is out of scope for the core
-  // subset and is recorded here, not embedded as a passing test.
+  // 2XXW (`!!set`) was not embedded in this batch; `!!set`
+  // support landed in round 144, and the case stays recorded
+  // here until it is embedded verbatim.
   let embedded_before = 14 + 38
   let embedded_now = 12
   let out_of_scope = 1

@@ -2,19 +2,16 @@
 /// Conformance test for the JSON parser against the
 /// embedded JSONTestSuite cases (`json_spec_data.mbt`).
 ///
-/// The embedded set is a sampled subset (287 unique cases:
-/// 95 must-parse, 171 must-fail, 21 impl-defined — see the
-/// header of `json_spec_data.mbt` for why the full 329-file
-/// set is not embedded yet; round 30 removed 21 duplicate
-/// entries that round 29 had re-added, round 31 added 27
-/// more must-fail cases, round 40 added 1 more must-fail
-/// case after auditing all 29 remaining n_* names). The test locks the y/n subset
-/// at 100%:
+/// The embedded set is 287 unique cases (95 must-parse,
+/// 171 must-fail, 21 impl-defined) out of the suite's 318
+/// distinct tests, with the rest accounted for in the
+/// header of `json_spec_data.mbt`. The test locks the
+/// must-parse / must-fail cases at 100%:
 /// every must-parse case must parse and every must-fail
 /// case must fail; any failure prints the case name and
 /// fails the test. When the full set is embedded, raise
 /// the locked totals here.
-test "json spec: JSONTestSuite sampled conformance" {
+test "json spec: JSONTestSuite conformance" {
   let cases = json_spec_cases()
   let mut must_parse_total = 0
   let mut must_parse_passed = 0

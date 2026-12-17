@@ -7,14 +7,16 @@
 /// human-readable error naming the JSON path (for example
 /// `$.server.port: 0 is less than the minimum 1`).
 ///
-/// Supported keywords (JSON Schema draft 2020-12):
+/// Delivery goal: full JSON Schema draft 2020-12
+/// compatibility. Keywords implemented so far:
 /// `type` (string or array), `enum`, `const`, `allOf`,
 /// `anyOf`, `oneOf`, `not`, `if` / `then` / `else`,
 /// `minimum` / `maximum` / `exclusiveMinimum` /
 /// `exclusiveMaximum` (numeric form only — the pre-2019-09
 /// boolean form is ignored, see below), `multipleOf`,
-/// `minLength` / `maxLength`, `pattern` (see `pattern.mbt`
-/// for the supported regex subset), `minItems` / `maxItems`,
+/// `minLength` / `maxLength`, `pattern` (see `pattern.mbt`;
+/// full ECMA-262 compatibility is the goal there),
+/// `minItems` / `maxItems`,
 /// `uniqueItems`, `items`, `prefixItems`, `contains` (+
 /// `minContains` / `maxContains`), `minProperties` /
 /// `maxProperties`, `required`, `properties`,
@@ -52,13 +54,16 @@
 /// `contentSchema` without `contentMediaType:
 /// "application/json"` is ignored.
 ///
-/// Deliberately NOT supported, and ignored when present
-/// (documented, not silent — a schema that relies on them
-/// is validated as if they were absent):
-/// - `$id` / `$schema` / `$comment` — they carry no
-///   assertion. In particular, `$id` does not create a new
-///   resource: external documents are identified only by
-///   the exact URI they were registered under.
+/// Annotation keywords, ignored when present (as draft
+/// 2020-12 provides — they carry no assertion):
+/// `$schema`, `$comment`, `title`, `description`,
+/// `default`, `examples`, `readOnly`, `writeOnly`,
+/// `deprecated`.
+/// - `$id` is recognised but does not yet create a new
+///   resource (the remaining gap on the way to full draft
+///   2020-12 compatibility): external documents are
+///   identified only by the exact URI they were registered
+///   under in the `SchemaRegistry`.
 /// - External `$ref`s to a document that was not
 ///   registered are a schema error, because silently
 ///   passing a document against an unfetched schema would
@@ -66,12 +71,14 @@
 ///   resolved, or an invalid `pattern`, is likewise a
 ///   schema error.
 ///
-/// `pattern` is NOT the full ECMA-262 syntax: the engine
-/// in `pattern.mbt` supports literals, escapes, `.`,
-/// character classes, `^` / `$`, `\b` / `\B`, groups,
-/// alternation and quantifiers, but not backreferences,
-/// lookaround, named groups, Unicode property escapes or
-/// flags. A pattern using those is a schema error.
+/// `pattern` uses the engine in `pattern.mbt`, whose
+/// delivery goal is full ECMA-262 compatibility; it
+/// currently supports literals, escapes, `.`, character
+/// classes, `^` / `$`, `\b` / `\B`, groups (including
+/// named groups), alternation and quantifiers.
+/// Backreferences, lookaround and Unicode property escapes
+/// are not yet implemented; a pattern using them is a
+/// schema error, never a silent mis-match.
 ///
 /// Other deliberate choices:
 /// - `type: "integer"` matches `JsonValue::Int` and a

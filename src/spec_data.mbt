@@ -1,7 +1,8 @@
 // Third-party test data: CommonMark spec examples, Copyright (C) 2014-16 John MacFarlane, CC BY-SA 4.0 — see THIRD_PARTY_NOTICES.md.
+
 ///|
 /// The 655 official CommonMark spec examples (spec 0.31.2),
-/// generated from spec.txt (jgm/CommonMark). Each entry is
+/// generated from spec.txt (commonmark/commonmark-spec). Each entry is
 /// (markdown input, expected HTML without the trailing newline).
 /// The trailing newline is added by the test harness, because
 /// the reference output always ends with one, except when the

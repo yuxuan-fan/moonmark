@@ -210,8 +210,8 @@
       <li><b>文档</b>：由 <code>cmd/bench</code> 在进程内生成，18 段不同写法的真实内容（标题、段落、列表、代码块、表格、引用、任务列表、链接引用、中文段落）循环拼到目标字节数；不是随机字符，也不是同一句话的重复。四个档位约 1 KB / 10 KB / 100 KB / 1 MB，表里写的是精确字节数。HTML → Markdown 的输入是同一份文档经 moonmark 自己渲染出的 HTML。</li>
       <li><b>计时</b>：每个数字是 N 次样本的中位值（1 KB 与 10 KB 各 21 次、100 KB 11 次、1 MB 7 次），每次样本测一批重复操作再除以批次数（1 KB 每批 200 次、10 KB 每批 50 次、100 KB 每批 5 次、1 MB 每批 1 次），每项操作测前先跑一批不计时的热身。计时只包住待测操作，文档在计时开始前生成；结果交给 <code>Bench</code> 保活，不会被优化掉。</li>
       <li><b>命令</b>（仓库根目录下跑）：
-        <pre><code>/home/hatch/.moon/bin/moon run --release --target native cmd/bench
-/home/hatch/.moon/bin/moon run --release --target native cmd/bench -- --docs
+        <pre><code>moon run --release --target native cmd/bench
+moon run --release --target native cmd/bench -- --docs
 node scripts/benchmarks_js.mjs <docs-dir></code></pre>
       </li>
       <li><b>复现</b>：<code>python3 scripts/benchmarks.py</code> 会重跑上面全部步骤并重新生成本页；原始数字（含最小 / 最大、批次数）在 <code>scripts/benchmarks_results.json</code>。</li>
@@ -220,7 +220,7 @@ node scripts/benchmarks_js.mjs <docs-dir></code></pre>
     <h2>机器</h2>
     <pre>CPU：AMD EPYC 9D25 126-Core Processor × 4 核
 内存：7997 MB
-Linux htch-runtime 7.0.0-56-generic #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+Linux 7.0.0-56-generic #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
 moon：moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon
 node：v24.22.1
 测量时间：2026-12-11 08:33 CST（2026-12-11 00:33 UTC）</pre>

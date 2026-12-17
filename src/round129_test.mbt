@@ -1,5 +1,4 @@
-/// Round-129 tests (small round): expand the suite past 11700 by
-/// adding boundary / regression tests across every module —
+/// Round-129 tests: boundary / regression tests across every module —
 /// Markdown blocks and inline, GFM/extra/math, TOML (1.0 + 1.1),
 /// JSON, JSON Schema, JSON<->TOML conversion and tools
 /// (lint/TOC/slugify/diff/regex/analyze/export/stream).

@@ -40,6 +40,12 @@
 <p>需要 MoonBit 工具链，然后在你的项目里添加依赖：</p>
 <pre><code class="language-sh">moon add yuxuan-fan/moonmark
 </code></pre>
+<p>并在你的 <code>moon.pkg</code> 里导入主包：</p>
+<pre><code>import {
+  &quot;yuxuan-fan/moonmark/src&quot;,
+}
+</code></pre>
+<p>下文的 <code>@moonmark.</code> 即指这个包。</p>
 <p>也可以直接克隆仓库跑测试与演示：</p>
 <pre><code class="language-sh">git clone https://github.com/yuxuan-fan/moonmark
 cd moonmark
@@ -65,9 +71,10 @@ let html = @moonmark.render_with_options(&quot;# Hi&quot;, opts)
 <h2 id="命令行">命令行</h2>
 <p>仓库自带 <code>cmd/main</code>，不用写代码也能用：</p>
 <pre><code class="language-sh">moon run cmd/main -- &quot;# Hello *world*&quot;
-moon run cmd/main -- --gfm &quot;| a |\n| --- |\n| 1 |&quot;
+moon run cmd/main -- --gfm $'| a |\n| --- |\n| 1 |'   # bash 换行写法
 moon run cmd/main -- --html-to-md &quot;&lt;h1&gt;Hi&lt;/h1&gt;&quot;
-moon run cmd/main -- --lint notes.md
+moon run cmd/main -- --lint $'# Hi\n\ntext'   # lint 一段 Markdown 文本
+sh scripts/moonmark --gfm notes.md   # 渲染文件（包装脚本读文件）
 moon run cmd/main -- --toml 'a = 1'
 moon run cmd/main -- --json '{&quot;a&quot;: 1}'
 </code></pre>

@@ -1,6 +1,5 @@
 ///|
-/// Round-41 tests (small round): expand the suite past 1600 by
-/// adding boundary / regression tests across every module —
+/// Round-41 tests: boundary / regression tests across every module —
 /// Markdown, GFM, TOML (1.0 + 1.1), JSON, JSON Schema,
 /// JSON<->TOML conversion, and the small tools (lint, TOC,
 /// export, diff, analysis, streaming, highlight, regex,

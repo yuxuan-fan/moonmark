@@ -1,6 +1,5 @@
 ///|
-/// Round-42 tests (small round): expand the suite past 1700 by
-/// adding boundary / regression tests across every module —
+/// Round-42 tests: boundary / regression tests across every module —
 /// Markdown, GFM, TOML (1.0 + 1.1), JSON, JSON Schema,
 /// JSON<->TOML conversion, and the small tools (lint, TOC,
 /// export, diff, analysis, streaming, highlight, regex,
@@ -1024,7 +1023,7 @@ test "r42 tools: front matter with quoted value" {
 
 ///|
 test "r42 tools: version and spec version are non-empty" {
-  assert_eq(@moonmark.version(), "0.29.0")
+  assert_eq(@moonmark.version(), "0.30.0")
   assert_true(@moonmark.spec_version().length() > 0)
 }
 

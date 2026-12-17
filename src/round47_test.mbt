@@ -1,6 +1,5 @@
 ///|
-/// Round-47 tests (small round): expand the suite past 2200 by
-/// adding boundary / regression tests across every module —
+/// Round-47 tests: boundary / regression tests across every module —
 /// Markdown, GFM, TOML (1.0 + 1.1), JSON, JSON Schema,
 /// JSON<->TOML conversion, and the small tools. No parser changes
 /// in this round; every test pins current behaviour so a later
@@ -696,7 +695,7 @@ test "r47 convert: json empty object to toml is empty" {
 
 ///|
 test "r47 tools: version and spec version are pinned" {
-  assert_eq(@moonmark.version(), "0.29.0")
+  assert_eq(@moonmark.version(), "0.30.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }
 

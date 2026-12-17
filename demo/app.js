@@ -782,7 +782,7 @@ function runToml() {
   const out = $("toml-output");
   out.hidden = false;
   out.textContent = result;
-  const timing = `（解析耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 解析）`;
+  const timing = `（解析耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 解析）`;
   if (result.startsWith("error:")) {
     $("toml-status").textContent = `解析失败：输入不是合法的 TOML v${version}${timing}`;
   } else {
@@ -805,7 +805,7 @@ function runTomlSerialize() {
   const out = $("toml-output");
   out.hidden = false;
   out.textContent = result;
-  const timing = `（序列化耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+  const timing = `（序列化耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 计算）`;
   if (result.startsWith("error:")) {
     $("toml-status").textContent = `序列化失败：输入不是合法的 TOML v${version}${timing}`;
     return;
@@ -822,7 +822,7 @@ const jsonSamples = {
   对象: `{
   "title": "moonmark",
   "tags": ["markdown", "toml", "json"],
-  "stats": { "spec": 655, "tests": 506 }
+  "stats": { "spec": 655, "tests": 4514 }
 }`,
   转义: `"\\uD83D\\uDE00 \\"hi\\" \\n \\u0041"`,
   非法: `{"a": 1,}`,
@@ -836,7 +836,7 @@ function runJson() {
   const out = $("json-output");
   out.hidden = false;
   out.textContent = result;
-  const timing = `（解析耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 解析）`;
+  const timing = `（解析耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 解析）`;
   if (result.startsWith("error:")) {
     $("json-status").textContent = `解析失败：输入不是合法的 JSON${timing}`;
   } else {
@@ -881,7 +881,7 @@ function runSchema() {
   const out = $("schema-output");
   out.hidden = false;
   out.textContent = result;
-  const timing = `（校验耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 校验）`;
+  const timing = `（校验耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 校验）`;
   if (result.startsWith("error:")) {
     $("schema-status").textContent = `校验出错：Schema 或文档解析失败${timing}`;
   } else if (result === "valid") {
@@ -931,7 +931,7 @@ function runYaml() {
   const out = $("yaml-output");
   out.hidden = false;
   out.textContent = result;
-  const timing = `（解析耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 解析）`;
+  const timing = `（解析耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 解析）`;
   if (result.startsWith("error:")) {
     $("yaml-status").textContent = `解析失败：输入不是合法的 YAML${timing}`;
   } else {
@@ -1036,7 +1036,7 @@ function runConvert() {
   const out = $("convert-output");
   out.hidden = false;
   out.textContent = result;
-  const timing = `（转换耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+  const timing = `（转换耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 计算）`;
   if (result.startsWith("error:")) {
     $("convert-status").textContent =
       `转换失败：${convertLabel()}，${result.slice(7)}${timing}`;
@@ -1070,7 +1070,7 @@ function runConvertRoundtrip() {
     backLabel = "JSON → TOML";
   }
   const ms = performance.now() - t0;
-  const timing = `（耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+  const timing = `（耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 计算）`;
   if (back.startsWith("error:")) {
     out.textContent = first + "\n\n# 往返的第二步失败了：" + back;
     $("convert-status").textContent =
@@ -1135,7 +1135,7 @@ function runHtml2md() {
   out.hidden = false;
   out.textContent = result;
   $("html2md-status").textContent =
-    `转换成功：${result.length} 字符（转换耗时 ${ms.toFixed(2)} ms，WASM 内 MoonBit 计算）`;
+    `转换成功：${result.length} 字符（转换耗时 ${ms.toFixed(2)} ms，浏览器内 MoonBit 计算）`;
 }
 
 function runHtml2mdRoundtrip() {

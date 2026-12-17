@@ -14,8 +14,8 @@
 /// (565N `!!binary`, 5TYM `%TAG` + `!m!`, 6CK3 `%TAG` +
 /// `!local` / `!e!` — `%TAG` and `!!binary` are supported
 /// since round 144, but these cases were not fetched
-/// verbatim, so they stay unembedded), 3 cases needing a
-/// central fix (4JVG, 5WE3, 6CA3), and 12 files not yet
+/// verbatim, so they stay unembedded), 3 cases awaiting
+/// parser fixes (4JVG, 5WE3, 6CA3), and 12 files not yet
 /// read (3HFZ, 3MYT, 3R3P, 3RLN, 3UYS, 4EJS, 4FJ6,
 /// 4GC6, 4H7K, 4HVU, 4UYU, 4V8U). Verified by running
 /// `moon test` when this batch was committed (round 143).
@@ -384,9 +384,10 @@ test "yamlA: suite batch 2 slice A accounting" {
   // This slice embeds 22 so far (4Q9F, 4QFQ, 4WA9, 4ZYM,
   // 52DL, 55WF, 5BVJ, 5C5M, 5KJE, 5LLU, 5MUD, 5NYZ, 5T43,
   // 62EZ, 65WH, 6BCT, 6BFJ, 6FWR, 6H3V, 6HB6, 4RWC, 5TRB);
-  // 3 read cases are out of scope (565N `!!binary`, 5TYM
-  // `%TAG` + `!m!`, 6CK3 `%TAG` + `!local` / `!e!`); 3 read
-  // cases need a central fix and are not embedded (4JVG:
+  // 3 read cases are not embedded (565N `!!binary`, 5TYM
+  // `%TAG` + `!m!`, 6CK3 `%TAG` + `!local` / `!e!` — all
+  // supported since round 144, awaiting verbatim embedding);
+  // 3 read cases await parser fixes and are not embedded (4JVG:
   // two anchors on one scalar are accepted; 5WE3: `? |`
   // block scalar keys are not handled; 6CA3: tab after
   // spaces at line start is rejected); 12 files are not

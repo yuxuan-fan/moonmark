@@ -221,7 +221,7 @@ test "r17 pattern: unsupported syntax is an error" {
   assert_true(pat_err("a\\1"))
   assert_true(pat_err("(?=a)b"))
   assert_true(pat_err("(?!a)b"))
-  assert_true(pat_err("(?<name>a)"))
+  assert_true(pat_err("(?<=a)b"))
   assert_true(pat_err("\\p{L}"))
   assert_true(pat_err("a{2,1}"))
 }
@@ -294,4 +294,23 @@ test "r17 pattern: pathological nested quantifier stays bounded" {
     Ok(b) => assert_true(!b)
     Err(_) => assert_true(false)
   }
+}
+
+///|
+test "pattern: named groups match like plain groups" {
+  assert_true(pat_ok("^(?<word>[a-z]+)-(?<num>[0-9]+)$", "abc-123"))
+  assert_true(!pat_ok("^(?<word>[a-z]+)-(?<num>[0-9]+)$", "abc-"))
+  assert_true(pat_ok("(?<a>x)|(?<b>y)", "y"))
+  assert_true(pat_ok("^(?<_$a1>ab)+$", "abab"))
+}
+
+///|
+test "pattern: malformed named groups are errors" {
+  assert_true(pat_err("(?<>a)"))
+  assert_true(pat_err("(?<1a>a)"))
+  assert_true(pat_err("(?<a b>a)"))
+  assert_true(pat_err("(?<abc"))
+  // Lookaround stays an error, not a silent mis-match.
+  assert_true(pat_err("(?=a)b"))
+  assert_true(pat_err("(?<=a)b"))
 }

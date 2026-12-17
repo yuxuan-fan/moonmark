@@ -81,11 +81,7 @@ test "yaml144: %TAG secondary handle redefinition" {
   // Without the redefinition the same input converts.
   assert_eq(
     @moonmark.yaml_parse("a: !!int \"42\"\n"),
-    Ok(
-      @moonmark.JsonValue::Object(
-        Map([("a", @moonmark.JsonValue::Int(42L))]),
-      ),
-    ),
+    Ok(@moonmark.JsonValue::Object(Map([("a", @moonmark.JsonValue::Int(42L))]))),
   )
 }
 
@@ -95,19 +91,11 @@ test "yaml144: %TAG primary handle redefinition" {
   // expands to the declared URI. Pointing it at the core
   // prefix makes `!str` a core tag.
   assert_eq(
-    @moonmark.yaml_parse(
-      "%TAG ! tag:yaml.org,2002:\n---\na: !int \"42\"\n",
-    ),
-    Ok(
-      @moonmark.JsonValue::Object(
-        Map([("a", @moonmark.JsonValue::Int(42L))]),
-      ),
-    ),
+    @moonmark.yaml_parse("%TAG ! tag:yaml.org,2002:\n---\na: !int \"42\"\n"),
+    Ok(@moonmark.JsonValue::Object(Map([("a", @moonmark.JsonValue::Int(42L))]))),
   )
   assert_eq(
-    @moonmark.yaml_parse(
-      "%TAG ! tag:example.com,2000:app/\n---\na: !foo bar\n",
-    ),
+    @moonmark.yaml_parse("%TAG ! tag:example.com,2000:app/\n---\na: !foo bar\n"),
     Ok(
       @moonmark.JsonValue::Object(
         Map([("a", @moonmark.JsonValue::String("bar"))]),

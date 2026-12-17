@@ -1,6 +1,5 @@
 ///|
-/// Round-44 tests (small round): expand the suite past 1900 by
-/// adding boundary / regression tests across every module —
+/// Round-44 tests: boundary / regression tests across every module —
 /// Markdown, GFM, TOML (1.0 + 1.1), JSON, JSON Schema,
 /// JSON<->TOML conversion, and the small tools. No parser changes
 /// in this round; every test pins current behaviour so a later

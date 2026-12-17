@@ -312,11 +312,11 @@
       <div class="logo" aria-hidden="true">🌙</div>
       <div>
         <h1>moonmark <small>MoonBit Markdown 解析器</small></h1>
-        <p class="sub">CommonMark 解析器 + HTML 渲染器，全部用 MoonBit 写成。左边输入 Markdown，右边实时看到渲染结果——渲染与统计都由 MoonBit（WebAssembly）计算，页面不重新实现解析逻辑。</p>
+        <p class="sub">CommonMark 解析器 + HTML 渲染器，全部用 MoonBit 写成。左边输入 Markdown，右边实时看到渲染结果——渲染与统计都由 MoonBit 编译的 JavaScript 计算，页面不重新实现解析逻辑。</p>
         <div class="badges">
           <span class="badge">✓ CommonMark 0.31.2 · 655/655</span>
           <span class="badge">✓ GFM 对照 cmark-gfm · 57/59</span>
-          <span class="badge neutral">v<span id="version-badge">0.5.0</span></span>
+          <span class="badge neutral">v<span id="version-badge">0.30.0</span></span>
           <span class="badge neutral">GFM 扩展 · 表格 / 删除线 / 任务列表 / 自动链接 / 脚注</span>
           <span class="badge neutral">扩展语法 · 定义列表 / 上标 / 下标</span>
           <span class="badge neutral">数学公式 · $...$ 行内 / $$...$$ 展示</span>
@@ -330,7 +330,7 @@
 
   <section class="showcase" aria-label="关键指标">
     <div class="card"><div class="num">655<small>/655</small></div><div class="label">CommonMark 0.31.2 官方示例 · 100% 通过</div></div>
-    <div class="card"><div class="num">4255</div><div class="label">moon test 全部通过（含 655 示例一致性测试、TOML 1.0/1.1 对照与 JSONTestSuite 抽样对照）</div></div>
+    <div class="card"><div class="num">4514</div><div class="label">moon test 全部通过（含 CommonMark 655 例、TOML 1.0/1.1、JSONTestSuite 与 yaml-test-suite 283 例对照）</div></div>
     <div class="card"><div class="num">2.63<small> ms</small></div><div class="label">native release 渲染 100 KB 文档（38.9 MB/s，2026-12-11 实测）</div></div>
     <div class="card"><div class="num">57<small>/59</small></div><div class="label">GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</div></div>
   </section>
@@ -631,7 +631,7 @@ owner:
       </table>
       <p class="hint" id="perf-note" style="margin:8px 0 0"></p>
     </div>
-    <p class="hint" style="margin:12px 0 0">参考值（开发机实测，2026-12-10，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）——v0.15.0 单遍直写序列化之后，序列化第一次比解析快；WASM debug 下解析约 168 ms、序列化约 140 ms。完整数字见 README 的性能表。</p>
+    <p class="hint" style="margin:12px 0 0">参考值（开发机实测，2026-12-10，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）。Markdown 渲染的完整基准见性能基准页。</p>
   </section>
 
   <section class="tools" aria-label="下游项目">

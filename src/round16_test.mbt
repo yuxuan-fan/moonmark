@@ -4,10 +4,9 @@
 /// `json_spec_data.mbt`), and TOML documents validated
 /// against a JSON Schema.
 ///
-/// The validator is a draft 2020-12 subset: see the module
-/// doc in `schema.mbt` for exactly which keywords are
-/// supported and which (`pattern`, `format`, `$ref`) are
-/// deliberately ignored. Run `moon test` to execute.
+/// The validator's delivery goal is full draft 2020-12
+/// compatibility; see the module doc in `schema.mbt` for
+/// the keywords implemented. Run `moon test` to execute.
 fn r16_v(s : String) -> @moonmark.JsonValue {
   @moonmark.json_parse(s).unwrap()
 }

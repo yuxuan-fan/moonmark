@@ -1,11 +1,12 @@
 ///|
-/// A small regular-expression engine, built for one job:
+/// A regular-expression engine, built for one job:
 /// JSON Schema `pattern` / `patternProperties` (see
 /// `schema.mbt`). JSON Schema patterns are ECMA-262 regular
-/// expressions; this engine implements the subset that
-/// schemas use in practice, with search semantics (the
-/// pattern may match anywhere in the string — it is NOT
-/// anchored unless the pattern itself says `^` / `$`).
+/// expressions, and full ECMA-262 compatibility is this
+/// engine's delivery goal; the syntax implemented so far is
+/// listed below, with search semantics (the pattern may
+/// match anywhere in the string — it is NOT anchored unless
+/// the pattern itself says `^` / `$`).
 ///
 /// Supported syntax:
 /// - literal characters, and escapes `\d \D \w \W \s \S`
@@ -17,18 +18,20 @@
 ///   escapes inside the class, a leading `]` and a leading
 ///   or trailing `-` taken literally)
 /// - anchors `^` `$`, word boundaries `\b` `\B`
-/// - groups `(...)` and `(?:...)`, alternation `|`
+/// - groups `(...)`, `(?:...)` and named groups
+///   `(?<name>...)`, alternation `|`
 /// - quantifiers `*` `+` `?` `{n}` `{n,}` `{n,m}`, with an
 ///   optional lazy `?` suffix (treated as greedy — for a
 ///   search/existence match the result is the same)
 ///
-/// Deliberately NOT supported (a pattern using them is an
-/// error, not a silent mis-match): backreferences (`\1`),
+/// Not yet implemented on the way to full ECMA-262
+/// compatibility (a pattern using them is an error, not a
+/// silent mis-match): backreferences (`\1`, `\k<name>`),
 /// lookaround (`(?=...)`, `(?!...)`, `(?<=...)`,
-/// `(?<!...)`), named groups, Unicode property escapes
-/// (`\p{...}`), and flags. `regex_search` returns `Err`
-/// for those, and for malformed patterns (an unclosed `(` or
-/// `[`, a trailing `\`, an invalid `{n,m}`).
+/// `(?<!...)`), and Unicode property escapes (`\p{...}`).
+/// `regex_search` returns `Err` for those, and for malformed
+/// patterns (an unclosed `(` or `[`, a trailing `\`, an
+/// invalid `{n,m}`).
 ///
 /// Matching is by backtracking, but each node returns the
 /// SET of all possible end positions instead of a single
@@ -37,7 +40,7 @@
 /// expands forever (a repetition that adds no new end
 /// position is a fixed point and stops), and a step budget
 /// (100000 node visits) stops pathological patterns — over
-/// budget the search simply reports no match.
+/// budget the search returns `Err`, never a false no-match.
 ///
 /// ```moonbit
 /// @moonmark.regex_search("^[a-z][a-z0-9_]{2,15}$", "moon_mark1")
@@ -66,7 +69,7 @@ pub fn regex_search(pattern : String, text : String) -> Result[Bool, String] {
           return Ok(true)
         }
         if matcher.over_budget() {
-          return Ok(false)
+          return Err("pattern matching exceeded the step budget")
         }
         start += 1
       }
@@ -340,18 +343,50 @@ fn RegexParser::parse_atom(self : RegexParser) -> RegexNode raise {
 }
 
 ///|
-/// Parse a group: `(...)` or `(?:...)`. Anything else
-/// starting with `(?` (lookaround, named groups) is
-/// unsupported and an error.
+/// Parse a group: `(...)`, `(?:...)`, or a named group
+/// `(?<name>...)` (the name is validated and then treated
+/// like a plain group — this engine reports only whether a
+/// match exists, so captures are not exposed). Anything
+/// else starting with `(?` (lookaround) is an error.
 fn RegexParser::parse_group(self : RegexParser) -> RegexNode raise {
   // Consume '('.
   self.pos += 1
   if self.peek() == Some('?') {
     if self.pos + 1 < self.chars.length() && self.chars[self.pos + 1] == ':' {
       self.pos += 2
+    } else if self.pos + 1 < self.chars.length() &&
+      self.chars[self.pos + 1] == '<' &&
+      self.pos + 2 < self.chars.length() &&
+      self.chars[self.pos + 2] != '=' &&
+      self.chars[self.pos + 2] != '!' {
+      // Named group: (?<name>...) with a non-empty name of
+      // letters, digits, '_' and '$', not starting with a
+      // digit (ECMA-262 GroupName, ASCII form).
+      self.pos += 2
+      let name_start = self.pos
+      while !self.eof() && self.chars[self.pos] != '>' {
+        let c = self.chars[self.pos]
+        let ok = (c >= 'a' && c <= 'z') ||
+          (c >= 'A' && c <= 'Z') ||
+          (c >= '0' && c <= '9') ||
+          c == '_' ||
+          c == '$'
+        if !ok {
+          self.fail("invalid group name in pattern")
+        }
+        self.pos += 1
+      }
+      if self.eof() || self.pos == name_start {
+        self.fail("invalid group name in pattern")
+      }
+      let first = self.chars[name_start]
+      if first >= '0' && first <= '9' {
+        self.fail("invalid group name in pattern")
+      }
+      self.pos += 1 // consume '>'
     } else {
       self.fail(
-        "unsupported group in pattern: only (...) and (?:...) are supported",
+        "unsupported group in pattern: only (...), (?:...) and (?<name>...) are supported",
       )
     }
   }

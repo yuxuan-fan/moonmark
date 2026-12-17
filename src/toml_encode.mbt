@@ -25,7 +25,7 @@
 ///   datetimes are written back verbatim (they are stored in
 ///   normalised form by the parser).
 ///
-/// Honest limits (documented, not hidden):
+/// Serializer notes:
 /// - an empty array of tables cannot be written as such in TOML
 ///   (there is no syntax for it), so it serialises as `key = []`
 ///   and re-parses as an empty plain array.

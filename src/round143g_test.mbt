@@ -12,8 +12,8 @@
 /// - UGM3 (`!<tag:clarkevans.com,2002:invoice>` verbatim
 ///   non-core tag) and ZYU8 (the suite itself marks it
 ///   `skip: true`) are out of scope.
-/// - U3C3 and Z9M4 need a central fix: both use `%TAG`
-///   directives, which the parser still rejects explicitly.
+/// - U3C3 and Z9M4 are not embedded; both use `%TAG`
+///   directives, supported since round 144.
 /// - V9D5, X38W and XW4D are ambiguous: the suite gives no
 ///   JSON and each has a complex key (a mapping or a sequence)
 ///   that cannot be represented in `JsonValue::Object`
@@ -494,7 +494,7 @@ test "yamlG: suite batch G accounting" {
   // Round 142 embedded 64 cases; this round embeds 32 more
   // (UKK6 counts once: 3 subtests, 1 file). Out of scope: 2
   // (UGM3 verbatim non-core tag, ZYU8 suite-skipped).
-  // Needs a central fix: 2 (U3C3, Z9M4 — `%TAG` directives).
+  // Not embedded: 2 (U3C3, Z9M4 — `%TAG`, supported since round 144).
   // Ambiguous, not embedded: 3 (V9D5, X38W, XW4D — complex
   // keys with no suite JSON, unrepresentable in JsonValue).
   let embedded_before = 64

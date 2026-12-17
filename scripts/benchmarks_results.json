@@ -5,13 +5,13 @@
     "cpu": "AMD EPYC 9D25 126-Core Processor",
     "cores": 4,
     "mem_mb": 7997,
-    "uname": "Linux htch-runtime 7.0.0-56-generic #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+    "uname": "Linux 7.0.0-56-generic #1 SMP PREEMPT_DYNAMIC Mon Dec  7 13:13:59 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
     "moon": "moon 0.1.20261207 (454d7df 2026-12-07) ~/.moon/bin/moon",
     "node": "v24.22.1"
   },
   "commands": {
-    "native": "/home/hatch/.moon/bin/moon run --release --target native cmd/bench",
-    "docs": "/home/hatch/.moon/bin/moon run --release --target native cmd/bench -- --docs",
+    "native": "moon run --release --target native cmd/bench",
+    "docs": "moon run --release --target native cmd/bench -- --docs",
     "js": "node scripts/benchmarks_js.mjs <docs-dir>"
   },
   "native": {

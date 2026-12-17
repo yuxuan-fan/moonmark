@@ -1,3 +1,29 @@
+# moonmark — contributor / agent notes
+
+moonmark is a CommonMark Markdown parser + HTML renderer in
+MoonBit, with GFM extensions, TOML/JSON/YAML parsers, a JSON
+Schema validator and related tools. Main package: `src/`
+(import `yuxuan-fan/moonmark/src`).
+
+- Verify before committing: `moon check --deny-warn`,
+  `moon test`, `python3 scripts/check_readme.py --verify-tests`.
+- `README.md` and `README.mbt.md` must stay byte-identical;
+  conformance numbers in the README are measured, never claimed.
+- Embedded third-party test data and data tables are attributed
+  in `THIRD_PARTY_NOTICES.md`; any new embedded material needs an
+  entry there plus a header comment in the data file.
+- The browser demo is a JS build (`sh demo/build.sh`); it also
+  syncs `docs/` for GitHub Pages. Do not hand-edit
+  `demo/moonmark.js` / `docs/moonmark.js`.
+- Delivery goals are full standard compatibility (CommonMark,
+  GFM, TOML, JSON, YAML 1.2, JSON Schema draft 2020-12,
+  ECMA-262 regex); state gaps as not-yet-implemented items on
+  that path, with suite accounting kept in the test files.
+
+The generic MoonBit project guide follows.
+
+---
+
 # Project Agents.md Guide
 
 This is a [MoonBit](https://docs.moonbitlang.com) project.

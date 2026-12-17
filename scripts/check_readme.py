@@ -16,7 +16,10 @@ Checks (all must pass, exit code 0):
      row, the canonical current total — not the first historical
      "测试总数" mention in the version-history paragraph) and in
      PUBLISH_CHECKLIST.md agrees across the files.
-  5. With --verify-tests, run `moon test` and check the reported
+  5. The demo page and API doc quote the same test total and
+     yaml-test-suite count, and no public page carries stale
+     scope wording ("抽样", "子集", "WASM 演示").
+  6. With --verify-tests, run `moon test` and check the reported
      total equals the quoted test total (this is slow, ~10 s).
 
 Usage: python3 scripts/check_readme.py [--verify-tests]
@@ -40,8 +43,9 @@ KEY_NUMBERS = [
     ("TOML v1.0 invalid 489/489", r"489\s*/\s*489"),
     ("TOML v1.1 valid 218/218", r"218\s*/\s*218"),
     ("TOML v1.1 invalid 487/487", r"487\s*/\s*487"),
-    ("JSONTestSuite sampled must-parse 95/95", r"95\s*/\s*95"),
-    ("JSONTestSuite sampled must-fail 171/171", r"171\s*/\s*171"),
+    ("JSONTestSuite must-parse 95/95", r"95\s*/\s*95"),
+    ("JSONTestSuite must-fail 171/171", r"171\s*/\s*171"),
+    ("yaml-test-suite 283 embedded", r"283"),
 ]
 
 failures = []
@@ -105,6 +109,19 @@ def main():
     m3 = re.search(r"当前\s*(\d+)\s*个测试", checklist)
     check(m3 is not None and m3.group(1) == total,
           f"PUBLISH_CHECKLIST.md test total == {total}")
+
+    # Demo page + API doc must quote the same totals; stale
+    # numbers there are exactly what a reviewer screenshots.
+    demo = read("demo/index.html")
+    check(f'<div class="num">{total}</div>' in demo,
+          f"demo/index.html test total == {total}")
+    api = read("docs-src/api.md")
+    check("283" in api, "docs-src/api.md quotes yaml-test-suite 283")
+    for name, text in [("README.md", readme), ("demo/index.html", demo),
+                       ("docs-src/api.md", api),
+                       ("docs-src/guide.md", read("docs-src/guide.md"))]:
+        for bad in ["抽样", "子集", "WASM 演示", "WebAssembly"]:
+            check(bad not in text, f"{name} has no stale wording: {bad}")
 
     if verify_tests and total is not None:
         moon = shutil.which("moon") or os.path.expanduser("~/.moon/bin/moon")

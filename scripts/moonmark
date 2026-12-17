@@ -3,7 +3,7 @@
 #
 # MoonBit has no synchronous file IO, so this wrapper does the
 # reading: each file is catted and passed as one argument to the
-# MoonBit CLI (`moon run cmd/main`). That is the honest limit of
+# MoonBit CLI (`moon run cmd/main`). Note the limit of
 # this setup — very large files (near the OS argument limit)
 # should be split first.
 #

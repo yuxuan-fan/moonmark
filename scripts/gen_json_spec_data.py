@@ -79,6 +79,10 @@ def main() -> None:
         counts[kind] += 1
 
     lines = []
+    lines.append(
+        "// Third-party test data: JSONTestSuite cases, Copyright (c) 2016 Nicolas Seriot, MIT License — see THIRD_PARTY_NOTICES.md."
+    )
+    lines.append("")
     lines.append("///|")
     lines.append("/// Embedded JSONTestSuite cases")
     lines.append("/// (nst/JSONTestSuite master, `test_parsing`).")

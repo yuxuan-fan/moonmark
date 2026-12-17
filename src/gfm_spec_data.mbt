@@ -1,4 +1,5 @@
-// Third-party test data: GitHub Flavored Markdown / cmark-gfm examples, GitHub, Inc. (based on the CommonMark spec by John MacFarlane), CC BY-SA 4.0 — see THIRD_PARTY_NOTICES.md.
+// Third-party test data: GitHub Flavored Markdown / cmark-gfm examples — test/spec.txt: GitHub, Inc. (based on the CommonMark spec by John MacFarlane), CC BY-SA 4.0; test/extensions.txt: Copyright (c) 2016 Yuki Izumi, CC BY-SA 4.0; test/regression.txt: Copyright (c) 2014 John MacFarlane, BSD 2-Clause — see THIRD_PARTY_NOTICES.md section 2.
+
 ///|
 /// GFM conformance examples, generated from the cmark-gfm
 /// public test suite (github/cmark-gfm, test/spec.txt,

@@ -1,6 +1,6 @@
 # moonmark 🌙
 
-用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。当前版本 v0.29.0。
+用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**，可作库使用，也可在浏览器里实时演示。当前版本 v0.30.0。
 
 ## 核心功能
 
@@ -9,24 +9,24 @@
 - **工具**：公开 AST API、linter（7 条规则）、目录与搜索索引、流式/增量渲染、8 种语言代码高亮、文档差异对比、LaTeX/纯文本导出、文档分析、死链检测
 - **站点**：整页/静态站/幻灯片/安全聊天渲染、文档站生成器（一键生成并校验）、博客引擎示例
 - **TOML**：1.0/1.1 解析与序列化、JSON ↔ TOML 互转
-- **JSON**：严格 RFC 8259 解析与序列化、JSON Schema 校验（draft 2020-12：`$ref`/`$defs`/`$anchor`/`$dynamicRef`、外部 `$ref` 注册表、`format` 断言可选、`propertyNames`、`content*`、可配引用深度）、小型正则引擎
+- **JSON**：严格 RFC 8259 解析与序列化、JSON Schema 校验（交付目标：完整 draft 2020-12 兼容；已实现 `$ref`/`$defs`/`$anchor`/`$dynamicRef`、外部 `$ref` 注册表、`format` 断言可选、`propertyNames`、`content*`、可配引用深度等关键字）、正则引擎（交付目标：完整 ECMA-262 兼容；已支持命名组等语法）
 - **YAML**：1.2 解析器（`yaml_parse` / `yaml_parse_all` / `yaml_to_json`），交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、复杂键、多行标量折叠、`%YAML`/`%TAG`/保留指令、标签句柄解析（主句柄 `!`、次句柄 `!!`、命名句柄 `!e!`、逐字标签 `!<...>`）、核心标签与 `!!binary`/`!!timestamp`/`!!set`/`!!omap`/`!!pairs`、本地与自定义标签
-- **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；WASM 演示页，浏览器里实时渲染（AST 视图、渲染耗时实测、一键示例、HTML → Markdown）
+- **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；浏览器演示页（MoonBit 编译为 JS），实时渲染（AST 视图、渲染耗时实测、一键示例、HTML → Markdown）
 
 ## 合规对照
 
 | 项目 | 对照结果 |
 | --- | --- |
 | CommonMark 0.31.2 | **655 / 655（100%）** |
-| GFM（cmark-gfm 公开测试集） | **57 / 59（97%）**，仅剩 2 例为测试集自相矛盾、已证实无解的天花板 |
+| GFM（cmark-gfm 公开测试集的 GFM 专属示例） | **57 / 59（97%）**，仅剩 2 例为测试集自相矛盾（见下） |
 | TOML v1.0（toml-test 1.0.0） | 有效 **208 / 208**、无效 **489 / 489**；序列化往返 208/208 |
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
 | YAML 1.2（yaml-test-suite） | 283 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
-| `moon test` | **4512 个测试全部通过** |
+| `moon test` | **4514 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
-通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单；`json_spec_wbtest.mbt` 跑 287 个现场拉取的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 219 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账：未嵌入的用例按名记录原因——未逐字读取、套件无 JSON 期望、或需要中央修复），合计 283 个；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试（套件的 `%TAG` 用例未逐字读取，不冒充嵌入）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 283 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
+通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单（另有 20 / 15 例因无效 UTF-8 无法嵌入为字符串、按名记录在数据文件头，嵌入的用例全部通过）；`json_spec_wbtest.mbt` 跑 287 个逐字嵌入的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 219 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账：未嵌入的用例按名记录原因——未逐字读取、套件无 JSON 期望、或解析器尚待修复），合计 283 个；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试（套件的 `%TAG` 用例未逐字读取，不冒充嵌入）。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 283 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
 
 ## 性能
 
@@ -41,6 +41,18 @@
 
 JS 演示构建（node，同一份文档）渲染 100 KB 约 9.23 ms，比 native 慢约 3–4 倍。数字随机器而变；复现方法：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——cmark、pulldown-cmark 等没有在这台机器上跑过。
 
+## 安装
+
+```sh
+moon add yuxuan-fan/moonmark
+```
+
+在你的 `moon.pkg` 里导入主包 `yuxuan-fan/moonmark/src`，即可用
+`@moonmark.render(...)` 等 API（见
+[使用指南](https://yuxuan-fan.github.io/moonmark/guide.html) 与
+[API 概览](https://yuxuan-fan.github.io/moonmark/api.html)）。
+也可以克隆仓库直接跑测试与演示：
+
 ## 快速开始
 
 ```sh
@@ -50,7 +62,7 @@ moon fmt         # 格式化
 
 # 命令行渲染
 moon run cmd/main -- "# Hello *world*"
-moon run cmd/main -- --gfm "| a |\n| --- |\n| 1 |"   # GFM 渲染
+moon run cmd/main -- --gfm $'| a |\n| --- |\n| 1 |'   # GFM 渲染（bash 换行写法）
 moon run cmd/main -- --toml 'a = 1'     # TOML v1.0 → 规范化 JSON
 moon run cmd/main -- --json '{"a": 1}'  # JSON → 规范化 JSON（键已排序）
 moon run cmd/main -- --yaml 'a: [1, 2]' # YAML → 规范化 JSON
@@ -59,7 +71,7 @@ moon run cmd/main                        # 渲染内置示例
 
 # 在线演示：https://yuxuan-fan.github.io/moonmark/
 # 文档：https://yuxuan-fan.github.io/moonmark/guide.html（使用指南）· https://yuxuan-fan.github.io/moonmark/api.html（API 概览）
-# （GitHub Pages；需先在仓库 Settings → Pages 开启：源选 main 分支 /docs 目录）
+# （GitHub Pages，源为 main 分支 /docs 目录）
 #
 # 本地演示：
 sh demo/build.sh && cd demo && python3 -m http.server 8000
@@ -84,13 +96,15 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000
 src/                                               # 主包：解析器、渲染器与工具
   moonmark.mbt / block.mbt / inline.mbt / html.mbt # CommonMark 解析与渲染
   gfm.mbt / math.mbt / deflist.mbt                 # GFM 与扩展语法
-  toml.mbt / toml11.mbt / json.mbt / yaml.mbt      # TOML / JSON / YAML
+  toml.mbt / toml_encode.mbt / json.mbt / yaml.mbt # TOML / JSON / YAML
+  html2md.mbt / format.mbt / base64.mbt            # HTML→Markdown、format 校验、base64
   schema.mbt / pattern.mbt                         # JSON Schema / 正则引擎
   lint.mbt / analyze.mbt / diff.mbt / export.mbt   # 工具：检查、分析、差异、导出
   sitegen.mbt / site_report.mbt / stream.mbt / toc.mbt  # 文档站、流式渲染、目录
   spec data: spec_data.mbt / gfm_spec_data.mbt / toml_spec_data*.mbt / json_spec_data.mbt
 cmd/main/                                          # CLI
-demo/                                              # WASM 演示页
+cmd/bench/                                         # 性能基准
+demo/                                              # 浏览器演示页（JS 构建）
 docs-src/                                          # 文档站 Markdown 源（指南 + API 概览，由 moonmark 自己生成）
 docs/                                              # GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh；含生成的 guide.html / api.html）
 examples/                                          # 可运行示例（博客、文档站、聊天、幻灯片）
@@ -108,9 +122,10 @@ moonmark 自有代码采用 MIT 许可，见 [LICENSE](LICENSE)。
 ## Third-party test data / licenses（第三方测试资料与许可）
 
 本仓库内嵌了第三方规范与测试套件的资料作为合规测试数据，以及解析器
-自用的字符引用与标点数据表。moonmark 的
-MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料；它们仍遵循
-各自的原始许可，完整署名与许可文本见
+自用的字符引用与标点数据表；浏览器分发文件（`demo/moonmark.js`、
+`docs/moonmark.js`）还编译进了 MoonBit 核心标准库代码。moonmark 的
+MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料与代码；
+它们仍遵循各自的原始许可，完整署名与许可文本见
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
 
 - **CommonMark 规范示例**（`src/spec_data.mbt`，655 例）：Copyright (C)
@@ -118,15 +133,19 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
   International（CC BY-SA 4.0，
   https://creativecommons.org/licenses/by-sa/4.0/）
 - **GitHub Flavored Markdown / cmark-gfm 示例**
-  （`src/gfm_spec_data.mbt`，59 例）：GitHub, Inc.（基于 John MacFarlane
-  的 CommonMark 规范），CC BY-SA 4.0
+  （`src/gfm_spec_data.mbt`，59 例）：`test/spec.txt` 24 例为
+  GitHub, Inc.（基于 John MacFarlane 的 CommonMark 规范），
+  CC BY-SA 4.0；`test/extensions.txt` 29 例为
+  Copyright (c) 2016 Yuki Izumi，CC BY-SA 4.0；
+  `test/regression.txt` 6 例为 Copyright (c) 2014 John MacFarlane，
+  BSD 2-Clause License
 - **toml-test**（`src/toml_spec_data.mbt`、`src/toml_spec_data_11.mbt`）：
   Copyright (c) 2018 TOML authors，MIT License
 - **JSONTestSuite**（`src/json_spec_data.mbt`）：Copyright (c) 2016
   Nicolas Seriot，MIT License
 - **yaml-test-suite**（`src/round132_test.mbt`、`src/round136_test.mbt`、
-  `src/round142_test.mbt`）：Copyright (c) 2016-2020 Ingy döt Net，
-  MIT License
+  `src/round142_test.mbt`、`src/round143a_test.mbt`–`src/round143g_test.mbt`，
+  共 283 例）：Copyright (c) 2016-2020 Ingy döt Net，MIT License
 - **WHATWG HTML 命名字符引用**（`src/entities.mbt`，2,125 个分号结尾
   名称）：Copyright © WHATWG (Apple, Google, Mozilla, Microsoft)，
   HTML Standard 为 Creative Commons Attribution 4.0 International
@@ -135,3 +154,8 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
 - **Unicode Character Database 通用类别 P 与 S**（`src/punct.mbt`，
   334 个码点范围）：Copyright © 1991-2026 Unicode, Inc.，
   Unicode License v3（https://www.unicode.org/license.txt）
+- **MoonBit 核心标准库**（编译进浏览器分发文件 `demo/moonmark.js`、
+  `docs/moonmark.js`）：Copyright 2025 International Digital Economy
+  Academy，Apache License 2.0
+  （http://www.apache.org/licenses/LICENSE-2.0），许可全文与上游
+  NOTICE 署名见 THIRD_PARTY_NOTICES.md 第 8 节

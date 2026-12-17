@@ -4,8 +4,8 @@
 /// plain / single-quoted / double-quoted scalars, `#` comments,
 /// core-schema scalar resolution, and errors with line/column
 /// positions. Flow collections, block scalars, anchors/aliases,
-/// tags, directives and multi-document streams are out of scope
-/// for this part and are covered only by their rejection tests.
+/// tags, directives and multi-document streams are covered by
+/// the later parts (round132/136/142/143/144 test files).
 ///
 /// Run `moon test` to execute.
 fn yaml_is_err(s : String) -> Bool {

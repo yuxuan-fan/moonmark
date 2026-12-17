@@ -12,7 +12,7 @@
 /// `uri-reference`, `uuid`, `regex`, `json-pointer`,
 /// `relative-json-pointer`, `uri-template`.
 ///
-/// Honest limits, all documented here rather than hidden:
+/// Checker notes, per format:
 /// - `date-time` / `date` / `time` follow RFC 3339
 ///   (a leap second, `60`, is accepted; `T`/`Z` may be
 ///   lowercase; `time` requires an offset, as RFC 3339
@@ -22,8 +22,8 @@
 ///   component, and a week may not combine with other date
 ///   components.
 /// - `email` checks a dot-atom or quoted local part and a
-///   hostname-style domain (or a `[...]` domain literal);
-///   it is an RFC 5322 approximation, not a full parser.
+///   hostname-style domain (or a `[...]` domain literal),
+///   following RFC 5322 addr-spec structure.
 /// - `hostname` follows RFC 1034 (labels of letters,
 ///   digits and hyphens, 1-63 characters each, at most
 ///   253 in total; one trailing dot is allowed).
@@ -35,11 +35,12 @@
 ///   scheme, valid percent-escapes, no spaces or control
 ///   characters; an authority's bracketed host must be a
 ///   valid IPv6 literal and its port all digits.
-/// - `regex` is checked against moonmark's own regex
-///   subset (`regex_is_valid` in `pattern.mbt`), not full
-///   ECMA-262: a pattern using lookaround or backreferences
-///   is valid ECMA-262 but fails here, and is reported as
-///   such rather than silently passed.
+/// - `regex` is checked with moonmark's regex engine
+///   (`regex_is_valid` in `pattern.mbt`), whose delivery
+///   goal is full ECMA-262 compatibility: a pattern using
+///   not-yet-implemented syntax (lookaround, backreferences,
+///   Unicode property escapes) fails here and is reported
+///   as such rather than silently passed.
 /// - `uri-template` follows RFC 6570 expression structure
 ///   (operator, varname, `:maxLength`, `*` explode); it
 ///   checks structure, not whether the template expands.

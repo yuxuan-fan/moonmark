@@ -2,10 +2,10 @@
 
 ///|
 /// Tests for the YAML 1.2 parser, part 5 (`yaml.mbt`,
-/// round 143, worker B slice): yaml-test-suite full-coverage
+/// round 143, slice B): yaml-test-suite full-coverage
 /// batch 2.
 ///
-/// Batch 2 (worker B slice) covers 40 suite cases fetched
+/// Batch 2 (slice B) covers 40 suite cases fetched
 /// individually from the yaml-test-suite repository
 /// (`src/*.yaml` on main, each file read on its own — no bulk
 /// download): 6JQW, 6JTT, 6JWB, 6KGN, 6LVF, 6M2F, 6PBE, 6S55,
@@ -29,7 +29,7 @@
 /// (`"a: 1\n...\nb: 2\n"` errors), while libyaml/PyYAML
 /// agree with the rejection. Whether moonmark follows the
 /// suite/spec or libyaml here is a central decision; see the
-/// round 143 report. It is counted as "needs central fix"
+/// round 143 report. It is counted as "awaits a parser fix"
 /// in the accounting test below.
 /// 6M2F gives no JSON either; its expectation below is "my
 /// expectation", taken from the suite's event tree (empty key
@@ -611,7 +611,7 @@ test "yamlB: suite batch 2 accounting" {
   // (verbatim local tag `!<!bar>`).
   // Ambiguous (no JSON, unrepresentable expectation): 6PBE
   // (sequence as a mapping key).
-  // Needs central fix: 7Z25 (bare document after `...`).
+  // Awaiting parser fix: 7Z25 (bare document after `...`).
   let embedded_before = 64
   let embedded_now = 36
   let out_of_scope = 2

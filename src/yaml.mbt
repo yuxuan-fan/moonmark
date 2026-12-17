@@ -195,10 +195,11 @@ fn yaml_parse_tag_directive(
   let hchars = handle.to_array()
   let valid_handle = handle == "!" ||
     handle == "!!" ||
-    (hchars.length() >= 3 &&
+    (
+      hchars.length() >= 3 &&
       hchars[0] == '!' &&
       hchars[hchars.length() - 1] == '!' &&
-      {
+      ({
         let mut ok = true
         let mut k = 1
         while k < hchars.length() - 1 {
@@ -209,6 +210,7 @@ fn yaml_parse_tag_directive(
         }
         ok
       })
+    )
   if !valid_handle {
     yaml_fail_at(line, hstart + 1, "invalid tag handle '" + handle + "'")
   }
@@ -963,7 +965,13 @@ fn YamlParser::parse_explicit_entry(
     }
   }
   // A key on the `?` line, possibly with a tag/anchor prefix.
-  let (tag, anchor, rest) = yaml_parse_node_properties(chars, qline, i, false, self.tag_handles)
+  let (tag, anchor, rest) = yaml_parse_node_properties(
+    chars,
+    qline,
+    i,
+    false,
+    self.tag_handles,
+  )
   let mut j = rest
   while j < chars.length() && is_blank_char(chars[j]) {
     j += 1
@@ -1281,7 +1289,13 @@ fn YamlParser::yaml_parse_entry(
   depth : Int32,
 ) -> YamlKeyValue raise {
   let mut i = start
-  let (tag, anchor, rest) = yaml_parse_node_properties(chars, line, i, false, self.tag_handles)
+  let (tag, anchor, rest) = yaml_parse_node_properties(
+    chars,
+    line,
+    i,
+    false,
+    self.tag_handles,
+  )
   i = rest
   while i < chars.length() && is_blank_char(chars[i]) {
     i += 1
@@ -1987,9 +2001,7 @@ fn yaml_parse_tag(
   }
   if bang > 0 {
     let handle = chars_to_string(sub_chars(tchars, 0, bang + 1))
-    let suffix = chars_to_string(
-      sub_chars(tchars, bang + 1, tchars.length()),
-    )
+    let suffix = chars_to_string(sub_chars(tchars, bang + 1, tchars.length()))
     let mut valid = true
     let mut j = 1
     while j < bang {
@@ -2228,13 +2240,10 @@ fn yaml_apply_tag_to_node(
                 Ok(decoded) => return JsonValue::String(decoded)
                 Err(_) =>
                   yaml_fail_at(
-                    line,
-                    1,
-                    "!!binary value is not valid UTF-8 text",
+                    line, 1, "!!binary value is not valid UTF-8 text",
                   )
               }
-            Err(_) =>
-              yaml_fail_at(line, 1, "invalid base64 for tag '!!binary'")
+            Err(_) => yaml_fail_at(line, 1, "invalid base64 for tag '!!binary'")
           }
         }
         None =>
@@ -2248,17 +2257,11 @@ fn yaml_apply_tag_to_node(
         _ => yaml_fail_at(line, 1, "tag '!!set' requires a mapping")
       }
     }
-    if tag == "tag:yaml.org,2002:omap" ||
-      tag == "tag:yaml.org,2002:pairs" {
+    if tag == "tag:yaml.org,2002:omap" || tag == "tag:yaml.org,2002:pairs" {
       return match value {
         Array(_) => value
         Null => JsonValue::Array([])
-        _ =>
-          yaml_fail_at(
-            line,
-            1,
-            "tag '" + tag + "' requires a sequence",
-          )
+        _ => yaml_fail_at(line, 1, "tag '" + tag + "' requires a sequence")
       }
     }
     // `!!timestamp` and every local/custom tag: a scalar
@@ -2376,7 +2379,11 @@ fn YamlParser::parse_value(
   allow_indentless_seq : Bool,
 ) -> JsonValue raise {
   let (tag, anchor, rest) = yaml_parse_node_properties(
-    chars, line, start, false, self.tag_handles,
+    chars,
+    line,
+    start,
+    false,
+    self.tag_handles,
   )
   let mut i = rest
   while i < chars.length() && is_blank_char(chars[i]) {
@@ -2451,7 +2458,11 @@ fn YamlParser::starts_value_node(
     return false
   }
   let (_tag, _anchor, after) = yaml_parse_node_properties(
-    chars, line, indent, false, self.tag_handles,
+    chars,
+    line,
+    indent,
+    false,
+    self.tag_handles,
   )
   let mut i = after
   while i < chars.length() && is_blank_char(chars[i]) {

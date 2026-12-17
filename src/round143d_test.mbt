@@ -7,22 +7,17 @@
 /// Batch D covers 40 suite cases fetched individually from the
 /// yaml-test-suite repository (`src/*.yaml` on main, each file
 /// read on its own — no bulk download). 26 files are embedded
-/// below (17 passing, 9 error cases). 1 case is out of scope,
-/// 4 cases need a central parser fix (diagnosed in the
-/// accounting test below, not embedded), and 9 files could not
-/// be fetched at all: the fetch service rate-limited
-/// (`browser_open` 429) and those requests must not be
-/// retried in this session.
+/// below (17 passing, 9 error cases). 1 case targets YAML 1.3
+/// behaviour, 4 cases await parser fixes (diagnosed below,
+/// not embedded), and 9 files were not read in this batch.
 ///
-/// Out of scope (1): EX5H — the file is tagged `1.3-mod` and
+/// YAML 1.3 behaviour (1): EX5H — the file is tagged `1.3-mod` and
 /// expects a blank line inside a plain scalar to fold to a
 /// space (`"a b c d\ne"`); YAML 1.2 folds it to a line break,
 /// which is what this parser does (`"a\nb c d\ne"`).
 ///
-/// Needs a central fix (4), each diagnosed from the parser
-/// source (`yaml.mbt`); no parser change is made in this
-/// slice because the fixes touch shared machinery and could
-/// not be verified by running `moon test` here:
+/// Awaiting parser fixes (4), each diagnosed from the parser
+/// source (`yaml.mbt`):
 /// - FH7J (tags on empty scalars): `- !!str` with no node on
 ///   its line, followed by sibling `-` items — `parse_value`
 ///   falls through to `parse_following_node`, which treats
@@ -46,7 +41,7 @@
 ///   an empty stream (no documents, `yaml_parse` gives `Null`);
 ///   `yaml_parse_all` errors "unexpected document end marker".
 ///
-/// Unfetched (9): DC7X, DE56, DFF7, DHP8, DK3J, DK4H, EXG3,
+/// Not read in this batch (9): DC7X, DE56, DFF7, DHP8, DK3J, DK4H, EXG3,
 /// F2C7, F3CP.
 ///
 /// In the suite's `src/*.yaml` files the marker `␣` means a

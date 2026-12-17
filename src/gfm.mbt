@@ -479,7 +479,7 @@ pub fn try_table(
 /// nested list, a fenced code block or a second paragraph. The
 /// spaces after the colon on the definition line itself are all
 /// stripped. Definitions inside code blocks are not recognised
-/// specially (documented limitation: put footnote definitions at
+/// specially (footnote definitions belong at
 /// the top level).
 pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   let lines = split_lines(input)
