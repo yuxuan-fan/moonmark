@@ -1,7 +1,6 @@
 {
   "date": "2026-12-18",
   "environment": {
-    "kind": "shared-CPU cloud VM",
     "moon": "moon 0.1.20261207",
     "node": "v24"
   },

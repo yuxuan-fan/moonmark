@@ -141,9 +141,10 @@ def main():
         assert jd["bytes"] == docs[nd["label"]].stat().st_size, nd["label"]
 
     print("== 5. environment note (generic, no machine details) ==")
-    # Only generic facts are published: shared-CPU cloud VM,
-    # toolchain versions (no paths), measurement date. CPU
-    # model, memory, kernel, hostname and local paths stay out.
+    # No environment characterization is published: only
+    # toolchain versions (no paths) and the measurement date.
+    # CPU model, memory, kernel, hostname, machine type and
+    # local paths all stay out.
     moon_raw = run([MOON, "--version"]).splitlines()[0].strip()
     moon_version = re.search(r"moon\s+[\d.]+", moon_raw).group(0)
     node_raw = run([NODE, "--version"]).strip()
@@ -155,8 +156,8 @@ def main():
     mod_text = (ROOT / "moon.mod").read_text(encoding="utf-8")
     version = re.search(r'^version\s*=\s*"([^"]+)"', mod_text, re.M).group(1)
     env_lines = (
-        "在共享 CPU 的云虚拟机上测量，数字会浮动，见最小 – 最大列；"
-        "换机器重测数字会变，量级一般不变。\n"
+        "数字为多次运行的中位数，附最小 – 最大区间；"
+        "不同机器上重测数字会变，量级一般不变。\n"
         f"moon：{moon_version}\n"
         f"node：{node_version}\n"
         f"测量日期：{date_str}"
@@ -169,7 +170,6 @@ def main():
     results = {
         "date": date_str,
         "environment": {
-            "kind": "shared-CPU cloud VM",
             "moon": moon_version,
             "node": node_version,
         },
@@ -423,7 +423,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 %%JS_CMD%%</code></pre>
       </li>
       <li><b>复现</b>：<code>python3 scripts/benchmarks.py</code> 会重跑上面全部步骤并重新生成本页；原始数字（含最小 / 最大、批次数）在 <code>scripts/benchmarks_results.json</code>。</li>
-      <li><b>优化前后对照</b>（2026-12-18 第 151 轮，同机同法，旧代码与新代码各跑两遍取中位）：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms → 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms → 33.7 ms，HTML → Markdown 77.6 ms → 42.3 ms。共享 CPU 虚拟机数字会浮动，量级稳定。</li>
+      <li><b>优化前后对照</b>（2026-12-18 第 151 轮，同机同法，旧代码与新代码各跑两遍取中位）：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms → 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms → 33.7 ms，HTML → Markdown 77.6 ms → 42.3 ms。数字为多次运行的中位数，附最小 – 最大区间；不同机器上重测数字会变，量级一般不变。</li>
     </ul>
     <h2>测量环境</h2>
     <pre>%%ENV%%</pre>

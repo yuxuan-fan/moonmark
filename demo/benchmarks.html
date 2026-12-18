@@ -215,10 +215,10 @@ moon run --release --target native cmd/bench -- --docs
 node scripts/benchmarks_js.mjs <docs-dir></code></pre>
       </li>
       <li><b>复现</b>：<code>python3 scripts/benchmarks.py</code> 会重跑上面全部步骤并重新生成本页；原始数字（含最小 / 最大、批次数）在 <code>scripts/benchmarks_results.json</code>。</li>
-      <li><b>优化前后对照</b>（2026-12-18 第 151 轮，同机同法，旧代码与新代码各跑两遍取中位）：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms → 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms → 33.7 ms，HTML → Markdown 77.6 ms → 42.3 ms。共享 CPU 虚拟机数字会浮动，量级稳定。</li>
+      <li><b>优化前后对照</b>（2026-12-18 第 151 轮，同机同法，旧代码与新代码各跑两遍取中位）：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms → 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms → 33.7 ms，HTML → Markdown 77.6 ms → 42.3 ms。数字为多次运行的中位数，附最小 – 最大区间；不同机器上重测数字会变，量级一般不变。</li>
     </ul>
     <h2>测量环境</h2>
-    <pre>在共享 CPU 的云虚拟机上测量，数字会浮动，见最小 – 最大列；换机器重测数字会变，量级一般不变。
+    <pre>数字为多次运行的中位数，附最小 – 最大区间；不同机器上重测数字会变，量级一般不变。
 moon：moon 0.1.20261207
 node：v24
 测量日期：2026-12-18</pre>

@@ -173,7 +173,7 @@ test "bench parse small toml document" {
 /// large-file throughput instead of extrapolating. Only 3
 /// repetitions each — these are the slowest tests in the suite
 /// and the numbers are printed for the record, not asserted
-/// against a threshold (shared-CPU timing is too noisy for a
+/// against a threshold (run-to-run timing noise is too large for a
 /// hard bound; a real regression shows up as an order of
 /// magnitude, not a few ms).
 test "bench render megabyte markdown document" {
