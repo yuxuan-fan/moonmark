@@ -42,6 +42,12 @@
 ///   moon run cmd/main -- --schema-register=URI=JSON ...  with --schema-check: register an external schema for $ref (repeatable)
 ///   moon run cmd/main -- --toml-to-json 'a = 1'    convert TOML to plain JSON (combine with
 ///                                                 --toml11 for v1.1; inf/nan are an error)
+///   moon run cmd/main -- --convert=yaml 'a = 1'    convert a config (YAML/TOML/JSON,
+///                                                 auto-detected) to YAML; --convert=toml:yaml
+///                                                 names the source format explicitly
+///   moon run cmd/main -- --config-check 'a: 1'     validate a config's syntax (auto-detected);
+///                                                 add a second input (JSON Schema) to also
+///                                                 validate against it
 ///   moon run cmd/main -- --bench-mb               time MB-scale renders/parses
 ///                                                 (docs are generated in
 ///                                                 process: a 1.2 MB argv
@@ -89,6 +95,8 @@ fn main {
   let mut yaml_mode = false
   let mut json_to_toml_mode = false
   let mut toml_to_json_mode = false
+  let mut convert_spec : String? = None
+  let mut config_check = false
   let mut schema_check = false
   let mut toml_schema_check = false
   let mut schema_format = false
@@ -158,6 +166,7 @@ fn main {
       }
       "--json-to-toml" => json_to_toml_mode = true
       "--toml-to-json" => toml_to_json_mode = true
+      "--config-check" => config_check = true
       "--schema-check" => schema_check = true
       "--toml-schema-check" => toml_schema_check = true
       "--schema-format" => schema_format = true
@@ -183,6 +192,8 @@ fn main {
                 "error: --schema-register needs URI=JSON",
               )
           }
+        } else if arg.has_prefix("--convert=") {
+          convert_spec = Some(cli_after_prefix(arg, "--convert="))
         } else if arg.has_prefix("--") {
           bad_flag = Some(arg)
         } else {
@@ -411,6 +422,51 @@ fn main {
       return
     }
     println(@lib.html_to_markdown(md))
+    return
+  }
+  match convert_spec {
+    Some(spec) => {
+      if inputs.length() == 0 {
+        println("error: --convert needs an input (config text)")
+        println("")
+        println(usage_text())
+        return
+      }
+      let (from, to) = match split_first_colon(spec) {
+        Some((f, t)) => (f, t)
+        None => ("auto", spec)
+      }
+      match @lib.config_convert(md, from, to) {
+        Ok((_, text)) => println(text)
+        Err(msg) => println("error: " + msg)
+      }
+      return
+    }
+    None => ()
+  }
+  if config_check {
+    if inputs.length() == 0 || inputs.length() > 2 {
+      println(
+        "error: --config-check needs one input (config text), " +
+        "optionally followed by a JSON Schema",
+      )
+      println("")
+      println(usage_text())
+      return
+    }
+    let schema = if inputs.length() == 2 { Some(inputs[1]) } else { None }
+    match @lib.config_validate(inputs[0], "auto", schema) {
+      Ok((format, errors)) =>
+        if errors.length() == 0 {
+          println("valid (" + format.name() + ")")
+        } else {
+          println("invalid: " + errors.length().to_string() + " error(s)")
+          for e in errors {
+            println("  " + e)
+          }
+        }
+      Err(msg) => println("error: " + msg)
+    }
     return
   }
   if json_to_toml_mode {
@@ -747,6 +803,26 @@ fn split_first_eq(text : String) -> (String, String)? {
 }
 
 ///|
+/// Split `s` at its first `:` into (before, after); `None`
+/// when there is no colon. Used by `--convert=FROM:TO`.
+fn split_first_colon(s : String) -> (String, String)? {
+  let chars = s.to_array()
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == ':' {
+      return Some(
+        (
+          @lib.chars_to_string(@lib.sub_chars(chars, 0, i)),
+          @lib.chars_to_string(@lib.sub_chars(chars, i + 1, chars.length())),
+        ),
+      )
+    }
+    i += 1
+  }
+  None
+}
+
+///|
 fn join_inputs(inputs : Array[String]) -> String {
   let sb = StringBuilder()
   let mut i = 0
@@ -824,6 +900,12 @@ fn usage_text() -> String {
   "               and print compact JSON (sorted keys; combine\n" +
   "               with --toml11 for v1.1; TOML inf/nan are\n" +
   "               an error, datetimes become strings)\n" +
+  "  --convert=TO convert a config to TO (json/toml/yaml),\n" +
+  "               auto-detecting the input format;\n" +
+  "               --convert=FROM:TO names it explicitly\n" +
+  "  --config-check  validate a config's syntax\n" +
+  "               (auto-detected); a second input is a\n" +
+  "               JSON Schema to validate against\n" +
   "  --yaml       parse the input as YAML 1.2 (block/flow\n" +
   "               collections, block scalars, tags and\n" +
   "               %TAG directives, anchors/aliases,\n" +

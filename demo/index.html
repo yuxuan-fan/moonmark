@@ -384,6 +384,7 @@
   <div class="topbar-in">
     <a class="brand" href="./"><span class="logo" aria-hidden="true">🌙</span>moonmark</a>
     <nav aria-label="站点导航">
+      <a href="./config.html">配置转换</a>
       <a href="./guide.html">使用指南</a>
       <a href="./api.html">API</a>
       <a href="./search.html">搜索</a>
@@ -414,7 +415,7 @@
 <p>CommonMark 0.31.2 官方示例 · 100% 通过</p>
 </li>
 <li>
-<p><strong>4610</strong></p>
+<p><strong>4619</strong></p>
 <p>moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）</p>
 </li>
 <li>
@@ -633,8 +634,8 @@ owner:
   </section>
 
   <section class="tools" id="tool-convert" aria-label="JSON 与 TOML 互转">
-    <div class="tools-head"><h3>JSON ↔ TOML 互转</h3>
-<p>两种配置格式来回转换，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --json-to-toml</code> / <code>--toml-to-json</code> 相同</p></div>
+    <div class="tools-head"><h3>配置文件转换</h3>
+<p>YAML / TOML / JSON 任意互转，自动识别输入格式，语法与 JSON Schema 校验，由 MoonBit 现场计算 · <a href="./config.html">打开配置转换工具</a> · 命令行同款 <code>moon run cmd/main -- --convert=yaml 'a = 1'</code>；下方小工具是 JSON ↔ TOML 快速版</p></div>
     <p class="samples-label">示例（点一下就载入）</p>
     <div class="samples" id="convert-samples">
       <button class="chip" type="button" data-sample="JSON 配置">JSON 配置</button>

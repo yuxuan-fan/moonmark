@@ -40,6 +40,8 @@ HEADER
 python3 scripts/build_home.py
 mkdir -p docs
 cp demo/index.html demo/app.js demo/moonmark.js docs/
+# 配置转换页（真实应用三）：独立页面，与演示页共用 moonmark.js。
+cp demo/config.html demo/config.js docs/
 # 许可全文随 Pages 一起发布：bundle 内嵌 MoonBit 标准库
 # （Apache-2.0 §4(a) 要求随附许可副本）与 WHATWG/Unicode 数据表。
 cp LICENSE THIRD_PARTY_NOTICES.md docs/

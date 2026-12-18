@@ -23,7 +23,7 @@
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
-| `moon test` | **4610 个测试全部通过** |
+| `moon test` | **4619 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单（另有 20 / 15 例因无效 UTF-8 无法嵌入为字符串、按名记录在数据文件头，嵌入的用例全部通过）；`json_spec_wbtest.mbt` 跑 287 个逐字嵌入的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 228 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账），`round146_test.mbt` 再跑 38 个（此前记录未嵌入的 `%TAG`/本地标签用例、解析器修复用例与未读文件，逐个读取后嵌入），`round147_test.mbt` 再跑 13 个（`!!binary`、`!!set`、复杂键结构断言与已满足期望的 `1.3-mod` 用例），合计 343 个；仅 BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）未嵌入；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 343 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码（非 UTF-8 字节保留 base64 文本形式）、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
@@ -104,6 +104,22 @@ nav = ["intro", "guide", "api"]
 ## 真实应用：在线 Markdown 编辑器
 
 演示页本身就是一个可直接用的在线 Markdown 编辑器（[打开编辑器](https://yuxuan-fan.github.io/moonmark/)）：分栏编辑与实时预览（GFM / 代码高亮 / 扩展语法 / 数学公式开关），文档大纲可点击跳转，字数与阅读时长、lint 检查提醒随输入实时更新，可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown，内容自动保存到浏览器本地（不上传）。解析、统计、大纲与检查全部由 MoonBit 编译的 JavaScript 在浏览器本地计算（JS 构建，不是 WASM），页面不重新实现解析逻辑；编辑器状态来自库函数 `editor_state_json`，LaTeX 导出与 CLI 的 `--latex` 用的是同一个 `to_latex`。展示页本身也自举：标题、指标、工具说明与页脚写在 `demo/home.md` 里，构建时由 moonmark 自己渲染注入页面（`scripts/build_home.py`，`demo/build.sh` 自动跑），指南 / API / 搜索页由文档站生成器生成。
+
+## 真实应用：配置文件转换工具
+
+第三个可直接用的应用：[配置转换工具](https://yuxuan-fan.github.io/moonmark/config.html)——粘贴或打开 YAML / TOML / JSON 配置文件，自动识别输入格式，任意互转并格式化输出（键已排序），可复制/下载结果，并可顺带做语法校验与 JSON Schema 校验。全部由 MoonBit 编译的 JavaScript 在浏览器本地计算，内容不上传。
+
+命令行同款（文件版经 `scripts/moonmark` 包装读文件）：
+
+```sh
+moon run cmd/main -- --convert=yaml 'a = 1'        # 自动识别输入，输出 YAML
+moon run cmd/main -- --convert=toml:yaml 'a = 1'   # 显式指定输入格式
+moon run cmd/main -- --config-check 'a: 1'         # 语法校验（自动识别）
+sh scripts/moonmark --convert=yaml app.toml        # 转换文件
+sh scripts/moonmark --config-check app.yaml        # 校验文件
+```
+
+库函数是 `config_convert` / `config_validate` / `detect_config_format`（`src/config.mbt`），YAML 输出由新写的 `yaml_serialize` 生成（块风格、键排序、会变类型的字符串自动加引号，往返解析值不变），JSON 输出由 `json_serialize_pretty` 美化。类型损失如实说明：TOML 日期时间转到 JSON/YAML 变成字符串；YAML 锚点、标签、注释不保留；`null` 没有 TOML 写法，转换报错并指出键路径；`.inf` / `.nan` 没有 JSON 写法，报错而不是悄悄变成 `null`。
 
 ## HTML → Markdown 往返说明
 

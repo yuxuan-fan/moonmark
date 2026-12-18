@@ -20,6 +20,9 @@
 #                                                Redirects and unreachable
 #                                                links only warn.
 #   sh scripts/moonmark --diff old.md new.md     diff two files (block-level)
+#   sh scripts/moonmark --convert=yaml app.toml  convert a config file
+#                                                (YAML/TOML/JSON, auto-detected)
+#   sh scripts/moonmark --config-check app.yaml  validate a config file
 #
 # Flags are passed through to the CLI: --gfm --stats --page
 # --bench --help --version --links --diff --latex --text. --check-links is handled by
@@ -57,6 +60,8 @@ for arg in "$@"; do
       check_links=1 ;;
     --diff)
       diff_mode=1
+      flags="$flags $arg" ;;
+    --convert=*|--config-check)
       flags="$flags $arg" ;;
     --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--latex|--text|--toml|--toml-json|--toml11|--toml-serialize|--toml-serialize-bench|--toml-bench|--json|--json-bench|--json-to-toml|--toml-to-json|--help|-h|--version|-v)
       flags="$flags $arg" ;;

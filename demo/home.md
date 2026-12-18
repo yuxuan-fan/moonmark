@@ -27,7 +27,7 @@
 
   CommonMark 0.31.2 官方示例 · 100% 通过
 
-- **4610**
+- **4619**
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
@@ -83,9 +83,9 @@
 
 <!-- section:tool-convert -->
 
-### JSON ↔ TOML 互转
+### 配置文件转换
 
-两种配置格式来回转换，由 MoonBit 现场计算 · 与 `moon run cmd/main -- --json-to-toml` / `--toml-to-json` 相同
+YAML / TOML / JSON 任意互转，自动识别输入格式，语法与 JSON Schema 校验，由 MoonBit 现场计算 · [打开配置转换工具](./config.html) · 命令行同款 `moon run cmd/main -- --convert=yaml 'a = 1'`；下方小工具是 JSON ↔ TOML 快速版
 
 <!-- section:tool-html2md -->
 

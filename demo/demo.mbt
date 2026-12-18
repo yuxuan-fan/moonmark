@@ -728,3 +728,84 @@ fn stats_json_with(md : String, opts : @lib.Options) -> String {
   }
   out.stringify()
 }
+
+///|
+/// Convert a config document between YAML / TOML / JSON for
+/// the config converter page. `from` is "auto" or a format
+/// name, `to` a format name. Returns a JSON envelope:
+/// `{ "ok": true, "from": "yaml", "to": "toml", "output": ... }`
+/// or `{ "ok": false, "from": "yaml", "error": "..." }` —
+/// `from` is what auto-detect decided, so the page can show
+/// it. Same `config_convert` as the CLI `--convert`.
+#export_name("moonmark_config_convert")
+pub fn config_convert_json(
+  input : String,
+  from : String,
+  to : String,
+) -> String {
+  match @lib.config_convert(input, from, to) {
+    Ok((source, text)) => {
+      let out : @json.Json = {
+        "ok": true,
+        "from": source.name(),
+        "to": to,
+        "output": text,
+      }
+      out.stringify()
+    }
+    Err(msg) => {
+      let source = if from == "auto" {
+        @lib.detect_config_format(input).name()
+      } else {
+        from
+      }
+      let out : @json.Json = {
+        "ok": false,
+        "from": source,
+        "to": to,
+        "error": msg,
+      }
+      out.stringify()
+    }
+  }
+}
+
+///|
+/// Validate a config document's syntax and, when `schema`
+/// is non-empty, against that JSON Schema. Returns a JSON
+/// envelope: `{ "ok": true, "from": "yaml", "errors": [...] }`
+/// (empty `errors` means valid) or
+/// `{ "ok": false, "from": "yaml", "error": "..." }` for a
+/// syntax/schema parse failure. Same `config_validate` as
+/// the CLI `--config-check`.
+#export_name("moonmark_config_validate")
+pub fn config_validate_json(
+  input : String,
+  from : String,
+  schema : String,
+) -> String {
+  let schema_opt = if schema == "" { None } else { Some(schema) }
+  match @lib.config_validate(input, from, schema_opt) {
+    Ok((source, errors)) => {
+      let errs : Array[@json.Json] = []
+      for e in errors {
+        errs.push(@json.Json::string(e))
+      }
+      let out : @json.Json = {
+        "ok": true,
+        "from": source.name(),
+        "errors": errs,
+      }
+      out.stringify()
+    }
+    Err(msg) => {
+      let source = if from == "auto" {
+        @lib.detect_config_format(input).name()
+      } else {
+        from
+      }
+      let out : @json.Json = { "ok": false, "from": source, "error": msg }
+      out.stringify()
+    }
+  }
+}

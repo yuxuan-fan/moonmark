@@ -48,11 +48,23 @@ pub fn collect_http_links(String) -> Array[LinkCheck]
 
 pub fn commonmark_options() -> Options
 
+pub fn config_convert(String, String, String) -> Result[(ConfigFormat, String), String]
+
+pub fn config_format_of_name(String) -> ConfigFormat?
+
+pub fn config_parse(String, ConfigFormat) -> Result[JsonValue, String]
+
+pub fn config_serialize(JsonValue, ConfigFormat) -> Result[String, String]
+
+pub fn config_validate(String, String, String?) -> Result[(ConfigFormat, Array[String]), String]
+
 pub fn count_leading_spaces(Array[Char]) -> Int32
 
 pub fn debug_ast(String, Options) -> String
 
 pub fn decode_entities(String) -> String
+
+pub fn detect_config_format(String) -> ConfigFormat
 
 pub fn diff_block_lists(Array[Block], Array[Block]) -> Array[DiffEntry]
 
@@ -163,6 +175,8 @@ pub fn json_schema_validate_text_with_options(String, String, SchemaOptions) -> 
 pub fn json_schema_validate_with_options(JsonValue, JsonValue, SchemaOptions) -> Array[String]
 
 pub fn json_serialize(JsonValue) -> String
+
+pub fn json_serialize_pretty(JsonValue) -> String
 
 pub fn json_spec_cases() -> Array[JsonCase]
 
@@ -384,6 +398,8 @@ pub fn yaml_parse(String) -> Result[JsonValue, String]
 
 pub fn yaml_parse_all(String) -> Result[Array[JsonValue], String]
 
+pub fn yaml_serialize(JsonValue) -> String
+
 pub fn yaml_to_json(JsonValue) -> String
 
 // Errors
@@ -407,6 +423,14 @@ pub(all) struct BrokenLink {
   line : Int32
   reason : String
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ConfigFormat {
+  Json
+  Toml
+  Yaml
+}
+pub fn ConfigFormat::name(Self) -> String
 
 pub(all) struct DiffEntry {
   kind : DiffKind

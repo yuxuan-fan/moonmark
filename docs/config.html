@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonmark 配置文件转换 · YAML / TOML / JSON 互转与校验</title>
+<meta name="description" content="moonmark 配置文件转换工具：YAML、TOML、JSON 任意互转，自动识别输入格式，语法与 JSON Schema 校验，全部由 MoonBit 编译的 JavaScript 在浏览器本地计算，不上传。">
+<style>
+  :root { --radius:14px; --radius-sm:9px;
+    --shadow:0 1px 2px rgba(16,24,40,.05),0 10px 30px rgba(16,24,40,.07); }
+  html[data-theme="light"] { color-scheme:light;
+    --bg:#f7f7fa; --surface:#fff; --surface-muted:#f4f4f8; --text:#16161d;
+    --muted:#5f6472; --border:#e3e3ec; --accent:#5b4bd6; --accent-soft:#efedfd;
+    --accent-text:#fff; --code-bg:#f1f1f6;
+    --good:#067647; --good-soft:#ecfdf3; --bad:#b42318; --bad-soft:#fef3f2;
+    --nav-bg:rgba(255,255,255,.82); }
+  html[data-theme="dark"] { color-scheme:dark;
+    --bg:#0d0d13; --surface:#16161f; --surface-muted:#1d1d29; --text:#eceaf4;
+    --muted:#9a97ad; --border:#262635; --accent:#a79bfa; --accent-soft:#26224a;
+    --accent-text:#14101f; --code-bg:#20202e;
+    --good:#32d583; --good-soft:#06281a; --bad:#f97066; --bad-soft:#2a1210;
+    --nav-bg:rgba(13,13,19,.82); }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; }
+  body { overflow-x:hidden; font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.6; min-height:100vh;
+    -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .wrap { max-width:1280px; margin:0 auto; padding:0 24px 64px; }
+  nav.topbar { position:sticky; top:0; z-index:50; backdrop-filter:blur(12px);
+    background:var(--nav-bg); border-bottom:1px solid var(--border); }
+  .topbar-in { max-width:1280px; margin:0 auto; padding:10px 24px;
+    display:flex; align-items:center; gap:18px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800;
+    font-size:1.08rem; letter-spacing:-.01em; color:var(--text); text-decoration:none; }
+  .logo { width:34px; height:34px; border-radius:10px; display:grid; place-items:center;
+    font-size:18px; background:linear-gradient(135deg,#6366f1,#8b5cf6); }
+  .topbar nav { display:flex; gap:4px; margin-left:auto; align-items:center; flex-wrap:wrap; }
+  .topbar nav a { color:var(--muted); text-decoration:none; font-size:.9rem; font-weight:600;
+    padding:6px 10px; border-radius:8px; }
+  .topbar nav a:hover, .topbar nav a[aria-current="page"] { color:var(--text); background:var(--surface-muted); }
+  .hero { text-align:center; padding:44px 0 24px; }
+  .hero h1 { font-size:2.3rem; line-height:1.15; margin:0 0 10px; letter-spacing:-.025em; }
+  .hero h1 .grad { background:linear-gradient(90deg,#6366f1,#a855f7);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero .sub { color:var(--muted); font-size:1.02rem; max-width:700px; margin:0 auto; }
+  .btn { font:inherit; font-size:.88rem; font-weight:600; cursor:pointer;
+    padding:7px 14px; border-radius:var(--radius-sm); border:1px solid var(--border);
+    background:var(--surface); color:var(--text); }
+  .btn:hover { background:var(--surface-muted); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-text); }
+  .btn.small { padding:5px 11px; font-size:.84rem; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .card { background:var(--surface); border:1px solid var(--border);
+    border-radius:16px; box-shadow:var(--shadow); padding:20px 22px; }
+  .samples { display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  .chip { font:inherit; font-size:.84rem; font-weight:600; cursor:pointer;
+    padding:5px 12px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface-muted); color:var(--text); }
+  .chip.active { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:14px; }
+  .toolbar label { font-size:.88rem; font-weight:600; color:var(--muted);
+    display:inline-flex; gap:7px; align-items:center; }
+  select { font:inherit; font-size:.9rem; font-weight:600; padding:6px 9px;
+    border-radius:var(--radius-sm); border:1px solid var(--border);
+    background:var(--surface); color:var(--text); }
+  .panes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+  .pane label { display:block; font-size:.86rem; font-weight:700; margin-bottom:7px; }
+  .pane .fmt { color:var(--accent); }
+  textarea, pre.output { width:100%; height:380px; margin:0; padding:14px;
+    font:13.5px/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    border:1px solid var(--border); border-radius:var(--radius);
+    background:var(--code-bg); color:var(--text); }
+  textarea { resize:vertical; }
+  pre.output { overflow:auto; white-space:pre; }
+  pre.output.error { background:var(--bad-soft); color:var(--bad); white-space:pre-wrap; }
+  .status { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px;
+    font-size:.9rem; }
+  .pill { font-weight:700; padding:3px 12px; border-radius:999px; font-size:.84rem; }
+  .pill.good { background:var(--good-soft); color:var(--good); }
+  .pill.bad { background:var(--bad-soft); color:var(--bad); }
+  .hint { color:var(--muted); font-size:.86rem; }
+  .schema-box { margin-top:16px; }
+  .schema-box textarea { height:150px; }
+  .notes { margin-top:22px; color:var(--muted); font-size:.92rem; }
+  .notes code { background:var(--code-bg); padding:1px 6px; border-radius:6px;
+    font:12.5px ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  footer { margin-top:34px; color:var(--muted); font-size:.88rem; line-height:1.75; }
+  @media (max-width:760px) {
+    .wrap { padding:0 12px 40px; }
+    .topbar nav a[href="./guide.html"], .topbar nav a[href="./search.html"],
+    .topbar nav a[href="./benchmarks.html"] { display:none; }
+    .hero h1 { font-size:1.7rem; }
+    .panes { grid-template-columns:minmax(0,1fr); }
+    textarea, pre.output { height:280px; }
+    .card { padding:16px; }
+  }
+</style>
+<script>
+  (function () {
+    try {
+      var saved = localStorage.getItem("moonmark-theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    } catch (e) { /* private mode: stay on the default */ }
+  })();
+</script>
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="./"><span class="logo" aria-hidden="true">🌙</span>moonmark</a>
+    <nav aria-label="站点导航">
+      <a href="./">编辑器</a>
+      <a href="./config.html" aria-current="page">配置转换</a>
+      <a href="./guide.html">使用指南</a>
+      <a href="./api.html">API</a>
+      <a href="./search.html">搜索</a>
+      <a href="./benchmarks.html">性能基准</a>
+      <a href="https://github.com/yuxuan-fan/moonmark">GitHub</a>
+      <button class="btn small" id="theme-toggle" type="button" aria-label="切换深色 / 浅色主题">🌙 深色</button>
+    </nav>
+  </div>
+</nav>
+<div class="wrap">
+  <section class="hero">
+    <h1>配置文件转换 <span class="grad">YAML · TOML · JSON</span></h1>
+    <p class="sub">粘贴或打开配置文件，自动识别格式，任意互转并格式化输出；可顺带做语法与 JSON Schema 校验。全部由 MoonBit 编译的 JavaScript 在浏览器本地计算，内容不上传。</p>
+  </section>
+
+  <main class="card">
+    <div class="samples" id="config-samples" aria-label="示例">
+      <button class="chip" type="button" data-sample="yaml">YAML 示例</button>
+      <button class="chip" type="button" data-sample="toml">TOML 示例</button>
+      <button class="chip" type="button" data-sample="json">JSON 示例</button>
+      <button class="chip" type="button" data-sample="invalid">语法错误示例</button>
+    </div>
+
+    <div class="toolbar">
+      <label>输入格式
+        <select id="config-from" aria-label="输入格式">
+          <option value="auto" selected>自动识别</option>
+          <option value="yaml">YAML</option>
+          <option value="toml">TOML</option>
+          <option value="json">JSON</option>
+        </select>
+      </label>
+      <button class="btn small" id="config-swap" type="button" title="交换输入与输出">⇄ 交换</button>
+      <label>输出格式
+        <select id="config-to" aria-label="输出格式">
+          <option value="toml" selected>TOML</option>
+          <option value="yaml">YAML</option>
+          <option value="json">JSON</option>
+        </select>
+      </label>
+      <button class="btn" id="config-open" type="button">打开文件…</button>
+      <input type="file" id="config-file" accept=".yaml,.yml,.toml,.json,.txt" hidden>
+      <span class="hint" id="config-detected"></span>
+    </div>
+
+    <div class="panes">
+      <div class="pane">
+        <label for="config-input">输入 <span class="fmt" id="config-input-fmt"></span></label>
+        <textarea id="config-input" spellcheck="false" aria-label="配置输入"></textarea>
+      </div>
+      <div class="pane">
+        <label for="config-output">输出 <span class="fmt" id="config-output-fmt"></span></label>
+        <pre class="output" id="config-output" aria-label="转换输出" tabindex="0"></pre>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="pill good" id="config-status">就绪</span>
+      <button class="btn small" id="config-copy" type="button">复制输出</button>
+      <button class="btn small" id="config-download" type="button">下载输出</button>
+      <label class="hint"><input type="checkbox" id="config-schema-toggle"> 用 JSON Schema 校验</label>
+    </div>
+
+    <div class="schema-box" id="config-schema-box" hidden>
+      <div class="pane">
+        <label for="config-schema">JSON Schema</label>
+        <textarea id="config-schema" spellcheck="false" aria-label="JSON Schema"></textarea>
+      </div>
+      <div class="status"><span class="pill good" id="config-schema-status">—</span></div>
+    </div>
+  </main>
+
+  <section class="notes">
+    <p>命令行同款：<code>moon run cmd/main -- --convert=yaml 'a = 1'</code>（自动识别输入；<code>--convert=toml:yaml</code> 显式指定），校验：<code>moon run cmd/main -- --config-check 'a: 1'</code>，文件版：<code>sh scripts/moonmark --convert=yaml app.toml</code>。库函数是 <code>config_convert</code> / <code>config_validate</code> / <code>detect_config_format</code>。</p>
+    <p>如实说明类型损失：TOML 日期时间转到 JSON/YAML 变成字符串；YAML 锚点、标签、注释不保留；<code>null</code> 没有 TOML 写法，转换会报错并指出键路径；<code>.inf</code>/<code>.nan</code> 没有 JSON 写法，同样报错而不是悄悄变成 null。输出键已排序、格式化规范化。</p>
+  </section>
+
+  <footer>
+    moonmark 是用 MoonBit 写的 CommonMark 解析器与 HTML 渲染器，含 GFM 扩展与 TOML/JSON/YAML 解析互转。本页转换与校验由 moonmark 本身在浏览器本地完成（JS 构建，不是 WASM）。<a href="./">打开在线编辑器</a> · <a href="https://github.com/yuxuan-fan/moonmark">GitHub</a> · <a href="https://mooncakes.io/docs/yuxuan-fan/moonmark">Mooncakes</a>
+  </footer>
+</div>
+<script type="module" src="./config.js"></script>
+</body>
+</html>

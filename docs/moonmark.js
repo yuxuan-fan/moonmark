@@ -113,6 +113,10 @@ function _M0TPB8MutLocalGORPC16string10StringViewE(param0) {
 function $compare_int(a, b) {
   return (a >= b) - (a <= b);
 }
+function _M0TPB5ArrayGRPC14json4JsonE(param0, param1) {
+  this.buf = param0;
+  this.len = param1;
+}
 function _M0TPB3MapGssE(param0, param1, param2, param3, param4, param5, param6) {
   this.entries = param0;
   this.size = param1;
@@ -1446,6 +1450,30 @@ function _M0TP312yuxuan_2dfan8moonmark3src9DiffEntry(param0, param1, param2) {
   this.text = param1;
   this.tag = param2;
 }
+function _M0DTPB6ResultGusE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGusE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGusE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGusE2Ok.prototype.$tag = 1;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE2Ok.prototype.$tag = 1;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE3Err(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE2Ok(param0) {
+  this._0 = param0;
+}
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE2Ok.prototype.$tag = 1;
 function _M0TPB9ArrayViewGUsRPC14json4JsonEE(param0, param1, param2) {
   this.buf = param0;
   this.start = param1;
@@ -1480,12 +1508,12 @@ var _M0FP15Error13_2amethods__0 = { _0: "", _1: _M0IP016_24default__implPB4Show1
 var _M0FP15Error10_2amethods = [_M0FP15Error13_2amethods__0];
 var _M0FPB18double__max__value = $i64_reinterpret_f64(9218868437227405311n);
 var _M0FPB18double__min__value = $i64_reinterpret_f64(18442240474082181119n);
-var _M0MPB4Iter4nextN6constrS1113GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4nextN6constrS1114GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4nextN6constrS1129GcE = 0;
-var _M0MPB4Iter4nextN6constrS1130GcE = 0;
-var _M0MPB4Iter4IterN6constrS1157GUsRPC14json4JsonEE = 0;
-var _M0MPB4Iter4IterN6constrS1175GcE = 0;
+var _M0MPB4Iter4nextN6constrS1142GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS1143GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4nextN6constrS1158GcE = 0;
+var _M0MPB4Iter4nextN6constrS1159GcE = 0;
+var _M0MPB4Iter4IterN6constrS1186GUsRPC14json4JsonEE = 0;
+var _M0MPB4Iter4IterN6constrS1204GcE = 0;
 var _M0FPC16double14not__a__number = $i64_reinterpret_f64(9221120237041090561n);
 var _M0FPC16double8infinity = $i64_reinterpret_f64(9218868437227405312n);
 var _M0FPC16double13neg__infinity = $i64_reinterpret_f64(18442240474082181120n);
@@ -1500,71 +1528,71 @@ var _M0FPC28internal7strconv25max__exponent__fast__path = 22n;
 var _M0FPC28internal7strconv36max__exponent__disguised__fast__path = 37n;
 var _M0FPC28internal7strconv25max__mantissa__fast__path = 9007199254740992n;
 var _M0FPC28internal7strconv6powtab = [1, 3, 6, 9, 13, 16, 19, 23, 26, 29, 33, 36, 39, 43, 46, 49, 53, 56, 59];
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3295 = { _0: 0, _1: "" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3296 = { _0: 1, _1: "5" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3297 = { _0: 1, _1: "25" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3298 = { _0: 1, _1: "125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3299 = { _0: 2, _1: "625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3300 = { _0: 2, _1: "3125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3301 = { _0: 2, _1: "15625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3302 = { _0: 3, _1: "78125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3303 = { _0: 3, _1: "390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3304 = { _0: 3, _1: "1953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3305 = { _0: 4, _1: "9765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3306 = { _0: 4, _1: "48828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3307 = { _0: 4, _1: "244140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3308 = { _0: 4, _1: "1220703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3309 = { _0: 5, _1: "6103515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3310 = { _0: 5, _1: "30517578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3311 = { _0: 5, _1: "152587890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3312 = { _0: 6, _1: "762939453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3313 = { _0: 6, _1: "3814697265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3314 = { _0: 6, _1: "19073486328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3315 = { _0: 7, _1: "95367431640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3316 = { _0: 7, _1: "476837158203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3317 = { _0: 7, _1: "2384185791015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3318 = { _0: 7, _1: "11920928955078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3319 = { _0: 8, _1: "59604644775390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3320 = { _0: 8, _1: "298023223876953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3321 = { _0: 8, _1: "1490116119384765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3322 = { _0: 9, _1: "7450580596923828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3323 = { _0: 9, _1: "37252902984619140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3324 = { _0: 9, _1: "186264514923095703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3325 = { _0: 10, _1: "931322574615478515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3326 = { _0: 10, _1: "4656612873077392578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3327 = { _0: 10, _1: "23283064365386962890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3328 = { _0: 10, _1: "116415321826934814453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3329 = { _0: 11, _1: "582076609134674072265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3330 = { _0: 11, _1: "2910383045673370361328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3331 = { _0: 11, _1: "14551915228366851806640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3332 = { _0: 12, _1: "72759576141834259033203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3333 = { _0: 12, _1: "363797880709171295166015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3334 = { _0: 12, _1: "1818989403545856475830078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3335 = { _0: 13, _1: "9094947017729282379150390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3336 = { _0: 13, _1: "45474735088646411895751953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3337 = { _0: 13, _1: "227373675443232059478759765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3338 = { _0: 13, _1: "1136868377216160297393798828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3339 = { _0: 14, _1: "5684341886080801486968994140625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3340 = { _0: 14, _1: "28421709430404007434844970703125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3341 = { _0: 14, _1: "142108547152020037174224853515625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3342 = { _0: 15, _1: "710542735760100185871124267578125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3343 = { _0: 15, _1: "3552713678800500929355621337890625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3344 = { _0: 15, _1: "17763568394002504646778106689453125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3345 = { _0: 16, _1: "88817841970012523233890533447265625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3346 = { _0: 16, _1: "444089209850062616169452667236328125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3347 = { _0: 16, _1: "2220446049250313080847263336181640625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3348 = { _0: 16, _1: "11102230246251565404236316680908203125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3349 = { _0: 17, _1: "55511151231257827021181583404541015625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3350 = { _0: 17, _1: "277555756156289135105907917022705078125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3351 = { _0: 17, _1: "1387778780781445675529539585113525390625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3352 = { _0: 18, _1: "6938893903907228377647697925567626953125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3353 = { _0: 18, _1: "34694469519536141888238489627838134765625" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3354 = { _0: 18, _1: "173472347597680709441192448139190673828125" };
-var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3355 = { _0: 19, _1: "867361737988403547205962240695953369140625" };
-var _M0FPC28internal7strconv19left__shift__cheats = [_M0FPC28internal7strconv19left__shift__cheatsN5tupleS3295, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3296, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3297, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3298, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3299, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3300, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3301, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3302, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3303, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3304, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3305, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3306, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3307, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3308, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3309, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3310, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3311, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3312, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3313, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3314, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3315, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3316, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3317, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3318, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3319, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3320, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3321, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3322, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3323, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3324, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3325, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3326, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3327, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3328, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3329, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3330, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3331, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3332, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3333, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3334, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3335, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3336, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3337, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3338, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3339, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3340, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3341, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3342, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3343, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3344, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3345, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3346, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3347, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3348, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3349, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3350, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3351, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3352, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3353, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3354, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3355];
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3381 = { _0: 0, _1: "" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3382 = { _0: 1, _1: "5" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3383 = { _0: 1, _1: "25" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3384 = { _0: 1, _1: "125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3385 = { _0: 2, _1: "625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3386 = { _0: 2, _1: "3125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3387 = { _0: 2, _1: "15625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3388 = { _0: 3, _1: "78125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3389 = { _0: 3, _1: "390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3390 = { _0: 3, _1: "1953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3391 = { _0: 4, _1: "9765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3392 = { _0: 4, _1: "48828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3393 = { _0: 4, _1: "244140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3394 = { _0: 4, _1: "1220703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3395 = { _0: 5, _1: "6103515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3396 = { _0: 5, _1: "30517578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3397 = { _0: 5, _1: "152587890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3398 = { _0: 6, _1: "762939453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3399 = { _0: 6, _1: "3814697265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3400 = { _0: 6, _1: "19073486328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3401 = { _0: 7, _1: "95367431640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3402 = { _0: 7, _1: "476837158203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3403 = { _0: 7, _1: "2384185791015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3404 = { _0: 7, _1: "11920928955078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3405 = { _0: 8, _1: "59604644775390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3406 = { _0: 8, _1: "298023223876953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3407 = { _0: 8, _1: "1490116119384765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3408 = { _0: 9, _1: "7450580596923828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3409 = { _0: 9, _1: "37252902984619140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3410 = { _0: 9, _1: "186264514923095703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3411 = { _0: 10, _1: "931322574615478515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3412 = { _0: 10, _1: "4656612873077392578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3413 = { _0: 10, _1: "23283064365386962890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3414 = { _0: 10, _1: "116415321826934814453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3415 = { _0: 11, _1: "582076609134674072265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3416 = { _0: 11, _1: "2910383045673370361328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3417 = { _0: 11, _1: "14551915228366851806640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3418 = { _0: 12, _1: "72759576141834259033203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3419 = { _0: 12, _1: "363797880709171295166015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3420 = { _0: 12, _1: "1818989403545856475830078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3421 = { _0: 13, _1: "9094947017729282379150390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3422 = { _0: 13, _1: "45474735088646411895751953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3423 = { _0: 13, _1: "227373675443232059478759765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3424 = { _0: 13, _1: "1136868377216160297393798828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3425 = { _0: 14, _1: "5684341886080801486968994140625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3426 = { _0: 14, _1: "28421709430404007434844970703125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3427 = { _0: 14, _1: "142108547152020037174224853515625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3428 = { _0: 15, _1: "710542735760100185871124267578125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3429 = { _0: 15, _1: "3552713678800500929355621337890625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3430 = { _0: 15, _1: "17763568394002504646778106689453125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3431 = { _0: 16, _1: "88817841970012523233890533447265625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3432 = { _0: 16, _1: "444089209850062616169452667236328125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3433 = { _0: 16, _1: "2220446049250313080847263336181640625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3434 = { _0: 16, _1: "11102230246251565404236316680908203125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3435 = { _0: 17, _1: "55511151231257827021181583404541015625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3436 = { _0: 17, _1: "277555756156289135105907917022705078125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3437 = { _0: 17, _1: "1387778780781445675529539585113525390625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3438 = { _0: 18, _1: "6938893903907228377647697925567626953125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3439 = { _0: 18, _1: "34694469519536141888238489627838134765625" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3440 = { _0: 18, _1: "173472347597680709441192448139190673828125" };
+var _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3441 = { _0: 19, _1: "867361737988403547205962240695953369140625" };
+var _M0FPC28internal7strconv19left__shift__cheats = [_M0FPC28internal7strconv19left__shift__cheatsN5tupleS3381, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3382, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3383, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3384, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3385, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3386, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3387, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3388, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3389, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3390, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3391, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3392, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3393, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3394, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3395, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3396, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3397, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3398, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3399, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3400, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3401, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3402, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3403, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3404, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3405, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3406, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3407, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3408, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3409, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3410, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3411, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3412, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3413, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3414, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3415, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3416, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3417, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3418, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3419, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3420, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3421, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3422, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3423, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3424, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3425, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3426, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3427, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3428, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3429, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3430, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3431, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3432, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3433, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3434, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3435, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3436, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3437, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3438, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3439, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3440, _M0FPC28internal7strconv19left__shift__cheatsN5tupleS3441];
 var _M0FPC28internal7strconv10int__pow10 = [1n, 10n, 100n, 1000n, 10000n, 100000n, 1000000n, 10000000n, 100000000n, 1000000000n, 10000000000n, 100000000000n, 1000000000000n, 10000000000000n, 100000000000000n, 1000000000000000n];
 var _M0FPC28internal7strconv5table = [1, 10, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1e+12, 1e+13, 1e+14, 1e+15, 1e+16, 1e+17, 1e+18, 1e+19, 1e+20, 1e+21, 1e+22, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-var _M0FPC28internal7strconv12checked__mulN6constrS3553 = 0n;
+var _M0FPC28internal7strconv12checked__mulN6constrS3639 = 0n;
 var _M0FP312yuxuan_2dfan8moonmark3src16yaml__max__depth = 100;
 var _M0FP312yuxuan_2dfan8moonmark3src15entity__entries = new _M0TPB5ArrayGUssEE([{ _0: "AElig", _1: "Æ" }, { _0: "AMP", _1: "&" }, { _0: "Aacute", _1: "Á" }, { _0: "Abreve", _1: "Ă" }, { _0: "Acirc", _1: "Â" }, { _0: "Acy", _1: "А" }, { _0: "Afr", _1: "𝔄" }, { _0: "Agrave", _1: "À" }, { _0: "Alpha", _1: "Α" }, { _0: "Amacr", _1: "Ā" }, { _0: "And", _1: "⩓" }, { _0: "Aogon", _1: "Ą" }, { _0: "Aopf", _1: "𝔸" }, { _0: "ApplyFunction", _1: "⁡" }, { _0: "Aring", _1: "Å" }, { _0: "Ascr", _1: "𝒜" }, { _0: "Assign", _1: "≔" }, { _0: "Atilde", _1: "Ã" }, { _0: "Auml", _1: "Ä" }, { _0: "Backslash", _1: "∖" }, { _0: "Barv", _1: "⫧" }, { _0: "Barwed", _1: "⌆" }, { _0: "Bcy", _1: "Б" }, { _0: "Because", _1: "∵" }, { _0: "Bernoullis", _1: "ℬ" }, { _0: "Beta", _1: "Β" }, { _0: "Bfr", _1: "𝔅" }, { _0: "Bopf", _1: "𝔹" }, { _0: "Breve", _1: "˘" }, { _0: "Bscr", _1: "ℬ" }, { _0: "Bumpeq", _1: "≎" }, { _0: "CHcy", _1: "Ч" }, { _0: "COPY", _1: "©" }, { _0: "Cacute", _1: "Ć" }, { _0: "Cap", _1: "⋒" }, { _0: "CapitalDifferentialD", _1: "ⅅ" }, { _0: "Cayleys", _1: "ℭ" }, { _0: "Ccaron", _1: "Č" }, { _0: "Ccedil", _1: "Ç" }, { _0: "Ccirc", _1: "Ĉ" }, { _0: "Cconint", _1: "∰" }, { _0: "Cdot", _1: "Ċ" }, { _0: "Cedilla", _1: "¸" }, { _0: "CenterDot", _1: "·" }, { _0: "Cfr", _1: "ℭ" }, { _0: "Chi", _1: "Χ" }, { _0: "CircleDot", _1: "⊙" }, { _0: "CircleMinus", _1: "⊖" }, { _0: "CirclePlus", _1: "⊕" }, { _0: "CircleTimes", _1: "⊗" }, { _0: "ClockwiseContourIntegral", _1: "∲" }, { _0: "CloseCurlyDoubleQuote", _1: "”" }, { _0: "CloseCurlyQuote", _1: "’" }, { _0: "Colon", _1: "∷" }, { _0: "Colone", _1: "⩴" }, { _0: "Congruent", _1: "≡" }, { _0: "Conint", _1: "∯" }, { _0: "ContourIntegral", _1: "∮" }, { _0: "Copf", _1: "ℂ" }, { _0: "Coproduct", _1: "∐" }, { _0: "CounterClockwiseContourIntegral", _1: "∳" }, { _0: "Cross", _1: "⨯" }, { _0: "Cscr", _1: "𝒞" }, { _0: "Cup", _1: "⋓" }, { _0: "CupCap", _1: "≍" }, { _0: "DD", _1: "ⅅ" }, { _0: "DDotrahd", _1: "⤑" }, { _0: "DJcy", _1: "Ђ" }, { _0: "DScy", _1: "Ѕ" }, { _0: "DZcy", _1: "Џ" }, { _0: "Dagger", _1: "‡" }, { _0: "Darr", _1: "↡" }, { _0: "Dashv", _1: "⫤" }, { _0: "Dcaron", _1: "Ď" }, { _0: "Dcy", _1: "Д" }, { _0: "Del", _1: "∇" }, { _0: "Delta", _1: "Δ" }, { _0: "Dfr", _1: "𝔇" }, { _0: "DiacriticalAcute", _1: "´" }, { _0: "DiacriticalDot", _1: "˙" }, { _0: "DiacriticalDoubleAcute", _1: "˝" }, { _0: "DiacriticalGrave", _1: "`" }, { _0: "DiacriticalTilde", _1: "˜" }, { _0: "Diamond", _1: "⋄" }, { _0: "DifferentialD", _1: "ⅆ" }, { _0: "Dopf", _1: "𝔻" }, { _0: "Dot", _1: "¨" }, { _0: "DotDot", _1: "⃜" }, { _0: "DotEqual", _1: "≐" }, { _0: "DoubleContourIntegral", _1: "∯" }, { _0: "DoubleDot", _1: "¨" }, { _0: "DoubleDownArrow", _1: "⇓" }, { _0: "DoubleLeftArrow", _1: "⇐" }, { _0: "DoubleLeftRightArrow", _1: "⇔" }, { _0: "DoubleLeftTee", _1: "⫤" }, { _0: "DoubleLongLeftArrow", _1: "⟸" }, { _0: "DoubleLongLeftRightArrow", _1: "⟺" }, { _0: "DoubleLongRightArrow", _1: "⟹" }, { _0: "DoubleRightArrow", _1: "⇒" }, { _0: "DoubleRightTee", _1: "⊨" }, { _0: "DoubleUpArrow", _1: "⇑" }, { _0: "DoubleUpDownArrow", _1: "⇕" }, { _0: "DoubleVerticalBar", _1: "∥" }, { _0: "DownArrow", _1: "↓" }, { _0: "DownArrowBar", _1: "⤓" }, { _0: "DownArrowUpArrow", _1: "⇵" }, { _0: "DownBreve", _1: "̑" }, { _0: "DownLeftRightVector", _1: "⥐" }, { _0: "DownLeftTeeVector", _1: "⥞" }, { _0: "DownLeftVector", _1: "↽" }, { _0: "DownLeftVectorBar", _1: "⥖" }, { _0: "DownRightTeeVector", _1: "⥟" }, { _0: "DownRightVector", _1: "⇁" }, { _0: "DownRightVectorBar", _1: "⥗" }, { _0: "DownTee", _1: "⊤" }, { _0: "DownTeeArrow", _1: "↧" }, { _0: "Downarrow", _1: "⇓" }, { _0: "Dscr", _1: "𝒟" }, { _0: "Dstrok", _1: "Đ" }, { _0: "ENG", _1: "Ŋ" }, { _0: "ETH", _1: "Ð" }, { _0: "Eacute", _1: "É" }, { _0: "Ecaron", _1: "Ě" }, { _0: "Ecirc", _1: "Ê" }, { _0: "Ecy", _1: "Э" }, { _0: "Edot", _1: "Ė" }, { _0: "Efr", _1: "𝔈" }, { _0: "Egrave", _1: "È" }, { _0: "Element", _1: "∈" }, { _0: "Emacr", _1: "Ē" }, { _0: "EmptySmallSquare", _1: "◻" }, { _0: "EmptyVerySmallSquare", _1: "▫" }, { _0: "Eogon", _1: "Ę" }, { _0: "Eopf", _1: "𝔼" }, { _0: "Epsilon", _1: "Ε" }, { _0: "Equal", _1: "⩵" }, { _0: "EqualTilde", _1: "≂" }, { _0: "Equilibrium", _1: "⇌" }, { _0: "Escr", _1: "ℰ" }, { _0: "Esim", _1: "⩳" }, { _0: "Eta", _1: "Η" }, { _0: "Euml", _1: "Ë" }, { _0: "Exists", _1: "∃" }, { _0: "ExponentialE", _1: "ⅇ" }, { _0: "Fcy", _1: "Ф" }, { _0: "Ffr", _1: "𝔉" }, { _0: "FilledSmallSquare", _1: "◼" }, { _0: "FilledVerySmallSquare", _1: "▪" }, { _0: "Fopf", _1: "𝔽" }, { _0: "ForAll", _1: "∀" }, { _0: "Fouriertrf", _1: "ℱ" }, { _0: "Fscr", _1: "ℱ" }, { _0: "GJcy", _1: "Ѓ" }, { _0: "GT", _1: ">" }, { _0: "Gamma", _1: "Γ" }, { _0: "Gammad", _1: "Ϝ" }, { _0: "Gbreve", _1: "Ğ" }, { _0: "Gcedil", _1: "Ģ" }, { _0: "Gcirc", _1: "Ĝ" }, { _0: "Gcy", _1: "Г" }, { _0: "Gdot", _1: "Ġ" }, { _0: "Gfr", _1: "𝔊" }, { _0: "Gg", _1: "⋙" }, { _0: "Gopf", _1: "𝔾" }, { _0: "GreaterEqual", _1: "≥" }, { _0: "GreaterEqualLess", _1: "⋛" }, { _0: "GreaterFullEqual", _1: "≧" }, { _0: "GreaterGreater", _1: "⪢" }, { _0: "GreaterLess", _1: "≷" }, { _0: "GreaterSlantEqual", _1: "⩾" }, { _0: "GreaterTilde", _1: "≳" }, { _0: "Gscr", _1: "𝒢" }, { _0: "Gt", _1: "≫" }, { _0: "HARDcy", _1: "Ъ" }, { _0: "Hacek", _1: "ˇ" }, { _0: "Hat", _1: "^" }, { _0: "Hcirc", _1: "Ĥ" }, { _0: "Hfr", _1: "ℌ" }, { _0: "HilbertSpace", _1: "ℋ" }, { _0: "Hopf", _1: "ℍ" }, { _0: "HorizontalLine", _1: "─" }, { _0: "Hscr", _1: "ℋ" }, { _0: "Hstrok", _1: "Ħ" }, { _0: "HumpDownHump", _1: "≎" }, { _0: "HumpEqual", _1: "≏" }, { _0: "IEcy", _1: "Е" }, { _0: "IJlig", _1: "Ĳ" }, { _0: "IOcy", _1: "Ё" }, { _0: "Iacute", _1: "Í" }, { _0: "Icirc", _1: "Î" }, { _0: "Icy", _1: "И" }, { _0: "Idot", _1: "İ" }, { _0: "Ifr", _1: "ℑ" }, { _0: "Igrave", _1: "Ì" }, { _0: "Im", _1: "ℑ" }, { _0: "Imacr", _1: "Ī" }, { _0: "ImaginaryI", _1: "ⅈ" }, { _0: "Implies", _1: "⇒" }, { _0: "Int", _1: "∬" }, { _0: "Integral", _1: "∫" }, { _0: "Intersection", _1: "⋂" }, { _0: "InvisibleComma", _1: "⁣" }, { _0: "InvisibleTimes", _1: "⁢" }, { _0: "Iogon", _1: "Į" }, { _0: "Iopf", _1: "𝕀" }, { _0: "Iota", _1: "Ι" }, { _0: "Iscr", _1: "ℐ" }, { _0: "Itilde", _1: "Ĩ" }, { _0: "Iukcy", _1: "І" }, { _0: "Iuml", _1: "Ï" }, { _0: "Jcirc", _1: "Ĵ" }, { _0: "Jcy", _1: "Й" }, { _0: "Jfr", _1: "𝔍" }, { _0: "Jopf", _1: "𝕁" }, { _0: "Jscr", _1: "𝒥" }, { _0: "Jsercy", _1: "Ј" }, { _0: "Jukcy", _1: "Є" }, { _0: "KHcy", _1: "Х" }, { _0: "KJcy", _1: "Ќ" }, { _0: "Kappa", _1: "Κ" }, { _0: "Kcedil", _1: "Ķ" }, { _0: "Kcy", _1: "К" }, { _0: "Kfr", _1: "𝔎" }, { _0: "Kopf", _1: "𝕂" }, { _0: "Kscr", _1: "𝒦" }, { _0: "LJcy", _1: "Љ" }, { _0: "LT", _1: "<" }, { _0: "Lacute", _1: "Ĺ" }, { _0: "Lambda", _1: "Λ" }, { _0: "Lang", _1: "⟪" }, { _0: "Laplacetrf", _1: "ℒ" }, { _0: "Larr", _1: "↞" }, { _0: "Lcaron", _1: "Ľ" }, { _0: "Lcedil", _1: "Ļ" }, { _0: "Lcy", _1: "Л" }, { _0: "LeftAngleBracket", _1: "⟨" }, { _0: "LeftArrow", _1: "←" }, { _0: "LeftArrowBar", _1: "⇤" }, { _0: "LeftArrowRightArrow", _1: "⇆" }, { _0: "LeftCeiling", _1: "⌈" }, { _0: "LeftDoubleBracket", _1: "⟦" }, { _0: "LeftDownTeeVector", _1: "⥡" }, { _0: "LeftDownVector", _1: "⇃" }, { _0: "LeftDownVectorBar", _1: "⥙" }, { _0: "LeftFloor", _1: "⌊" }, { _0: "LeftRightArrow", _1: "↔" }, { _0: "LeftRightVector", _1: "⥎" }, { _0: "LeftTee", _1: "⊣" }, { _0: "LeftTeeArrow", _1: "↤" }, { _0: "LeftTeeVector", _1: "⥚" }, { _0: "LeftTriangle", _1: "⊲" }, { _0: "LeftTriangleBar", _1: "⧏" }, { _0: "LeftTriangleEqual", _1: "⊴" }, { _0: "LeftUpDownVector", _1: "⥑" }, { _0: "LeftUpTeeVector", _1: "⥠" }, { _0: "LeftUpVector", _1: "↿" }, { _0: "LeftUpVectorBar", _1: "⥘" }, { _0: "LeftVector", _1: "↼" }, { _0: "LeftVectorBar", _1: "⥒" }, { _0: "Leftarrow", _1: "⇐" }, { _0: "Leftrightarrow", _1: "⇔" }, { _0: "LessEqualGreater", _1: "⋚" }, { _0: "LessFullEqual", _1: "≦" }, { _0: "LessGreater", _1: "≶" }, { _0: "LessLess", _1: "⪡" }, { _0: "LessSlantEqual", _1: "⩽" }, { _0: "LessTilde", _1: "≲" }, { _0: "Lfr", _1: "𝔏" }, { _0: "Ll", _1: "⋘" }, { _0: "Lleftarrow", _1: "⇚" }, { _0: "Lmidot", _1: "Ŀ" }, { _0: "LongLeftArrow", _1: "⟵" }, { _0: "LongLeftRightArrow", _1: "⟷" }, { _0: "LongRightArrow", _1: "⟶" }, { _0: "Longleftarrow", _1: "⟸" }, { _0: "Longleftrightarrow", _1: "⟺" }, { _0: "Longrightarrow", _1: "⟹" }, { _0: "Lopf", _1: "𝕃" }, { _0: "LowerLeftArrow", _1: "↙" }, { _0: "LowerRightArrow", _1: "↘" }, { _0: "Lscr", _1: "ℒ" }, { _0: "Lsh", _1: "↰" }, { _0: "Lstrok", _1: "Ł" }, { _0: "Lt", _1: "≪" }, { _0: "Map", _1: "⤅" }, { _0: "Mcy", _1: "М" }, { _0: "MediumSpace", _1: " " }, { _0: "Mellintrf", _1: "ℳ" }, { _0: "Mfr", _1: "𝔐" }, { _0: "MinusPlus", _1: "∓" }, { _0: "Mopf", _1: "𝕄" }, { _0: "Mscr", _1: "ℳ" }, { _0: "Mu", _1: "Μ" }, { _0: "NJcy", _1: "Њ" }, { _0: "Nacute", _1: "Ń" }, { _0: "Ncaron", _1: "Ň" }, { _0: "Ncedil", _1: "Ņ" }, { _0: "Ncy", _1: "Н" }, { _0: "NegativeMediumSpace", _1: "​" }, { _0: "NegativeThickSpace", _1: "​" }, { _0: "NegativeThinSpace", _1: "​" }, { _0: "NegativeVeryThinSpace", _1: "​" }, { _0: "NestedGreaterGreater", _1: "≫" }, { _0: "NestedLessLess", _1: "≪" }, { _0: "NewLine", _1: "\n" }, { _0: "Nfr", _1: "𝔑" }, { _0: "NoBreak", _1: "⁠" }, { _0: "NonBreakingSpace", _1: " " }, { _0: "Nopf", _1: "ℕ" }, { _0: "Not", _1: "⫬" }, { _0: "NotCongruent", _1: "≢" }, { _0: "NotCupCap", _1: "≭" }, { _0: "NotDoubleVerticalBar", _1: "∦" }, { _0: "NotElement", _1: "∉" }, { _0: "NotEqual", _1: "≠" }, { _0: "NotEqualTilde", _1: "≂̸" }, { _0: "NotExists", _1: "∄" }, { _0: "NotGreater", _1: "≯" }, { _0: "NotGreaterEqual", _1: "≱" }, { _0: "NotGreaterFullEqual", _1: "≧̸" }, { _0: "NotGreaterGreater", _1: "≫̸" }, { _0: "NotGreaterLess", _1: "≹" }, { _0: "NotGreaterSlantEqual", _1: "⩾̸" }, { _0: "NotGreaterTilde", _1: "≵" }, { _0: "NotHumpDownHump", _1: "≎̸" }, { _0: "NotHumpEqual", _1: "≏̸" }, { _0: "NotLeftTriangle", _1: "⋪" }, { _0: "NotLeftTriangleBar", _1: "⧏̸" }, { _0: "NotLeftTriangleEqual", _1: "⋬" }, { _0: "NotLess", _1: "≮" }, { _0: "NotLessEqual", _1: "≰" }, { _0: "NotLessGreater", _1: "≸" }, { _0: "NotLessLess", _1: "≪̸" }, { _0: "NotLessSlantEqual", _1: "⩽̸" }, { _0: "NotLessTilde", _1: "≴" }, { _0: "NotNestedGreaterGreater", _1: "⪢̸" }, { _0: "NotNestedLessLess", _1: "⪡̸" }, { _0: "NotPrecedes", _1: "⊀" }, { _0: "NotPrecedesEqual", _1: "⪯̸" }, { _0: "NotPrecedesSlantEqual", _1: "⋠" }, { _0: "NotReverseElement", _1: "∌" }, { _0: "NotRightTriangle", _1: "⋫" }, { _0: "NotRightTriangleBar", _1: "⧐̸" }, { _0: "NotRightTriangleEqual", _1: "⋭" }, { _0: "NotSquareSubset", _1: "⊏̸" }, { _0: "NotSquareSubsetEqual", _1: "⋢" }, { _0: "NotSquareSuperset", _1: "⊐̸" }, { _0: "NotSquareSupersetEqual", _1: "⋣" }, { _0: "NotSubset", _1: "⊂⃒" }, { _0: "NotSubsetEqual", _1: "⊈" }, { _0: "NotSucceeds", _1: "⊁" }, { _0: "NotSucceedsEqual", _1: "⪰̸" }, { _0: "NotSucceedsSlantEqual", _1: "⋡" }, { _0: "NotSucceedsTilde", _1: "≿̸" }, { _0: "NotSuperset", _1: "⊃⃒" }, { _0: "NotSupersetEqual", _1: "⊉" }, { _0: "NotTilde", _1: "≁" }, { _0: "NotTildeEqual", _1: "≄" }, { _0: "NotTildeFullEqual", _1: "≇" }, { _0: "NotTildeTilde", _1: "≉" }, { _0: "NotVerticalBar", _1: "∤" }, { _0: "Nscr", _1: "𝒩" }, { _0: "Ntilde", _1: "Ñ" }, { _0: "Nu", _1: "Ν" }, { _0: "OElig", _1: "Œ" }, { _0: "Oacute", _1: "Ó" }, { _0: "Ocirc", _1: "Ô" }, { _0: "Ocy", _1: "О" }, { _0: "Odblac", _1: "Ő" }, { _0: "Ofr", _1: "𝔒" }, { _0: "Ograve", _1: "Ò" }, { _0: "Omacr", _1: "Ō" }, { _0: "Omega", _1: "Ω" }, { _0: "Omicron", _1: "Ο" }, { _0: "Oopf", _1: "𝕆" }, { _0: "OpenCurlyDoubleQuote", _1: "“" }, { _0: "OpenCurlyQuote", _1: "‘" }, { _0: "Or", _1: "⩔" }, { _0: "Oscr", _1: "𝒪" }, { _0: "Oslash", _1: "Ø" }, { _0: "Otilde", _1: "Õ" }, { _0: "Otimes", _1: "⨷" }, { _0: "Ouml", _1: "Ö" }, { _0: "OverBar", _1: "‾" }, { _0: "OverBrace", _1: "⏞" }, { _0: "OverBracket", _1: "⎴" }, { _0: "OverParenthesis", _1: "⏜" }, { _0: "PartialD", _1: "∂" }, { _0: "Pcy", _1: "П" }, { _0: "Pfr", _1: "𝔓" }, { _0: "Phi", _1: "Φ" }, { _0: "Pi", _1: "Π" }, { _0: "PlusMinus", _1: "±" }, { _0: "Poincareplane", _1: "ℌ" }, { _0: "Popf", _1: "ℙ" }, { _0: "Pr", _1: "⪻" }, { _0: "Precedes", _1: "≺" }, { _0: "PrecedesEqual", _1: "⪯" }, { _0: "PrecedesSlantEqual", _1: "≼" }, { _0: "PrecedesTilde", _1: "≾" }, { _0: "Prime", _1: "″" }, { _0: "Product", _1: "∏" }, { _0: "Proportion", _1: "∷" }, { _0: "Proportional", _1: "∝" }, { _0: "Pscr", _1: "𝒫" }, { _0: "Psi", _1: "Ψ" }, { _0: "QUOT", _1: "\"" }, { _0: "Qfr", _1: "𝔔" }, { _0: "Qopf", _1: "ℚ" }, { _0: "Qscr", _1: "𝒬" }, { _0: "RBarr", _1: "⤐" }, { _0: "REG", _1: "®" }, { _0: "Racute", _1: "Ŕ" }, { _0: "Rang", _1: "⟫" }, { _0: "Rarr", _1: "↠" }, { _0: "Rarrtl", _1: "⤖" }, { _0: "Rcaron", _1: "Ř" }, { _0: "Rcedil", _1: "Ŗ" }, { _0: "Rcy", _1: "Р" }, { _0: "Re", _1: "ℜ" }, { _0: "ReverseElement", _1: "∋" }, { _0: "ReverseEquilibrium", _1: "⇋" }, { _0: "ReverseUpEquilibrium", _1: "⥯" }, { _0: "Rfr", _1: "ℜ" }, { _0: "Rho", _1: "Ρ" }, { _0: "RightAngleBracket", _1: "⟩" }, { _0: "RightArrow", _1: "→" }, { _0: "RightArrowBar", _1: "⇥" }, { _0: "RightArrowLeftArrow", _1: "⇄" }, { _0: "RightCeiling", _1: "⌉" }, { _0: "RightDoubleBracket", _1: "⟧" }, { _0: "RightDownTeeVector", _1: "⥝" }, { _0: "RightDownVector", _1: "⇂" }, { _0: "RightDownVectorBar", _1: "⥕" }, { _0: "RightFloor", _1: "⌋" }, { _0: "RightTee", _1: "⊢" }, { _0: "RightTeeArrow", _1: "↦" }, { _0: "RightTeeVector", _1: "⥛" }, { _0: "RightTriangle", _1: "⊳" }, { _0: "RightTriangleBar", _1: "⧐" }, { _0: "RightTriangleEqual", _1: "⊵" }, { _0: "RightUpDownVector", _1: "⥏" }, { _0: "RightUpTeeVector", _1: "⥜" }, { _0: "RightUpVector", _1: "↾" }, { _0: "RightUpVectorBar", _1: "⥔" }, { _0: "RightVector", _1: "⇀" }, { _0: "RightVectorBar", _1: "⥓" }, { _0: "Rightarrow", _1: "⇒" }, { _0: "Ropf", _1: "ℝ" }, { _0: "RoundImplies", _1: "⥰" }, { _0: "Rrightarrow", _1: "⇛" }, { _0: "Rscr", _1: "ℛ" }, { _0: "Rsh", _1: "↱" }, { _0: "RuleDelayed", _1: "⧴" }, { _0: "SHCHcy", _1: "Щ" }, { _0: "SHcy", _1: "Ш" }, { _0: "SOFTcy", _1: "Ь" }, { _0: "Sacute", _1: "Ś" }, { _0: "Sc", _1: "⪼" }, { _0: "Scaron", _1: "Š" }, { _0: "Scedil", _1: "Ş" }, { _0: "Scirc", _1: "Ŝ" }, { _0: "Scy", _1: "С" }, { _0: "Sfr", _1: "𝔖" }, { _0: "ShortDownArrow", _1: "↓" }, { _0: "ShortLeftArrow", _1: "←" }, { _0: "ShortRightArrow", _1: "→" }, { _0: "ShortUpArrow", _1: "↑" }, { _0: "Sigma", _1: "Σ" }, { _0: "SmallCircle", _1: "∘" }, { _0: "Sopf", _1: "𝕊" }, { _0: "Sqrt", _1: "√" }, { _0: "Square", _1: "□" }, { _0: "SquareIntersection", _1: "⊓" }, { _0: "SquareSubset", _1: "⊏" }, { _0: "SquareSubsetEqual", _1: "⊑" }, { _0: "SquareSuperset", _1: "⊐" }, { _0: "SquareSupersetEqual", _1: "⊒" }, { _0: "SquareUnion", _1: "⊔" }, { _0: "Sscr", _1: "𝒮" }, { _0: "Star", _1: "⋆" }, { _0: "Sub", _1: "⋐" }, { _0: "Subset", _1: "⋐" }, { _0: "SubsetEqual", _1: "⊆" }, { _0: "Succeeds", _1: "≻" }, { _0: "SucceedsEqual", _1: "⪰" }, { _0: "SucceedsSlantEqual", _1: "≽" }, { _0: "SucceedsTilde", _1: "≿" }, { _0: "SuchThat", _1: "∋" }, { _0: "Sum", _1: "∑" }, { _0: "Sup", _1: "⋑" }, { _0: "Superset", _1: "⊃" }, { _0: "SupersetEqual", _1: "⊇" }, { _0: "Supset", _1: "⋑" }, { _0: "THORN", _1: "Þ" }, { _0: "TRADE", _1: "™" }, { _0: "TSHcy", _1: "Ћ" }, { _0: "TScy", _1: "Ц" }, { _0: "Tab", _1: "\t" }, { _0: "Tau", _1: "Τ" }, { _0: "Tcaron", _1: "Ť" }, { _0: "Tcedil", _1: "Ţ" }, { _0: "Tcy", _1: "Т" }, { _0: "Tfr", _1: "𝔗" }, { _0: "Therefore", _1: "∴" }, { _0: "Theta", _1: "Θ" }, { _0: "ThickSpace", _1: "  " }, { _0: "ThinSpace", _1: " " }, { _0: "Tilde", _1: "∼" }, { _0: "TildeEqual", _1: "≃" }, { _0: "TildeFullEqual", _1: "≅" }, { _0: "TildeTilde", _1: "≈" }, { _0: "Topf", _1: "𝕋" }, { _0: "TripleDot", _1: "⃛" }, { _0: "Tscr", _1: "𝒯" }, { _0: "Tstrok", _1: "Ŧ" }, { _0: "Uacute", _1: "Ú" }, { _0: "Uarr", _1: "↟" }, { _0: "Uarrocir", _1: "⥉" }, { _0: "Ubrcy", _1: "Ў" }, { _0: "Ubreve", _1: "Ŭ" }, { _0: "Ucirc", _1: "Û" }, { _0: "Ucy", _1: "У" }, { _0: "Udblac", _1: "Ű" }, { _0: "Ufr", _1: "𝔘" }, { _0: "Ugrave", _1: "Ù" }, { _0: "Umacr", _1: "Ū" }, { _0: "UnderBar", _1: "_" }, { _0: "UnderBrace", _1: "⏟" }, { _0: "UnderBracket", _1: "⎵" }, { _0: "UnderParenthesis", _1: "⏝" }, { _0: "Union", _1: "⋃" }, { _0: "UnionPlus", _1: "⊎" }, { _0: "Uogon", _1: "Ų" }, { _0: "Uopf", _1: "𝕌" }, { _0: "UpArrow", _1: "↑" }, { _0: "UpArrowBar", _1: "⤒" }, { _0: "UpArrowDownArrow", _1: "⇅" }, { _0: "UpDownArrow", _1: "↕" }, { _0: "UpEquilibrium", _1: "⥮" }, { _0: "UpTee", _1: "⊥" }, { _0: "UpTeeArrow", _1: "↥" }, { _0: "Uparrow", _1: "⇑" }, { _0: "Updownarrow", _1: "⇕" }, { _0: "UpperLeftArrow", _1: "↖" }, { _0: "UpperRightArrow", _1: "↗" }, { _0: "Upsi", _1: "ϒ" }, { _0: "Upsilon", _1: "Υ" }, { _0: "Uring", _1: "Ů" }, { _0: "Uscr", _1: "𝒰" }, { _0: "Utilde", _1: "Ũ" }, { _0: "Uuml", _1: "Ü" }, { _0: "VDash", _1: "⊫" }, { _0: "Vbar", _1: "⫫" }, { _0: "Vcy", _1: "В" }, { _0: "Vdash", _1: "⊩" }, { _0: "Vdashl", _1: "⫦" }, { _0: "Vee", _1: "⋁" }, { _0: "Verbar", _1: "‖" }, { _0: "Vert", _1: "‖" }, { _0: "VerticalBar", _1: "∣" }, { _0: "VerticalLine", _1: "|" }, { _0: "VerticalSeparator", _1: "❘" }, { _0: "VerticalTilde", _1: "≀" }, { _0: "VeryThinSpace", _1: " " }, { _0: "Vfr", _1: "𝔙" }, { _0: "Vopf", _1: "𝕍" }, { _0: "Vscr", _1: "𝒱" }, { _0: "Vvdash", _1: "⊪" }, { _0: "Wcirc", _1: "Ŵ" }, { _0: "Wedge", _1: "⋀" }, { _0: "Wfr", _1: "𝔚" }, { _0: "Wopf", _1: "𝕎" }, { _0: "Wscr", _1: "𝒲" }, { _0: "Xfr", _1: "𝔛" }, { _0: "Xi", _1: "Ξ" }, { _0: "Xopf", _1: "𝕏" }, { _0: "Xscr", _1: "𝒳" }, { _0: "YAcy", _1: "Я" }, { _0: "YIcy", _1: "Ї" }, { _0: "YUcy", _1: "Ю" }, { _0: "Yacute", _1: "Ý" }, { _0: "Ycirc", _1: "Ŷ" }, { _0: "Ycy", _1: "Ы" }, { _0: "Yfr", _1: "𝔜" }, { _0: "Yopf", _1: "𝕐" }, { _0: "Yscr", _1: "𝒴" }, { _0: "Yuml", _1: "Ÿ" }, { _0: "ZHcy", _1: "Ж" }, { _0: "Zacute", _1: "Ź" }, { _0: "Zcaron", _1: "Ž" }, { _0: "Zcy", _1: "З" }, { _0: "Zdot", _1: "Ż" }, { _0: "ZeroWidthSpace", _1: "​" }, { _0: "Zeta", _1: "Ζ" }, { _0: "Zfr", _1: "ℨ" }, { _0: "Zopf", _1: "ℤ" }, { _0: "Zscr", _1: "𝒵" }, { _0: "aacute", _1: "á" }, { _0: "abreve", _1: "ă" }, { _0: "ac", _1: "∾" }, { _0: "acE", _1: "∾̳" }, { _0: "acd", _1: "∿" }, { _0: "acirc", _1: "â" }, { _0: "acute", _1: "´" }, { _0: "acy", _1: "а" }, { _0: "aelig", _1: "æ" }, { _0: "af", _1: "⁡" }, { _0: "afr", _1: "𝔞" }, { _0: "agrave", _1: "à" }, { _0: "alefsym", _1: "ℵ" }, { _0: "aleph", _1: "ℵ" }, { _0: "alpha", _1: "α" }, { _0: "amacr", _1: "ā" }, { _0: "amalg", _1: "⨿" }, { _0: "amp", _1: "&" }, { _0: "and", _1: "∧" }, { _0: "andand", _1: "⩕" }, { _0: "andd", _1: "⩜" }, { _0: "andslope", _1: "⩘" }, { _0: "andv", _1: "⩚" }, { _0: "ang", _1: "∠" }, { _0: "ange", _1: "⦤" }, { _0: "angle", _1: "∠" }, { _0: "angmsd", _1: "∡" }, { _0: "angmsdaa", _1: "⦨" }, { _0: "angmsdab", _1: "⦩" }, { _0: "angmsdac", _1: "⦪" }, { _0: "angmsdad", _1: "⦫" }, { _0: "angmsdae", _1: "⦬" }, { _0: "angmsdaf", _1: "⦭" }, { _0: "angmsdag", _1: "⦮" }, { _0: "angmsdah", _1: "⦯" }, { _0: "angrt", _1: "∟" }, { _0: "angrtvb", _1: "⊾" }, { _0: "angrtvbd", _1: "⦝" }, { _0: "angsph", _1: "∢" }, { _0: "angst", _1: "Å" }, { _0: "angzarr", _1: "⍼" }, { _0: "aogon", _1: "ą" }, { _0: "aopf", _1: "𝕒" }, { _0: "ap", _1: "≈" }, { _0: "apE", _1: "⩰" }, { _0: "apacir", _1: "⩯" }, { _0: "ape", _1: "≊" }, { _0: "apid", _1: "≋" }, { _0: "apos", _1: "'" }, { _0: "approx", _1: "≈" }, { _0: "approxeq", _1: "≊" }, { _0: "aring", _1: "å" }, { _0: "ascr", _1: "𝒶" }, { _0: "ast", _1: "*" }, { _0: "asymp", _1: "≈" }, { _0: "asympeq", _1: "≍" }, { _0: "atilde", _1: "ã" }, { _0: "auml", _1: "ä" }, { _0: "awconint", _1: "∳" }, { _0: "awint", _1: "⨑" }, { _0: "bNot", _1: "⫭" }, { _0: "backcong", _1: "≌" }, { _0: "backepsilon", _1: "϶" }, { _0: "backprime", _1: "‵" }, { _0: "backsim", _1: "∽" }, { _0: "backsimeq", _1: "⋍" }, { _0: "barvee", _1: "⊽" }, { _0: "barwed", _1: "⌅" }, { _0: "barwedge", _1: "⌅" }, { _0: "bbrk", _1: "⎵" }, { _0: "bbrktbrk", _1: "⎶" }, { _0: "bcong", _1: "≌" }, { _0: "bcy", _1: "б" }, { _0: "bdquo", _1: "„" }, { _0: "becaus", _1: "∵" }, { _0: "because", _1: "∵" }, { _0: "bemptyv", _1: "⦰" }, { _0: "bepsi", _1: "϶" }, { _0: "bernou", _1: "ℬ" }, { _0: "beta", _1: "β" }, { _0: "beth", _1: "ℶ" }, { _0: "between", _1: "≬" }, { _0: "bfr", _1: "𝔟" }, { _0: "bigcap", _1: "⋂" }, { _0: "bigcirc", _1: "◯" }, { _0: "bigcup", _1: "⋃" }, { _0: "bigodot", _1: "⨀" }, { _0: "bigoplus", _1: "⨁" }, { _0: "bigotimes", _1: "⨂" }, { _0: "bigsqcup", _1: "⨆" }, { _0: "bigstar", _1: "★" }, { _0: "bigtriangledown", _1: "▽" }, { _0: "bigtriangleup", _1: "△" }, { _0: "biguplus", _1: "⨄" }, { _0: "bigvee", _1: "⋁" }, { _0: "bigwedge", _1: "⋀" }, { _0: "bkarow", _1: "⤍" }, { _0: "blacklozenge", _1: "⧫" }, { _0: "blacksquare", _1: "▪" }, { _0: "blacktriangle", _1: "▴" }, { _0: "blacktriangledown", _1: "▾" }, { _0: "blacktriangleleft", _1: "◂" }, { _0: "blacktriangleright", _1: "▸" }, { _0: "blank", _1: "␣" }, { _0: "blk12", _1: "▒" }, { _0: "blk14", _1: "░" }, { _0: "blk34", _1: "▓" }, { _0: "block", _1: "█" }, { _0: "bne", _1: "=⃥" }, { _0: "bnequiv", _1: "≡⃥" }, { _0: "bnot", _1: "⌐" }, { _0: "bopf", _1: "𝕓" }, { _0: "bot", _1: "⊥" }, { _0: "bottom", _1: "⊥" }, { _0: "bowtie", _1: "⋈" }, { _0: "boxDL", _1: "╗" }, { _0: "boxDR", _1: "╔" }, { _0: "boxDl", _1: "╖" }, { _0: "boxDr", _1: "╓" }, { _0: "boxH", _1: "═" }, { _0: "boxHD", _1: "╦" }, { _0: "boxHU", _1: "╩" }, { _0: "boxHd", _1: "╤" }, { _0: "boxHu", _1: "╧" }, { _0: "boxUL", _1: "╝" }, { _0: "boxUR", _1: "╚" }, { _0: "boxUl", _1: "╜" }, { _0: "boxUr", _1: "╙" }, { _0: "boxV", _1: "║" }, { _0: "boxVH", _1: "╬" }, { _0: "boxVL", _1: "╣" }, { _0: "boxVR", _1: "╠" }, { _0: "boxVh", _1: "╫" }, { _0: "boxVl", _1: "╢" }, { _0: "boxVr", _1: "╟" }, { _0: "boxbox", _1: "⧉" }, { _0: "boxdL", _1: "╕" }, { _0: "boxdR", _1: "╒" }, { _0: "boxdl", _1: "┐" }, { _0: "boxdr", _1: "┌" }, { _0: "boxh", _1: "─" }, { _0: "boxhD", _1: "╥" }, { _0: "boxhU", _1: "╨" }, { _0: "boxhd", _1: "┬" }, { _0: "boxhu", _1: "┴" }, { _0: "boxminus", _1: "⊟" }, { _0: "boxplus", _1: "⊞" }, { _0: "boxtimes", _1: "⊠" }, { _0: "boxuL", _1: "╛" }, { _0: "boxuR", _1: "╘" }, { _0: "boxul", _1: "┘" }, { _0: "boxur", _1: "└" }, { _0: "boxv", _1: "│" }, { _0: "boxvH", _1: "╪" }, { _0: "boxvL", _1: "╡" }, { _0: "boxvR", _1: "╞" }, { _0: "boxvh", _1: "┼" }, { _0: "boxvl", _1: "┤" }, { _0: "boxvr", _1: "├" }, { _0: "bprime", _1: "‵" }, { _0: "breve", _1: "˘" }, { _0: "brvbar", _1: "¦" }, { _0: "bscr", _1: "𝒷" }, { _0: "bsemi", _1: "⁏" }, { _0: "bsim", _1: "∽" }, { _0: "bsime", _1: "⋍" }, { _0: "bsol", _1: "\\" }, { _0: "bsolb", _1: "⧅" }, { _0: "bsolhsub", _1: "⟈" }, { _0: "bull", _1: "•" }, { _0: "bullet", _1: "•" }, { _0: "bump", _1: "≎" }, { _0: "bumpE", _1: "⪮" }, { _0: "bumpe", _1: "≏" }, { _0: "bumpeq", _1: "≏" }, { _0: "cacute", _1: "ć" }, { _0: "cap", _1: "∩" }, { _0: "capand", _1: "⩄" }, { _0: "capbrcup", _1: "⩉" }, { _0: "capcap", _1: "⩋" }, { _0: "capcup", _1: "⩇" }, { _0: "capdot", _1: "⩀" }, { _0: "caps", _1: "∩︀" }, { _0: "caret", _1: "⁁" }, { _0: "caron", _1: "ˇ" }, { _0: "ccaps", _1: "⩍" }, { _0: "ccaron", _1: "č" }, { _0: "ccedil", _1: "ç" }, { _0: "ccirc", _1: "ĉ" }, { _0: "ccups", _1: "⩌" }, { _0: "ccupssm", _1: "⩐" }, { _0: "cdot", _1: "ċ" }, { _0: "cedil", _1: "¸" }, { _0: "cemptyv", _1: "⦲" }, { _0: "cent", _1: "¢" }, { _0: "centerdot", _1: "·" }, { _0: "cfr", _1: "𝔠" }, { _0: "chcy", _1: "ч" }, { _0: "check", _1: "✓" }, { _0: "checkmark", _1: "✓" }, { _0: "chi", _1: "χ" }, { _0: "cir", _1: "○" }, { _0: "cirE", _1: "⧃" }, { _0: "circ", _1: "ˆ" }, { _0: "circeq", _1: "≗" }, { _0: "circlearrowleft", _1: "↺" }, { _0: "circlearrowright", _1: "↻" }, { _0: "circledR", _1: "®" }, { _0: "circledS", _1: "Ⓢ" }, { _0: "circledast", _1: "⊛" }, { _0: "circledcirc", _1: "⊚" }, { _0: "circleddash", _1: "⊝" }, { _0: "cire", _1: "≗" }, { _0: "cirfnint", _1: "⨐" }, { _0: "cirmid", _1: "⫯" }, { _0: "cirscir", _1: "⧂" }, { _0: "clubs", _1: "♣" }, { _0: "clubsuit", _1: "♣" }, { _0: "colon", _1: ":" }, { _0: "colone", _1: "≔" }, { _0: "coloneq", _1: "≔" }, { _0: "comma", _1: "," }, { _0: "commat", _1: "@" }, { _0: "comp", _1: "∁" }, { _0: "compfn", _1: "∘" }, { _0: "complement", _1: "∁" }, { _0: "complexes", _1: "ℂ" }, { _0: "cong", _1: "≅" }, { _0: "congdot", _1: "⩭" }, { _0: "conint", _1: "∮" }, { _0: "copf", _1: "𝕔" }, { _0: "coprod", _1: "∐" }, { _0: "copy", _1: "©" }, { _0: "copysr", _1: "℗" }, { _0: "crarr", _1: "↵" }, { _0: "cross", _1: "✗" }, { _0: "cscr", _1: "𝒸" }, { _0: "csub", _1: "⫏" }, { _0: "csube", _1: "⫑" }, { _0: "csup", _1: "⫐" }, { _0: "csupe", _1: "⫒" }, { _0: "ctdot", _1: "⋯" }, { _0: "cudarrl", _1: "⤸" }, { _0: "cudarrr", _1: "⤵" }, { _0: "cuepr", _1: "⋞" }, { _0: "cuesc", _1: "⋟" }, { _0: "cularr", _1: "↶" }, { _0: "cularrp", _1: "⤽" }, { _0: "cup", _1: "∪" }, { _0: "cupbrcap", _1: "⩈" }, { _0: "cupcap", _1: "⩆" }, { _0: "cupcup", _1: "⩊" }, { _0: "cupdot", _1: "⊍" }, { _0: "cupor", _1: "⩅" }, { _0: "cups", _1: "∪︀" }, { _0: "curarr", _1: "↷" }, { _0: "curarrm", _1: "⤼" }, { _0: "curlyeqprec", _1: "⋞" }, { _0: "curlyeqsucc", _1: "⋟" }, { _0: "curlyvee", _1: "⋎" }, { _0: "curlywedge", _1: "⋏" }, { _0: "curren", _1: "¤" }, { _0: "curvearrowleft", _1: "↶" }, { _0: "curvearrowright", _1: "↷" }, { _0: "cuvee", _1: "⋎" }, { _0: "cuwed", _1: "⋏" }, { _0: "cwconint", _1: "∲" }, { _0: "cwint", _1: "∱" }, { _0: "cylcty", _1: "⌭" }, { _0: "dArr", _1: "⇓" }, { _0: "dHar", _1: "⥥" }, { _0: "dagger", _1: "†" }, { _0: "daleth", _1: "ℸ" }, { _0: "darr", _1: "↓" }, { _0: "dash", _1: "‐" }, { _0: "dashv", _1: "⊣" }, { _0: "dbkarow", _1: "⤏" }, { _0: "dblac", _1: "˝" }, { _0: "dcaron", _1: "ď" }, { _0: "dcy", _1: "д" }, { _0: "dd", _1: "ⅆ" }, { _0: "ddagger", _1: "‡" }, { _0: "ddarr", _1: "⇊" }, { _0: "ddotseq", _1: "⩷" }, { _0: "deg", _1: "°" }, { _0: "delta", _1: "δ" }, { _0: "demptyv", _1: "⦱" }, { _0: "dfisht", _1: "⥿" }, { _0: "dfr", _1: "𝔡" }, { _0: "dharl", _1: "⇃" }, { _0: "dharr", _1: "⇂" }, { _0: "diam", _1: "⋄" }, { _0: "diamond", _1: "⋄" }, { _0: "diamondsuit", _1: "♦" }, { _0: "diams", _1: "♦" }, { _0: "die", _1: "¨" }, { _0: "digamma", _1: "ϝ" }, { _0: "disin", _1: "⋲" }, { _0: "div", _1: "÷" }, { _0: "divide", _1: "÷" }, { _0: "divideontimes", _1: "⋇" }, { _0: "divonx", _1: "⋇" }, { _0: "djcy", _1: "ђ" }, { _0: "dlcorn", _1: "⌞" }, { _0: "dlcrop", _1: "⌍" }, { _0: "dollar", _1: "$" }, { _0: "dopf", _1: "𝕕" }, { _0: "dot", _1: "˙" }, { _0: "doteq", _1: "≐" }, { _0: "doteqdot", _1: "≑" }, { _0: "dotminus", _1: "∸" }, { _0: "dotplus", _1: "∔" }, { _0: "dotsquare", _1: "⊡" }, { _0: "doublebarwedge", _1: "⌆" }, { _0: "downarrow", _1: "↓" }, { _0: "downdownarrows", _1: "⇊" }, { _0: "downharpoonleft", _1: "⇃" }, { _0: "downharpoonright", _1: "⇂" }, { _0: "drbkarow", _1: "⤐" }, { _0: "drcorn", _1: "⌟" }, { _0: "drcrop", _1: "⌌" }, { _0: "dscr", _1: "𝒹" }, { _0: "dscy", _1: "ѕ" }, { _0: "dsol", _1: "⧶" }, { _0: "dstrok", _1: "đ" }, { _0: "dtdot", _1: "⋱" }, { _0: "dtri", _1: "▿" }, { _0: "dtrif", _1: "▾" }, { _0: "duarr", _1: "⇵" }, { _0: "duhar", _1: "⥯" }, { _0: "dwangle", _1: "⦦" }, { _0: "dzcy", _1: "џ" }, { _0: "dzigrarr", _1: "⟿" }, { _0: "eDDot", _1: "⩷" }, { _0: "eDot", _1: "≑" }, { _0: "eacute", _1: "é" }, { _0: "easter", _1: "⩮" }, { _0: "ecaron", _1: "ě" }, { _0: "ecir", _1: "≖" }, { _0: "ecirc", _1: "ê" }, { _0: "ecolon", _1: "≕" }, { _0: "ecy", _1: "э" }, { _0: "edot", _1: "ė" }, { _0: "ee", _1: "ⅇ" }, { _0: "efDot", _1: "≒" }, { _0: "efr", _1: "𝔢" }, { _0: "eg", _1: "⪚" }, { _0: "egrave", _1: "è" }, { _0: "egs", _1: "⪖" }, { _0: "egsdot", _1: "⪘" }, { _0: "el", _1: "⪙" }, { _0: "elinters", _1: "⏧" }, { _0: "ell", _1: "ℓ" }, { _0: "els", _1: "⪕" }, { _0: "elsdot", _1: "⪗" }, { _0: "emacr", _1: "ē" }, { _0: "empty", _1: "∅" }, { _0: "emptyset", _1: "∅" }, { _0: "emptyv", _1: "∅" }, { _0: "emsp", _1: " " }, { _0: "emsp13", _1: " " }, { _0: "emsp14", _1: " " }, { _0: "eng", _1: "ŋ" }, { _0: "ensp", _1: " " }, { _0: "eogon", _1: "ę" }, { _0: "eopf", _1: "𝕖" }, { _0: "epar", _1: "⋕" }, { _0: "eparsl", _1: "⧣" }, { _0: "eplus", _1: "⩱" }, { _0: "epsi", _1: "ε" }, { _0: "epsilon", _1: "ε" }, { _0: "epsiv", _1: "ϵ" }, { _0: "eqcirc", _1: "≖" }, { _0: "eqcolon", _1: "≕" }, { _0: "eqsim", _1: "≂" }, { _0: "eqslantgtr", _1: "⪖" }, { _0: "eqslantless", _1: "⪕" }, { _0: "equals", _1: "=" }, { _0: "equest", _1: "≟" }, { _0: "equiv", _1: "≡" }, { _0: "equivDD", _1: "⩸" }, { _0: "eqvparsl", _1: "⧥" }, { _0: "erDot", _1: "≓" }, { _0: "erarr", _1: "⥱" }, { _0: "escr", _1: "ℯ" }, { _0: "esdot", _1: "≐" }, { _0: "esim", _1: "≂" }, { _0: "eta", _1: "η" }, { _0: "eth", _1: "ð" }, { _0: "euml", _1: "ë" }, { _0: "euro", _1: "€" }, { _0: "excl", _1: "!" }, { _0: "exist", _1: "∃" }, { _0: "expectation", _1: "ℰ" }, { _0: "exponentiale", _1: "ⅇ" }, { _0: "fallingdotseq", _1: "≒" }, { _0: "fcy", _1: "ф" }, { _0: "female", _1: "♀" }, { _0: "ffilig", _1: "ﬃ" }, { _0: "fflig", _1: "ﬀ" }, { _0: "ffllig", _1: "ﬄ" }, { _0: "ffr", _1: "𝔣" }, { _0: "filig", _1: "ﬁ" }, { _0: "fjlig", _1: "fj" }, { _0: "flat", _1: "♭" }, { _0: "fllig", _1: "ﬂ" }, { _0: "fltns", _1: "▱" }, { _0: "fnof", _1: "ƒ" }, { _0: "fopf", _1: "𝕗" }, { _0: "forall", _1: "∀" }, { _0: "fork", _1: "⋔" }, { _0: "forkv", _1: "⫙" }, { _0: "fpartint", _1: "⨍" }, { _0: "frac12", _1: "½" }, { _0: "frac13", _1: "⅓" }, { _0: "frac14", _1: "¼" }, { _0: "frac15", _1: "⅕" }, { _0: "frac16", _1: "⅙" }, { _0: "frac18", _1: "⅛" }, { _0: "frac23", _1: "⅔" }, { _0: "frac25", _1: "⅖" }, { _0: "frac34", _1: "¾" }, { _0: "frac35", _1: "⅗" }, { _0: "frac38", _1: "⅜" }, { _0: "frac45", _1: "⅘" }, { _0: "frac56", _1: "⅚" }, { _0: "frac58", _1: "⅝" }, { _0: "frac78", _1: "⅞" }, { _0: "frasl", _1: "⁄" }, { _0: "frown", _1: "⌢" }, { _0: "fscr", _1: "𝒻" }, { _0: "gE", _1: "≧" }, { _0: "gEl", _1: "⪌" }, { _0: "gacute", _1: "ǵ" }, { _0: "gamma", _1: "γ" }, { _0: "gammad", _1: "ϝ" }, { _0: "gap", _1: "⪆" }, { _0: "gbreve", _1: "ğ" }, { _0: "gcirc", _1: "ĝ" }, { _0: "gcy", _1: "г" }, { _0: "gdot", _1: "ġ" }, { _0: "ge", _1: "≥" }, { _0: "gel", _1: "⋛" }, { _0: "geq", _1: "≥" }, { _0: "geqq", _1: "≧" }, { _0: "geqslant", _1: "⩾" }, { _0: "ges", _1: "⩾" }, { _0: "gescc", _1: "⪩" }, { _0: "gesdot", _1: "⪀" }, { _0: "gesdoto", _1: "⪂" }, { _0: "gesdotol", _1: "⪄" }, { _0: "gesl", _1: "⋛︀" }, { _0: "gesles", _1: "⪔" }, { _0: "gfr", _1: "𝔤" }, { _0: "gg", _1: "≫" }, { _0: "ggg", _1: "⋙" }, { _0: "gimel", _1: "ℷ" }, { _0: "gjcy", _1: "ѓ" }, { _0: "gl", _1: "≷" }, { _0: "glE", _1: "⪒" }, { _0: "gla", _1: "⪥" }, { _0: "glj", _1: "⪤" }, { _0: "gnE", _1: "≩" }, { _0: "gnap", _1: "⪊" }, { _0: "gnapprox", _1: "⪊" }, { _0: "gne", _1: "⪈" }, { _0: "gneq", _1: "⪈" }, { _0: "gneqq", _1: "≩" }, { _0: "gnsim", _1: "⋧" }, { _0: "gopf", _1: "𝕘" }, { _0: "grave", _1: "`" }, { _0: "gscr", _1: "ℊ" }, { _0: "gsim", _1: "≳" }, { _0: "gsime", _1: "⪎" }, { _0: "gsiml", _1: "⪐" }, { _0: "gt", _1: ">" }, { _0: "gtcc", _1: "⪧" }, { _0: "gtcir", _1: "⩺" }, { _0: "gtdot", _1: "⋗" }, { _0: "gtlPar", _1: "⦕" }, { _0: "gtquest", _1: "⩼" }, { _0: "gtrapprox", _1: "⪆" }, { _0: "gtrarr", _1: "⥸" }, { _0: "gtrdot", _1: "⋗" }, { _0: "gtreqless", _1: "⋛" }, { _0: "gtreqqless", _1: "⪌" }, { _0: "gtrless", _1: "≷" }, { _0: "gtrsim", _1: "≳" }, { _0: "gvertneqq", _1: "≩︀" }, { _0: "gvnE", _1: "≩︀" }, { _0: "hArr", _1: "⇔" }, { _0: "hairsp", _1: " " }, { _0: "half", _1: "½" }, { _0: "hamilt", _1: "ℋ" }, { _0: "hardcy", _1: "ъ" }, { _0: "harr", _1: "↔" }, { _0: "harrcir", _1: "⥈" }, { _0: "harrw", _1: "↭" }, { _0: "hbar", _1: "ℏ" }, { _0: "hcirc", _1: "ĥ" }, { _0: "hearts", _1: "♥" }, { _0: "heartsuit", _1: "♥" }, { _0: "hellip", _1: "…" }, { _0: "hercon", _1: "⊹" }, { _0: "hfr", _1: "𝔥" }, { _0: "hksearow", _1: "⤥" }, { _0: "hkswarow", _1: "⤦" }, { _0: "hoarr", _1: "⇿" }, { _0: "homtht", _1: "∻" }, { _0: "hookleftarrow", _1: "↩" }, { _0: "hookrightarrow", _1: "↪" }, { _0: "hopf", _1: "𝕙" }, { _0: "horbar", _1: "―" }, { _0: "hscr", _1: "𝒽" }, { _0: "hslash", _1: "ℏ" }, { _0: "hstrok", _1: "ħ" }, { _0: "hybull", _1: "⁃" }, { _0: "hyphen", _1: "‐" }, { _0: "iacute", _1: "í" }, { _0: "ic", _1: "⁣" }, { _0: "icirc", _1: "î" }, { _0: "icy", _1: "и" }, { _0: "iecy", _1: "е" }, { _0: "iexcl", _1: "¡" }, { _0: "iff", _1: "⇔" }, { _0: "ifr", _1: "𝔦" }, { _0: "igrave", _1: "ì" }, { _0: "ii", _1: "ⅈ" }, { _0: "iiiint", _1: "⨌" }, { _0: "iiint", _1: "∭" }, { _0: "iinfin", _1: "⧜" }, { _0: "iiota", _1: "℩" }, { _0: "ijlig", _1: "ĳ" }, { _0: "imacr", _1: "ī" }, { _0: "image", _1: "ℑ" }, { _0: "imagline", _1: "ℐ" }, { _0: "imagpart", _1: "ℑ" }, { _0: "imath", _1: "ı" }, { _0: "imof", _1: "⊷" }, { _0: "imped", _1: "Ƶ" }, { _0: "in", _1: "∈" }, { _0: "incare", _1: "℅" }, { _0: "infin", _1: "∞" }, { _0: "infintie", _1: "⧝" }, { _0: "inodot", _1: "ı" }, { _0: "int", _1: "∫" }, { _0: "intcal", _1: "⊺" }, { _0: "integers", _1: "ℤ" }, { _0: "intercal", _1: "⊺" }, { _0: "intlarhk", _1: "⨗" }, { _0: "intprod", _1: "⨼" }, { _0: "iocy", _1: "ё" }, { _0: "iogon", _1: "į" }, { _0: "iopf", _1: "𝕚" }, { _0: "iota", _1: "ι" }, { _0: "iprod", _1: "⨼" }, { _0: "iquest", _1: "¿" }, { _0: "iscr", _1: "𝒾" }, { _0: "isin", _1: "∈" }, { _0: "isinE", _1: "⋹" }, { _0: "isindot", _1: "⋵" }, { _0: "isins", _1: "⋴" }, { _0: "isinsv", _1: "⋳" }, { _0: "isinv", _1: "∈" }, { _0: "it", _1: "⁢" }, { _0: "itilde", _1: "ĩ" }, { _0: "iukcy", _1: "і" }, { _0: "iuml", _1: "ï" }, { _0: "jcirc", _1: "ĵ" }, { _0: "jcy", _1: "й" }, { _0: "jfr", _1: "𝔧" }, { _0: "jmath", _1: "ȷ" }, { _0: "jopf", _1: "𝕛" }, { _0: "jscr", _1: "𝒿" }, { _0: "jsercy", _1: "ј" }, { _0: "jukcy", _1: "є" }, { _0: "kappa", _1: "κ" }, { _0: "kappav", _1: "ϰ" }, { _0: "kcedil", _1: "ķ" }, { _0: "kcy", _1: "к" }, { _0: "kfr", _1: "𝔨" }, { _0: "kgreen", _1: "ĸ" }, { _0: "khcy", _1: "х" }, { _0: "kjcy", _1: "ќ" }, { _0: "kopf", _1: "𝕜" }, { _0: "kscr", _1: "𝓀" }, { _0: "lAarr", _1: "⇚" }, { _0: "lArr", _1: "⇐" }, { _0: "lAtail", _1: "⤛" }, { _0: "lBarr", _1: "⤎" }, { _0: "lE", _1: "≦" }, { _0: "lEg", _1: "⪋" }, { _0: "lHar", _1: "⥢" }, { _0: "lacute", _1: "ĺ" }, { _0: "laemptyv", _1: "⦴" }, { _0: "lagran", _1: "ℒ" }, { _0: "lambda", _1: "λ" }, { _0: "lang", _1: "⟨" }, { _0: "langd", _1: "⦑" }, { _0: "langle", _1: "⟨" }, { _0: "lap", _1: "⪅" }, { _0: "laquo", _1: "«" }, { _0: "larr", _1: "←" }, { _0: "larrb", _1: "⇤" }, { _0: "larrbfs", _1: "⤟" }, { _0: "larrfs", _1: "⤝" }, { _0: "larrhk", _1: "↩" }, { _0: "larrlp", _1: "↫" }, { _0: "larrpl", _1: "⤹" }, { _0: "larrsim", _1: "⥳" }, { _0: "larrtl", _1: "↢" }, { _0: "lat", _1: "⪫" }, { _0: "latail", _1: "⤙" }, { _0: "late", _1: "⪭" }, { _0: "lates", _1: "⪭︀" }, { _0: "lbarr", _1: "⤌" }, { _0: "lbbrk", _1: "❲" }, { _0: "lbrace", _1: "{" }, { _0: "lbrack", _1: "[" }, { _0: "lbrke", _1: "⦋" }, { _0: "lbrksld", _1: "⦏" }, { _0: "lbrkslu", _1: "⦍" }, { _0: "lcaron", _1: "ľ" }, { _0: "lcedil", _1: "ļ" }, { _0: "lceil", _1: "⌈" }, { _0: "lcub", _1: "{" }, { _0: "lcy", _1: "л" }, { _0: "ldca", _1: "⤶" }, { _0: "ldquo", _1: "“" }, { _0: "ldquor", _1: "„" }, { _0: "ldrdhar", _1: "⥧" }, { _0: "ldrushar", _1: "⥋" }, { _0: "ldsh", _1: "↲" }, { _0: "le", _1: "≤" }, { _0: "leftarrow", _1: "←" }, { _0: "leftarrowtail", _1: "↢" }, { _0: "leftharpoondown", _1: "↽" }, { _0: "leftharpoonup", _1: "↼" }, { _0: "leftleftarrows", _1: "⇇" }, { _0: "leftrightarrow", _1: "↔" }, { _0: "leftrightarrows", _1: "⇆" }, { _0: "leftrightharpoons", _1: "⇋" }, { _0: "leftrightsquigarrow", _1: "↭" }, { _0: "leftthreetimes", _1: "⋋" }, { _0: "leg", _1: "⋚" }, { _0: "leq", _1: "≤" }, { _0: "leqq", _1: "≦" }, { _0: "leqslant", _1: "⩽" }, { _0: "les", _1: "⩽" }, { _0: "lescc", _1: "⪨" }, { _0: "lesdot", _1: "⩿" }, { _0: "lesdoto", _1: "⪁" }, { _0: "lesdotor", _1: "⪃" }, { _0: "lesg", _1: "⋚︀" }, { _0: "lesges", _1: "⪓" }, { _0: "lessapprox", _1: "⪅" }, { _0: "lessdot", _1: "⋖" }, { _0: "lesseqgtr", _1: "⋚" }, { _0: "lesseqqgtr", _1: "⪋" }, { _0: "lessgtr", _1: "≶" }, { _0: "lesssim", _1: "≲" }, { _0: "lfisht", _1: "⥼" }, { _0: "lfloor", _1: "⌊" }, { _0: "lfr", _1: "𝔩" }, { _0: "lg", _1: "≶" }, { _0: "lgE", _1: "⪑" }, { _0: "lhard", _1: "↽" }, { _0: "lharu", _1: "↼" }, { _0: "lharul", _1: "⥪" }, { _0: "lhblk", _1: "▄" }, { _0: "ljcy", _1: "љ" }, { _0: "ll", _1: "≪" }, { _0: "llarr", _1: "⇇" }, { _0: "llcorner", _1: "⌞" }, { _0: "llhard", _1: "⥫" }, { _0: "lltri", _1: "◺" }, { _0: "lmidot", _1: "ŀ" }, { _0: "lmoust", _1: "⎰" }, { _0: "lmoustache", _1: "⎰" }, { _0: "lnE", _1: "≨" }, { _0: "lnap", _1: "⪉" }, { _0: "lnapprox", _1: "⪉" }, { _0: "lne", _1: "⪇" }, { _0: "lneq", _1: "⪇" }, { _0: "lneqq", _1: "≨" }, { _0: "lnsim", _1: "⋦" }, { _0: "loang", _1: "⟬" }, { _0: "loarr", _1: "⇽" }, { _0: "lobrk", _1: "⟦" }, { _0: "longleftarrow", _1: "⟵" }, { _0: "longleftrightarrow", _1: "⟷" }, { _0: "longmapsto", _1: "⟼" }, { _0: "longrightarrow", _1: "⟶" }, { _0: "looparrowleft", _1: "↫" }, { _0: "looparrowright", _1: "↬" }, { _0: "lopar", _1: "⦅" }, { _0: "lopf", _1: "𝕝" }, { _0: "loplus", _1: "⨭" }, { _0: "lotimes", _1: "⨴" }, { _0: "lowast", _1: "∗" }, { _0: "lowbar", _1: "_" }, { _0: "loz", _1: "◊" }, { _0: "lozenge", _1: "◊" }, { _0: "lozf", _1: "⧫" }, { _0: "lpar", _1: "(" }, { _0: "lparlt", _1: "⦓" }, { _0: "lrarr", _1: "⇆" }, { _0: "lrcorner", _1: "⌟" }, { _0: "lrhar", _1: "⇋" }, { _0: "lrhard", _1: "⥭" }, { _0: "lrm", _1: "‎" }, { _0: "lrtri", _1: "⊿" }, { _0: "lsaquo", _1: "‹" }, { _0: "lscr", _1: "𝓁" }, { _0: "lsh", _1: "↰" }, { _0: "lsim", _1: "≲" }, { _0: "lsime", _1: "⪍" }, { _0: "lsimg", _1: "⪏" }, { _0: "lsqb", _1: "[" }, { _0: "lsquo", _1: "‘" }, { _0: "lsquor", _1: "‚" }, { _0: "lstrok", _1: "ł" }, { _0: "lt", _1: "<" }, { _0: "ltcc", _1: "⪦" }, { _0: "ltcir", _1: "⩹" }, { _0: "ltdot", _1: "⋖" }, { _0: "lthree", _1: "⋋" }, { _0: "ltimes", _1: "⋉" }, { _0: "ltlarr", _1: "⥶" }, { _0: "ltquest", _1: "⩻" }, { _0: "ltrPar", _1: "⦖" }, { _0: "ltri", _1: "◃" }, { _0: "ltrie", _1: "⊴" }, { _0: "ltrif", _1: "◂" }, { _0: "lurdshar", _1: "⥊" }, { _0: "luruhar", _1: "⥦" }, { _0: "lvertneqq", _1: "≨︀" }, { _0: "lvnE", _1: "≨︀" }, { _0: "mDDot", _1: "∺" }, { _0: "macr", _1: "¯" }, { _0: "male", _1: "♂" }, { _0: "malt", _1: "✠" }, { _0: "maltese", _1: "✠" }, { _0: "map", _1: "↦" }, { _0: "mapsto", _1: "↦" }, { _0: "mapstodown", _1: "↧" }, { _0: "mapstoleft", _1: "↤" }, { _0: "mapstoup", _1: "↥" }, { _0: "marker", _1: "▮" }, { _0: "mcomma", _1: "⨩" }, { _0: "mcy", _1: "м" }, { _0: "mdash", _1: "—" }, { _0: "measuredangle", _1: "∡" }, { _0: "mfr", _1: "𝔪" }, { _0: "mho", _1: "℧" }, { _0: "micro", _1: "µ" }, { _0: "mid", _1: "∣" }, { _0: "midast", _1: "*" }, { _0: "midcir", _1: "⫰" }, { _0: "middot", _1: "·" }, { _0: "minus", _1: "−" }, { _0: "minusb", _1: "⊟" }, { _0: "minusd", _1: "∸" }, { _0: "minusdu", _1: "⨪" }, { _0: "mlcp", _1: "⫛" }, { _0: "mldr", _1: "…" }, { _0: "mnplus", _1: "∓" }, { _0: "models", _1: "⊧" }, { _0: "mopf", _1: "𝕞" }, { _0: "mp", _1: "∓" }, { _0: "mscr", _1: "𝓂" }, { _0: "mstpos", _1: "∾" }, { _0: "mu", _1: "μ" }, { _0: "multimap", _1: "⊸" }, { _0: "mumap", _1: "⊸" }, { _0: "nGg", _1: "⋙̸" }, { _0: "nGt", _1: "≫⃒" }, { _0: "nGtv", _1: "≫̸" }, { _0: "nLeftarrow", _1: "⇍" }, { _0: "nLeftrightarrow", _1: "⇎" }, { _0: "nLl", _1: "⋘̸" }, { _0: "nLt", _1: "≪⃒" }, { _0: "nLtv", _1: "≪̸" }, { _0: "nRightarrow", _1: "⇏" }, { _0: "nVDash", _1: "⊯" }, { _0: "nVdash", _1: "⊮" }, { _0: "nabla", _1: "∇" }, { _0: "nacute", _1: "ń" }, { _0: "nang", _1: "∠⃒" }, { _0: "nap", _1: "≉" }, { _0: "napE", _1: "⩰̸" }, { _0: "napid", _1: "≋̸" }, { _0: "napos", _1: "ŉ" }, { _0: "napprox", _1: "≉" }, { _0: "natur", _1: "♮" }, { _0: "natural", _1: "♮" }, { _0: "naturals", _1: "ℕ" }, { _0: "nbsp", _1: " " }, { _0: "nbump", _1: "≎̸" }, { _0: "nbumpe", _1: "≏̸" }, { _0: "ncap", _1: "⩃" }, { _0: "ncaron", _1: "ň" }, { _0: "ncedil", _1: "ņ" }, { _0: "ncong", _1: "≇" }, { _0: "ncongdot", _1: "⩭̸" }, { _0: "ncup", _1: "⩂" }, { _0: "ncy", _1: "н" }, { _0: "ndash", _1: "–" }, { _0: "ne", _1: "≠" }, { _0: "neArr", _1: "⇗" }, { _0: "nearhk", _1: "⤤" }, { _0: "nearr", _1: "↗" }, { _0: "nearrow", _1: "↗" }, { _0: "nedot", _1: "≐̸" }, { _0: "nequiv", _1: "≢" }, { _0: "nesear", _1: "⤨" }, { _0: "nesim", _1: "≂̸" }, { _0: "nexist", _1: "∄" }, { _0: "nexists", _1: "∄" }, { _0: "nfr", _1: "𝔫" }, { _0: "ngE", _1: "≧̸" }, { _0: "nge", _1: "≱" }, { _0: "ngeq", _1: "≱" }, { _0: "ngeqq", _1: "≧̸" }, { _0: "ngeqslant", _1: "⩾̸" }, { _0: "nges", _1: "⩾̸" }, { _0: "ngsim", _1: "≵" }, { _0: "ngt", _1: "≯" }, { _0: "ngtr", _1: "≯" }, { _0: "nhArr", _1: "⇎" }, { _0: "nharr", _1: "↮" }, { _0: "nhpar", _1: "⫲" }, { _0: "ni", _1: "∋" }, { _0: "nis", _1: "⋼" }, { _0: "nisd", _1: "⋺" }, { _0: "niv", _1: "∋" }, { _0: "njcy", _1: "њ" }, { _0: "nlArr", _1: "⇍" }, { _0: "nlE", _1: "≦̸" }, { _0: "nlarr", _1: "↚" }, { _0: "nldr", _1: "‥" }, { _0: "nle", _1: "≰" }, { _0: "nleftarrow", _1: "↚" }, { _0: "nleftrightarrow", _1: "↮" }, { _0: "nleq", _1: "≰" }, { _0: "nleqq", _1: "≦̸" }, { _0: "nleqslant", _1: "⩽̸" }, { _0: "nles", _1: "⩽̸" }, { _0: "nless", _1: "≮" }, { _0: "nlsim", _1: "≴" }, { _0: "nlt", _1: "≮" }, { _0: "nltri", _1: "⋪" }, { _0: "nltrie", _1: "⋬" }, { _0: "nmid", _1: "∤" }, { _0: "nopf", _1: "𝕟" }, { _0: "not", _1: "¬" }, { _0: "notin", _1: "∉" }, { _0: "notinE", _1: "⋹̸" }, { _0: "notindot", _1: "⋵̸" }, { _0: "notinva", _1: "∉" }, { _0: "notinvb", _1: "⋷" }, { _0: "notinvc", _1: "⋶" }, { _0: "notni", _1: "∌" }, { _0: "notniva", _1: "∌" }, { _0: "notnivb", _1: "⋾" }, { _0: "notnivc", _1: "⋽" }, { _0: "npar", _1: "∦" }, { _0: "nparallel", _1: "∦" }, { _0: "nparsl", _1: "⫽⃥" }, { _0: "npart", _1: "∂̸" }, { _0: "npolint", _1: "⨔" }, { _0: "npr", _1: "⊀" }, { _0: "nprcue", _1: "⋠" }, { _0: "npre", _1: "⪯̸" }, { _0: "nprec", _1: "⊀" }, { _0: "npreceq", _1: "⪯̸" }, { _0: "nrArr", _1: "⇏" }, { _0: "nrarr", _1: "↛" }, { _0: "nrarrc", _1: "⤳̸" }, { _0: "nrarrw", _1: "↝̸" }, { _0: "nrightarrow", _1: "↛" }, { _0: "nrtri", _1: "⋫" }, { _0: "nrtrie", _1: "⋭" }, { _0: "nsc", _1: "⊁" }, { _0: "nsccue", _1: "⋡" }, { _0: "nsce", _1: "⪰̸" }, { _0: "nscr", _1: "𝓃" }, { _0: "nshortmid", _1: "∤" }, { _0: "nshortparallel", _1: "∦" }, { _0: "nsim", _1: "≁" }, { _0: "nsime", _1: "≄" }, { _0: "nsimeq", _1: "≄" }, { _0: "nsmid", _1: "∤" }, { _0: "nspar", _1: "∦" }, { _0: "nsqsube", _1: "⋢" }, { _0: "nsqsupe", _1: "⋣" }, { _0: "nsub", _1: "⊄" }, { _0: "nsubE", _1: "⫅̸" }, { _0: "nsube", _1: "⊈" }, { _0: "nsubset", _1: "⊂⃒" }, { _0: "nsubseteq", _1: "⊈" }, { _0: "nsubseteqq", _1: "⫅̸" }, { _0: "nsucc", _1: "⊁" }, { _0: "nsucceq", _1: "⪰̸" }, { _0: "nsup", _1: "⊅" }, { _0: "nsupE", _1: "⫆̸" }, { _0: "nsupe", _1: "⊉" }, { _0: "nsupset", _1: "⊃⃒" }, { _0: "nsupseteq", _1: "⊉" }, { _0: "nsupseteqq", _1: "⫆̸" }, { _0: "ntgl", _1: "≹" }, { _0: "ntilde", _1: "ñ" }, { _0: "ntlg", _1: "≸" }, { _0: "ntriangleleft", _1: "⋪" }, { _0: "ntrianglelefteq", _1: "⋬" }, { _0: "ntriangleright", _1: "⋫" }, { _0: "ntrianglerighteq", _1: "⋭" }, { _0: "nu", _1: "ν" }, { _0: "num", _1: "#" }, { _0: "numero", _1: "№" }, { _0: "numsp", _1: " " }, { _0: "nvDash", _1: "⊭" }, { _0: "nvHarr", _1: "⤄" }, { _0: "nvap", _1: "≍⃒" }, { _0: "nvdash", _1: "⊬" }, { _0: "nvge", _1: "≥⃒" }, { _0: "nvgt", _1: ">⃒" }, { _0: "nvinfin", _1: "⧞" }, { _0: "nvlArr", _1: "⤂" }, { _0: "nvle", _1: "≤⃒" }, { _0: "nvlt", _1: "<⃒" }, { _0: "nvltrie", _1: "⊴⃒" }, { _0: "nvrArr", _1: "⤃" }, { _0: "nvrtrie", _1: "⊵⃒" }, { _0: "nvsim", _1: "∼⃒" }, { _0: "nwArr", _1: "⇖" }, { _0: "nwarhk", _1: "⤣" }, { _0: "nwarr", _1: "↖" }, { _0: "nwarrow", _1: "↖" }, { _0: "nwnear", _1: "⤧" }, { _0: "oS", _1: "Ⓢ" }, { _0: "oacute", _1: "ó" }, { _0: "oast", _1: "⊛" }, { _0: "ocir", _1: "⊚" }, { _0: "ocirc", _1: "ô" }, { _0: "ocy", _1: "о" }, { _0: "odash", _1: "⊝" }, { _0: "odblac", _1: "ő" }, { _0: "odiv", _1: "⨸" }, { _0: "odot", _1: "⊙" }, { _0: "odsold", _1: "⦼" }, { _0: "oelig", _1: "œ" }, { _0: "ofcir", _1: "⦿" }, { _0: "ofr", _1: "𝔬" }, { _0: "ogon", _1: "˛" }, { _0: "ograve", _1: "ò" }, { _0: "ogt", _1: "⧁" }, { _0: "ohbar", _1: "⦵" }, { _0: "ohm", _1: "Ω" }, { _0: "oint", _1: "∮" }, { _0: "olarr", _1: "↺" }, { _0: "olcir", _1: "⦾" }, { _0: "olcross", _1: "⦻" }, { _0: "oline", _1: "‾" }, { _0: "olt", _1: "⧀" }, { _0: "omacr", _1: "ō" }, { _0: "omega", _1: "ω" }, { _0: "omicron", _1: "ο" }, { _0: "omid", _1: "⦶" }, { _0: "ominus", _1: "⊖" }, { _0: "oopf", _1: "𝕠" }, { _0: "opar", _1: "⦷" }, { _0: "operp", _1: "⦹" }, { _0: "oplus", _1: "⊕" }, { _0: "or", _1: "∨" }, { _0: "orarr", _1: "↻" }, { _0: "ord", _1: "⩝" }, { _0: "order", _1: "ℴ" }, { _0: "orderof", _1: "ℴ" }, { _0: "ordf", _1: "ª" }, { _0: "ordm", _1: "º" }, { _0: "origof", _1: "⊶" }, { _0: "oror", _1: "⩖" }, { _0: "orslope", _1: "⩗" }, { _0: "orv", _1: "⩛" }, { _0: "oscr", _1: "ℴ" }, { _0: "oslash", _1: "ø" }, { _0: "osol", _1: "⊘" }, { _0: "otilde", _1: "õ" }, { _0: "otimes", _1: "⊗" }, { _0: "otimesas", _1: "⨶" }, { _0: "ouml", _1: "ö" }, { _0: "ovbar", _1: "⌽" }, { _0: "par", _1: "∥" }, { _0: "para", _1: "¶" }, { _0: "parallel", _1: "∥" }, { _0: "parsim", _1: "⫳" }, { _0: "parsl", _1: "⫽" }, { _0: "part", _1: "∂" }, { _0: "pcy", _1: "п" }, { _0: "percnt", _1: "%" }, { _0: "period", _1: "." }, { _0: "permil", _1: "‰" }, { _0: "perp", _1: "⊥" }, { _0: "pertenk", _1: "‱" }, { _0: "pfr", _1: "𝔭" }, { _0: "phi", _1: "φ" }, { _0: "phiv", _1: "ϕ" }, { _0: "phmmat", _1: "ℳ" }, { _0: "phone", _1: "☎" }, { _0: "pi", _1: "π" }, { _0: "pitchfork", _1: "⋔" }, { _0: "piv", _1: "ϖ" }, { _0: "planck", _1: "ℏ" }, { _0: "planckh", _1: "ℎ" }, { _0: "plankv", _1: "ℏ" }, { _0: "plus", _1: "+" }, { _0: "plusacir", _1: "⨣" }, { _0: "plusb", _1: "⊞" }, { _0: "pluscir", _1: "⨢" }, { _0: "plusdo", _1: "∔" }, { _0: "plusdu", _1: "⨥" }, { _0: "pluse", _1: "⩲" }, { _0: "plusmn", _1: "±" }, { _0: "plussim", _1: "⨦" }, { _0: "plustwo", _1: "⨧" }, { _0: "pm", _1: "±" }, { _0: "pointint", _1: "⨕" }, { _0: "popf", _1: "𝕡" }, { _0: "pound", _1: "£" }, { _0: "pr", _1: "≺" }, { _0: "prE", _1: "⪳" }, { _0: "prap", _1: "⪷" }, { _0: "prcue", _1: "≼" }, { _0: "pre", _1: "⪯" }, { _0: "prec", _1: "≺" }, { _0: "precapprox", _1: "⪷" }, { _0: "preccurlyeq", _1: "≼" }, { _0: "preceq", _1: "⪯" }, { _0: "precnapprox", _1: "⪹" }, { _0: "precneqq", _1: "⪵" }, { _0: "precnsim", _1: "⋨" }, { _0: "precsim", _1: "≾" }, { _0: "prime", _1: "′" }, { _0: "primes", _1: "ℙ" }, { _0: "prnE", _1: "⪵" }, { _0: "prnap", _1: "⪹" }, { _0: "prnsim", _1: "⋨" }, { _0: "prod", _1: "∏" }, { _0: "profalar", _1: "⌮" }, { _0: "profline", _1: "⌒" }, { _0: "profsurf", _1: "⌓" }, { _0: "prop", _1: "∝" }, { _0: "propto", _1: "∝" }, { _0: "prsim", _1: "≾" }, { _0: "prurel", _1: "⊰" }, { _0: "pscr", _1: "𝓅" }, { _0: "psi", _1: "ψ" }, { _0: "puncsp", _1: " " }, { _0: "qfr", _1: "𝔮" }, { _0: "qint", _1: "⨌" }, { _0: "qopf", _1: "𝕢" }, { _0: "qprime", _1: "⁗" }, { _0: "qscr", _1: "𝓆" }, { _0: "quaternions", _1: "ℍ" }, { _0: "quatint", _1: "⨖" }, { _0: "quest", _1: "?" }, { _0: "questeq", _1: "≟" }, { _0: "quot", _1: "\"" }, { _0: "rAarr", _1: "⇛" }, { _0: "rArr", _1: "⇒" }, { _0: "rAtail", _1: "⤜" }, { _0: "rBarr", _1: "⤏" }, { _0: "rHar", _1: "⥤" }, { _0: "race", _1: "∽̱" }, { _0: "racute", _1: "ŕ" }, { _0: "radic", _1: "√" }, { _0: "raemptyv", _1: "⦳" }, { _0: "rang", _1: "⟩" }, { _0: "rangd", _1: "⦒" }, { _0: "range", _1: "⦥" }, { _0: "rangle", _1: "⟩" }, { _0: "raquo", _1: "»" }, { _0: "rarr", _1: "→" }, { _0: "rarrap", _1: "⥵" }, { _0: "rarrb", _1: "⇥" }, { _0: "rarrbfs", _1: "⤠" }, { _0: "rarrc", _1: "⤳" }, { _0: "rarrfs", _1: "⤞" }, { _0: "rarrhk", _1: "↪" }, { _0: "rarrlp", _1: "↬" }, { _0: "rarrpl", _1: "⥅" }, { _0: "rarrsim", _1: "⥴" }, { _0: "rarrtl", _1: "↣" }, { _0: "rarrw", _1: "↝" }, { _0: "ratail", _1: "⤚" }, { _0: "ratio", _1: "∶" }, { _0: "rationals", _1: "ℚ" }, { _0: "rbarr", _1: "⤍" }, { _0: "rbbrk", _1: "❳" }, { _0: "rbrace", _1: "}" }, { _0: "rbrack", _1: "]" }, { _0: "rbrke", _1: "⦌" }, { _0: "rbrksld", _1: "⦎" }, { _0: "rbrkslu", _1: "⦐" }, { _0: "rcaron", _1: "ř" }, { _0: "rcedil", _1: "ŗ" }, { _0: "rceil", _1: "⌉" }, { _0: "rcub", _1: "}" }, { _0: "rcy", _1: "р" }, { _0: "rdca", _1: "⤷" }, { _0: "rdldhar", _1: "⥩" }, { _0: "rdquo", _1: "”" }, { _0: "rdquor", _1: "”" }, { _0: "rdsh", _1: "↳" }, { _0: "real", _1: "ℜ" }, { _0: "realine", _1: "ℛ" }, { _0: "realpart", _1: "ℜ" }, { _0: "reals", _1: "ℝ" }, { _0: "rect", _1: "▭" }, { _0: "reg", _1: "®" }, { _0: "rfisht", _1: "⥽" }, { _0: "rfloor", _1: "⌋" }, { _0: "rfr", _1: "𝔯" }, { _0: "rhard", _1: "⇁" }, { _0: "rharu", _1: "⇀" }, { _0: "rharul", _1: "⥬" }, { _0: "rho", _1: "ρ" }, { _0: "rhov", _1: "ϱ" }, { _0: "rightarrow", _1: "→" }, { _0: "rightarrowtail", _1: "↣" }, { _0: "rightharpoondown", _1: "⇁" }, { _0: "rightharpoonup", _1: "⇀" }, { _0: "rightleftarrows", _1: "⇄" }, { _0: "rightleftharpoons", _1: "⇌" }, { _0: "rightrightarrows", _1: "⇉" }, { _0: "rightsquigarrow", _1: "↝" }, { _0: "rightthreetimes", _1: "⋌" }, { _0: "ring", _1: "˚" }, { _0: "risingdotseq", _1: "≓" }, { _0: "rlarr", _1: "⇄" }, { _0: "rlhar", _1: "⇌" }, { _0: "rlm", _1: "‏" }, { _0: "rmoust", _1: "⎱" }, { _0: "rmoustache", _1: "⎱" }, { _0: "rnmid", _1: "⫮" }, { _0: "roang", _1: "⟭" }, { _0: "roarr", _1: "⇾" }, { _0: "robrk", _1: "⟧" }, { _0: "ropar", _1: "⦆" }, { _0: "ropf", _1: "𝕣" }, { _0: "roplus", _1: "⨮" }, { _0: "rotimes", _1: "⨵" }, { _0: "rpar", _1: ")" }, { _0: "rpargt", _1: "⦔" }, { _0: "rppolint", _1: "⨒" }, { _0: "rrarr", _1: "⇉" }, { _0: "rsaquo", _1: "›" }, { _0: "rscr", _1: "𝓇" }, { _0: "rsh", _1: "↱" }, { _0: "rsqb", _1: "]" }, { _0: "rsquo", _1: "’" }, { _0: "rsquor", _1: "’" }, { _0: "rthree", _1: "⋌" }, { _0: "rtimes", _1: "⋊" }, { _0: "rtri", _1: "▹" }, { _0: "rtrie", _1: "⊵" }, { _0: "rtrif", _1: "▸" }, { _0: "rtriltri", _1: "⧎" }, { _0: "ruluhar", _1: "⥨" }, { _0: "rx", _1: "℞" }, { _0: "sacute", _1: "ś" }, { _0: "sbquo", _1: "‚" }, { _0: "sc", _1: "≻" }, { _0: "scE", _1: "⪴" }, { _0: "scap", _1: "⪸" }, { _0: "scaron", _1: "š" }, { _0: "sccue", _1: "≽" }, { _0: "sce", _1: "⪰" }, { _0: "scedil", _1: "ş" }, { _0: "scirc", _1: "ŝ" }, { _0: "scnE", _1: "⪶" }, { _0: "scnap", _1: "⪺" }, { _0: "scnsim", _1: "⋩" }, { _0: "scpolint", _1: "⨓" }, { _0: "scsim", _1: "≿" }, { _0: "scy", _1: "с" }, { _0: "sdot", _1: "⋅" }, { _0: "sdotb", _1: "⊡" }, { _0: "sdote", _1: "⩦" }, { _0: "seArr", _1: "⇘" }, { _0: "searhk", _1: "⤥" }, { _0: "searr", _1: "↘" }, { _0: "searrow", _1: "↘" }, { _0: "sect", _1: "§" }, { _0: "semi", _1: ";" }, { _0: "seswar", _1: "⤩" }, { _0: "setminus", _1: "∖" }, { _0: "setmn", _1: "∖" }, { _0: "sext", _1: "✶" }, { _0: "sfr", _1: "𝔰" }, { _0: "sfrown", _1: "⌢" }, { _0: "sharp", _1: "♯" }, { _0: "shchcy", _1: "щ" }, { _0: "shcy", _1: "ш" }, { _0: "shortmid", _1: "∣" }, { _0: "shortparallel", _1: "∥" }, { _0: "shy", _1: "­" }, { _0: "sigma", _1: "σ" }, { _0: "sigmaf", _1: "ς" }, { _0: "sigmav", _1: "ς" }, { _0: "sim", _1: "∼" }, { _0: "simdot", _1: "⩪" }, { _0: "sime", _1: "≃" }, { _0: "simeq", _1: "≃" }, { _0: "simg", _1: "⪞" }, { _0: "simgE", _1: "⪠" }, { _0: "siml", _1: "⪝" }, { _0: "simlE", _1: "⪟" }, { _0: "simne", _1: "≆" }, { _0: "simplus", _1: "⨤" }, { _0: "simrarr", _1: "⥲" }, { _0: "slarr", _1: "←" }, { _0: "smallsetminus", _1: "∖" }, { _0: "smashp", _1: "⨳" }, { _0: "smeparsl", _1: "⧤" }, { _0: "smid", _1: "∣" }, { _0: "smile", _1: "⌣" }, { _0: "smt", _1: "⪪" }, { _0: "smte", _1: "⪬" }, { _0: "smtes", _1: "⪬︀" }, { _0: "softcy", _1: "ь" }, { _0: "sol", _1: "/" }, { _0: "solb", _1: "⧄" }, { _0: "solbar", _1: "⌿" }, { _0: "sopf", _1: "𝕤" }, { _0: "spades", _1: "♠" }, { _0: "spadesuit", _1: "♠" }, { _0: "spar", _1: "∥" }, { _0: "sqcap", _1: "⊓" }, { _0: "sqcaps", _1: "⊓︀" }, { _0: "sqcup", _1: "⊔" }, { _0: "sqcups", _1: "⊔︀" }, { _0: "sqsub", _1: "⊏" }, { _0: "sqsube", _1: "⊑" }, { _0: "sqsubset", _1: "⊏" }, { _0: "sqsubseteq", _1: "⊑" }, { _0: "sqsup", _1: "⊐" }, { _0: "sqsupe", _1: "⊒" }, { _0: "sqsupset", _1: "⊐" }, { _0: "sqsupseteq", _1: "⊒" }, { _0: "squ", _1: "□" }, { _0: "square", _1: "□" }, { _0: "squarf", _1: "▪" }, { _0: "squf", _1: "▪" }, { _0: "srarr", _1: "→" }, { _0: "sscr", _1: "𝓈" }, { _0: "ssetmn", _1: "∖" }, { _0: "ssmile", _1: "⌣" }, { _0: "sstarf", _1: "⋆" }, { _0: "star", _1: "☆" }, { _0: "starf", _1: "★" }, { _0: "straightepsilon", _1: "ϵ" }, { _0: "straightphi", _1: "ϕ" }, { _0: "strns", _1: "¯" }, { _0: "sub", _1: "⊂" }, { _0: "subE", _1: "⫅" }, { _0: "subdot", _1: "⪽" }, { _0: "sube", _1: "⊆" }, { _0: "subedot", _1: "⫃" }, { _0: "submult", _1: "⫁" }, { _0: "subnE", _1: "⫋" }, { _0: "subne", _1: "⊊" }, { _0: "subplus", _1: "⪿" }, { _0: "subrarr", _1: "⥹" }, { _0: "subset", _1: "⊂" }, { _0: "subseteq", _1: "⊆" }, { _0: "subseteqq", _1: "⫅" }, { _0: "subsetneq", _1: "⊊" }, { _0: "subsetneqq", _1: "⫋" }, { _0: "subsim", _1: "⫇" }, { _0: "subsub", _1: "⫕" }, { _0: "subsup", _1: "⫓" }, { _0: "succ", _1: "≻" }, { _0: "succapprox", _1: "⪸" }, { _0: "succcurlyeq", _1: "≽" }, { _0: "succeq", _1: "⪰" }, { _0: "succnapprox", _1: "⪺" }, { _0: "succneqq", _1: "⪶" }, { _0: "succnsim", _1: "⋩" }, { _0: "succsim", _1: "≿" }, { _0: "sum", _1: "∑" }, { _0: "sung", _1: "♪" }, { _0: "sup", _1: "⊃" }, { _0: "sup1", _1: "¹" }, { _0: "sup2", _1: "²" }, { _0: "sup3", _1: "³" }, { _0: "supE", _1: "⫆" }, { _0: "supdot", _1: "⪾" }, { _0: "supdsub", _1: "⫘" }, { _0: "supe", _1: "⊇" }, { _0: "supedot", _1: "⫄" }, { _0: "suphsol", _1: "⟉" }, { _0: "suphsub", _1: "⫗" }, { _0: "suplarr", _1: "⥻" }, { _0: "supmult", _1: "⫂" }, { _0: "supnE", _1: "⫌" }, { _0: "supne", _1: "⊋" }, { _0: "supplus", _1: "⫀" }, { _0: "supset", _1: "⊃" }, { _0: "supseteq", _1: "⊇" }, { _0: "supseteqq", _1: "⫆" }, { _0: "supsetneq", _1: "⊋" }, { _0: "supsetneqq", _1: "⫌" }, { _0: "supsim", _1: "⫈" }, { _0: "supsub", _1: "⫔" }, { _0: "supsup", _1: "⫖" }, { _0: "swArr", _1: "⇙" }, { _0: "swarhk", _1: "⤦" }, { _0: "swarr", _1: "↙" }, { _0: "swarrow", _1: "↙" }, { _0: "swnwar", _1: "⤪" }, { _0: "szlig", _1: "ß" }, { _0: "target", _1: "⌖" }, { _0: "tau", _1: "τ" }, { _0: "tbrk", _1: "⎴" }, { _0: "tcaron", _1: "ť" }, { _0: "tcedil", _1: "ţ" }, { _0: "tcy", _1: "т" }, { _0: "tdot", _1: "⃛" }, { _0: "telrec", _1: "⌕" }, { _0: "tfr", _1: "𝔱" }, { _0: "there4", _1: "∴" }, { _0: "therefore", _1: "∴" }, { _0: "theta", _1: "θ" }, { _0: "thetasym", _1: "ϑ" }, { _0: "thetav", _1: "ϑ" }, { _0: "thickapprox", _1: "≈" }, { _0: "thicksim", _1: "∼" }, { _0: "thinsp", _1: " " }, { _0: "thkap", _1: "≈" }, { _0: "thksim", _1: "∼" }, { _0: "thorn", _1: "þ" }, { _0: "tilde", _1: "˜" }, { _0: "times", _1: "×" }, { _0: "timesb", _1: "⊠" }, { _0: "timesbar", _1: "⨱" }, { _0: "timesd", _1: "⨰" }, { _0: "tint", _1: "∭" }, { _0: "toea", _1: "⤨" }, { _0: "top", _1: "⊤" }, { _0: "topbot", _1: "⌶" }, { _0: "topcir", _1: "⫱" }, { _0: "topf", _1: "𝕥" }, { _0: "topfork", _1: "⫚" }, { _0: "tosa", _1: "⤩" }, { _0: "tprime", _1: "‴" }, { _0: "trade", _1: "™" }, { _0: "triangle", _1: "▵" }, { _0: "triangledown", _1: "▿" }, { _0: "triangleleft", _1: "◃" }, { _0: "trianglelefteq", _1: "⊴" }, { _0: "triangleq", _1: "≜" }, { _0: "triangleright", _1: "▹" }, { _0: "trianglerighteq", _1: "⊵" }, { _0: "tridot", _1: "◬" }, { _0: "trie", _1: "≜" }, { _0: "triminus", _1: "⨺" }, { _0: "triplus", _1: "⨹" }, { _0: "trisb", _1: "⧍" }, { _0: "tritime", _1: "⨻" }, { _0: "trpezium", _1: "⏢" }, { _0: "tscr", _1: "𝓉" }, { _0: "tscy", _1: "ц" }, { _0: "tshcy", _1: "ћ" }, { _0: "tstrok", _1: "ŧ" }, { _0: "twixt", _1: "≬" }, { _0: "twoheadleftarrow", _1: "↞" }, { _0: "twoheadrightarrow", _1: "↠" }, { _0: "uArr", _1: "⇑" }, { _0: "uHar", _1: "⥣" }, { _0: "uacute", _1: "ú" }, { _0: "uarr", _1: "↑" }, { _0: "ubrcy", _1: "ў" }, { _0: "ubreve", _1: "ŭ" }, { _0: "ucirc", _1: "û" }, { _0: "ucy", _1: "у" }, { _0: "udarr", _1: "⇅" }, { _0: "udblac", _1: "ű" }, { _0: "udhar", _1: "⥮" }, { _0: "ufisht", _1: "⥾" }, { _0: "ufr", _1: "𝔲" }, { _0: "ugrave", _1: "ù" }, { _0: "uharl", _1: "↿" }, { _0: "uharr", _1: "↾" }, { _0: "uhblk", _1: "▀" }, { _0: "ulcorn", _1: "⌜" }, { _0: "ulcorner", _1: "⌜" }, { _0: "ulcrop", _1: "⌏" }, { _0: "ultri", _1: "◸" }, { _0: "umacr", _1: "ū" }, { _0: "uml", _1: "¨" }, { _0: "uogon", _1: "ų" }, { _0: "uopf", _1: "𝕦" }, { _0: "uparrow", _1: "↑" }, { _0: "updownarrow", _1: "↕" }, { _0: "upharpoonleft", _1: "↿" }, { _0: "upharpoonright", _1: "↾" }, { _0: "uplus", _1: "⊎" }, { _0: "upsi", _1: "υ" }, { _0: "upsih", _1: "ϒ" }, { _0: "upsilon", _1: "υ" }, { _0: "upuparrows", _1: "⇈" }, { _0: "urcorn", _1: "⌝" }, { _0: "urcorner", _1: "⌝" }, { _0: "urcrop", _1: "⌎" }, { _0: "uring", _1: "ů" }, { _0: "urtri", _1: "◹" }, { _0: "uscr", _1: "𝓊" }, { _0: "utdot", _1: "⋰" }, { _0: "utilde", _1: "ũ" }, { _0: "utri", _1: "▵" }, { _0: "utrif", _1: "▴" }, { _0: "uuarr", _1: "⇈" }, { _0: "uuml", _1: "ü" }, { _0: "uwangle", _1: "⦧" }, { _0: "vArr", _1: "⇕" }, { _0: "vBar", _1: "⫨" }, { _0: "vBarv", _1: "⫩" }, { _0: "vDash", _1: "⊨" }, { _0: "vangrt", _1: "⦜" }, { _0: "varepsilon", _1: "ϵ" }, { _0: "varkappa", _1: "ϰ" }, { _0: "varnothing", _1: "∅" }, { _0: "varphi", _1: "ϕ" }, { _0: "varpi", _1: "ϖ" }, { _0: "varpropto", _1: "∝" }, { _0: "varr", _1: "↕" }, { _0: "varrho", _1: "ϱ" }, { _0: "varsigma", _1: "ς" }, { _0: "varsubsetneq", _1: "⊊︀" }, { _0: "varsubsetneqq", _1: "⫋︀" }, { _0: "varsupsetneq", _1: "⊋︀" }, { _0: "varsupsetneqq", _1: "⫌︀" }, { _0: "vartheta", _1: "ϑ" }, { _0: "vartriangleleft", _1: "⊲" }, { _0: "vartriangleright", _1: "⊳" }, { _0: "vcy", _1: "в" }, { _0: "vdash", _1: "⊢" }, { _0: "vee", _1: "∨" }, { _0: "veebar", _1: "⊻" }, { _0: "veeeq", _1: "≚" }, { _0: "vellip", _1: "⋮" }, { _0: "verbar", _1: "|" }, { _0: "vert", _1: "|" }, { _0: "vfr", _1: "𝔳" }, { _0: "vltri", _1: "⊲" }, { _0: "vnsub", _1: "⊂⃒" }, { _0: "vnsup", _1: "⊃⃒" }, { _0: "vopf", _1: "𝕧" }, { _0: "vprop", _1: "∝" }, { _0: "vrtri", _1: "⊳" }, { _0: "vscr", _1: "𝓋" }, { _0: "vsubnE", _1: "⫋︀" }, { _0: "vsubne", _1: "⊊︀" }, { _0: "vsupnE", _1: "⫌︀" }, { _0: "vsupne", _1: "⊋︀" }, { _0: "vzigzag", _1: "⦚" }, { _0: "wcirc", _1: "ŵ" }, { _0: "wedbar", _1: "⩟" }, { _0: "wedge", _1: "∧" }, { _0: "wedgeq", _1: "≙" }, { _0: "weierp", _1: "℘" }, { _0: "wfr", _1: "𝔴" }, { _0: "wopf", _1: "𝕨" }, { _0: "wp", _1: "℘" }, { _0: "wr", _1: "≀" }, { _0: "wreath", _1: "≀" }, { _0: "wscr", _1: "𝓌" }, { _0: "xcap", _1: "⋂" }, { _0: "xcirc", _1: "◯" }, { _0: "xcup", _1: "⋃" }, { _0: "xdtri", _1: "▽" }, { _0: "xfr", _1: "𝔵" }, { _0: "xhArr", _1: "⟺" }, { _0: "xharr", _1: "⟷" }, { _0: "xi", _1: "ξ" }, { _0: "xlArr", _1: "⟸" }, { _0: "xlarr", _1: "⟵" }, { _0: "xmap", _1: "⟼" }, { _0: "xnis", _1: "⋻" }, { _0: "xodot", _1: "⨀" }, { _0: "xopf", _1: "𝕩" }, { _0: "xoplus", _1: "⨁" }, { _0: "xotime", _1: "⨂" }, { _0: "xrArr", _1: "⟹" }, { _0: "xrarr", _1: "⟶" }, { _0: "xscr", _1: "𝓍" }, { _0: "xsqcup", _1: "⨆" }, { _0: "xuplus", _1: "⨄" }, { _0: "xutri", _1: "△" }, { _0: "xvee", _1: "⋁" }, { _0: "xwedge", _1: "⋀" }, { _0: "yacute", _1: "ý" }, { _0: "yacy", _1: "я" }, { _0: "ycirc", _1: "ŷ" }, { _0: "ycy", _1: "ы" }, { _0: "yen", _1: "¥" }, { _0: "yfr", _1: "𝔶" }, { _0: "yicy", _1: "ї" }, { _0: "yopf", _1: "𝕪" }, { _0: "yscr", _1: "𝓎" }, { _0: "yucy", _1: "ю" }, { _0: "yuml", _1: "ÿ" }, { _0: "zacute", _1: "ź" }, { _0: "zcaron", _1: "ž" }, { _0: "zcy", _1: "з" }, { _0: "zdot", _1: "ż" }, { _0: "zeetrf", _1: "ℨ" }, { _0: "zeta", _1: "ζ" }, { _0: "zfr", _1: "𝔷" }, { _0: "zhcy", _1: "ж" }, { _0: "zigrarr", _1: "⇝" }, { _0: "zopf", _1: "𝕫" }, { _0: "zscr", _1: "𝓏" }, { _0: "zwj", _1: "‍" }, { _0: "zwnj", _1: "‌" }], 2125);
 var _M0FP312yuxuan_2dfan8moonmark3src13punct__ranges = new _M0TPB5ArrayGUiiEE([{ _0: 161, _1: 169 }, { _0: 171, _1: 172 }, { _0: 174, _1: 177 }, { _0: 180, _1: 180 }, { _0: 182, _1: 184 }, { _0: 187, _1: 187 }, { _0: 191, _1: 191 }, { _0: 215, _1: 215 }, { _0: 247, _1: 247 }, { _0: 706, _1: 709 }, { _0: 722, _1: 735 }, { _0: 741, _1: 747 }, { _0: 749, _1: 749 }, { _0: 751, _1: 767 }, { _0: 885, _1: 885 }, { _0: 894, _1: 894 }, { _0: 900, _1: 901 }, { _0: 903, _1: 903 }, { _0: 1014, _1: 1014 }, { _0: 1154, _1: 1154 }, { _0: 1370, _1: 1375 }, { _0: 1417, _1: 1418 }, { _0: 1421, _1: 1423 }, { _0: 1470, _1: 1470 }, { _0: 1472, _1: 1472 }, { _0: 1475, _1: 1475 }, { _0: 1478, _1: 1478 }, { _0: 1523, _1: 1524 }, { _0: 1542, _1: 1551 }, { _0: 1563, _1: 1563 }, { _0: 1565, _1: 1567 }, { _0: 1642, _1: 1645 }, { _0: 1748, _1: 1748 }, { _0: 1758, _1: 1758 }, { _0: 1769, _1: 1769 }, { _0: 1789, _1: 1790 }, { _0: 1792, _1: 1805 }, { _0: 2038, _1: 2041 }, { _0: 2046, _1: 2047 }, { _0: 2096, _1: 2110 }, { _0: 2142, _1: 2142 }, { _0: 2184, _1: 2184 }, { _0: 2404, _1: 2405 }, { _0: 2416, _1: 2416 }, { _0: 2546, _1: 2547 }, { _0: 2554, _1: 2555 }, { _0: 2557, _1: 2557 }, { _0: 2678, _1: 2678 }, { _0: 2800, _1: 2801 }, { _0: 2928, _1: 2928 }, { _0: 3059, _1: 3066 }, { _0: 3191, _1: 3191 }, { _0: 3199, _1: 3199 }, { _0: 3204, _1: 3204 }, { _0: 3407, _1: 3407 }, { _0: 3449, _1: 3449 }, { _0: 3572, _1: 3572 }, { _0: 3647, _1: 3647 }, { _0: 3663, _1: 3663 }, { _0: 3674, _1: 3675 }, { _0: 3841, _1: 3863 }, { _0: 3866, _1: 3871 }, { _0: 3892, _1: 3892 }, { _0: 3894, _1: 3894 }, { _0: 3896, _1: 3896 }, { _0: 3898, _1: 3901 }, { _0: 3973, _1: 3973 }, { _0: 4030, _1: 4037 }, { _0: 4039, _1: 4044 }, { _0: 4046, _1: 4058 }, { _0: 4170, _1: 4175 }, { _0: 4254, _1: 4255 }, { _0: 4347, _1: 4347 }, { _0: 4960, _1: 4968 }, { _0: 5008, _1: 5017 }, { _0: 5120, _1: 5120 }, { _0: 5741, _1: 5742 }, { _0: 5787, _1: 5788 }, { _0: 5867, _1: 5869 }, { _0: 5941, _1: 5942 }, { _0: 6100, _1: 6102 }, { _0: 6104, _1: 6107 }, { _0: 6144, _1: 6154 }, { _0: 6464, _1: 6464 }, { _0: 6468, _1: 6469 }, { _0: 6622, _1: 6655 }, { _0: 6686, _1: 6687 }, { _0: 6816, _1: 6822 }, { _0: 6824, _1: 6829 }, { _0: 7002, _1: 7018 }, { _0: 7028, _1: 7038 }, { _0: 7164, _1: 7167 }, { _0: 7227, _1: 7231 }, { _0: 7294, _1: 7295 }, { _0: 7360, _1: 7367 }, { _0: 7379, _1: 7379 }, { _0: 8125, _1: 8125 }, { _0: 8127, _1: 8129 }, { _0: 8141, _1: 8143 }, { _0: 8157, _1: 8159 }, { _0: 8173, _1: 8175 }, { _0: 8189, _1: 8190 }, { _0: 8208, _1: 8231 }, { _0: 8240, _1: 8286 }, { _0: 8314, _1: 8318 }, { _0: 8330, _1: 8334 }, { _0: 8352, _1: 8384 }, { _0: 8448, _1: 8449 }, { _0: 8451, _1: 8454 }, { _0: 8456, _1: 8457 }, { _0: 8468, _1: 8468 }, { _0: 8470, _1: 8472 }, { _0: 8478, _1: 8483 }, { _0: 8485, _1: 8485 }, { _0: 8487, _1: 8487 }, { _0: 8489, _1: 8489 }, { _0: 8494, _1: 8494 }, { _0: 8506, _1: 8507 }, { _0: 8512, _1: 8516 }, { _0: 8522, _1: 8525 }, { _0: 8527, _1: 8527 }, { _0: 8586, _1: 8587 }, { _0: 8592, _1: 9254 }, { _0: 9280, _1: 9290 }, { _0: 9372, _1: 9449 }, { _0: 9472, _1: 10101 }, { _0: 10132, _1: 11123 }, { _0: 11126, _1: 11157 }, { _0: 11159, _1: 11263 }, { _0: 11493, _1: 11498 }, { _0: 11513, _1: 11516 }, { _0: 11518, _1: 11519 }, { _0: 11632, _1: 11632 }, { _0: 11776, _1: 11822 }, { _0: 11824, _1: 11869 }, { _0: 11904, _1: 11929 }, { _0: 11931, _1: 12019 }, { _0: 12032, _1: 12245 }, { _0: 12272, _1: 12283 }, { _0: 12289, _1: 12292 }, { _0: 12296, _1: 12320 }, { _0: 12336, _1: 12336 }, { _0: 12342, _1: 12343 }, { _0: 12349, _1: 12351 }, { _0: 12443, _1: 12444 }, { _0: 12448, _1: 12448 }, { _0: 12539, _1: 12539 }, { _0: 12688, _1: 12689 }, { _0: 12694, _1: 12703 }, { _0: 12736, _1: 12771 }, { _0: 12800, _1: 12830 }, { _0: 12842, _1: 12871 }, { _0: 12880, _1: 12880 }, { _0: 12896, _1: 12927 }, { _0: 12938, _1: 12976 }, { _0: 12992, _1: 13311 }, { _0: 19904, _1: 19967 }, { _0: 42128, _1: 42182 }, { _0: 42238, _1: 42239 }, { _0: 42509, _1: 42511 }, { _0: 42611, _1: 42611 }, { _0: 42622, _1: 42622 }, { _0: 42738, _1: 42743 }, { _0: 42752, _1: 42774 }, { _0: 42784, _1: 42785 }, { _0: 42889, _1: 42890 }, { _0: 43048, _1: 43051 }, { _0: 43062, _1: 43065 }, { _0: 43124, _1: 43127 }, { _0: 43214, _1: 43215 }, { _0: 43256, _1: 43258 }, { _0: 43260, _1: 43260 }, { _0: 43310, _1: 43311 }, { _0: 43359, _1: 43359 }, { _0: 43457, _1: 43469 }, { _0: 43486, _1: 43487 }, { _0: 43612, _1: 43615 }, { _0: 43639, _1: 43641 }, { _0: 43742, _1: 43743 }, { _0: 43760, _1: 43761 }, { _0: 43867, _1: 43867 }, { _0: 43882, _1: 43883 }, { _0: 44011, _1: 44011 }, { _0: 64297, _1: 64297 }, { _0: 64434, _1: 64450 }, { _0: 64830, _1: 64847 }, { _0: 64975, _1: 64975 }, { _0: 65020, _1: 65023 }, { _0: 65040, _1: 65049 }, { _0: 65072, _1: 65106 }, { _0: 65108, _1: 65126 }, { _0: 65128, _1: 65131 }, { _0: 65281, _1: 65295 }, { _0: 65306, _1: 65312 }, { _0: 65339, _1: 65344 }, { _0: 65371, _1: 65381 }, { _0: 65504, _1: 65510 }, { _0: 65512, _1: 65518 }, { _0: 65532, _1: 65533 }, { _0: 65792, _1: 65794 }, { _0: 65847, _1: 65855 }, { _0: 65913, _1: 65929 }, { _0: 65932, _1: 65934 }, { _0: 65936, _1: 65948 }, { _0: 65952, _1: 65952 }, { _0: 66000, _1: 66044 }, { _0: 66463, _1: 66463 }, { _0: 66512, _1: 66512 }, { _0: 66927, _1: 66927 }, { _0: 67671, _1: 67671 }, { _0: 67703, _1: 67704 }, { _0: 67871, _1: 67871 }, { _0: 67903, _1: 67903 }, { _0: 68176, _1: 68184 }, { _0: 68223, _1: 68223 }, { _0: 68296, _1: 68296 }, { _0: 68336, _1: 68342 }, { _0: 68409, _1: 68415 }, { _0: 68505, _1: 68508 }, { _0: 69293, _1: 69293 }, { _0: 69461, _1: 69465 }, { _0: 69510, _1: 69513 }, { _0: 69703, _1: 69709 }, { _0: 69819, _1: 69820 }, { _0: 69822, _1: 69825 }, { _0: 69952, _1: 69955 }, { _0: 70004, _1: 70005 }, { _0: 70085, _1: 70088 }, { _0: 70093, _1: 70093 }, { _0: 70107, _1: 70107 }, { _0: 70109, _1: 70111 }, { _0: 70200, _1: 70205 }, { _0: 70313, _1: 70313 }, { _0: 70731, _1: 70735 }, { _0: 70746, _1: 70747 }, { _0: 70749, _1: 70749 }, { _0: 70854, _1: 70854 }, { _0: 71105, _1: 71127 }, { _0: 71233, _1: 71235 }, { _0: 71264, _1: 71276 }, { _0: 71353, _1: 71353 }, { _0: 71484, _1: 71487 }, { _0: 71739, _1: 71739 }, { _0: 72004, _1: 72006 }, { _0: 72162, _1: 72162 }, { _0: 72255, _1: 72262 }, { _0: 72346, _1: 72348 }, { _0: 72350, _1: 72354 }, { _0: 72448, _1: 72457 }, { _0: 72769, _1: 72773 }, { _0: 72816, _1: 72817 }, { _0: 73463, _1: 73464 }, { _0: 73539, _1: 73551 }, { _0: 73685, _1: 73713 }, { _0: 73727, _1: 73727 }, { _0: 74864, _1: 74868 }, { _0: 77809, _1: 77810 }, { _0: 92782, _1: 92783 }, { _0: 92917, _1: 92917 }, { _0: 92983, _1: 92991 }, { _0: 92996, _1: 92997 }, { _0: 93847, _1: 93850 }, { _0: 94178, _1: 94178 }, { _0: 113820, _1: 113820 }, { _0: 113823, _1: 113823 }, { _0: 118608, _1: 118723 }, { _0: 118784, _1: 119029 }, { _0: 119040, _1: 119078 }, { _0: 119081, _1: 119140 }, { _0: 119146, _1: 119148 }, { _0: 119171, _1: 119172 }, { _0: 119180, _1: 119209 }, { _0: 119214, _1: 119274 }, { _0: 119296, _1: 119361 }, { _0: 119365, _1: 119365 }, { _0: 119552, _1: 119638 }, { _0: 120513, _1: 120513 }, { _0: 120539, _1: 120539 }, { _0: 120571, _1: 120571 }, { _0: 120597, _1: 120597 }, { _0: 120629, _1: 120629 }, { _0: 120655, _1: 120655 }, { _0: 120687, _1: 120687 }, { _0: 120713, _1: 120713 }, { _0: 120745, _1: 120745 }, { _0: 120771, _1: 120771 }, { _0: 120832, _1: 121343 }, { _0: 121399, _1: 121402 }, { _0: 121453, _1: 121460 }, { _0: 121462, _1: 121475 }, { _0: 121477, _1: 121483 }, { _0: 123215, _1: 123215 }, { _0: 123647, _1: 123647 }, { _0: 125278, _1: 125279 }, { _0: 126124, _1: 126124 }, { _0: 126128, _1: 126128 }, { _0: 126254, _1: 126254 }, { _0: 126704, _1: 126705 }, { _0: 126976, _1: 127019 }, { _0: 127024, _1: 127123 }, { _0: 127136, _1: 127150 }, { _0: 127153, _1: 127167 }, { _0: 127169, _1: 127183 }, { _0: 127185, _1: 127221 }, { _0: 127245, _1: 127405 }, { _0: 127462, _1: 127490 }, { _0: 127504, _1: 127547 }, { _0: 127552, _1: 127560 }, { _0: 127568, _1: 127569 }, { _0: 127584, _1: 127589 }, { _0: 127744, _1: 128727 }, { _0: 128732, _1: 128748 }, { _0: 128752, _1: 128764 }, { _0: 128768, _1: 128886 }, { _0: 128891, _1: 128985 }, { _0: 128992, _1: 129003 }, { _0: 129008, _1: 129008 }, { _0: 129024, _1: 129035 }, { _0: 129040, _1: 129095 }, { _0: 129104, _1: 129113 }, { _0: 129120, _1: 129159 }, { _0: 129168, _1: 129197 }, { _0: 129200, _1: 129201 }, { _0: 129280, _1: 129619 }, { _0: 129632, _1: 129645 }, { _0: 129648, _1: 129660 }, { _0: 129664, _1: 129672 }, { _0: 129680, _1: 129725 }, { _0: 129727, _1: 129733 }, { _0: 129742, _1: 129755 }, { _0: 129760, _1: 129768 }, { _0: 129776, _1: 129784 }, { _0: 129792, _1: 129938 }, { _0: 129940, _1: 129994 }], 334);
@@ -1572,12 +1600,12 @@ var _M0FP312yuxuan_2dfan8moonmark3src16json__max__depth = 1000;
 var _M0FP312yuxuan_2dfan8moonmark3src19regex__step__budget = 100000;
 var _M0FP312yuxuan_2dfan8moonmark3src32schema__default__max__ref__depth = 32;
 var _M0FPB4seed = _M0FPB12random__seed();
-var _M0MPC16string10StringView4findN6constrS1361 = 0;
-var _M0MPC16string6String4trimN6recordS2036 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3559 = new _M0TPC16string10StringView("", 0, 0);
-var _M0FPC28internal7strconv17parse__scientificN8exp__numS3425 = 0n;
-var _M0MPC16string6String9trim__endN6recordS2029 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
-var _M0MPC16string10StringView4trimN6recordS2012 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0MPC16string10StringView4findN6constrS1390 = 0;
+var _M0MPC16string6String4trimN6recordS2096 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3645 = new _M0TPC16string10StringView("", 0, 0);
+var _M0FPC28internal7strconv17parse__scientificN8exp__numS3511 = 0n;
+var _M0MPC16string6String9trim__endN6recordS2089 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
+var _M0MPC16string10StringView4trimN6recordS2072 = new _M0TPC16string10StringView("\t\n\r ", 0, 4);
 function _M0MPC15array5Array6bufferGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(self) {
   return self.buf;
 }
@@ -2033,13 +2061,13 @@ function _M0IPC14byte4BytePB3Mod3mod(self, that) {
 function _M0IPC14byte4BytePB3Sub3sub(self, that) {
   return (self - that | 0) & 255;
 }
-function _M0MPC14byte4Byte7to__hexN14to__hex__digitS1035(i) {
+function _M0MPC14byte4Byte7to__hexN14to__hex__digitS1064(i) {
   return i < 10 ? _M0MPC14byte4Byte8to__char(_M0IPC14byte4BytePB3Add3add(i, 48)) : _M0MPC14byte4Byte8to__char(_M0IPC14byte4BytePB3Sub3sub(_M0IPC14byte4BytePB3Add3add(i, 97), 10));
 }
 function _M0MPC14byte4Byte7to__hex(b) {
   const _self = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS1035(_M0IPC14byte4BytePB3Div3div(b, 16)));
-  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS1035(_M0IPC14byte4BytePB3Mod3mod(b, 16)));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS1064(_M0IPC14byte4BytePB3Div3div(b, 16)));
+  _M0IPB13StringBuilderPB6Logger11write__char(_self, _M0MPC14byte4Byte7to__hexN14to__hex__digitS1064(_M0IPC14byte4BytePB3Mod3mod(b, 16)));
   return _M0MPB13StringBuilder10to__string(_self);
 }
 function _M0MPC16string10StringView21clamped__view_2einner(self, start, end) {
@@ -2184,13 +2212,13 @@ function _M0MPB4Iter4nextGUsRPC14json4JsonEE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === undefined) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS1114GUsRPC14json4JsonEE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS1143GUsRPC14json4JsonEE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS1113GUsRPC14json4JsonEE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS1142GUsRPC14json4JsonEE;
     }
   }
   return result;
@@ -2200,13 +2228,13 @@ function _M0MPB4Iter4nextGcE(self) {
   const result = _func();
   const _bind = self.size_hint;
   if (result === -1) {
-    self.size_hint = _M0MPB4Iter4nextN6constrS1130GcE;
+    self.size_hint = _M0MPB4Iter4nextN6constrS1159GcE;
   } else {
     if (_bind === undefined) {
     } else {
       const _Some = _bind;
       const _n = _Some;
-      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS1129GcE;
+      self.size_hint = _n > 0 ? _n - 1 | 0 : _M0MPB4Iter4nextN6constrS1158GcE;
     }
   }
   return result;
@@ -2224,7 +2252,7 @@ function _M0MPB4Iter4IterGUsRPC14json4JsonEE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS1157GUsRPC14json4JsonEE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS1186GUsRPC14json4JsonEE;
   }
   return new _M0TPB4IterGUsRPC14json4JsonEE(f, size_hint$2);
 }
@@ -2235,7 +2263,7 @@ function _M0MPB4Iter4IterGcE(f, size_hint) {
   } else {
     const _Some = size_hint;
     const _n = _Some;
-    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS1175GcE;
+    size_hint$2 = _n > 0 ? _n : _M0MPB4Iter4IterN6constrS1204GcE;
   }
   return new _M0TPB4IterGcE(f, size_hint$2);
 }
@@ -2618,7 +2646,7 @@ function _M0MPC16string10StringView4find(self, str) {
   const pattern_len = str.end - str.start | 0;
   switch (pattern_len) {
     case 0: {
-      return _M0MPC16string10StringView4findN6constrS1361;
+      return _M0MPC16string10StringView4findN6constrS1390;
     }
     case 1: {
       return _M0MPC16string10StringView16find__code__unit(self, str.str.charCodeAt(str.start));
@@ -2673,6 +2701,55 @@ function _M0MPC16string6String6repeat(self, n) {
       }
     }
   }
+}
+function _M0MPC14char4Char10utf16__len(self) {
+  const code = self;
+  return code <= 65535 ? 1 : 2;
+}
+function _M0MPC16string10StringView8find__by(self, pred) {
+  const _bind = self.str;
+  const _bind$2 = self.start;
+  const _bind$3 = self.end;
+  let _tmp = _bind$2;
+  let _tmp$2 = 0;
+  while (true) {
+    const _string_index = _tmp;
+    const offset = _tmp$2;
+    if (_string_index < _bind$3) {
+      let _decoded_next_string_index;
+      let _decoded_char;
+      _L: {
+        const _bind$4 = _bind.charCodeAt(_string_index);
+        if (_bind$4 >= 55296 && _bind$4 <= 56319 && (_string_index + 1 | 0) < _bind$3) {
+          const _bind$5 = _bind.charCodeAt(_string_index + 1 | 0);
+          if (_bind$5 >= 56320 && _bind$5 <= 57343) {
+            _decoded_next_string_index = _string_index + 2 | 0;
+            _decoded_char = _M0MPC13int3Int16unsafe__to__char((((Math.imul(_bind$4 - 55296 | 0, 1024) | 0) + _bind$5 | 0) - 56320 | 0) + 65536 | 0);
+            break _L;
+          } else {
+            _decoded_next_string_index = _string_index + 1 | 0;
+            _decoded_char = _M0MPC13int3Int16unsafe__to__char(_bind$4);
+            break _L;
+          }
+        } else {
+          _decoded_next_string_index = _string_index + 1 | 0;
+          _decoded_char = _M0MPC13int3Int16unsafe__to__char(_bind$4);
+          break _L;
+        }
+      }
+      if (pred(_decoded_char)) {
+        return offset;
+      }
+      _tmp = _decoded_next_string_index;
+      _tmp$2 = offset + _M0MPC14char4Char10utf16__len(_decoded_char) | 0;
+      continue;
+    } else {
+      return undefined;
+    }
+  }
+}
+function _M0MPC16string6String8find__by(self, pred) {
+  return _M0MPC16string10StringView8find__by(new _M0TPC16string10StringView(self, 0, self.length), pred);
 }
 function _M0MPC16string10StringView11has__suffix(self, str) {
   const self_len = self.end - self.start | 0;
@@ -3125,7 +3202,7 @@ function _M0MPC16string10StringView12trim_2einner(self, chars) {
 function _M0MPC16string10StringView4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string10StringView4trimN6recordS2012;
+    chars = _M0MPC16string10StringView4trimN6recordS2072;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -3153,7 +3230,7 @@ function _M0MPC16string6String17trim__end_2einner(self, chars) {
 function _M0MPC16string6String9trim__end(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String9trim__endN6recordS2029;
+    chars = _M0MPC16string6String9trim__endN6recordS2089;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -3166,7 +3243,7 @@ function _M0MPC16string6String12trim_2einner(self, chars) {
 function _M0MPC16string6String4trim(self, chars$46$opt) {
   let chars;
   if (chars$46$opt === undefined) {
-    chars = _M0MPC16string6String4trimN6recordS2036;
+    chars = _M0MPC16string6String4trimN6recordS2096;
   } else {
     const _Some = chars$46$opt;
     chars = _Some;
@@ -3249,6 +3326,56 @@ function _M0MPB4Iter9to__arrayGsE(self) {
 function _M0MPC14char4Char20is__ascii__uppercase(self) {
   return self >= 65 && self <= 90;
 }
+function _M0MPC16string6String9to__lower(self) {
+  const _bind = _M0MPC16string6String8find__by(self, (c) => _M0MPC14char4Char20is__ascii__uppercase(c));
+  if (_bind === undefined) {
+    return self;
+  } else {
+    const _Some = _bind;
+    const _idx = _Some;
+    const buf = _M0MPB13StringBuilder21StringBuilder_2einner(self.length);
+    const head = new _M0TPC16string10StringView(self, 0, _idx);
+    _M0IP016_24default__implPB6Logger16write__substringGRPB13StringBuilderE(buf, _M0MPC16string10StringView4data(head), _M0MPC16string10StringView13start__offset(head), _idx);
+    const _bind_end = self.length;
+    let _tmp = _idx;
+    while (true) {
+      const _string_index = _tmp;
+      if (_string_index < _bind_end) {
+        let _decoded_next_string_index;
+        let _decoded_char;
+        _L: {
+          const _bind$2 = self.charCodeAt(_string_index);
+          if (_bind$2 >= 55296 && _bind$2 <= 56319 && (_string_index + 1 | 0) < _bind_end) {
+            const _bind$3 = self.charCodeAt(_string_index + 1 | 0);
+            if (_bind$3 >= 56320 && _bind$3 <= 57343) {
+              _decoded_next_string_index = _string_index + 2 | 0;
+              _decoded_char = _M0MPC13int3Int16unsafe__to__char((((Math.imul(_bind$2 - 55296 | 0, 1024) | 0) + _bind$3 | 0) - 56320 | 0) + 65536 | 0);
+              break _L;
+            } else {
+              _decoded_next_string_index = _string_index + 1 | 0;
+              _decoded_char = _M0MPC13int3Int16unsafe__to__char(_bind$2);
+              break _L;
+            }
+          } else {
+            _decoded_next_string_index = _string_index + 1 | 0;
+            _decoded_char = _M0MPC13int3Int16unsafe__to__char(_bind$2);
+            break _L;
+          }
+        }
+        if (_M0MPC14char4Char20is__ascii__uppercase(_decoded_char)) {
+          _M0IPB13StringBuilderPB6Logger11write__char(buf, _decoded_char + 32 | 0);
+        } else {
+          _M0IPB13StringBuilderPB6Logger11write__char(buf, _decoded_char);
+        }
+        _tmp = _decoded_next_string_index;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return _M0MPB13StringBuilder10to__string(buf);
+  }
+}
 function _M0IPC16string6StringPB7Compare7compare(self, other) {
   const len = self.length;
   const _bind = $compare_int(len, other.length);
@@ -3324,6 +3451,9 @@ function _M0MPC15array13ReadOnlyArray2atGdE(self, index) {
 }
 function _M0MPC15array13ReadOnlyArray6lengthGiE(self) {
   return self.length;
+}
+function _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(len) {
+  return new _M0TPB5ArrayGRPC14json4JsonE(new Array(len), len);
 }
 function _M0IPC16option6OptionPB2Eq5equalGcE(self, other) {
   if (self === -1) {
@@ -5191,7 +5321,7 @@ function _M0FPB23fixed__bubble__sort__byGsE(arr, cmp) {
     }
   }
 }
-function _M0FPB24fixed__choose__pivot__byN7sort__2S3155GsE(_env, a, b) {
+function _M0FPB24fixed__choose__pivot__byN7sort__2S3232GsE(_env, a, b) {
   const swaps = _env._2;
   const cmp = _env._1;
   const arr = _env._0;
@@ -5203,10 +5333,10 @@ function _M0FPB24fixed__choose__pivot__byN7sort__2S3155GsE(_env, a, b) {
     return;
   }
 }
-function _M0FPB24fixed__choose__pivot__byN7sort__3S3156GsE(_env, a, b, c) {
-  _M0FPB24fixed__choose__pivot__byN7sort__2S3155GsE(_env, a, b);
-  _M0FPB24fixed__choose__pivot__byN7sort__2S3155GsE(_env, b, c);
-  _M0FPB24fixed__choose__pivot__byN7sort__2S3155GsE(_env, a, b);
+function _M0FPB24fixed__choose__pivot__byN7sort__3S3233GsE(_env, a, b, c) {
+  _M0FPB24fixed__choose__pivot__byN7sort__2S3232GsE(_env, a, b);
+  _M0FPB24fixed__choose__pivot__byN7sort__2S3232GsE(_env, b, c);
+  _M0FPB24fixed__choose__pivot__byN7sort__2S3232GsE(_env, a, b);
 }
 function _M0FPB24fixed__choose__pivot__byGsE(arr, cmp) {
   const len = arr.end - arr.start | 0;
@@ -5226,11 +5356,11 @@ function _M0FPB24fixed__choose__pivot__byGsE(arr, cmp) {
     const c = Math.imul(len / 4 | 0, 3) | 0;
     const _env = { _0: arr, _1: cmp, _2: swaps };
     if (len > 50) {
-      _M0FPB24fixed__choose__pivot__byN7sort__3S3156GsE(_env, a - 1 | 0, a, a + 1 | 0);
-      _M0FPB24fixed__choose__pivot__byN7sort__3S3156GsE(_env, b - 1 | 0, b, b + 1 | 0);
-      _M0FPB24fixed__choose__pivot__byN7sort__3S3156GsE(_env, c - 1 | 0, c, c + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S3233GsE(_env, a - 1 | 0, a, a + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S3233GsE(_env, b - 1 | 0, b, b + 1 | 0);
+      _M0FPB24fixed__choose__pivot__byN7sort__3S3233GsE(_env, c - 1 | 0, c, c + 1 | 0);
     }
-    _M0FPB24fixed__choose__pivot__byN7sort__3S3156GsE(_env, a, b, c);
+    _M0FPB24fixed__choose__pivot__byN7sort__3S3233GsE(_env, a, b, c);
   }
   if (swaps.val === 12) {
     _M0MPC15array12MutArrayView14rev__in__placeGsE(arr);
@@ -5525,6 +5655,25 @@ function _M0IPC15array5ArrayPB3Add3addGsE(self, other) {
     _M0MPB18UninitializedArray12unsafe__blitGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(_M0MPC15array5Array6bufferGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(result), len_self, _M0MPC15array5Array6bufferGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(other), 0, len_other);
     return result;
   }
+}
+function _M0MPC15array5Array3mapGRPC14json4JsonRPC14json4JsonE(self, f) {
+  const arr = _M0MPC15array5Array20unsafe__make__uninitGRPC14json4JsonE(self.len);
+  const _bind = self.len;
+  const _bind$2 = self.buf;
+  let _tmp = 0;
+  while (true) {
+    const i = _tmp;
+    if (i < _bind) {
+      const v = _bind$2[i];
+      const _bind$3 = f(v);
+      arr.buf[i] = _bind$3;
+      _tmp = i + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return arr;
 }
 function _M0MPC15array5Array8containsGsE(self, value) {
   const _bind = self.len;
@@ -5826,7 +5975,7 @@ function _M0FPC28internal7strconv17parse__scientific(s) {
     if ((_bind.end - _bind.start | 0) >= 1) {
       const _x = _bind.str.charCodeAt(_bind.start);
       if (_x >= 48 && _x <= 57) {
-        const _bind$2 = _M0EPC16string10StringViewPC28internal7strconv12fold__digitsGlE(s$2, _M0FPC28internal7strconv17parse__scientificN8exp__numS3425, (digit, exp_num) => BigInt.asIntN(64, exp_num) < BigInt.asIntN(64, 65536n) ? BigInt.asUintN(64, BigInt.asUintN(64, 10n * exp_num) + BigInt.asUintN(64, BigInt(digit))) : exp_num);
+        const _bind$2 = _M0EPC16string10StringViewPC28internal7strconv12fold__digitsGlE(s$2, _M0FPC28internal7strconv17parse__scientificN8exp__numS3511, (digit, exp_num) => BigInt.asIntN(64, exp_num) < BigInt.asIntN(64, 65536n) ? BigInt.asUintN(64, BigInt.asUintN(64, 10n * exp_num) + BigInt.asUintN(64, BigInt(digit))) : exp_num);
         const _s = _bind$2._0;
         const _exp_num = _bind$2._1;
         return neg_exp ? { _0: _s, _1: BigInt.asUintN(64, -_exp_num) } : { _0: _s, _1: _exp_num };
@@ -6421,7 +6570,7 @@ function _M0FPC28internal7strconv15parse__inf__nan(rest) {
 }
 function _M0FPC28internal7strconv12checked__mul(a, b) {
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 0n) || BigInt.asUintN(64, b) === BigInt.asUintN(64, 0n)) {
-    return _M0FPC28internal7strconv12checked__mulN6constrS3553;
+    return _M0FPC28internal7strconv12checked__mulN6constrS3639;
   }
   if (BigInt.asUintN(64, a) === BigInt.asUintN(64, 1n)) {
     return b;
@@ -6473,7 +6622,7 @@ function _M0FPC28internal7strconv19overflow__threshold(base, neg) {
   }
 }
 function _M0FPC28internal7strconv20parse__int64_2einner(str, radix) {
-  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3559)) {
+  if (_M0IP016_24default__implPB2Eq10not__equalGRPC16string10StringViewE(str, _M0FPC28internal7strconv20parse__int64_2einnerN6recordS3645)) {
     let neg;
     let rest;
     _L: {
@@ -7962,6 +8111,9 @@ function _M0MPC14json4Json7boolean(boolean) {
 function _M0MPC14json4Json4JsonGdE(value) {
   return _M0IPC16double6DoublePC14json6ToJson8to__json(value);
 }
+function _M0IPC14json4JsonPC14json6ToJson8to__json(self) {
+  return self;
+}
 function _M0IPC14bool4BoolPC14json6ToJson8to__json(self) {
   return self ? _M0MPC14json4Json7boolean(true) : _M0MPC14json4Json7boolean(false);
 }
@@ -7970,6 +8122,9 @@ function _M0IPC16double6DoublePC14json6ToJson8to__json(self) {
 }
 function _M0IPC16string6StringPC14json6ToJson8to__json(self) {
   return new _M0DTPC14json4Json6String(self);
+}
+function _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRPC14json4JsonE(self) {
+  return new _M0DTPC14json4Json5Array(_M0MPC15array5Array3mapGRPC14json4JsonRPC14json4JsonE(self, (x) => _M0IPC14json4JsonPC14json6ToJson8to__json(x)));
 }
 function _M0FPC14json19needs__escape__unit(code, escape_slash) {
   return code === 34 || (code === 92 || (code < 32 || escape_slash && code === 47));
@@ -8265,15 +8420,15 @@ function _M0MPC15bench5Bench4keepGsE(self, value) {
   const trait_object = { self: _M0MPC13ref3Ref3RefGsE(value), method_table: _M0FP093moonbitlang_2fcore_2fref_2fRef_5bString_5d_24as_24_40moonbitlang_2fcore_2fbench_2eOpaqueValue };
   self._storage = trait_object;
 }
-function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_4790, _x_4791) {
-  if (_x_4790 === 0) {
-    if (_x_4791 === 0) {
+function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_4903, _x_4904) {
+  if (_x_4903 === 0) {
+    if (_x_4904 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_4791 === 1) {
+    if (_x_4904 === 1) {
       return true;
     } else {
       return false;
@@ -36577,6 +36732,14 @@ function _M0MP312yuxuan_2dfan8moonmark3src14SchemaRegistry3new() {
 function _M0MP312yuxuan_2dfan8moonmark3src13SchemaOptions7default() {
   return new _M0TP312yuxuan_2dfan8moonmark3src13SchemaOptions(false, _M0FP312yuxuan_2dfan8moonmark3src32schema__default__max__ref__depth, _M0MP312yuxuan_2dfan8moonmark3src14SchemaRegistry3new());
 }
+function _M0FP312yuxuan_2dfan8moonmark3src22schema__validate__into(value, schema, path, errors) {
+  _M0FP312yuxuan_2dfan8moonmark3src37schema__validate__with__options__into(value, schema, path, errors, _M0MP312yuxuan_2dfan8moonmark3src13SchemaOptions7default());
+}
+function _M0FP312yuxuan_2dfan8moonmark3src22json__schema__validate(value, schema) {
+  const errors = new _M0TPB5ArrayGsE([], 0);
+  _M0FP312yuxuan_2dfan8moonmark3src22schema__validate__into(value, schema, "$", errors);
+  return errors;
+}
 function _M0FP312yuxuan_2dfan8moonmark3src37json__schema__validate__with__options(value, schema, options) {
   const errors = new _M0TPB5ArrayGsE([], 0);
   _M0FP312yuxuan_2dfan8moonmark3src37schema__validate__with__options__into(value, schema, "$", errors, options);
@@ -41976,6 +42139,878 @@ function _M0FP312yuxuan_2dfan8moonmark3src26bench__json__serialize__ms(value, co
   }
   return _M0FPC15bench21monotonic__clock__end(start) / 1000;
 }
+function _M0MP312yuxuan_2dfan8moonmark3src12ConfigFormat4name(self) {
+  switch (self) {
+    case 0: {
+      return "json";
+    }
+    case 1: {
+      return "toml";
+    }
+    default: {
+      return "yaml";
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src24config__format__of__name(name) {
+  _L: {
+    const _bind = _M0MPC16string6String9to__lower(name);
+    switch (_bind) {
+      case "json": {
+        return 0;
+      }
+      case "toml": {
+        return 1;
+      }
+      case "yaml": {
+        break _L;
+      }
+      case "yml": {
+        break _L;
+      }
+      default: {
+        return undefined;
+      }
+    }
+  }
+  return 2;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src20is__toml__assignment(line) {
+  const chars = _M0MPC16string6String9to__array(line);
+  const i = new _M0TPB8MutLocalGiE(0);
+  if (i.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, i.val) === 34 || _M0MPC15array5Array2atGcE(chars, i.val) === 39)) {
+    const quote = _M0MPC15array5Array2atGcE(chars, i.val);
+    i.val = i.val + 1 | 0;
+    while (true) {
+      if (i.val < _M0MPC15array5Array6lengthGcE(chars) && _M0MPC15array5Array2atGcE(chars, i.val) !== quote) {
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (i.val >= _M0MPC15array5Array6lengthGcE(chars)) {
+      return false;
+    }
+    i.val = i.val + 1 | 0;
+  } else {
+    while (true) {
+      if (i.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, i.val) >= 97 && _M0MPC15array5Array2atGcE(chars, i.val) <= 122 || (_M0MPC15array5Array2atGcE(chars, i.val) >= 65 && _M0MPC15array5Array2atGcE(chars, i.val) <= 90 || (_M0MPC15array5Array2atGcE(chars, i.val) >= 48 && _M0MPC15array5Array2atGcE(chars, i.val) <= 57 || (_M0MPC15array5Array2atGcE(chars, i.val) === 95 || (_M0MPC15array5Array2atGcE(chars, i.val) === 45 || _M0MPC15array5Array2atGcE(chars, i.val) === 46)))))) {
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    if (i.val === 0) {
+      return false;
+    }
+  }
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, i.val) === 32 || _M0MPC15array5Array2atGcE(chars, i.val) === 9)) {
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return i.val < _M0MPC15array5Array6lengthGcE(chars) && (_M0MPC15array5Array2atGcE(chars, i.val) === 61 && ((i.val + 1 | 0) >= _M0MPC15array5Array6lengthGcE(chars) || _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) !== 61));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16trim__config__ws(s) {
+  const chars = _M0MPC16string6String9to__array(s);
+  const lo = new _M0TPB8MutLocalGiE(0);
+  const hi = new _M0TPB8MutLocalGiE(_M0MPC15array5Array6lengthGcE(chars));
+  while (true) {
+    if (lo.val < hi.val && (_M0MPC15array5Array2atGcE(chars, lo.val) === 32 || (_M0MPC15array5Array2atGcE(chars, lo.val) === 9 || (_M0MPC15array5Array2atGcE(chars, lo.val) === 10 || _M0MPC15array5Array2atGcE(chars, lo.val) === 13)))) {
+      lo.val = lo.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  while (true) {
+    if (hi.val > lo.val && (_M0MPC15array5Array2atGcE(chars, hi.val - 1 | 0) === 32 || (_M0MPC15array5Array2atGcE(chars, hi.val - 1 | 0) === 9 || (_M0MPC15array5Array2atGcE(chars, hi.val - 1 | 0) === 10 || _M0MPC15array5Array2atGcE(chars, hi.val - 1 | 0) === 13)))) {
+      hi.val = hi.val - 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(_M0FP312yuxuan_2dfan8moonmark3src10sub__chars(chars, lo.val, hi.val));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src22detect__config__format(input) {
+  const trimmed = _M0FP312yuxuan_2dfan8moonmark3src16trim__config__ws(input);
+  if (trimmed === "") {
+    return 2;
+  }
+  const first = _M0MPC15array5Array2atGcE(_M0MPC16string6String9to__array(trimmed), 0);
+  if (first === 123 || first === 91) {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src11json__parse(trimmed);
+    if (_bind.$tag === 1) {
+      return 0;
+    }
+  }
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src12split__lines(input);
+  const _bind$2 = _bind.len;
+  const _bind$3 = _bind.buf;
+  let _tmp = 0;
+  while (true) {
+    const _ = _tmp;
+    if (_ < _bind$2) {
+      const line = _bind$3[_];
+      _L: {
+        const text = _M0FP312yuxuan_2dfan8moonmark3src16trim__config__ws(_M0FP312yuxuan_2dfan8moonmark3src17chars__to__string(line));
+        if (text === "" || _M0MPC16string6String11has__prefix(text, new _M0TPC16string10StringView("#", 0, 1))) {
+          break _L;
+        }
+        if (_M0MPC16string6String11has__prefix(text, new _M0TPC16string10StringView("[", 0, 1)) && _M0MPC16string6String11has__suffix(text, new _M0TPC16string10StringView("]", 0, 1))) {
+          return 1;
+        }
+        if (_M0FP312yuxuan_2dfan8moonmark3src20is__toml__assignment(text)) {
+          return 1;
+        }
+        return 2;
+      }
+      _tmp = _ + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  return 2;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13config__parse(input, format) {
+  switch (format) {
+    case 0: {
+      return _M0FP312yuxuan_2dfan8moonmark3src11json__parse(input);
+    }
+    case 2: {
+      return _M0FP312yuxuan_2dfan8moonmark3src11yaml__parse(input);
+    }
+    default: {
+      let msg;
+      _L: {
+        let table;
+        _L$2: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src11toml__parse(input);
+          if (_bind.$tag === 1) {
+            const _Ok = _bind;
+            const _table = _Ok._0;
+            table = _table;
+            break _L$2;
+          } else {
+            const _Err = _bind;
+            const _msg = _Err._0;
+            msg = _msg;
+            break _L;
+          }
+        }
+        return _M0FP312yuxuan_2dfan8moonmark3src21toml__value__to__json(new _M0DTP312yuxuan_2dfan8moonmark3src9TomlValue5Table(table));
+      }
+      return new _M0DTPB6ResultGRP312yuxuan_2dfan8moonmark3src9JsonValuesE3Err(msg);
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19check__json__finite(value, path) {
+  let table;
+  _L: {
+    let items;
+    _L$2: {
+      let f;
+      _L$3: {
+        switch (value.$tag) {
+          case 3: {
+            const _Float = value;
+            const _f = _Float._0;
+            f = _f;
+            break _L$3;
+          }
+          case 5: {
+            const _Array = value;
+            const _items = _Array._0;
+            items = _items;
+            break _L$2;
+          }
+          case 6: {
+            const _Object = value;
+            const _table = _Object._0;
+            table = _table;
+            break _L;
+          }
+          default: {
+            return new _M0DTPB6ResultGusE2Ok(undefined);
+          }
+        }
+      }
+      return _M0MPC16double6Double7is__nan(f) || (f === 1 / 0 || f === -1 / 0) ? new _M0DTPB6ResultGusE3Err(`non-finite number has no JSON representation${path === "" ? "" : ` (key: ${path})`}`) : new _M0DTPB6ResultGusE2Ok(undefined);
+    }
+    const i = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if (i.val < _M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items)) {
+        let msg;
+        _L$3: {
+          _L$4: {
+            const _bind = _M0FP312yuxuan_2dfan8moonmark3src19check__json__finite(_M0MPC15array5Array2atGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items, i.val), `${path}[${_M0MPC13int3Int18to__string_2einner(i.val, 10)}]`);
+            if (_bind.$tag === 1) {
+            } else {
+              const _Err = _bind;
+              const _msg = _Err._0;
+              msg = _msg;
+              break _L$4;
+            }
+            break _L$3;
+          }
+          return new _M0DTPB6ResultGusE3Err(msg);
+        }
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    return new _M0DTPB6ResultGusE2Ok(undefined);
+  }
+  const _it = _M0MPB3Map4keysGssE(table);
+  while (true) {
+    let k;
+    _L$2: {
+      const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+      if (_bind === undefined) {
+        break;
+      } else {
+        const _Some = _bind;
+        const _k = _Some;
+        k = _k;
+        break _L$2;
+      }
+    }
+    let v;
+    _L$3: {
+      _L$4: {
+        const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
+        if (_bind === undefined) {
+        } else {
+          const _Some = _bind;
+          const _v = _Some;
+          v = _v;
+          break _L$4;
+        }
+        break _L$3;
+      }
+      let msg;
+      _L$5: {
+        _L$6: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src19check__json__finite(v, path === "" ? k : `${path}.${k}`);
+          if (_bind.$tag === 1) {
+          } else {
+            const _Err = _bind;
+            const _msg = _Err._0;
+            msg = _msg;
+            break _L$6;
+          }
+          break _L$5;
+        }
+        return new _M0DTPB6ResultGusE3Err(msg);
+      }
+    }
+    continue;
+  }
+  return new _M0DTPB6ResultGusE2Ok(undefined);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src12push__indent(out, depth) {
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < (Math.imul(depth, 2) | 0)) {
+      _M0MPC15array5Array4pushGcE(out, 32);
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18sorted__json__keys(table) {
+  const keys = new _M0TPB5ArrayGsE([], 0);
+  const _it = _M0MPB3Map4keysGssE(table);
+  while (true) {
+    let k;
+    _L: {
+      const _bind = _M0MPB4Iter4nextGUsRPC14json4JsonEE(_it);
+      if (_bind === undefined) {
+        break;
+      } else {
+        const _Some = _bind;
+        const _k = _Some;
+        k = _k;
+        break _L;
+      }
+    }
+    _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(keys, k);
+    continue;
+  }
+  _M0MPC15array5Array8sort__byGsE(keys, _M0FP312yuxuan_2dfan8moonmark3src21compare__strings__lex);
+  return keys;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src19json__write__pretty(out, value, depth) {
+  let table;
+  _L: {
+    let items;
+    _L$2: {
+      switch (value.$tag) {
+        case 5: {
+          const _Array = value;
+          const _items = _Array._0;
+          items = _items;
+          break _L$2;
+        }
+        case 6: {
+          const _Object = value;
+          const _table = _Object._0;
+          table = _table;
+          break _L;
+        }
+        default: {
+          _M0FP312yuxuan_2dfan8moonmark3src18json__write__value(out, value);
+          return;
+        }
+      }
+    }
+    if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items) === 0) {
+      _M0FP312yuxuan_2dfan8moonmark3src19push__string__chars(out, "[]");
+      return;
+    } else {
+      _M0MPC15array5Array4pushGcE(out, 91);
+      const i = new _M0TPB8MutLocalGiE(0);
+      while (true) {
+        if (i.val < _M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items)) {
+          if (i.val > 0) {
+            _M0MPC15array5Array4pushGcE(out, 44);
+          }
+          _M0MPC15array5Array4pushGcE(out, 10);
+          _M0FP312yuxuan_2dfan8moonmark3src12push__indent(out, depth + 1 | 0);
+          _M0FP312yuxuan_2dfan8moonmark3src19json__write__pretty(out, _M0MPC15array5Array2atGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items, i.val), depth + 1 | 0);
+          i.val = i.val + 1 | 0;
+          continue;
+        } else {
+          break;
+        }
+      }
+      _M0MPC15array5Array4pushGcE(out, 10);
+      _M0FP312yuxuan_2dfan8moonmark3src12push__indent(out, depth);
+      _M0MPC15array5Array4pushGcE(out, 93);
+      return;
+    }
+  }
+  const keys = _M0FP312yuxuan_2dfan8moonmark3src18sorted__json__keys(table);
+  if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(keys) === 0) {
+    _M0FP312yuxuan_2dfan8moonmark3src19push__string__chars(out, "{}");
+    return;
+  } else {
+    _M0MPC15array5Array4pushGcE(out, 123);
+    const i = new _M0TPB8MutLocalGiE(0);
+    while (true) {
+      if (i.val < _M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(keys)) {
+        if (i.val > 0) {
+          _M0MPC15array5Array4pushGcE(out, 44);
+        }
+        _M0MPC15array5Array4pushGcE(out, 10);
+        _M0FP312yuxuan_2dfan8moonmark3src12push__indent(out, depth + 1 | 0);
+        _M0FP312yuxuan_2dfan8moonmark3src28json__write__escaped__string(out, _M0MPC15array5Array2atGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(keys, i.val));
+        _M0FP312yuxuan_2dfan8moonmark3src19push__string__chars(out, ": ");
+        let v;
+        _L$2: {
+          _L$3: {
+            const _bind = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, _M0MPC15array5Array2atGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(keys, i.val));
+            if (_bind === undefined) {
+              _M0FP312yuxuan_2dfan8moonmark3src19push__string__chars(out, "null");
+            } else {
+              const _Some = _bind;
+              const _v = _Some;
+              v = _v;
+              break _L$3;
+            }
+            break _L$2;
+          }
+          _M0FP312yuxuan_2dfan8moonmark3src19json__write__pretty(out, v, depth + 1 | 0);
+        }
+        i.val = i.val + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    _M0MPC15array5Array4pushGcE(out, 10);
+    _M0FP312yuxuan_2dfan8moonmark3src12push__indent(out, depth);
+    _M0MPC15array5Array4pushGcE(out, 125);
+    return;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src23json__serialize__pretty(value) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  _M0FP312yuxuan_2dfan8moonmark3src19json__write__pretty(out, value, 0);
+  return _M0MPC16string6String11from__array(new _M0TPB9ArrayViewGcE(out.buf, 0, out.len));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src13write__spaces(sb, count) {
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < count) {
+      _M0IPB13StringBuilderPB6Logger11write__char(sb, 32);
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      return;
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src20yaml__double__quoted(s) {
+  const out = new _M0TPB5ArrayGcE([], 0);
+  _M0FP312yuxuan_2dfan8moonmark3src28json__write__escaped__string(out, s);
+  return _M0MPC16string6String11from__array(new _M0TPB9ArrayViewGcE(out.buf, 0, out.len));
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17yaml__plain__safe(s) {
+  const chars = _M0MPC16string6String9to__array(s);
+  if (_M0MPC15array5Array6lengthGcE(chars) === 0) {
+    return false;
+  }
+  const first = _M0MPC15array5Array2atGcE(chars, 0);
+  const last = _M0MPC15array5Array2atGcE(chars, _M0MPC15array5Array6lengthGcE(chars) - 1 | 0);
+  if (first === 32 || last === 32) {
+    return false;
+  }
+  const _bind = _M0IPC14char4CharPB4Show10to__string(first);
+  if (_M0MPC16string6String8contains("!&*?|>%@`\"'#,[]{}:-", new _M0TPC16string10StringView(_bind, 0, _bind.length))) {
+    return false;
+  }
+  const i = new _M0TPB8MutLocalGiE(0);
+  while (true) {
+    if (i.val < _M0MPC15array5Array6lengthGcE(chars)) {
+      const c = _M0MPC15array5Array2atGcE(chars, i.val);
+      if (c < 32 || c === 127) {
+        return false;
+      }
+      if (c === 58 && ((i.val + 1 | 0) >= _M0MPC15array5Array6lengthGcE(chars) || _M0MPC15array5Array2atGcE(chars, i.val + 1 | 0) === 32)) {
+        return false;
+      }
+      if (c === 35 && (i.val > 0 && _M0MPC15array5Array2atGcE(chars, i.val - 1 | 0) === 32)) {
+        return false;
+      }
+      if (c === 91 || (c === 93 || (c === 123 || (c === 125 || c === 44)))) {
+        return false;
+      }
+      i.val = i.val + 1 | 0;
+      continue;
+    } else {
+      break;
+    }
+  }
+  if (s === "..." || s === "---") {
+    return false;
+  }
+  const lower = _M0MPC16string6String9to__lower(s);
+  if (lower === "null" || (lower === "~" || (lower === "true" || (lower === "false" || (lower === ".inf" || (lower === "-.inf" || (lower === "+.inf" || lower === ".nan"))))))) {
+    return false;
+  }
+  let table;
+  _L: {
+    const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src11yaml__parse(`k: ${s}\n`);
+    if (_bind$2.$tag === 1) {
+      const _Ok = _bind$2;
+      const _x = _Ok._0;
+      if (_x.$tag === 6) {
+        const _Object = _x;
+        const _table = _Object._0;
+        table = _table;
+        break _L;
+      } else {
+        return false;
+      }
+    } else {
+      return false;
+    }
+  }
+  let back;
+  _L$2: {
+    const _bind$2 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, "k");
+    if (_bind$2 === undefined) {
+      return false;
+    } else {
+      const _Some = _bind$2;
+      const _x = _Some;
+      if (_x.$tag === 4) {
+        const _String = _x;
+        const _back = _String._0;
+        back = _back;
+        break _L$2;
+      } else {
+        return false;
+      }
+    }
+  }
+  return back === s;
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18yaml__emit__scalar(value) {
+  let s;
+  _L: {
+    let f;
+    _L$2: {
+      let n;
+      _L$3: {
+        let b;
+        _L$4: {
+          switch (value.$tag) {
+            case 0: {
+              return "null";
+            }
+            case 1: {
+              const _Bool = value;
+              const _b = _Bool._0;
+              b = _b;
+              break _L$4;
+            }
+            case 2: {
+              const _Int = value;
+              const _n = _Int._0;
+              n = _n;
+              break _L$3;
+            }
+            case 3: {
+              const _Float = value;
+              const _f = _Float._0;
+              f = _f;
+              break _L$2;
+            }
+            case 4: {
+              const _String = value;
+              const _s = _String._0;
+              s = _s;
+              break _L;
+            }
+            case 5: {
+              return "[]";
+            }
+            default: {
+              return "{}";
+            }
+          }
+        }
+        return b ? "true" : "false";
+      }
+      return _M0MPC15int645Int6418to__string_2einner(n, 10);
+    }
+    return _M0MPC16double6Double7is__nan(f) ? ".nan" : f === 1 / 0 || f === -1 / 0 ? (f > 0 ? ".inf" : "-.inf") : _M0FP312yuxuan_2dfan8moonmark3src19format__json__float(f);
+  }
+  return _M0FP312yuxuan_2dfan8moonmark3src17yaml__plain__safe(s) ? s : _M0FP312yuxuan_2dfan8moonmark3src20yaml__double__quoted(s);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src18yaml__write__block(sb, value, indent) {
+  let items;
+  _L: {
+    let table;
+    _L$2: {
+      switch (value.$tag) {
+        case 6: {
+          const _Object = value;
+          const _table = _Object._0;
+          table = _table;
+          break _L$2;
+        }
+        case 5: {
+          const _Array = value;
+          const _items = _Array._0;
+          items = _items;
+          break _L;
+        }
+        default: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src18yaml__emit__scalar(value));
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+          return;
+        }
+      }
+    }
+    const keys = _M0FP312yuxuan_2dfan8moonmark3src18sorted__json__keys(table);
+    if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(keys) === 0) {
+      _M0IPB13StringBuilderPB6Logger13write__string(sb, "{}\n");
+      return;
+    } else {
+      const _bind = keys.len;
+      const _bind$2 = keys.buf;
+      let _tmp = 0;
+      while (true) {
+        const _ = _tmp;
+        if (_ < _bind) {
+          const k = _bind$2[_];
+          let v;
+          _L$3: {
+            _L$4: {
+              const _bind$3 = _M0MPB3Map3getGsRP312yuxuan_2dfan8moonmark3src9JsonValueE(table, k);
+              if (_bind$3 === undefined) {
+              } else {
+                const _Some = _bind$3;
+                const _v = _Some;
+                v = _v;
+                break _L$4;
+              }
+              break _L$3;
+            }
+            _M0FP312yuxuan_2dfan8moonmark3src13write__spaces(sb, indent);
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src18yaml__emit__scalar(new _M0DTP312yuxuan_2dfan8moonmark3src9JsonValue6String(k)));
+            _M0IPB13StringBuilderPB6Logger13write__string(sb, ":");
+            _M0FP312yuxuan_2dfan8moonmark3src30yaml__write__value__after__key(sb, v, indent);
+          }
+          _tmp = _ + 1 | 0;
+          continue;
+        } else {
+          return;
+        }
+      }
+    }
+  }
+  if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items) === 0) {
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "[]\n");
+    return;
+  } else {
+    const _bind = items.len;
+    const _bind$2 = items.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind) {
+        const item = _bind$2[_];
+        _M0FP312yuxuan_2dfan8moonmark3src13write__spaces(sb, indent);
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, "-");
+        _M0FP312yuxuan_2dfan8moonmark3src30yaml__write__value__after__key(sb, item, indent);
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        return;
+      }
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src30yaml__write__value__after__key(sb, value, indent) {
+  let items;
+  _L: {
+    let table;
+    _L$2: {
+      switch (value.$tag) {
+        case 6: {
+          const _Object = value;
+          const _table = _Object._0;
+          table = _table;
+          break _L$2;
+        }
+        case 5: {
+          const _Array = value;
+          const _items = _Array._0;
+          items = _items;
+          break _L;
+        }
+        default: {
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, " ");
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, _M0FP312yuxuan_2dfan8moonmark3src18yaml__emit__scalar(value));
+          _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+          return;
+        }
+      }
+    }
+    if (_M0MPB3Map9is__emptyGsRPC14json4JsonE(table)) {
+      _M0IPB13StringBuilderPB6Logger13write__string(sb, " {}\n");
+      return;
+    } else {
+      _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+      _M0FP312yuxuan_2dfan8moonmark3src18yaml__write__block(sb, value, indent + 2 | 0);
+      return;
+    }
+  }
+  if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(items) === 0) {
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, " []\n");
+    return;
+  } else {
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "\n");
+    _M0FP312yuxuan_2dfan8moonmark3src18yaml__write__block(sb, value, indent + 2 | 0);
+    return;
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src15yaml__serialize(value) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0FP312yuxuan_2dfan8moonmark3src18yaml__write__block(sb, value, 0);
+  return _M0MPB13StringBuilder10to__string(sb);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src17config__serialize(value, format) {
+  switch (format) {
+    case 0: {
+      let msg;
+      _L: {
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src19check__json__finite(value, "");
+        if (_bind.$tag === 1) {
+          return new _M0DTPB6ResultGssE2Ok(`${_M0FP312yuxuan_2dfan8moonmark3src23json__serialize__pretty(value)}\n`);
+        } else {
+          const _Err = _bind;
+          const _msg = _Err._0;
+          msg = _msg;
+          break _L;
+        }
+      }
+      return new _M0DTPB6ResultGssE3Err(msg);
+    }
+    case 2: {
+      return new _M0DTPB6ResultGssE2Ok(_M0FP312yuxuan_2dfan8moonmark3src15yaml__serialize(value));
+    }
+    default: {
+      let msg$2;
+      _L$2: {
+        let table;
+        _L$3: {
+          const _bind = _M0FP312yuxuan_2dfan8moonmark3src14json__to__toml(value);
+          if (_bind.$tag === 1) {
+            const _Ok = _bind;
+            const _table = _Ok._0;
+            table = _table;
+            break _L$3;
+          } else {
+            const _Err = _bind;
+            const _msg = _Err._0;
+            msg$2 = _msg;
+            break _L$2;
+          }
+        }
+        return new _M0DTPB6ResultGssE2Ok(_M0FP312yuxuan_2dfan8moonmark3src15toml__serialize(table));
+      }
+      return new _M0DTPB6ResultGssE3Err(msg$2);
+    }
+  }
+}
+function _M0FP312yuxuan_2dfan8moonmark3src15config__convert(input, from, to) {
+  let target;
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src24config__format__of__name(to);
+  if (_bind === undefined) {
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE3Err(`unknown target format '${to}'`);
+  } else {
+    const _Some = _bind;
+    const _f = _Some;
+    target = _f;
+  }
+  let source;
+  if (_M0MPC16string6String9to__lower(from) === "auto") {
+    source = _M0FP312yuxuan_2dfan8moonmark3src22detect__config__format(input);
+  } else {
+    const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src24config__format__of__name(from);
+    if (_bind$2 === undefined) {
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE3Err(`unknown source format '${from}'`);
+    } else {
+      const _Some = _bind$2;
+      const _f = _Some;
+      source = _f;
+    }
+  }
+  let msg;
+  _L: {
+    let value;
+    _L$2: {
+      const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src13config__parse(input, source);
+      if (_bind$2.$tag === 1) {
+        const _Ok = _bind$2;
+        const _value = _Ok._0;
+        value = _value;
+        break _L$2;
+      } else {
+        const _Err = _bind$2;
+        const _msg = _Err._0;
+        msg = _msg;
+        break _L;
+      }
+    }
+    let msg$2;
+    _L$3: {
+      let text;
+      _L$4: {
+        const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src17config__serialize(value, target);
+        if (_bind$2.$tag === 1) {
+          const _Ok = _bind$2;
+          const _text = _Ok._0;
+          text = _text;
+          break _L$4;
+        } else {
+          const _Err = _bind$2;
+          const _msg = _Err._0;
+          msg$2 = _msg;
+          break _L$3;
+        }
+      }
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE2Ok({ _0: source, _1: text });
+    }
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE3Err(msg$2);
+  }
+  return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatsEsE3Err(msg);
+}
+function _M0FP312yuxuan_2dfan8moonmark3src16config__validate(input, from, schema) {
+  let source;
+  if (_M0MPC16string6String9to__lower(from) === "auto") {
+    source = _M0FP312yuxuan_2dfan8moonmark3src22detect__config__format(input);
+  } else {
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src24config__format__of__name(from);
+    if (_bind === undefined) {
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE3Err(`unknown source format '${from}'`);
+    } else {
+      const _Some = _bind;
+      const _f = _Some;
+      source = _f;
+    }
+  }
+  let value;
+  _L: {
+    let msg;
+    _L$2: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src13config__parse(input, source);
+      if (_bind.$tag === 0) {
+        const _Err = _bind;
+        const _msg = _Err._0;
+        msg = _msg;
+        break _L$2;
+      } else {
+        const _Ok = _bind;
+        const _value = _Ok._0;
+        value = _value;
+        break _L;
+      }
+    }
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE3Err(msg);
+  }
+  let schema_text;
+  _L$2: {
+    if (schema === undefined) {
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE2Ok({ _0: source, _1: new _M0TPB5ArrayGsE([], 0) });
+    } else {
+      const _Some = schema;
+      const _schema_text = _Some;
+      schema_text = _schema_text;
+      break _L$2;
+    }
+  }
+  if (_M0FP312yuxuan_2dfan8moonmark3src16trim__config__ws(schema_text) === "") {
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE2Ok({ _0: source, _1: new _M0TPB5ArrayGsE([], 0) });
+  } else {
+    let schema_value;
+    _L$3: {
+      let msg;
+      _L$4: {
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src11json__parse(schema_text);
+        if (_bind.$tag === 0) {
+          const _Err = _bind;
+          const _msg = _Err._0;
+          msg = _msg;
+          break _L$4;
+        } else {
+          const _Ok = _bind;
+          const _schema_value = _Ok._0;
+          schema_value = _schema_value;
+          break _L$3;
+        }
+      }
+      return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE3Err(`schema: ${msg}`);
+    }
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE2Ok({ _0: source, _1: _M0FP312yuxuan_2dfan8moonmark3src22json__schema__validate(value, schema_value) });
+  }
+}
 function _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, text) {
   const i = new _M0TPB8MutLocalGiE(0);
   while (true) {
@@ -43230,4 +44265,82 @@ function _M0FP312yuxuan_2dfan8moonmark4demo10diff__json(a, b) {
   const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 6), undefined));
   return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
 }
-export { _M0FP312yuxuan_2dfan8moonmark4demo12render__html as moonmark_render, _M0FP312yuxuan_2dfan8moonmark4demo17render__html__gfm as moonmark_render_gfm, _M0FP312yuxuan_2dfan8moonmark4demo11stats__json as moonmark_stats, _M0FP312yuxuan_2dfan8moonmark4demo16stats__json__gfm as moonmark_stats_gfm, _M0FP312yuxuan_2dfan8moonmark4demo16render__html__hl as moonmark_render_hl, _M0FP312yuxuan_2dfan8moonmark4demo21render__html__gfm__hl as moonmark_render_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo15stats__json__hl as moonmark_stats_hl, _M0FP312yuxuan_2dfan8moonmark4demo20stats__json__gfm__hl as moonmark_stats_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo18lint__report__json as moonmark_lint, _M0FP312yuxuan_2dfan8moonmark4demo13toc__markdown as moonmark_toc, _M0FP312yuxuan_2dfan8moonmark4demo21analyze__report__text as moonmark_analyze, _M0FP312yuxuan_2dfan8moonmark4demo19editor__state__text as moonmark_editor, _M0FP312yuxuan_2dfan8moonmark4demo11latex__text as moonmark_latex, _M0FP312yuxuan_2dfan8moonmark4demo17toml__parse__json as moonmark_toml_parse, _M0FP312yuxuan_2dfan8moonmark4demo21toml__parse__json__11 as moonmark_toml_parse_11, _M0FP312yuxuan_2dfan8moonmark4demo21toml__serialize__text as moonmark_toml_serialize, _M0FP312yuxuan_2dfan8moonmark4demo25toml__serialize__text__11 as moonmark_toml_serialize_11, _M0FP312yuxuan_2dfan8moonmark4demo17json__parse__text as moonmark_json_parse, _M0FP312yuxuan_2dfan8moonmark4demo17yaml__parse__text as moonmark_yaml_parse, _M0FP312yuxuan_2dfan8moonmark4demo17json__bench__json as moonmark_json_bench, _M0FP312yuxuan_2dfan8moonmark4demo20json__to__toml__text as moonmark_json_to_toml, _M0FP312yuxuan_2dfan8moonmark4demo20toml__to__json__text as moonmark_toml_to_json, _M0FP312yuxuan_2dfan8moonmark4demo24toml__to__json__text__11 as moonmark_toml_to_json_11, _M0FP312yuxuan_2dfan8moonmark4demo24html__to__markdown__text as moonmark_html_to_markdown, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__json__text as moonmark_schema_validate_json, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__toml__text as moonmark_schema_validate_toml, _M0FP312yuxuan_2dfan8moonmark4demo32schema__validate__toml__text__11 as moonmark_schema_validate_toml_11, _M0FP312yuxuan_2dfan8moonmark4demo19render__html__extra as moonmark_render_extra, _M0FP312yuxuan_2dfan8moonmark4demo18stats__json__extra as moonmark_stats_extra, _M0FP312yuxuan_2dfan8moonmark4demo18render__html__math as moonmark_render_math, _M0FP312yuxuan_2dfan8moonmark4demo17stats__json__math as moonmark_stats_math, _M0FP312yuxuan_2dfan8moonmark4demo15doc__site__json as moonmark_doc_site, _M0FP312yuxuan_2dfan8moonmark4demo25doc__site__workflow__json as moonmark_doc_site_workflow, _M0FP312yuxuan_2dfan8moonmark4demo16ast__debug__text as moonmark_ast_debug, _M0FP312yuxuan_2dfan8moonmark4demo18stream__demo__json as moonmark_stream_demo, _M0FP312yuxuan_2dfan8moonmark4demo10diff__json as moonmark_diff }
+function _M0FP312yuxuan_2dfan8moonmark4demo21config__convert__json(input, from, to) {
+  let msg;
+  _L: {
+    let source;
+    let text;
+    _L$2: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src15config__convert(input, from, to);
+      if (_bind.$tag === 1) {
+        const _Ok = _bind;
+        const _x = _Ok._0;
+        const _source = _x._0;
+        const _text = _x._1;
+        source = _source;
+        text = _text;
+        break _L$2;
+      } else {
+        const _Err = _bind;
+        const _msg = _Err._0;
+        msg = _msg;
+        break _L;
+      }
+    }
+    const _bind = [{ _0: "ok", _1: _M0MPC14json4Json7boolean(true) }, { _0: "from", _1: _M0IPC16string6StringPC14json6ToJson8to__json(_M0MP312yuxuan_2dfan8moonmark3src12ConfigFormat4name(source)) }, { _0: "to", _1: _M0IPC16string6StringPC14json6ToJson8to__json(to) }, { _0: "output", _1: _M0IPC16string6StringPC14json6ToJson8to__json(text) }];
+    const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 4), undefined));
+    return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
+  }
+  const source = from === "auto" ? _M0MP312yuxuan_2dfan8moonmark3src12ConfigFormat4name(_M0FP312yuxuan_2dfan8moonmark3src22detect__config__format(input)) : from;
+  const _bind = [{ _0: "ok", _1: _M0MPC14json4Json7boolean(false) }, { _0: "from", _1: _M0IPC16string6StringPC14json6ToJson8to__json(source) }, { _0: "to", _1: _M0IPC16string6StringPC14json6ToJson8to__json(to) }, { _0: "error", _1: _M0IPC16string6StringPC14json6ToJson8to__json(msg) }];
+  const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 4), undefined));
+  return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
+}
+function _M0FP312yuxuan_2dfan8moonmark4demo22config__validate__json(input, from, schema) {
+  const schema_opt = schema === "" ? undefined : schema;
+  let msg;
+  _L: {
+    let source;
+    let errors;
+    _L$2: {
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src16config__validate(input, from, schema_opt);
+      if (_bind.$tag === 1) {
+        const _Ok = _bind;
+        const _x = _Ok._0;
+        const _source = _x._0;
+        const _errors = _x._1;
+        source = _source;
+        errors = _errors;
+        break _L$2;
+      } else {
+        const _Err = _bind;
+        const _msg = _Err._0;
+        msg = _msg;
+        break _L;
+      }
+    }
+    const errs = new _M0TPB5ArrayGRPC14json4JsonE([], 0);
+    const _bind = errors.len;
+    const _bind$2 = errors.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind) {
+        const e = _bind$2[_];
+        _M0MPC15array5Array4pushGRPB5ArrayGRP312yuxuan_2dfan8moonmark3src5BlockEE(errs, _M0MPC14json4Json6string(e));
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+    const _bind$3 = [{ _0: "ok", _1: _M0MPC14json4Json7boolean(true) }, { _0: "from", _1: _M0IPC16string6StringPC14json6ToJson8to__json(_M0MP312yuxuan_2dfan8moonmark3src12ConfigFormat4name(source)) }, { _0: "errors", _1: _M0IPC15array5ArrayPC14json6ToJson8to__jsonGRPC14json4JsonE(errs) }];
+    const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind$3, 0, 3), undefined));
+    return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
+  }
+  const source = from === "auto" ? _M0MP312yuxuan_2dfan8moonmark3src12ConfigFormat4name(_M0FP312yuxuan_2dfan8moonmark3src22detect__config__format(input)) : from;
+  const _bind = [{ _0: "ok", _1: _M0MPC14json4Json7boolean(false) }, { _0: "from", _1: _M0IPC16string6StringPC14json6ToJson8to__json(source) }, { _0: "error", _1: _M0IPC16string6StringPC14json6ToJson8to__json(msg) }];
+  const out = _M0MPC14json4Json6object(_M0MPB3Map3MapGsRPC14json4JsonE(new _M0TPB9ArrayViewGUsRPC14json4JsonEE(_bind, 0, 3), undefined));
+  return _M0MPC14json4Json17stringify_2einner(out, false, 0, undefined);
+}
+export { _M0FP312yuxuan_2dfan8moonmark4demo12render__html as moonmark_render, _M0FP312yuxuan_2dfan8moonmark4demo17render__html__gfm as moonmark_render_gfm, _M0FP312yuxuan_2dfan8moonmark4demo11stats__json as moonmark_stats, _M0FP312yuxuan_2dfan8moonmark4demo16stats__json__gfm as moonmark_stats_gfm, _M0FP312yuxuan_2dfan8moonmark4demo16render__html__hl as moonmark_render_hl, _M0FP312yuxuan_2dfan8moonmark4demo21render__html__gfm__hl as moonmark_render_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo15stats__json__hl as moonmark_stats_hl, _M0FP312yuxuan_2dfan8moonmark4demo20stats__json__gfm__hl as moonmark_stats_gfm_hl, _M0FP312yuxuan_2dfan8moonmark4demo18lint__report__json as moonmark_lint, _M0FP312yuxuan_2dfan8moonmark4demo13toc__markdown as moonmark_toc, _M0FP312yuxuan_2dfan8moonmark4demo21analyze__report__text as moonmark_analyze, _M0FP312yuxuan_2dfan8moonmark4demo19editor__state__text as moonmark_editor, _M0FP312yuxuan_2dfan8moonmark4demo11latex__text as moonmark_latex, _M0FP312yuxuan_2dfan8moonmark4demo17toml__parse__json as moonmark_toml_parse, _M0FP312yuxuan_2dfan8moonmark4demo21toml__parse__json__11 as moonmark_toml_parse_11, _M0FP312yuxuan_2dfan8moonmark4demo21toml__serialize__text as moonmark_toml_serialize, _M0FP312yuxuan_2dfan8moonmark4demo25toml__serialize__text__11 as moonmark_toml_serialize_11, _M0FP312yuxuan_2dfan8moonmark4demo17json__parse__text as moonmark_json_parse, _M0FP312yuxuan_2dfan8moonmark4demo17yaml__parse__text as moonmark_yaml_parse, _M0FP312yuxuan_2dfan8moonmark4demo17json__bench__json as moonmark_json_bench, _M0FP312yuxuan_2dfan8moonmark4demo20json__to__toml__text as moonmark_json_to_toml, _M0FP312yuxuan_2dfan8moonmark4demo20toml__to__json__text as moonmark_toml_to_json, _M0FP312yuxuan_2dfan8moonmark4demo24toml__to__json__text__11 as moonmark_toml_to_json_11, _M0FP312yuxuan_2dfan8moonmark4demo24html__to__markdown__text as moonmark_html_to_markdown, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__json__text as moonmark_schema_validate_json, _M0FP312yuxuan_2dfan8moonmark4demo28schema__validate__toml__text as moonmark_schema_validate_toml, _M0FP312yuxuan_2dfan8moonmark4demo32schema__validate__toml__text__11 as moonmark_schema_validate_toml_11, _M0FP312yuxuan_2dfan8moonmark4demo19render__html__extra as moonmark_render_extra, _M0FP312yuxuan_2dfan8moonmark4demo18stats__json__extra as moonmark_stats_extra, _M0FP312yuxuan_2dfan8moonmark4demo18render__html__math as moonmark_render_math, _M0FP312yuxuan_2dfan8moonmark4demo17stats__json__math as moonmark_stats_math, _M0FP312yuxuan_2dfan8moonmark4demo15doc__site__json as moonmark_doc_site, _M0FP312yuxuan_2dfan8moonmark4demo25doc__site__workflow__json as moonmark_doc_site_workflow, _M0FP312yuxuan_2dfan8moonmark4demo16ast__debug__text as moonmark_ast_debug, _M0FP312yuxuan_2dfan8moonmark4demo18stream__demo__json as moonmark_stream_demo, _M0FP312yuxuan_2dfan8moonmark4demo10diff__json as moonmark_diff, _M0FP312yuxuan_2dfan8moonmark4demo21config__convert__json as moonmark_config_convert, _M0FP312yuxuan_2dfan8moonmark4demo22config__validate__json as moonmark_config_validate }
