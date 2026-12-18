@@ -25,7 +25,7 @@
 /// `patternProperties` pattern is not "additional"),
 /// `dependentRequired`, `dependentSchemas`, `propertyNames`,
 /// `contentEncoding` / `contentMediaType` / `contentSchema`
-/// (see below), `$ref` / `$defs`, `$anchor` /
+/// (see below), `$ref` / `$defs`, `$id` / `$anchor` /
 /// `$dynamicAnchor` / `$dynamicRef` (see below).
 ///
 /// `format` is annotation-only by default, as draft
@@ -34,16 +34,34 @@
 /// checked and their limits); unknown formats are never
 /// assertions.
 ///
-/// `$ref` resolves local references (`#`, `#/...` JSON
-/// Pointers, `#name` plain-name fragments to `$anchor` /
-/// `$dynamicAnchor`) and external references through a
-/// `SchemaRegistry` (see below); a `$ref`'s sibling
-/// keywords still apply. `$dynamicRef` resolves through
-/// the dynamic scope (outermost resource first, falling
-/// back to the static target), so a schema that extends
-/// another can override its `$dynamicAnchor`s. Reference
-/// chains deeper than `SchemaOptions::max_ref_depth`
-/// (default 32) are reported as a circular `$ref`.
+/// `$id` creates a schema resource: the root schema and
+/// every registered document are indexed by URI, nested
+/// `$id`s (resolved against the enclosing base URI, RFC
+/// 3986 relative resolution including dot-segment
+/// removal) register their subschema as a resource other
+/// references can name, and entering a subschema with an
+/// `$id` changes the base URI its inner references
+/// resolve against. Anchors belong to the innermost
+/// enclosing resource. A duplicate `$id` naming two
+/// different schemas, and an `$id` with a non-empty
+/// fragment (draft 2020-12 forbids it), are schema
+/// errors. `$ref` resolves local references (`#`, `#/...`
+/// JSON Pointers, `#name` plain-name fragments to
+/// `$anchor` / `$dynamicAnchor`) against the current
+/// base, and external references by resolving the
+/// reference URI against the base and looking the result
+/// up in the resource index (which holds the root schema,
+/// its nested `$id` resources, and every document in the
+/// `SchemaRegistry` under both its registration URI and
+/// its canonical `$id`); a `$ref`'s sibling keywords
+/// still apply. `$dynamicRef` first resolves statically;
+/// when the static target carries the named
+/// `$dynamicAnchor`, the dynamic scope is walked
+/// outermost first and the first resource defining that
+/// dynamic anchor wins, so a schema that extends another
+/// can override its `$dynamicAnchor`s. Reference chains
+/// deeper than `SchemaOptions::max_ref_depth` (default
+/// 32) are reported as a circular `$ref`.
 ///
 /// `contentEncoding: "base64"` asserts the string is valid
 /// base64; other encodings carry no assertion this
@@ -59,11 +77,6 @@
 /// `$schema`, `$comment`, `title`, `description`,
 /// `default`, `examples`, `readOnly`, `writeOnly`,
 /// `deprecated`.
-/// - `$id` is recognised but does not yet create a new
-///   resource (the remaining gap on the way to full draft
-///   2020-12 compatibility): external documents are
-///   identified only by the exact URI they were registered
-///   under in the `SchemaRegistry`.
 /// - External `$ref`s to a document that was not
 ///   registered are a schema error, because silently
 ///   passing a document against an unfetched schema would
@@ -75,10 +88,11 @@
 /// delivery goal is full ECMA-262 compatibility; it
 /// currently supports literals, escapes, `.`, character
 /// classes, `^` / `$`, `\b` / `\B`, groups (including
-/// named groups), alternation and quantifiers.
-/// Backreferences, lookaround and Unicode property escapes
-/// are not yet implemented; a pattern using them is a
-/// schema error, never a silent mis-match.
+/// named groups), backreferences (`\1` .. `\9`,
+/// `\k<name>`), lookaround, alternation and quantifiers.
+/// Unicode property escapes are not yet implemented; a
+/// pattern using them is a schema error, never a silent
+/// mis-match.
 ///
 /// Other deliberate choices:
 /// - `type: "integer"` matches `JsonValue::Int` and a
@@ -182,9 +196,17 @@ pub fn SchemaOptions::default() -> SchemaOptions {
 
 ///|
 /// An in-memory registry of external schema documents,
-/// keyed by the exact URI a `$ref` / `$dynamicRef` names
-/// (`"https://example.com/defs.json"`,
-/// `"other.json"` — whatever the reference text says).
+/// keyed by the URI the document was retrieved from
+/// (`"https://example.com/defs.json"`, `"other.json"`).
+/// References resolve against the current base URI and
+/// are looked up in the resource index, which contains
+/// each registered document under its registration URI,
+/// its canonical `$id` (when it has one), and every
+/// nested `$id` resource inside it — so a relative
+/// reference like `"other.json"` from a schema based at
+/// `"https://example.com/root.json"` finds the document
+/// registered as `"https://example.com/other.json"`, and
+/// vice versa through the exact-URI fallback.
 /// MoonBit has no network access here, so there is no
 /// fetching: a document is usable only after it was
 /// registered, and an unregistered external reference is a
@@ -447,17 +469,215 @@ fn schema_value_text(value : JsonValue) -> String {
 let schema_default_max_ref_depth : Int32 = 32
 
 ///|
+/// One schema resource: a schema document (or a nested
+/// `$id` subschema) and the URI that identifies it
+/// (`""` for an anonymous root with no `$id`).
+priv struct SchemaResource {
+  uri : String
+  doc : JsonValue
+}
+
+///|
 /// The validation context threaded through the whole
-/// check: `base` is the document local references resolve
-/// against, `scope` is the dynamic scope stack (outermost
-/// resource first; `base` is always its last entry),
-/// `ref_depth` counts `$ref` / `$dynamicRef` follows in
-/// this chain, and `options` carries the caller's choices.
+/// check: `base` / `base_uri` are the resource local
+/// references resolve against, `scope` is the dynamic
+/// scope stack (outermost resource first), `resources`
+/// is the URI -> resource index built from the root
+/// schema and the registry, `ref_depth` counts `$ref` /
+/// `$dynamicRef` follows in this chain, and `options`
+/// carries the caller's choices.
 priv struct SchemaCtx {
   base : JsonValue
-  scope : Array[JsonValue]
+  base_uri : String
+  scope : Array[SchemaResource]
+  resources : Map[String, JsonValue]
   ref_depth : Int32
   options : SchemaOptions
+}
+
+///|
+/// The `$id` of a schema object as a string, or `None`
+/// when absent or not a string.
+fn schema_id(schema : JsonValue) -> String? {
+  match schema_field(schema, "$id") {
+    Some(JsonValue::String(id)) => Some(id)
+    _ => None
+  }
+}
+
+///|
+/// The URI of the resource `schema` roots, given the
+/// enclosing base URI: its `$id` resolved against the
+/// base (fragment stripped — a non-empty fragment is
+/// reported separately when indexing), or the base
+/// itself when it has no `$id`.
+fn schema_resource_uri(schema : JsonValue, base_uri : String) -> String {
+  match schema_id(schema) {
+    Some(id) => resolve_uri(base_uri, split_ref(id).0)
+    None => base_uri
+  }
+}
+
+///|
+/// Register `doc` in the resource index under `uri`
+/// (skipping the anonymous `""`). Registering a
+/// different schema under a URI that is already taken is
+/// a duplicate-`$id` schema error; registering the same
+/// schema again (a document reachable under both its
+/// registration URI and its `$id`) is fine.
+fn index_register(
+  resources : Map[String, JsonValue],
+  uri : String,
+  doc : JsonValue,
+  errors : Array[String],
+) -> Unit {
+  if uri == "" {
+    return
+  }
+  match resources.get(uri) {
+    Some(existing) =>
+      if !json_equal(existing, doc) {
+        errors.push(
+          "$: duplicate $id \"" +
+          uri +
+          "\": two different schemas claim the same resource URI",
+        )
+      }
+    None => resources[uri] = doc
+  }
+}
+
+///|
+/// Index every nested `$id` resource inside `schema`
+/// (whose own resource URI is `base_uri`), walking only
+/// schema-bearing positions so a `const` / `default`
+/// value that happens to contain an `"$id"` key is not
+/// mistaken for a schema.
+fn index_subschemas(
+  schema : JsonValue,
+  base_uri : String,
+  resources : Map[String, JsonValue],
+  errors : Array[String],
+) -> Unit {
+  match schema {
+    JsonValue::Object(_) => {
+      let single = [
+        "additionalProperties", "items", "contains", "not", "if", "then", "else",
+        "propertyNames", "contentSchema", "unevaluatedItems", "unevaluatedProperties",
+      ]
+      for key in single {
+        match schema_field(schema, key) {
+          Some(sub) => index_schema(sub, base_uri, resources, errors)
+          None => ()
+        }
+      }
+      let maps = [
+        "properties", "patternProperties", "$defs", "definitions", "dependentSchemas",
+      ]
+      for key in maps {
+        let table = schema_object_field(schema, key)
+        for name in table.keys() {
+          match table.get(name) {
+            Some(sub) => index_schema(sub, base_uri, resources, errors)
+            None => ()
+          }
+        }
+      }
+      let arrays = ["allOf", "anyOf", "oneOf", "prefixItems"]
+      for key in arrays {
+        match schema_field(schema, key) {
+          Some(JsonValue::Array(subs)) =>
+            for sub in subs {
+              index_schema(sub, base_uri, resources, errors)
+            }
+          _ => ()
+        }
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
+/// Index one subschema: register it when it carries an
+/// `$id` (resolved against `base_uri`), then index its
+/// own subschemas under the resulting base.
+fn index_schema(
+  schema : JsonValue,
+  base_uri : String,
+  resources : Map[String, JsonValue],
+  errors : Array[String],
+) -> Unit {
+  match schema {
+    JsonValue::Object(_) => {
+      let uri = schema_resource_uri(schema, base_uri)
+      match schema_id(schema) {
+        Some(id) => {
+          let fragment = split_ref(id).1
+          if fragment != "" {
+            errors.push(
+              "$: $id \"" + id + "\" must not contain a non-empty fragment",
+            )
+          }
+          index_register(resources, uri, schema, errors)
+        }
+        None => ()
+      }
+      index_subschemas(schema, uri, resources, errors)
+    }
+    _ => ()
+  }
+}
+
+///|
+/// Index one whole document: register it under its
+/// retrieval URI and its canonical `$id` URI, then index
+/// its nested resources. Returns the document's resource
+/// URI.
+fn index_document(
+  doc : JsonValue,
+  retrieval_uri : String,
+  resources : Map[String, JsonValue],
+  errors : Array[String],
+) -> String {
+  let uri = schema_resource_uri(doc, retrieval_uri)
+  match schema_id(doc) {
+    Some(id) =>
+      if split_ref(id).1 != "" {
+        errors.push(
+          "$: $id \"" + id + "\" must not contain a non-empty fragment",
+        )
+      }
+    None => ()
+  }
+  index_register(resources, retrieval_uri, doc, errors)
+  index_register(resources, uri, doc, errors)
+  index_subschemas(doc, uri, resources, errors)
+  uri
+}
+
+///|
+/// Build the resource index for one validation: the root
+/// schema (retrieval URI `""`) plus every registered
+/// document. Indexing problems (duplicate `$id`, `$id`
+/// fragment) are appended to `errors`. Returns the index
+/// and the root schema's resource URI.
+fn build_resource_index(
+  schema : JsonValue,
+  options : SchemaOptions,
+  errors : Array[String],
+) -> (Map[String, JsonValue], String) {
+  let resources : Map[String, JsonValue] = Map([])
+  let root_uri = index_document(schema, "", resources, errors)
+  for uri in options.registry.schemas.keys() {
+    match options.registry.schemas.get(uri) {
+      Some(doc) => {
+        let _ = index_document(doc, uri, resources, errors)
+      }
+      None => ()
+    }
+  }
+  (resources, root_uri)
 }
 
 ///|
@@ -488,12 +708,182 @@ fn schema_validate_with_options_into(
   errors : Array[String],
   options : SchemaOptions,
 ) -> Unit {
+  let (resources, root_uri) = build_resource_index(schema, options, errors)
   schema_validate_ctx(value, schema, path, errors, SchemaCtx::{
     base: schema,
-    scope: [schema],
+    base_uri: root_uri,
+    scope: [SchemaResource::{ uri: root_uri, doc: schema, }],
+    resources,
     ref_depth: 0,
     options,
   })
+}
+
+///|
+/// The scheme of a URI reference (`"https"` for
+/// `"https://..."`), or `""` when it has none. A scheme
+/// is a letter followed by letters, digits, `+`, `-`,
+/// `.`, ending at the first `:` before any `/`, `?`, `#`.
+fn uri_scheme(ref_text : String) -> String {
+  let chars = ref_text.to_array()
+  if chars.length() == 0 || !is_alpha(chars[0]) {
+    return ""
+  }
+  let mut i = 1
+  while i < chars.length() {
+    let c = chars[i]
+    if c == ':' {
+      return chars_to_string(sub_chars(chars, 0, i))
+    }
+    if !is_alnum(c) && c != '+' && c != '-' && c != '.' {
+      return ""
+    }
+    i += 1
+  }
+  ""
+}
+
+///|
+/// Split a URI (fragment already removed) into
+/// `(scheme, authority, path, query)`: scheme without the
+/// `:`, authority including the leading `//` (or `""`),
+/// path, and query including the leading `?` (or `""`).
+fn split_uri(uri : String) -> (String, String, String, String) {
+  let scheme = uri_scheme(uri)
+  let mut rest = uri
+  if scheme != "" {
+    let chars = uri.to_array()
+    rest = chars_to_string(
+      sub_chars(chars, scheme.length() + 1, chars.length()),
+    )
+  }
+  let mut query = ""
+  let rchars = rest.to_array()
+  let mut qi = 0
+  while qi < rchars.length() {
+    if rchars[qi] == '?' {
+      query = chars_to_string(sub_chars(rchars, qi, rchars.length()))
+      rest = chars_to_string(sub_chars(rchars, 0, qi))
+      break
+    }
+    qi += 1
+  }
+  let mut authority = ""
+  if rest.has_prefix("//") {
+    let chars = rest.to_array()
+    let mut i = 2
+    while i < chars.length() && chars[i] != '/' {
+      i += 1
+    }
+    authority = chars_to_string(sub_chars(chars, 0, i))
+    rest = chars_to_string(sub_chars(chars, i, chars.length()))
+  }
+  (scheme, authority, rest, query)
+}
+
+///|
+/// Remove `.` and `..` segments from a URI path
+/// (RFC 3986 section 5.2.4), preserving a leading or
+/// trailing slash.
+fn remove_dot_segments(path : String) -> String {
+  if !path.contains(".") {
+    return path
+  }
+  let absolute = path.has_prefix("/")
+  let trailing = path.has_suffix("/") ||
+    path.has_suffix("/.") ||
+    path.has_suffix("/..")
+  let segments = []
+  let chars = path.to_array()
+  let mut start = 0
+  let mut i = 0
+  while i <= chars.length() {
+    if i == chars.length() || chars[i] == '/' {
+      segments.push(chars_to_string(sub_chars(chars, start, i)))
+      start = i + 1
+    }
+    i += 1
+  }
+  let out = []
+  for seg in segments {
+    match seg {
+      "" | "." => ()
+      ".." => if out.length() > 0 { ignore(out.pop()) }
+      _ => out.push(seg)
+    }
+  }
+  let mut result = ""
+  if absolute {
+    result += "/"
+  }
+  let mut first = true
+  for seg in out {
+    if !first {
+      result += "/"
+    }
+    result += seg
+    first = false
+  }
+  if trailing && !result.has_suffix("/") && result != "" {
+    result += "/"
+  }
+  if result == "" && absolute {
+    result = "/"
+  }
+  result
+}
+
+///|
+/// Resolve URI reference `ref_text` (fragment already
+/// removed) against base URI `base`, RFC 3986 section
+/// 5.2: an absolute reference stands alone, a
+/// network-path reference (`//host/...`) keeps the base
+/// scheme, an absolute path keeps the base scheme and
+/// authority, an empty reference is the base itself, and
+/// a relative path merges with the base path's directory.
+/// Dot segments are removed from the result path.
+fn resolve_uri(base : String, ref_text : String) -> String {
+  if ref_text == "" {
+    return split_ref(base).0
+  }
+  let (rscheme, rauthority, rpath, rquery) = split_uri(ref_text)
+  if rscheme != "" {
+    return rscheme + ":" + rauthority + remove_dot_segments(rpath) + rquery
+  }
+  let (bscheme, bauthority, bpath, bquery) = split_uri(split_ref(base).0)
+  let prefix = if bscheme != "" { bscheme + ":" } else { "" }
+  if rauthority != "" {
+    return prefix + rauthority + remove_dot_segments(rpath) + rquery
+  }
+  if rpath == "" {
+    let query = if rquery != "" { rquery } else { bquery }
+    return prefix + bauthority + bpath + query
+  }
+  if rpath.has_prefix("/") {
+    return prefix + bauthority + remove_dot_segments(rpath) + rquery
+  }
+  // Merge: base path up to its last '/', plus the
+  // relative path. A base with an authority but no path
+  // merges against "/".
+  let merged = if bauthority != "" && bpath == "" {
+    "/" + rpath
+  } else {
+    let bchars = bpath.to_array()
+    let mut last_slash = -1
+    let mut i = 0
+    while i < bchars.length() {
+      if bchars[i] == '/' {
+        last_slash = i
+      }
+      i += 1
+    }
+    if last_slash >= 0 {
+      chars_to_string(sub_chars(bchars, 0, last_slash + 1)) + rpath
+    } else {
+      rpath
+    }
+  }
+  prefix + bauthority + remove_dot_segments(merged) + rquery
 }
 
 ///|
@@ -623,20 +1013,41 @@ fn is_valid_anchor_name(name : String) -> Bool {
 }
 
 ///|
-/// Find the subschema in `doc` whose `$anchor` (or, when
-/// `dynamic_only` is true, only `$dynamicAnchor`) is
-/// `name`. A `$dynamicAnchor` also counts as an anchor
-/// for static resolution. Searches the whole document,
-/// depth-first, self first. `None` when no such anchor
-/// exists (anchor names must be unique inside one
-/// document, so the first match is the only match).
+/// Find the subschema in resource `doc` whose `$anchor`
+/// (or, when `dynamic_only` is true, only
+/// `$dynamicAnchor`) is `name`. A `$dynamicAnchor` also
+/// counts as an anchor for static resolution. The search
+/// does not cross into a nested `$id` resource: anchors
+/// belong to the innermost enclosing resource, so an
+/// anchor inside a nested resource is addressed through
+/// that resource's URI. `None` when no such anchor exists
+/// in this resource (anchor names must be unique inside
+/// one resource, so the first match is the only match).
 fn find_anchor(
   doc : JsonValue,
   name : String,
   dynamic_only : Bool,
 ) -> JsonValue? {
+  find_anchor_in(doc, name, dynamic_only, true)
+}
+
+///|
+/// `find_anchor` worker; `is_root` marks the resource
+/// root itself, whose own `$id` does not stop the search.
+fn find_anchor_in(
+  doc : JsonValue,
+  name : String,
+  dynamic_only : Bool,
+  is_root : Bool,
+) -> JsonValue? {
   match doc {
     JsonValue::Object(table) => {
+      if !is_root {
+        match schema_id(doc) {
+          Some(_) => return None
+          None => ()
+        }
+      }
       let mut found = false
       if dynamic_only {
         match table.get("$dynamicAnchor") {
@@ -661,7 +1072,7 @@ fn find_anchor(
       for k in table.keys() {
         match table.get(k) {
           Some(v) =>
-            match find_anchor(v, name, dynamic_only) {
+            match find_anchor_in(v, name, dynamic_only, false) {
               Some(t) => return Some(t)
               None => ()
             }
@@ -672,7 +1083,7 @@ fn find_anchor(
     }
     JsonValue::Array(items) => {
       for item in items {
-        match find_anchor(item, name, dynamic_only) {
+        match find_anchor_in(item, name, dynamic_only, false) {
           Some(t) => return Some(t)
           None => ()
         }
@@ -684,14 +1095,17 @@ fn find_anchor(
 }
 
 ///|
-/// A copy of `scope` with `doc` appended (the dynamic
-/// scope grows when a reference enters another document).
-fn scope_push(scope : Array[JsonValue], doc : JsonValue) -> Array[JsonValue] {
+/// A copy of `scope` with `resource` appended (the dynamic
+/// scope grows when evaluation enters another resource).
+fn scope_push(
+  scope : Array[SchemaResource],
+  resource : SchemaResource,
+) -> Array[SchemaResource] {
   let out = []
-  for d in scope {
-    out.push(d)
+  for r in scope {
+    out.push(r)
   }
-  out.push(doc)
+  out.push(resource)
   out
 }
 
@@ -699,7 +1113,10 @@ fn scope_push(scope : Array[JsonValue], doc : JsonValue) -> Array[JsonValue] {
 /// A copy of the first `count` entries of `scope` (the
 /// dynamic scope is truncated to the resource a dynamic
 /// anchor was found in).
-fn scope_take(scope : Array[JsonValue], count : Int32) -> Array[JsonValue] {
+fn scope_take(
+  scope : Array[SchemaResource],
+  count : Int32,
+) -> Array[SchemaResource] {
   let out = []
   let mut i = 0
   while i < count && i < scope.length() {
@@ -710,79 +1127,151 @@ fn scope_take(scope : Array[JsonValue], count : Int32) -> Array[JsonValue] {
 }
 
 ///|
+/// The context for validating against a schema that
+/// lives in resource `(base, base_uri)`: the dynamic
+/// scope grows by that resource when it differs from the
+/// current base.
+fn ctx_enter(ctx : SchemaCtx, base : JsonValue, base_uri : String) -> SchemaCtx {
+  SchemaCtx::{
+    base,
+    base_uri,
+    scope: if base_uri == ctx.base_uri {
+      ctx.scope
+    } else {
+      scope_push(ctx.scope, SchemaResource::{ uri: base_uri, doc: base, })
+    },
+    resources: ctx.resources,
+    ref_depth: ctx.ref_depth,
+    options: ctx.options,
+  }
+}
+
+///|
+/// Resolve a JSON Pointer into resource `doc`, tracking
+/// the innermost `$id` resource along the path so the
+/// returned context has the base the target's own
+/// references resolve against.
+fn resolve_pointer_in_resource(
+  doc : JsonValue,
+  doc_uri : String,
+  ref_text : String,
+  pointer : String,
+) -> Result[(JsonValue, JsonValue, String), String] {
+  match resolve_pointer(doc, ref_text, pointer) {
+    Err(msg) => Err(msg)
+    Ok(target) => {
+      // Re-walk the pointer to find the innermost $id.
+      let segments = []
+      let chars = pointer.to_array()
+      let mut start = 0
+      let mut i = 0
+      while i <= chars.length() {
+        if i == chars.length() || chars[i] == '/' {
+          segments.push(chars_to_string(sub_chars(chars, start, i)))
+          start = i + 1
+        }
+        i += 1
+      }
+      let mut current = doc
+      let mut base = doc
+      let mut base_uri = doc_uri
+      for raw in segments {
+        match json_pointer_unescape(raw) {
+          Ok(key) => {
+            let next = match current {
+              JsonValue::Object(table) => table.get(key)
+              JsonValue::Array(items) =>
+                match json_pointer_index(key) {
+                  Some(idx) =>
+                    if idx < items.length() {
+                      Some(items[idx])
+                    } else {
+                      None
+                    }
+                  None => None
+                }
+              _ => None
+            }
+            match next {
+              Some(node) => {
+                current = node
+                match schema_id(node) {
+                  Some(_) => {
+                    base_uri = schema_resource_uri(node, base_uri)
+                    base = node
+                  }
+                  None => ()
+                }
+              }
+              None => ()
+            }
+          }
+          Err(_) => ()
+        }
+      }
+      Ok((target, base, base_uri))
+    }
+  }
+}
+
+///|
 /// Resolve a `$ref` against the current context, and
 /// return the target schema plus the context to validate
-/// against it (the base and dynamic scope the target
-/// lives in). `"#"` is the whole current document;
-/// `"#/..."` is a JSON Pointer into it; `"#name"` is a
-/// plain-name fragment resolved to a `$anchor` /
-/// `$dynamicAnchor` in the current document. Anything
-/// else names an external document, which must have been
-/// registered under that exact URI — an unregistered
-/// external reference is a schema error, never a silent
-/// pass.
+/// against it (the resource the target lives in). The
+/// reference URI resolves against the current base URI;
+/// the resulting resource is looked up in the index
+/// (root schema, nested `$id` resources, registered
+/// documents), falling back to the exact reference text
+/// as a registry key. The fragment then selects the
+/// whole resource (`""`), a JSON Pointer (`/...`), or a
+/// plain-name `$anchor` / `$dynamicAnchor` in that
+/// resource. An unresolvable reference is a schema
+/// error, never a silent pass.
 fn resolve_ref(
   ctx : SchemaCtx,
   ref_text : String,
 ) -> Result[(JsonValue, SchemaCtx), String] {
-  if ref_text == "#" {
-    return Ok((ctx.base, ctx))
+  let (uri_part, fragment) = split_ref(ref_text)
+  let target_uri = if uri_part == "" {
+    ctx.base_uri
+  } else {
+    resolve_uri(ctx.base_uri, uri_part)
   }
-  if ref_text.has_prefix("#/") {
-    let chars = ref_text.to_array()
-    let pointer = chars_to_string(sub_chars(chars, 2, chars.length()))
-    return match resolve_pointer(ctx.base, ref_text, pointer) {
-      Ok(target) => Ok((target, ctx))
-      Err(msg) => Err(msg)
-    }
-  }
-  if ref_text.has_prefix("#") {
-    let chars = ref_text.to_array()
-    let name = chars_to_string(sub_chars(chars, 1, chars.length()))
-    if !is_valid_anchor_name(name) {
-      return Err(
-        "schema \"$ref\" \"" +
-        ref_text +
-        "\" is not a valid plain-name fragment",
-      )
-    }
-    return match find_anchor(ctx.base, name, false) {
-      Some(target) => Ok((target, ctx))
+  let found : (JsonValue, String)? = if uri_part == "" ||
+    target_uri == ctx.base_uri {
+    Some((ctx.base, ctx.base_uri))
+  } else {
+    match ctx.resources.get(target_uri) {
+      Some(doc) => Some((doc, target_uri))
       None =>
-        Err(
-          "schema \"$ref\" \"" +
-          ref_text +
-          "\" cannot be resolved: no $anchor \"" +
-          name +
-          "\" in the schema",
-        )
+        match ctx.resources.get(uri_part) {
+          Some(doc) => Some((doc, schema_resource_uri(doc, uri_part)))
+          None =>
+            match ctx.options.registry.schemas.get(uri_part) {
+              Some(doc) => Some((doc, schema_resource_uri(doc, uri_part)))
+              None => None
+            }
+        }
     }
   }
-  // External reference: "<uri>" or "<uri>#<fragment>".
-  let (uri, fragment) = split_ref(ref_text)
-  match ctx.options.registry.schemas.get(uri) {
+  match found {
     None =>
       Err(
         "schema \"$ref\" \"" +
         ref_text +
         "\" refers to external document \"" +
-        uri +
+        target_uri +
         "\" which is not registered; register it with SchemaRegistry::register first",
       )
-    Some(doc) => {
-      let new_ctx = SchemaCtx::{
-        base: doc,
-        scope: scope_push(ctx.scope, doc),
-        ref_depth: ctx.ref_depth,
-        options: ctx.options,
-      }
+    Some((doc, doc_uri)) =>
       if fragment == "" {
-        Ok((doc, new_ctx))
+        Ok((doc, ctx_enter(ctx, doc, doc_uri)))
       } else if fragment.has_prefix("/") {
         let fchars = fragment.to_array()
         let pointer = chars_to_string(sub_chars(fchars, 1, fchars.length()))
-        match resolve_pointer(doc, ref_text, pointer) {
-          Ok(target) => Ok((target, new_ctx))
+        match resolve_pointer_in_resource(doc, doc_uri, ref_text, pointer) {
+          Ok((target, base, base_uri)) =>
+            Ok((target, ctx_enter(ctx, base, base_uri)))
           Err(msg) => Err(msg)
         }
       } else {
@@ -794,7 +1283,15 @@ fn resolve_ref(
           )
         }
         match find_anchor(doc, fragment, false) {
-          Some(target) => Ok((target, new_ctx))
+          Some(target) => {
+            // An anchor on a subschema that also carries
+            // an $id lives in that subschema's resource.
+            let (base, base_uri) = match schema_id(target) {
+              Some(_) => (target, schema_resource_uri(target, doc_uri))
+              None => (doc, doc_uri)
+            }
+            Ok((target, ctx_enter(ctx, base, base_uri)))
+          }
           None =>
             Err(
               "schema \"$ref\" \"" +
@@ -802,12 +1299,11 @@ fn resolve_ref(
               "\" cannot be resolved: no $anchor \"" +
               fragment +
               "\" in \"" +
-              uri +
+              doc_uri +
               "\"",
             )
         }
       }
-    }
   }
 }
 
@@ -815,20 +1311,20 @@ fn resolve_ref(
 /// Resolve a `$dynamicRef` against the current context.
 /// The fragment must be a plain name; an empty or
 /// JSON-Pointer fragment behaves exactly like `$ref`
-/// (draft 2020-12). Otherwise the dynamic scope is walked
-/// outermost first: the first resource that defines a
-/// `$dynamicAnchor` with that name wins, and the scope
-/// continues only up to that resource — so a schema that
-/// extends another can override its dynamic anchors.
-/// When no resource in the scope defines the anchor, the
-/// reference falls back to static resolution in the
-/// resource its URI names (the current document when
-/// there is no URI part).
+/// (draft 2020-12). Otherwise the reference first
+/// resolves statically; when the static target carries
+/// the named `$dynamicAnchor`, the dynamic scope is
+/// walked outermost first and the first resource that
+/// defines a `$dynamicAnchor` with that name wins, with
+/// the scope truncated to that resource — so a schema
+/// that extends another can override its dynamic
+/// anchors. A static target without that
+/// `$dynamicAnchor` (a plain `$anchor`) is used as-is.
 fn resolve_dynamic_ref(
   ctx : SchemaCtx,
   ref_text : String,
 ) -> Result[(JsonValue, SchemaCtx), String] {
-  let (uri, fragment) = split_ref(ref_text)
+  let (_, fragment) = split_ref(ref_text)
   if fragment == "" || fragment.has_prefix("/") {
     return resolve_ref(ctx, ref_text)
   }
@@ -839,74 +1335,39 @@ fn resolve_dynamic_ref(
       "\" is not a valid plain-name fragment",
     )
   }
-  let mut i = 0
-  while i < ctx.scope.length() {
-    let base = ctx.scope[i]
-    match find_anchor(base, fragment, true) {
-      Some(target) =>
-        return Ok(
-          (
-            target,
-            SchemaCtx::{
-              base,
-              scope: scope_take(ctx.scope, i + 1),
-              ref_depth: ctx.ref_depth,
-              options: ctx.options,
-            },
-          ),
-        )
-      None => ()
-    }
-    i += 1
-  }
-  // No dynamic anchor anywhere: static fallback.
-  if uri == "" {
-    match find_anchor(ctx.base, fragment, false) {
-      Some(target) => Ok((target, ctx))
-      None =>
-        Err(
-          "schema \"$dynamicRef\" \"" +
-          ref_text +
-          "\" cannot be resolved: no $dynamicAnchor or $anchor \"" +
-          fragment +
-          "\" in the schema",
-        )
-    }
-  } else {
-    match ctx.options.registry.schemas.get(uri) {
-      None =>
-        Err(
-          "schema \"$dynamicRef\" \"" +
-          ref_text +
-          "\" refers to external document \"" +
-          uri +
-          "\" which is not registered; register it with SchemaRegistry::register first",
-        )
-      Some(doc) =>
-        match find_anchor(doc, fragment, false) {
-          Some(target) =>
-            Ok(
+  match resolve_ref(ctx, ref_text) {
+    Err(msg) => Err(msg)
+    Ok((target, target_ctx)) => {
+      let is_dynamic = match schema_field(target, "$dynamicAnchor") {
+        Some(JsonValue::String(a)) => a == fragment
+        _ => false
+      }
+      if !is_dynamic {
+        return Ok((target, target_ctx))
+      }
+      let mut i = 0
+      while i < ctx.scope.length() {
+        let resource = ctx.scope[i]
+        match find_anchor(resource.doc, fragment, true) {
+          Some(dynamic_target) =>
+            return Ok(
               (
-                target,
+                dynamic_target,
                 SchemaCtx::{
-                  base: doc,
-                  scope: scope_push(ctx.scope, doc),
+                  base: resource.doc,
+                  base_uri: resource.uri,
+                  scope: scope_take(ctx.scope, i + 1),
+                  resources: ctx.resources,
                   ref_depth: ctx.ref_depth,
                   options: ctx.options,
                 },
               ),
             )
-          None =>
-            Err(
-              "schema \"$dynamicRef\" \"" +
-              ref_text +
-              "\" cannot be resolved: no $dynamicAnchor or $anchor \"" +
-              fragment +
-              "\" in \"" +
-              uri +
-              "\"",
-            )
+          None => ()
         }
+        i += 1
+      }
+      Ok((target, target_ctx))
     }
   }
 }
@@ -980,6 +1441,30 @@ fn schema_validate_ctx(
     JsonValue::Bool(false) =>
       errors.push(path + ": value is not allowed (false schema)")
     JsonValue::Object(_) => {
+      // $id: entering a subschema that carries one moves
+      // evaluation into its resource — inner references
+      // resolve against the new base URI, and the resource
+      // joins the dynamic scope. A non-string $id is a
+      // schema error.
+      let ctx = match schema_field(schema, "$id") {
+        Some(JsonValue::String(_)) => {
+          let uri = schema_resource_uri(schema, ctx.base_uri)
+          if uri == ctx.base_uri || json_equal(schema, ctx.base) {
+            // Already evaluating this resource (reached by
+            // reference): its $id is relative to the
+            // enclosing base, not to itself, so resolving
+            // it again here would double-apply the path.
+            ctx
+          } else {
+            ctx_enter(ctx, schema, uri)
+          }
+        }
+        Some(_) => {
+          errors.push(path + ": schema \"$id\" must be a string")
+          ctx
+        }
+        None => ctx
+      }
       // $ref / $dynamicRef: resolve against the current
       // context and validate against the target too. The
       // sibling keywords below still apply (draft 2020-12
@@ -1005,7 +1490,9 @@ fn schema_validate_ctx(
               } else {
                 schema_validate_ctx(value, target, path, errors, SchemaCtx::{
                   base: target_ctx.base,
+                  base_uri: target_ctx.base_uri,
                   scope: target_ctx.scope,
+                  resources: ctx.resources,
                   ref_depth: ctx.ref_depth + 1,
                   options: ctx.options,
                 })
@@ -1031,7 +1518,9 @@ fn schema_validate_ctx(
               } else {
                 schema_validate_ctx(value, target, path, errors, SchemaCtx::{
                   base: target_ctx.base,
+                  base_uri: target_ctx.base_uri,
                   scope: target_ctx.scope,
+                  resources: ctx.resources,
                   ref_depth: ctx.ref_depth + 1,
                   options: ctx.options,
                 })

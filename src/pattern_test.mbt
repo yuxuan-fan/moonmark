@@ -218,10 +218,8 @@ test "r17 pattern: invalid patterns are errors" {
 
 ///|
 test "r17 pattern: unsupported syntax is an error" {
-  assert_true(pat_err("a\\1"))
-  assert_true(pat_err("(?=a)b"))
-  assert_true(pat_err("(?!a)b"))
-  assert_true(pat_err("(?<=a)b"))
+  // Backreferences and lookaround are supported since
+  // round 153; Unicode property escapes are not yet.
   assert_true(pat_err("\\p{L}"))
   assert_true(pat_err("a{2,1}"))
 }
@@ -310,7 +308,7 @@ test "pattern: malformed named groups are errors" {
   assert_true(pat_err("(?<1a>a)"))
   assert_true(pat_err("(?<a b>a)"))
   assert_true(pat_err("(?<abc"))
-  // Lookaround stays an error, not a silent mis-match.
-  assert_true(pat_err("(?=a)b"))
-  assert_true(pat_err("(?<=a)b"))
+  // Lookaround is supported since round 153 (see
+  // round153_test.mbt); a duplicate group name is an error.
+  assert_true(pat_err("(?<a>x)(?<a>y)"))
 }

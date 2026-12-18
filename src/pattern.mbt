@@ -20,27 +20,37 @@
 /// - anchors `^` `$`, word boundaries `\b` `\B`
 /// - groups `(...)`, `(?:...)` and named groups
 ///   `(?<name>...)`, alternation `|`
+/// - backreferences `\1` .. `\9` and `\k<name>` (a
+///   reference to a group that did not participate matches
+///   the empty string, as ECMA-262 provides; a reference
+///   to a group that does not exist in the pattern is an
+///   error — the legacy octal-escape reading of `\1` ..
+///   `\7` is not supported)
+/// - lookaround `(?=...)`, `(?!...)`, `(?<=...)`,
+///   `(?<!...)` (variable-length lookbehind included;
+///   captures made inside a positive lookahead/lookbehind
+///   are retained, as ECMA-262 provides)
 /// - quantifiers `*` `+` `?` `{n}` `{n,}` `{n,m}`, with an
 ///   optional lazy `?` suffix (treated as greedy — for a
 ///   search/existence match the result is the same)
 ///
 /// Not yet implemented on the way to full ECMA-262
 /// compatibility (a pattern using them is an error, not a
-/// silent mis-match): backreferences (`\1`, `\k<name>`),
-/// lookaround (`(?=...)`, `(?!...)`, `(?<=...)`,
-/// `(?<!...)`), and Unicode property escapes (`\p{...}`).
+/// silent mis-match): Unicode property escapes
+/// (`\p{...}`) and backreferences beyond `\9`.
 /// `regex_search` returns `Err` for those, and for malformed
 /// patterns (an unclosed `(` or `[`, a trailing `\`, an
 /// invalid `{n,m}`).
 ///
 /// Matching is by backtracking, but each node returns the
-/// SET of all possible end positions instead of a single
+/// SET of all possible match states (end position plus the
+/// capture table backreferences read) instead of a single
 /// one, so quantifiers are handled by set iteration rather
 /// than by recursive trial-and-error: an empty match never
-/// expands forever (a repetition that adds no new end
-/// position is a fixed point and stops), and a step budget
-/// (100000 node visits) stops pathological patterns — over
-/// budget the search returns `Err`, never a false no-match.
+/// expands forever (a repetition that adds no new state is
+/// a fixed point and stops), and a step budget (100000
+/// node visits) stops pathological patterns — over budget
+/// the search returns `Err`, never a false no-match.
 ///
 /// ```moonbit
 /// @moonmark.regex_search("^[a-z][a-z0-9_]{2,15}$", "moon_mark1")
@@ -59,12 +69,15 @@
 pub fn regex_search(pattern : String, text : String) -> Result[Bool, String] {
   match parse_regex(pattern) {
     Err(msg) => Err(msg)
-    Ok(root) => {
+    Ok((root, group_count)) => {
       let matcher = RegexMatcher::new(text)
       let chars = text.to_array()
       let mut start = 0
       while start <= chars.length() {
-        let ends = matcher.match_node(root, start)
+        let ends = matcher.match_node(
+          root,
+          MatchState::initial(start, group_count),
+        )
         if ends.length() > 0 {
           return Ok(true)
         }
@@ -119,6 +132,87 @@ priv enum RegexNode {
   Seq(Array[RegexNode])
   Alt(Array[RegexNode])
   Repeat(RegexNode, Int32, Int32)
+  // A capturing group; the index is 1-based, in order of
+  // the opening parenthesis (named groups included).
+  Group(Int32, RegexNode)
+  // A backreference `\1` .. `\9` / `\k<name>`, resolved
+  // to the group index it refers to.
+  Backref(Int32)
+  // A named backreference before resolution (the group
+  // may be defined later in the pattern); `parse_regex`
+  // rewrites these to `Backref`, so the matcher never
+  // sees one.
+  NamedBackref(String)
+  // `(?=...)` / `(?!...)`: the Bool is true for positive.
+  Lookahead(Bool, RegexNode)
+  // `(?<=...)` / `(?<!...)`: the Bool is true for positive.
+  Lookbehind(Bool, RegexNode)
+}
+
+///|
+/// One match state: the current position plus the capture
+/// table (slot 0 unused; slot `i` holds group `i`'s
+/// `(start, end)` span, or `None` when the group has not
+/// participated on this path). States are values: a group
+/// match produces new states with an updated table, so
+/// alternative paths never see each other's captures.
+priv struct MatchState {
+  pos : Int32
+  caps : Array[(Int32, Int32)?]
+}
+
+///|
+fn MatchState::initial(pos : Int32, group_count : Int32) -> MatchState {
+  let caps : Array[(Int32, Int32)?] = []
+  let mut i = 0
+  while i <= group_count {
+    caps.push(None)
+    i += 1
+  }
+  MatchState::{ pos, caps, }
+}
+
+///|
+/// A copy of `state` moved to `pos`.
+fn MatchState::at(self : MatchState, pos : Int32) -> MatchState {
+  MatchState::{ pos, caps: self.caps, }
+}
+
+///|
+/// A copy of `state` with group `index`'s capture set to
+/// `(start, self.pos)`.
+fn MatchState::captured(
+  self : MatchState,
+  index : Int32,
+  start : Int32,
+) -> MatchState {
+  let caps = []
+  for c in self.caps {
+    caps.push(c)
+  }
+  if index < caps.length() {
+    caps[index] = Some((start, self.pos))
+  }
+  MatchState::{ pos: self.pos, caps, }
+}
+
+///|
+/// True when two states are the same position with the
+/// same captures (the dedup rule for state sets).
+fn MatchState::same(self : MatchState, other : MatchState) -> Bool {
+  if self.pos != other.pos || self.caps.length() != other.caps.length() {
+    return false
+  }
+  let mut i = 0
+  while i < self.caps.length() {
+    match (self.caps[i], other.caps[i]) {
+      (None, None) => ()
+      (Some((a, b)), Some((c, d))) => if a != c || b != d { return false }
+      _ => return false
+    }
+    i += 1
+  }
+  true
 }
 
 // ---------------------------------------------------------------------
@@ -137,11 +231,22 @@ priv struct RegexParser {
   // Kind letter of the last class escape parsed by
   // `parse_class_atom` (see there).
   mut last_kind : Char
+  // Capturing groups seen so far (named included); the
+  // next capturing group gets index `group_count + 1`.
+  mut group_count : Int32
+  // Named group name -> group index.
+  group_names : Map[String, Int32]
 }
 
 ///|
 fn RegexParser::new(pattern : String) -> RegexParser {
-  RegexParser::{ chars: pattern.to_array(), pos: 0, last_kind: 'd', }
+  RegexParser::{
+    chars: pattern.to_array(),
+    pos: 0,
+    last_kind: 'd',
+    group_count: 0,
+    group_names: Map([]),
+  }
 }
 
 ///|
@@ -166,17 +271,133 @@ fn[T] RegexParser::fail(_self : RegexParser, msg : String) -> T raise {
 ///|
 /// Parse a whole pattern and require the input to be fully
 /// consumed (a stray `)` is an error, not ignored input).
-fn parse_regex(pattern : String) -> Result[RegexNode, String] {
+/// Returns the tree and the number of capturing groups.
+/// Backreferences are checked against that count here: a
+/// reference to a group the pattern does not define is an
+/// error (the legacy octal reading is not supported).
+fn parse_regex(pattern : String) -> Result[(RegexNode, Int32), String] {
   let parser = RegexParser::new(pattern)
   try {
     let node = parser.parse_alt()
     if !parser.eof() {
       parser.fail("unexpected ')' in pattern")
     }
-    Ok(node)
+    let referenced = []
+    collect_backrefs(node, parser, referenced)
+    let resolved = resolve_backrefs(node, parser, referenced)
+    Ok((resolved, parser.group_count))
   } catch {
     Failure(msg) => Err(msg)
     err => Err(err.to_string())
+  }
+}
+
+///|
+/// Collect the group indices some backreference in the
+/// pattern refers to (named references resolved through
+/// the parser's name table; undefined ones are reported
+/// by `resolve_backrefs`).
+fn collect_backrefs(
+  node : RegexNode,
+  parser : RegexParser,
+  referenced : Array[Int32],
+) -> Unit {
+  match node {
+    RegexNode::Backref(index) => referenced.push(index)
+    RegexNode::NamedBackref(name) =>
+      match parser.group_names.get(name) {
+        Some(index) => referenced.push(index)
+        None => ()
+      }
+    RegexNode::Seq(parts) | RegexNode::Alt(parts) =>
+      for part in parts {
+        collect_backrefs(part, parser, referenced)
+      }
+    RegexNode::Repeat(inner, _, _) =>
+      collect_backrefs(inner, parser, referenced)
+    RegexNode::Group(_, inner) => collect_backrefs(inner, parser, referenced)
+    RegexNode::Lookahead(_, inner) =>
+      collect_backrefs(inner, parser, referenced)
+    RegexNode::Lookbehind(_, inner) =>
+      collect_backrefs(inner, parser, referenced)
+    _ => ()
+  }
+}
+
+///|
+/// Resolve named backreferences to group indices and
+/// reject any backreference (named or numbered) to a
+/// group the pattern does not define. A capturing group
+/// no backreference refers to is rewritten to its inner
+/// node: its capture could never be observed, and not
+/// recording it keeps the state set at one state per
+/// position for patterns without backreferences (the
+/// classic `(a+)+` case stays polynomial).
+fn resolve_backrefs(
+  node : RegexNode,
+  parser : RegexParser,
+  referenced : Array[Int32],
+) -> RegexNode raise {
+  match node {
+    RegexNode::NamedBackref(name) =>
+      match parser.group_names.get(name) {
+        Some(index) => RegexNode::Backref(index)
+        None =>
+          raise Failure(
+            "named backreference to undefined group \"" + name + "\" in pattern",
+          )
+      }
+    RegexNode::Backref(index) =>
+      if index > parser.group_count {
+        raise Failure(
+          "backreference to undefined group \\" +
+          index.to_string() +
+          " in pattern",
+        )
+      } else {
+        node
+      }
+    RegexNode::Seq(parts) => {
+      let out = []
+      for part in parts {
+        out.push(resolve_backrefs(part, parser, referenced))
+      }
+      RegexNode::Seq(out)
+    }
+    RegexNode::Alt(parts) => {
+      let out = []
+      for part in parts {
+        out.push(resolve_backrefs(part, parser, referenced))
+      }
+      RegexNode::Alt(out)
+    }
+    RegexNode::Repeat(inner, min, max) =>
+      RegexNode::Repeat(resolve_backrefs(inner, parser, referenced), min, max)
+    RegexNode::Group(index, inner) => {
+      let resolved_inner = resolve_backrefs(inner, parser, referenced)
+      let mut is_referenced = false
+      for r in referenced {
+        if r == index {
+          is_referenced = true
+        }
+      }
+      if is_referenced {
+        RegexNode::Group(index, resolved_inner)
+      } else {
+        resolved_inner
+      }
+    }
+    RegexNode::Lookahead(positive, inner) =>
+      RegexNode::Lookahead(
+        positive,
+        resolve_backrefs(inner, parser, referenced),
+      )
+    RegexNode::Lookbehind(positive, inner) =>
+      RegexNode::Lookbehind(
+        positive,
+        resolve_backrefs(inner, parser, referenced),
+      )
+    _ => node
   }
 }
 
@@ -343,58 +564,106 @@ fn RegexParser::parse_atom(self : RegexParser) -> RegexNode raise {
 }
 
 ///|
-/// Parse a group: `(...)`, `(?:...)`, or a named group
-/// `(?<name>...)` (the name is validated and then treated
-/// like a plain group — this engine reports only whether a
-/// match exists, so captures are not exposed). Anything
-/// else starting with `(?` (lookaround) is an error.
+/// Parse a group: `(...)`, `(?:...)`, a named group
+/// `(?<name>...)`, or lookaround `(?=...)` / `(?!...)` /
+/// `(?<=...)` / `(?<!...)`. Capturing groups (named
+/// included) are numbered from 1 in order of the opening
+/// parenthesis; a duplicate group name is an error.
 fn RegexParser::parse_group(self : RegexParser) -> RegexNode raise {
   // Consume '('.
   self.pos += 1
+  let mut capture_index = 0
+  let mut look : String = ""
   if self.peek() == Some('?') {
-    if self.pos + 1 < self.chars.length() && self.chars[self.pos + 1] == ':' {
-      self.pos += 2
-    } else if self.pos + 1 < self.chars.length() &&
-      self.chars[self.pos + 1] == '<' &&
-      self.pos + 2 < self.chars.length() &&
-      self.chars[self.pos + 2] != '=' &&
-      self.chars[self.pos + 2] != '!' {
-      // Named group: (?<name>...) with a non-empty name of
-      // letters, digits, '_' and '$', not starting with a
-      // digit (ECMA-262 GroupName, ASCII form).
-      self.pos += 2
-      let name_start = self.pos
-      while !self.eof() && self.chars[self.pos] != '>' {
-        let c = self.chars[self.pos]
-        let ok = (c >= 'a' && c <= 'z') ||
-          (c >= 'A' && c <= 'Z') ||
-          (c >= '0' && c <= '9') ||
-          c == '_' ||
-          c == '$'
-        if !ok {
+    let next1 = if self.pos + 1 < self.chars.length() {
+      Some(self.chars[self.pos + 1])
+    } else {
+      None
+    }
+    let next2 = if self.pos + 2 < self.chars.length() {
+      Some(self.chars[self.pos + 2])
+    } else {
+      None
+    }
+    match (next1, next2) {
+      (Some(':'), _) => self.pos += 2
+      (Some('='), _) => {
+        self.pos += 2
+        look = "ahead+"
+      }
+      (Some('!'), _) => {
+        self.pos += 2
+        look = "ahead-"
+      }
+      (Some('<'), Some('=')) => {
+        self.pos += 3
+        look = "behind+"
+      }
+      (Some('<'), Some('!')) => {
+        self.pos += 3
+        look = "behind-"
+      }
+      (Some('<'), _) => {
+        // Named group: (?<name>...) with a non-empty name of
+        // letters, digits, '_' and '$', not starting with a
+        // digit (ECMA-262 GroupName, ASCII form).
+        self.pos += 2
+        let name_start = self.pos
+        while !self.eof() && self.chars[self.pos] != '>' {
+          let c = self.chars[self.pos]
+          let ok = (c >= 'a' && c <= 'z') ||
+            (c >= 'A' && c <= 'Z') ||
+            (c >= '0' && c <= '9') ||
+            c == '_' ||
+            c == '$'
+          if !ok {
+            self.fail("invalid group name in pattern")
+          }
+          self.pos += 1
+        }
+        if self.eof() || self.pos == name_start {
           self.fail("invalid group name in pattern")
         }
-        self.pos += 1
+        let first = self.chars[name_start]
+        if first >= '0' && first <= '9' {
+          self.fail("invalid group name in pattern")
+        }
+        let name = chars_to_string(sub_chars(self.chars, name_start, self.pos))
+        self.pos += 1 // consume '>'
+        match self.group_names.get(name) {
+          Some(_) =>
+            self.fail("duplicate group name \"" + name + "\" in pattern")
+          None => ()
+        }
+        self.group_count += 1
+        capture_index = self.group_count
+        self.group_names[name] = capture_index
       }
-      if self.eof() || self.pos == name_start {
-        self.fail("invalid group name in pattern")
-      }
-      let first = self.chars[name_start]
-      if first >= '0' && first <= '9' {
-        self.fail("invalid group name in pattern")
-      }
-      self.pos += 1 // consume '>'
-    } else {
-      self.fail(
-        "unsupported group in pattern: only (...), (?:...) and (?<name>...) are supported",
-      )
+      _ =>
+        self.fail(
+          "unsupported group in pattern: only (...), (?:...), (?<name>...) and lookaround are supported",
+        )
     }
+  } else {
+    self.group_count += 1
+    capture_index = self.group_count
   }
   let inner = self.parse_alt()
   match self.peek() {
     Some(')') => {
       self.pos += 1
-      inner
+      match look {
+        "ahead+" => RegexNode::Lookahead(true, inner)
+        "ahead-" => RegexNode::Lookahead(false, inner)
+        "behind+" => RegexNode::Lookbehind(true, inner)
+        "behind-" => RegexNode::Lookbehind(false, inner)
+        _ =>
+          if capture_index > 0 {
+            RegexNode::Group(capture_index, inner)
+          } else {
+            inner
+          }
+      }
     }
     _ => self.fail("unclosed group in pattern")
   }
@@ -575,8 +844,32 @@ fn RegexParser::parse_escape(
       self.pos += 1
       RegexNode::WordBoundary(false)
     }
-    '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
-      self.fail("backreferences are not supported in patterns")
+    '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' => {
+      self.pos += 1
+      RegexNode::Backref(e.to_int() - '0'.to_int())
+    }
+    'k' =>
+      if self.pos + 1 < self.chars.length() && self.chars[self.pos + 1] == '<' {
+        // Named backreference \k<name>; the group must be
+        // defined somewhere in the pattern, possibly later
+        // (resolved in `parse_regex`).
+        self.pos += 2
+        let name_start = self.pos
+        while !self.eof() && self.chars[self.pos] != '>' {
+          self.pos += 1
+        }
+        if self.eof() || self.pos == name_start {
+          self.fail("invalid named backreference in pattern")
+        }
+        let name = chars_to_string(sub_chars(self.chars, name_start, self.pos))
+        self.pos += 1 // consume '>'
+        RegexNode::NamedBackref(name)
+      } else {
+        // A bare \k not followed by '<' is a literal 'k'
+        // (ECMA-262 Annex B behaviour without named groups).
+        self.pos += 1
+        RegexNode::Literal('k')
+      }
     'p' | 'P' =>
       self.fail("unicode property escapes are not supported in patterns")
     _ => {
@@ -671,25 +964,27 @@ fn RegexMatcher::over_budget(self : RegexMatcher) -> Bool {
 }
 
 ///|
-/// All end positions reachable by matching `node` at
-/// `pos` (empty when it cannot match here). Each call
-/// counts against the step budget; over budget the result
-/// is empty, which makes the whole search report no match
-/// instead of looping forever.
+/// All states reachable by matching `node` from `state`
+/// (empty when it cannot match here). Each call counts
+/// against the step budget; over budget the result is
+/// empty, which makes the whole search report `Err`
+/// instead of looping forever or answering a false
+/// no-match.
 fn RegexMatcher::match_node(
   self : RegexMatcher,
   node : RegexNode,
-  pos : Int32,
-) -> Array[Int32] {
+  state : MatchState,
+) -> Array[MatchState] {
   self.steps += 1
   if self.steps > regex_step_budget {
     return []
   }
+  let pos = state.pos
   match node {
-    RegexNode::Empty => [pos]
+    RegexNode::Empty => [state]
     RegexNode::Literal(c) =>
       if pos < self.text.length() && self.text[pos] == c {
-        [pos + 1]
+        [state.at(pos + 1)]
       } else {
         []
       }
@@ -697,32 +992,36 @@ fn RegexMatcher::match_node(
       if pos < self.text.length() &&
         self.text[pos] != '\n' &&
         self.text[pos] != '\r' {
-        [pos + 1]
+        [state.at(pos + 1)]
       } else {
         []
       }
     RegexNode::Class(negated, items) =>
       if pos < self.text.length() &&
         class_matches(items, self.text[pos]) != negated {
-        [pos + 1]
+        [state.at(pos + 1)]
       } else {
         []
       }
-    RegexNode::Start => if pos == 0 { [pos] } else { [] }
-    RegexNode::End => if pos == self.text.length() { [pos] } else { [] }
+    RegexNode::Start => if pos == 0 { [state] } else { [] }
+    RegexNode::End => if pos == self.text.length() { [state] } else { [] }
     RegexNode::WordBoundary(want) =>
       if is_word_boundary(self.text, pos) == want {
-        [pos]
+        [state]
       } else {
         []
       }
     RegexNode::Seq(parts) => {
-      let mut current = [pos]
+      let mut current = [state]
       for part in parts {
         let next = []
-        for p in current {
-          for e in self.match_node(part, p) {
-            push_unique(next, e)
+        for st in current {
+          self.steps += 1
+          if self.over_budget() {
+            return []
+          }
+          for e in self.match_node(part, st) {
+            push_unique_state(next, e)
           }
         }
         if next.length() == 0 {
@@ -735,38 +1034,117 @@ fn RegexMatcher::match_node(
     RegexNode::Alt(branches) => {
       let out = []
       for b in branches {
-        for e in self.match_node(b, pos) {
-          push_unique(out, e)
+        for e in self.match_node(b, state) {
+          push_unique_state(out, e)
         }
       }
       out
     }
     RegexNode::Repeat(inner, min, max) =>
-      self.match_repeat(inner, min, max, pos)
+      self.match_repeat(inner, min, max, state)
+    RegexNode::Group(index, inner) => {
+      let out = []
+      for e in self.match_node(inner, state) {
+        push_unique_state(out, e.captured(index, pos))
+      }
+      out
+    }
+    RegexNode::Backref(index) =>
+      // A group that did not participate on this path
+      // matches the empty string (ECMA-262); otherwise the
+      // captured text must repeat here exactly.
+      if index < state.caps.length() {
+        match state.caps[index] {
+          None => [state]
+          Some((cap_start, cap_end)) => {
+            let len = cap_end - cap_start
+            let mut ok = pos + len <= self.text.length()
+            let mut i = 0
+            while ok && i < len {
+              if self.text[pos + i] != self.text[cap_start + i] {
+                ok = false
+              }
+              i += 1
+            }
+            if ok {
+              [state.at(pos + len)]
+            } else {
+              []
+            }
+          }
+        }
+      } else {
+        [state]
+      }
+    RegexNode::NamedBackref(_) =>
+      // Resolved away in `parse_regex`; never reaches here.
+      []
+    RegexNode::Lookahead(positive, inner) => {
+      let ends = self.match_node(inner, state)
+      if positive {
+        // Zero width: keep the position, retain any
+        // captures the lookahead made (ECMA-262).
+        let out = []
+        for e in ends {
+          push_unique_state(out, e.at(pos))
+        }
+        out
+      } else if ends.length() == 0 && !self.over_budget() {
+        [state]
+      } else {
+        []
+      }
+    }
+    RegexNode::Lookbehind(positive, inner) => {
+      // Variable-length lookbehind: try every start up to
+      // `pos` and keep the matches that end exactly at
+      // `pos`. The step budget bounds the cost.
+      let out = []
+      let mut start = 0
+      while start <= pos {
+        self.steps += 1
+        if self.over_budget() {
+          return []
+        }
+        for e in self.match_node(inner, state.at(start)) {
+          if e.pos == pos {
+            push_unique_state(out, e)
+          }
+        }
+        start += 1
+      }
+      if positive {
+        out
+      } else if out.length() == 0 {
+        [state]
+      } else {
+        []
+      }
+    }
   }
 }
 
 ///|
-/// All end positions reachable by repeating `inner`
-/// between `min` and `max` times (`max == -1` unbounded),
-/// starting at `pos`. Repetitions are computed set by
-/// set: a repetition that adds no new end position is a
-/// fixed point, so an empty-matching inner node can never
-/// make this loop forever.
+/// All states reachable by repeating `inner` between
+/// `min` and `max` times (`max == -1` unbounded),
+/// starting from `state`. Repetitions are computed set by
+/// set: a repetition that adds no new state is a fixed
+/// point, so an empty-matching inner node can never make
+/// this loop forever.
 fn RegexMatcher::match_repeat(
   self : RegexMatcher,
   inner : RegexNode,
   min : Int32,
   max : Int32,
-  pos : Int32,
-) -> Array[Int32] {
+  state : MatchState,
+) -> Array[MatchState] {
   let results = []
-  let mut current = [pos]
+  let mut current = [state]
   let mut k = 0
   while true {
     if k >= min {
-      for p in current {
-        push_unique(results, p)
+      for st in current {
+        push_unique_state(results, st)
       }
     }
     if max >= 0 && k >= max {
@@ -779,20 +1157,40 @@ fn RegexMatcher::match_repeat(
       break
     }
     let next = []
-    for p in current {
-      for e in self.match_node(inner, p) {
-        push_unique(next, e)
+    for st in current {
+      self.steps += 1
+      if self.over_budget() {
+        return []
+      }
+      for e in self.match_node(inner, st) {
+        push_unique_state(next, e)
       }
     }
     if next.length() == 0 {
       break
     }
-    if sets_equal(next, current) {
+    if state_sets_equal(next, current) {
       // Fixed point: further repetitions reach the same
-      // positions, which are already (or now) collected.
-      if k + 1 >= min {
-        for p in next {
-          push_unique(results, p)
+      // states, which are already (or now) collected.
+      // Zero-width iterations can pad the count up to
+      // `min` without changing the state set, so a fixed
+      // point at unchanged positions satisfies any
+      // remaining minimum.
+      let mut zero_width = true
+      for st in next {
+        let mut seen = false
+        for cur in current {
+          if cur.pos == st.pos {
+            seen = true
+          }
+        }
+        if !seen {
+          zero_width = false
+        }
+      }
+      if k + 1 >= min || zero_width {
+        for st in next {
+          push_unique_state(results, st)
         }
       }
       break
@@ -860,10 +1258,11 @@ fn is_word_boundary(text : Array[Char], pos : Int32) -> Bool {
 }
 
 ///|
-/// Push `v` onto `arr` unless it is already there.
-fn push_unique(arr : Array[Int32], v : Int32) -> Unit {
+/// Push `v` onto `arr` unless an identical state is
+/// already there.
+fn push_unique_state(arr : Array[MatchState], v : MatchState) -> Unit {
   for x in arr {
-    if x == v {
+    if x.same(v) {
       return
     }
   }
@@ -871,15 +1270,15 @@ fn push_unique(arr : Array[Int32], v : Int32) -> Unit {
 }
 
 ///|
-/// True when two position sets hold the same positions.
-fn sets_equal(a : Array[Int32], b : Array[Int32]) -> Bool {
+/// True when two state sets hold the same states.
+fn state_sets_equal(a : Array[MatchState], b : Array[MatchState]) -> Bool {
   if a.length() != b.length() {
     return false
   }
   for x in a {
     let mut found = false
     for y in b {
-      if x == y {
+      if x.same(y) {
         found = true
       }
     }

@@ -449,11 +449,13 @@ test "r139: format regex" {
   assert_true(@moonmark.format_value_is_valid("regex", "^[a-z]+$"))
   assert_true(@moonmark.format_value_is_valid("regex", "\\d{2,4}"))
   assert_true(!@moonmark.format_value_is_valid("regex", "("))
-  // Lookaround is valid ECMA-262 but outside this engine's
-  // subset, so the format check reports it as invalid
-  // rather than silently passing it (see `format.mbt`).
-  assert_true(!@moonmark.format_value_is_valid("regex", "a(?=b)"))
+  // Lookaround and backreferences are supported since
+  // round 153; a backreference to an undefined group and
+  // Unicode property escapes are still invalid here
+  // rather than silently passed (see `format.mbt`).
+  assert_true(@moonmark.format_value_is_valid("regex", "a(?=b)"))
   assert_true(!@moonmark.format_value_is_valid("regex", "\\1"))
+  assert_true(!@moonmark.format_value_is_valid("regex", "\\p{L}"))
 }
 
 ///|
@@ -823,11 +825,7 @@ test "r139: dynamicRef falls back to a static $anchor" {
 
 ///|
 test "r139: dangling dynamicRef is a schema error" {
-  assert_true(
-    r139_has_error(
-      "{\"$dynamicRef\": \"#nope\"}", "1", "no $dynamicAnchor or $anchor",
-    ),
-  )
+  assert_true(r139_has_error("{\"$dynamicRef\": \"#nope\"}", "1", "no $anchor"))
 }
 
 ///|
