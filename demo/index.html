@@ -60,6 +60,14 @@
   .badge { font-size:.78rem; font-weight:600; padding:3px 11px; border-radius:999px;
     background:var(--good-soft); color:var(--good); }
   .badge.neutral { background:var(--surface); color:var(--muted); border:1px solid var(--border); }
+  .selfhost { display:flex; justify-content:center; margin-top:22px; }
+  .selfhost p { margin:0; max-width:760px; padding:10px 20px; border-radius:999px;
+    background:var(--accent-soft); border:1px solid var(--quote-border);
+    color:var(--muted); font-size:.9rem; line-height:1.55; }
+  .selfhost strong { color:var(--accent); font-weight:750; }
+  .selfhost code { font: .85em ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    background:var(--surface); padding:1px 6px; border-radius:6px; }
+  @media (max-width:760px) { .selfhost p { border-radius:18px; } }
 
   /* stats strip */
   .showcase { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0 20px; }
@@ -469,6 +477,7 @@
 <li>定义列表 / 上标 / 下标 / 数学公式</li>
 <li>TOML · JSON · YAML · JSON Schema</li>
 </ul></div>
+    <div class="selfhost"><p><strong>✦ 本页内容由 moonmark 自己渲染生成</strong> — 标题、指标与说明写在 <code>demo/home.md</code> 里，构建时由 moonmark 本身渲染注入；指南 / API / 搜索页由它的文档站生成器生成。</p></div>
   </section>
 
   <section class="showcase" aria-label="关键指标"><ul>

@@ -60,6 +60,14 @@
   .badge { font-size:.78rem; font-weight:600; padding:3px 11px; border-radius:999px;
     background:var(--good-soft); color:var(--good); }
   .badge.neutral { background:var(--surface); color:var(--muted); border:1px solid var(--border); }
+  .selfhost { display:flex; justify-content:center; margin-top:22px; }
+  .selfhost p { margin:0; max-width:760px; padding:10px 20px; border-radius:999px;
+    background:var(--accent-soft); border:1px solid var(--quote-border);
+    color:var(--muted); font-size:.9rem; line-height:1.55; }
+  .selfhost strong { color:var(--accent); font-weight:750; }
+  .selfhost code { font: .85em ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    background:var(--surface); padding:1px 6px; border-radius:6px; }
+  @media (max-width:760px) { .selfhost p { border-radius:18px; } }
 
   /* stats strip */
   .showcase { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:26px 0 20px; }
@@ -461,6 +469,7 @@
     {{home:hero}}
     <div class="install"><span>moon add yuxuan-fan/moonmark</span><a class="btn small primary" href="https://mooncakes.io/docs/yuxuan-fan/moonmark">Mooncakes</a></div>
     <div class="badges">{{home:badges}}</div>
+    <div class="selfhost">{{home:selfhost}}</div>
   </section>
 
   <section class="showcase" aria-label="关键指标">{{home:metrics}}</section>

@@ -21,6 +21,10 @@
 - 定义列表 / 上标 / 下标 / 数学公式
 - TOML · JSON · YAML · JSON Schema
 
+<!-- section:selfhost -->
+
+**✦ 本页内容由 moonmark 自己渲染生成** — 标题、指标与说明写在 `demo/home.md` 里，构建时由 moonmark 本身渲染注入；指南 / API / 搜索页由它的文档站生成器生成。
+
 <!-- section:metrics -->
 
 - **655/655**
