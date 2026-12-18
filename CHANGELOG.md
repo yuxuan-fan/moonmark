@@ -1,4 +1,4 @@
-## Unreleased
+## 0.31.0 — 2026-12-18
 
 - 第 149 轮真实应用二：在线 Markdown 编辑器（测试总数 4573 -> 4577，新增 4 个测试，见 `src/round149_test.mbt`）。演示页升级为完整编辑器产品：编辑区上移至工具区之前，新增编辑器面板（文档大纲可点击跳转、字数与阅读时长、lint 检查提醒实时更新，来自新库函数 `editor_state_json`），可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown（LaTeX 与 CLI `--latex` 同一个 `to_latex`），内容自动保存到浏览器 localStorage 并在刷新后恢复。README 新增「真实应用：在线 Markdown 编辑器」一节。
 - 第 148 轮真实应用一：文档站生成器产品化（测试总数 4568 -> 4573，新增 5 个测试，见 `src/round148_test.mbt`）。建站清单（`parse_site_manifest`）现在携带完整站点配置：`base_url`、`gfm`、`highlight`、`definition_lists`、`subscript`、`superscript` 与 `nav`（slug 数组决定侧栏顺序，分组随 nav）；`scripts/moonmark-docs.sh` 自动读取输入目录的 `site.toml`（标题、基础 URL、高亮、扩展开关、侧栏顺序），一条命令生成带侧栏导航（站点标题 + 搜索入口）、每页目录、站内搜索、代码高亮、站点地图与校验报告的静态站。moonmark 自己的文档站自举：`docs-src/site.toml` 配置本站，`scripts/build_docs_pages.sh` 生成并发布 `docs/guide.html`、`docs/api.html`、`docs/search.html`、`docs/search-index.json`、`docs/sitemap.xml`（演示页与性能基准页 URL 不变）。README 新增「真实应用：文档站生成器」一节（确切命令与配置示例），`examples/docs-repo/` 带示例 `site.toml`。
