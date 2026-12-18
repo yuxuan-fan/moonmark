@@ -5,7 +5,9 @@
 
 ///|
 test "editor state: words, outline and clean lint" {
-  let json = @moonmark.editor_state_json("# Title\n\nHello world.\n\n## Part\n\nText.\n")
+  let json = @moonmark.editor_state_json(
+    "# Title\n\nHello world.\n\n## Part\n\nText.\n",
+  )
   assert_true(json.contains("\"words\":"))
   assert_true(json.contains("\"reading_minutes\":1"))
   assert_true(
