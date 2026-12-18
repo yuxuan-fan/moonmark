@@ -11,7 +11,7 @@
 - **TOML**：1.0/1.1 解析与序列化、JSON ↔ TOML 互转
 - **JSON**：严格 RFC 8259 解析与序列化、JSON Schema 校验（交付目标：完整 draft 2020-12 兼容；已实现 `$ref`/`$defs`/`$id` 资源语义（嵌套 `$id`、相对 URI 解析、锚点归属最内层资源）/`$anchor`/`$dynamicRef`、外部 `$ref` 注册表、`format` 断言可选、`propertyNames`、`content*`、可配引用深度等关键字）、正则引擎（交付目标：完整 ECMA-262 兼容；已支持命名组、反向引用 `\1`–`\9`/`\k<name>`、lookahead/lookbehind 等语法；Unicode 属性转义 `\p{...}` 尚未实现）
 - **YAML**：1.2 解析器（`yaml_parse` / `yaml_parse_all` / `yaml_to_json`），交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；支持块/流集合、块标量、锚点别名、多文档、显式 `?` 键、复杂键、多行标量折叠、`%YAML`/`%TAG`/保留指令、标签句柄解析（主句柄 `!`、次句柄 `!!`、命名句柄 `!e!`、逐字标签 `!<...>`）、核心标签与 `!!binary`/`!!timestamp`/`!!set`/`!!omap`/`!!pairs`、本地与自定义标签
-- **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；浏览器演示页（MoonBit 编译为 JS），实时渲染（AST 视图、渲染耗时实测、一键示例、HTML → Markdown）
+- **CLI 与演示**：`cmd/main` 命令行（渲染、统计、lint、TOC、diff、TOML/JSON/YAML 转换）；浏览器演示页（MoonBit 编译为 JS）实时渲染，[工具集页](https://yuxuan-fan.github.io/moonmark/tools.html)含 AST 视图、差异对比、各格式解析试用与 HTML → Markdown
 
 ## 合规对照
 
@@ -103,7 +103,7 @@ nav = ["intro", "guide", "api"]
 
 ## 真实应用：在线 Markdown 编辑器
 
-演示页本身就是一个可直接用的在线 Markdown 编辑器（[打开编辑器](https://yuxuan-fan.github.io/moonmark/)）：分栏编辑与实时预览（GFM / 代码高亮 / 扩展语法 / 数学公式开关），文档大纲可点击跳转，字数与阅读时长、lint 检查提醒随输入实时更新，可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown，内容自动保存到浏览器本地（不上传）。解析、统计、大纲与检查全部由 MoonBit 编译的 JavaScript 在浏览器本地计算（JS 构建，不是 WASM），页面不重新实现解析逻辑；编辑器状态来自库函数 `editor_state_json`，LaTeX 导出与 CLI 的 `--latex` 用的是同一个 `to_latex`。展示页本身也自举：标题、指标、工具说明与页脚写在 `demo/home.md` 里，构建时由 moonmark 自己渲染注入页面（`scripts/build_home.py`，`demo/build.sh` 自动跑），指南 / API / 搜索页由文档站生成器生成。
+演示页本身就是一个可直接用的在线 Markdown 编辑器（[打开编辑器](https://yuxuan-fan.github.io/moonmark/)）：分栏编辑与实时预览（GFM / 代码高亮 / 扩展语法 / 数学公式默认全部开启，工具栏齿轮里可逐项关掉看差别），文档大纲可点击跳转，字数与阅读时长、lint 检查提醒随输入实时更新，可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown，内容自动保存到浏览器本地（不上传）。解析、统计、大纲与检查全部由 MoonBit 编译的 JavaScript 在浏览器本地计算（JS 构建，不是 WASM），页面不重新实现解析逻辑；编辑器状态来自库函数 `editor_state_json`，LaTeX 导出与 CLI 的 `--latex` 用的是同一个 `to_latex`。展示页本身也自举：标题、指标、应用与工具说明、页脚写在 `demo/home.md` 里，构建时由 moonmark 自己渲染注入首页与工具集页（`scripts/build_home.py`，`demo/build.sh` 自动跑），指南 / API / 搜索页由文档站生成器生成。
 
 ## 真实应用：配置文件转换工具
 

@@ -94,6 +94,39 @@
   select { padding:6px 8px; border:1px solid var(--border); border-radius:8px;
     background:var(--surface); color:var(--text); font-size:.85rem; }
 
+
+  /* discreet render-settings popover (gear) */
+  .settings { position:relative; }
+  .settings > summary { list-style:none; cursor:pointer; display:inline-flex;
+    align-items:center; justify-content:center; width:32px; height:32px;
+    border-radius:999px; border:1px solid var(--border); background:var(--surface);
+    font-size:1rem; line-height:1; color:var(--muted); }
+  .settings > summary::-webkit-details-marker { display:none; }
+  .settings > summary:hover { color:var(--text); background:var(--surface-muted); }
+  .settings[open] > summary { color:var(--accent); border-color:var(--accent); }
+  .settings-panel { position:absolute; right:0; top:calc(100% + 8px); z-index:30;
+    min-width:230px; padding:14px 16px; display:flex; flex-direction:column; gap:12px;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    box-shadow:var(--shadow); }
+  .settings-panel h3 { margin:0; font-size:.78rem; color:var(--muted);
+    letter-spacing:.05em; text-transform:uppercase; }
+  .settings-panel .hint { margin:0; font-size:.8rem; }
+  .settings-panel .switch { justify-content:space-between; width:100%; }
+
+
+  .menu { position:relative; }
+  .menu > summary { list-style:none; cursor:pointer; }
+  .menu > summary::-webkit-details-marker { display:none; }
+  .menu-panel { position:absolute; right:0; top:calc(100% + 8px); z-index:30;
+    min-width:190px; padding:6px; display:flex; flex-direction:column; gap:2px;
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    box-shadow:var(--shadow); }
+  .menu-panel button { display:flex; justify-content:space-between; gap:18px;
+    padding:8px 11px; border:0; border-radius:8px; background:transparent;
+    font-size:.88rem; font-weight:550; text-align:left; }
+  .menu-panel button:hover { background:var(--surface-muted); }
+  .menu-panel button span { color:var(--muted); font-size:.8rem; font-weight:500; }
+
   /* editor app card (Dillinger/StackEdit chrome) */
   .editor-card { background:var(--surface); border:1px solid var(--border);
     border-radius:18px; box-shadow:var(--shadow); overflow:hidden; }
@@ -367,6 +400,34 @@
     .tools { padding:16px; }
     .tools-nav { margin-top:26px; }
   }
+
+  /* big-company homepage polish: whitespace, one accent, product frame */
+  .hero { padding:88px 0 40px; }
+  .hero h1 { font-size:3.4rem; letter-spacing:-.035em; line-height:1.08; }
+  .showcase { margin:36px 0 28px; }
+  .editor-card { box-shadow:0 1px 2px rgba(16,24,40,.06),0 32px 80px -32px rgba(91,75,214,.45); }
+  .apps { margin:72px 0 8px; }
+  .apps-intro { text-align:center; max-width:640px; margin:0 auto 28px; }
+  .apps-intro h2 { font-size:2rem; letter-spacing:-.03em; margin:0 0 10px; }
+  .apps-intro p { color:var(--muted); margin:0; line-height:1.7; }
+  .apps-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .app-card { display:flex; flex-direction:column; gap:8px; padding:22px;
+    background:var(--surface); border:1px solid var(--border); border-radius:16px;
+    text-decoration:none; color:var(--text); transition:border-color .15s,transform .15s; }
+  .app-card:hover { border-color:var(--accent); transform:translateY(-2px); }
+  .app-icon { width:36px; height:36px; display:inline-flex; align-items:center;
+    justify-content:center; border-radius:10px; background:var(--accent-soft);
+    color:var(--accent); font-size:1.05rem; }
+  .app-card h3 { margin:4px 0 0; font-size:1.02rem; letter-spacing:-.01em; }
+  .app-card p { margin:0; color:var(--muted); font-size:.88rem; line-height:1.65; flex:1; }
+  .app-link { color:var(--accent); font-size:.86rem; font-weight:650; }
+  footer { margin-top:72px; padding:36px 0 8px; }
+  @media (max-width:1020px){ .apps-grid{grid-template-columns:repeat(2,1fr);} }
+  @media (max-width:760px){
+    .hero{padding:48px 0 26px;} .hero h1{font-size:2.1rem;}
+    .apps{margin:48px 0 4px;} .apps-grid{grid-template-columns:1fr;}
+    .apps-intro h2{font-size:1.55rem;}
+  }
 </style>
 <script>
   // Theme before first paint: stored choice, else system preference.
@@ -384,6 +445,7 @@
   <div class="topbar-in">
     <a class="brand" href="./"><span class="logo" aria-hidden="true">🌙</span>moonmark</a>
     <nav aria-label="站点导航">
+      <a href="./tools.html">工具集</a>
       <a href="./config.html">配置转换</a>
       <a href="./guide.html">使用指南</a>
       <a href="./api.html">API</a>
@@ -428,33 +490,34 @@
 </li>
 </ul></section>
 
-  <section class="editor-card" aria-label="在线 Markdown 编辑器">
+  <section class="editor-card" id="editor" aria-label="在线 Markdown 编辑器">
     <div class="editor-toolbar" role="toolbar" aria-label="编辑器工具栏">
-      <label class="switch" for="gfm-toggle" title="GitHub 风格扩展：表格、删除线、任务列表、脚注、自动链接"><input type="checkbox" id="gfm-toggle" checked><span class="track" aria-hidden="true"></span>GFM</label>
-      <label class="switch" for="highlight-toggle" title="代码块语法着色（8 种语言）"><input type="checkbox" id="highlight-toggle"><span class="track" aria-hidden="true"></span>代码高亮</label>
-      <label class="switch" for="extra-toggle" title="定义列表与上标"><input type="checkbox" id="extra-toggle"><span class="track" aria-hidden="true"></span>扩展语法</label>
-      <label class="switch" for="math-toggle" title="$...$ 行内公式与 $$...$$ 块公式"><input type="checkbox" id="math-toggle"><span class="track" aria-hidden="true"></span>数学公式</label>
-      <span class="group">
-        <select id="highlight-lang" aria-label="高亮语言示例">
-          <option value="moonbit">MoonBit 示例</option>
-          <option value="javascript">JavaScript 示例</option>
-          <option value="python">Python 示例</option>
-          <option value="go">Go 示例</option>
-          <option value="rust">Rust 示例</option>
-          <option value="java">Java 示例</option>
-          <option value="css">CSS 示例</option>
-          <option value="html">HTML 示例</option>
-        </select>
-        <button class="btn small" id="highlight-sample" type="button">插入示例代码</button>
-      </span>
-      <span class="spacer"></span>
       <span class="group">
         <button class="btn small" id="open-md" type="button">打开 .md</button>
         <input type="file" id="open-md-file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
-        <button class="btn small" id="copy-html" type="button">复制 HTML</button>
-        <button class="btn small" id="export-md" type="button">⬇ Markdown</button>
-        <button class="btn small" id="export-latex" type="button">⬇ LaTeX</button>
-        <button class="btn small primary" id="export-html" type="button">⬇ HTML</button>
+      </span>
+      <span class="spacer"></span>
+      <span class="group">
+        <details class="settings" id="render-settings">
+          <summary aria-label="渲染设置" title="渲染设置">⚙</summary>
+          <div class="settings-panel" role="group" aria-label="渲染设置">
+            <h3>渲染设置</h3>
+            <label class="switch" for="gfm-toggle" title="GitHub 风格扩展：表格、删除线、任务列表、脚注、自动链接">GFM 扩展<input type="checkbox" id="gfm-toggle" checked><span class="track" aria-hidden="true"></span></label>
+            <label class="switch" for="highlight-toggle" title="代码块语法着色（8 种语言）">代码高亮<input type="checkbox" id="highlight-toggle" checked><span class="track" aria-hidden="true"></span></label>
+            <label class="switch" for="extra-toggle" title="定义列表与上标">扩展语法<input type="checkbox" id="extra-toggle" checked><span class="track" aria-hidden="true"></span></label>
+            <label class="switch" for="math-toggle" title="$...$ 行内公式与 $$...$$ 块公式">数学公式<input type="checkbox" id="math-toggle" checked><span class="track" aria-hidden="true"></span></label>
+            <p class="hint">默认全部开启；关掉某一项可以看纯 CommonMark 的渲染差别。</p>
+          </div>
+        </details>
+        <details class="menu" id="export-menu">
+          <summary class="btn small primary" aria-haspopup="menu">导出 ▾</summary>
+          <div class="menu-panel" role="menu" aria-label="导出">
+            <button id="export-html" type="button" role="menuitem">HTML <span>完整页面</span></button>
+            <button id="export-md" type="button" role="menuitem">Markdown <span>.md</span></button>
+            <button id="export-latex" type="button" role="menuitem">LaTeX <span>.tex</span></button>
+            <button id="copy-html" type="button" role="menuitem">复制 HTML <span>到剪贴板</span></button>
+          </div>
+        </details>
       </span>
     </div>
     <div class="samples-row"><span class="samples-label">示例</span><span class="samples" id="samples" style="display:contents"></span></div>
@@ -479,310 +542,41 @@
     </div>
   </section>
 
-  <div class="tools-intro"><h2>更多工具</h2>
-<p>同一个库的其它能力，全部在浏览器里由 MoonBit 现场计算。</p></div>
-  <div class="tools-nav" aria-label="工具导航">
-    <a href="#tool-ast">AST</a><a href="#tool-dev">开发者工具</a><a href="#tool-diff">差异对比</a>
-    <a href="#tool-toml">TOML</a><a href="#tool-json">JSON</a><a href="#tool-yaml">YAML</a>
-    <a href="#tool-convert">JSON ↔ TOML</a><a href="#tool-html2md">HTML → Markdown</a>
-    <a href="#tool-schema">Schema 校验</a><a href="#tool-perf">性能实测</a>
-    <a href="#tool-blog">博客引擎</a><a href="#tool-docsite">文档站生成器</a>
-  </div>
-
-<section class="tools" id="tool-ast" aria-label="AST 视图">
-    <div class="tools-head"><h3>AST 视图</h3>
-<p>解析出的抽象语法树，随输入实时更新 · 与渲染用的是同一棵树（GFM / 扩展 / 数学开关同样生效）</p></div>
-    <pre class="ast-output" id="ast-output"></pre>
+  <section class="apps" aria-label="真实应用">
+    <div class="apps-intro"><h2>不只是解析器</h2>
+<p>同一个库长出的真实应用，每一个都能直接用。</p></div>
+    <div class="apps-grid">
+      <a class="app-card" href="./guide.html">
+        <span class="app-icon" aria-hidden="true">▦</span>
+        <h3>文档站生成器</h3>
+        <p>一条命令把 Markdown 目录变成带导航、目录与搜索的静态站——本站的指南与 API 页就是它生成的。</p>
+        <span class="app-link">看生成效果 →</span>
+      </a>
+      <a class="app-card" href="#editor">
+        <span class="app-icon" aria-hidden="true">✎</span>
+        <h3>在线 Markdown 编辑器</h3>
+        <p>实时预览、大纲、字数与 lint、导出 HTML / LaTeX，全部在浏览器本地计算，文档不上传。</p>
+        <span class="app-link">就是上面这个 →</span>
+      </a>
+      <a class="app-card" href="./config.html">
+        <span class="app-icon" aria-hidden="true">⇄</span>
+        <h3>配置文件转换</h3>
+        <p>YAML / TOML / JSON 任意互转，自动识别格式，语法与 JSON Schema 校验。</p>
+        <span class="app-link">打开转换工具 →</span>
+      </a>
+      <a class="app-card" href="./tools.html">
+        <span class="app-icon" aria-hidden="true">⚒</span>
+        <h3>工具集</h3>
+        <p>AST 视图、差异对比、TOML / JSON / YAML 解析试用、HTML → Markdown、性能实测。</p>
+        <span class="app-link">全部工具 →</span>
+      </a>
+    </div>
   </section>
 
-
-  <section class="tools" id="tool-dev" aria-label="开发者工具">
-    <div class="tools-head"><h3>开发者工具</h3>
-<p>由 MoonBit 实时计算 · 作用于上方输入框里的文档</p></div>
-    <div class="tools-buttons">
-      <button class="btn" id="lint-run" type="button">检查 Lint</button>
-      <button class="btn" id="toc-run" type="button">生成目录</button>
-      <button class="btn" id="analyze-run" type="button">文档分析</button>
-      <button class="btn" id="stream-run" type="button">▶ 流式播放</button>
-      <span class="hint" id="tools-status"></span>
-    </div>
-    <pre class="tools-output" id="tools-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-diff" aria-label="文档差异对比">
-    <div class="tools-head"><h3>文档差异对比</h3>
-<p>两个版本的 Markdown，逐块对比，改动的块逐词标出 · 由 MoonBit 计算（GFM 开启）</p></div>
-    <div class="diff-inputs">
-      <label>旧版本
-        <textarea id="diff-a" spellcheck="false"># 更新日志
-
-- 修复了登录问题
-- 优化了启动速度
-
-## 已知问题
-
-偶尔会闪退。</textarea>
-      </label>
-      <label>新版本
-        <textarea id="diff-b" spellcheck="false"># 更新日志
-
-- 修复了登录问题
-- 优化了启动速度与内存占用
-- 新增深色模式
-
-## 已知问题
-
-偶尔会在启动时闪退。
-
-## 路线图
-
-下个版本支持插件。</textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <button class="btn primary" id="diff-run" type="button">对比差异</button>
-      <span class="hint" id="diff-status"></span>
-    </div>
-    <pre class="tools-output" id="diff-report" hidden></pre>
-    <div class="preview diff-preview" id="diff-preview" hidden></div>
-  </section>
-
-  <section class="tools" id="tool-toml" aria-label="TOML 解析试用">
-    <div class="tools-head"><h3>TOML 解析试用</h3>
-<p>输入 TOML 文本，MoonBit 现场解析并输出规范化 JSON · 与 <code>moon run cmd/main -- --toml</code> 相同；v1.1 加 <code>--toml11</code></p></div>
-    <p class="samples-label">TOML 1.1 示例（点一下就载入，v1.0 下会解析失败）</p>
-    <div class="samples" id="toml-samples">
-      <button class="chip" type="button" data-sample="转义">\e 与 \x 转义</button>
-      <button class="chip" type="button" data-sample="无秒时间">无秒时间</button>
-      <button class="chip" type="button" data-sample="多行内联表">多行内联表</button>
-    </div>
-    <div class="diff-inputs" style="grid-template-columns: 1fr">
-      <label>TOML 输入
-        <textarea id="toml-input" spellcheck="false">title = "moonmark"
-
-[owner]
-name = "fan"
-age = 3
-
-[dependencies]
-moonbit = "0.1.0"</textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <label class="switch">版本
-        <select id="toml-version" aria-label="TOML 版本">
-          <option value="1.0" selected>v1.0</option>
-          <option value="1.1">v1.1</option>
-        </select>
-      </label>
-      <button class="btn primary" id="toml-run" type="button">解析 TOML</button>
-      <button class="btn" id="toml-serialize" type="button">序列化为 TOML</button>
-      <span class="hint" id="toml-status"></span>
-    </div>
-    <pre class="tools-output" id="toml-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-json" aria-label="JSON 解析试用">
-    <div class="tools-head"><h3>JSON 解析试用</h3>
-<p>输入 JSON 文本，MoonBit 现场解析并输出规范化 JSON（键已排序） · 与 <code>moon run cmd/main -- --json</code> 相同</p></div>
-    <p class="samples-label">示例（点一下就载入）</p>
-    <div class="samples" id="json-samples">
-      <button class="chip" type="button" data-sample="对象">对象与数组</button>
-      <button class="chip" type="button" data-sample="转义">转义与 Unicode</button>
-      <button class="chip" type="button" data-sample="非法">非法 JSON</button>
-    </div>
-    <div class="diff-inputs" style="grid-template-columns: 1fr">
-      <label>JSON 输入
-        <textarea id="json-input" spellcheck="false">{"title": "moonmark", "tags": ["markdown", "toml", "json"], "version": 0.14}</textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <button class="btn primary" id="json-run" type="button">解析 JSON</button>
-      <span class="hint" id="json-status"></span>
-    </div>
-    <pre class="tools-output" id="json-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-yaml" aria-label="YAML 解析试用">
-    <div class="tools-head"><h3>YAML 解析试用</h3>
-<p>输入 YAML 文本，MoonBit 现场解析并输出规范化 JSON（键已排序） · 与 <code>moon run cmd/main -- --yaml</code> 相同；支持块/流集合、块标量、锚点别名、多文档、显式 <code>?</code> 键、核心标签、复杂键、多行标量折叠</p></div>
-    <p class="samples-label">示例（点一下就载入）</p>
-    <div class="samples" id="yaml-samples">
-      <button class="chip" type="button" data-sample="块标量">块标量</button>
-      <button class="chip" type="button" data-sample="流集合">流集合</button>
-      <button class="chip" type="button" data-sample="锚点">锚点别名</button>
-      <button class="chip" type="button" data-sample="文档标记">文档标记</button>
-      <button class="chip" type="button" data-sample="非法">非法 YAML</button>
-    </div>
-    <div class="diff-inputs" style="grid-template-columns: 1fr">
-      <label>YAML 输入
-        <textarea id="yaml-input" spellcheck="false">title: moonmark
-version: 0.27
-tags:
-  - markdown
-  - yaml
-owner:
-  name: fan
-  active: true</textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <button class="btn primary" id="yaml-run" type="button">解析 YAML</button>
-      <span class="hint" id="yaml-status"></span>
-    </div>
-    <pre class="tools-output" id="yaml-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-convert" aria-label="JSON 与 TOML 互转">
-    <div class="tools-head"><h3>配置文件转换</h3>
-<p>YAML / TOML / JSON 任意互转，自动识别输入格式，语法与 JSON Schema 校验，由 MoonBit 现场计算 · <a href="./config.html">打开配置转换工具</a> · 命令行同款 <code>moon run cmd/main -- --convert=yaml 'a = 1'</code>；下方小工具是 JSON ↔ TOML 快速版</p></div>
-    <p class="samples-label">示例（点一下就载入）</p>
-    <div class="samples" id="convert-samples">
-      <button class="chip" type="button" data-sample="JSON 配置">JSON 配置</button>
-      <button class="chip" type="button" data-sample="TOML 配置">TOML 配置</button>
-      <button class="chip" type="button" data-sample="含 null">含 null（会失败）</button>
-    </div>
-    <div class="diff-inputs" style="grid-template-columns: 1fr">
-      <label>输入
-        <textarea id="convert-input" spellcheck="false">{
-  "title": "moonmark",
-  "version": 14,
-  "tags": ["markdown", "toml"],
-  "owner": { "name": "fan", "admin": true }
-}</textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <label class="switch">方向
-        <select id="convert-direction" aria-label="转换方向">
-          <option value="json-to-toml" selected>JSON → TOML</option>
-          <option value="toml-to-json">TOML → JSON（v1.0）</option>
-          <option value="toml-to-json-11">TOML → JSON（v1.1）</option>
-        </select>
-      </label>
-      <button class="btn primary" id="convert-run" type="button">转换</button>
-      <button class="btn" id="convert-roundtrip" type="button">双向往返验证</button>
-      <span class="hint" id="convert-status"></span>
-    </div>
-    <pre class="tools-output" id="convert-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-html2md" aria-label="HTML 转 Markdown">
-    <div class="tools-head"><h3>HTML → Markdown</h3>
-<p>把 HTML 转回 Markdown，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --html-to-md</code> 相同；往返保留含义、不保证逐字相同（引用式链接变行内链接、软换行变空格、代码围栏信息串只留首词，见 README）</p></div>
-    <p class="samples-label">示例（点一下就载入）</p>
-    <div class="samples" id="html2md-samples">
-      <button class="chip" type="button" data-sample="文章">文章</button>
-      <button class="chip" type="button" data-sample="表格与任务列表">表格与任务列表</button>
-    </div>
-    <div class="diff-inputs" style="grid-template-columns: 1fr">
-      <label>HTML 输入
-        <textarea id="html2md-input" spellcheck="false"><h1>你好</h1>
-<p>一段 <em>强调</em> 和 <strong>加粗</strong>，还有一个 <a href="https://example.com">链接</a>。</p>
-<ul>
-<li>第一项</li>
-<li>第二项</li>
-</ul></textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <button class="btn primary" id="html2md-run" type="button">转换为 Markdown</button>
-      <button class="btn" id="html2md-roundtrip" type="button">Markdown → HTML → Markdown 往返验证</button>
-      <span class="hint" id="html2md-status"></span>
-    </div>
-    <pre class="tools-output" id="html2md-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-schema" aria-label="Schema 校验">
-    <div class="tools-head"><h3>Schema 校验</h3>
-<p>用 JSON Schema 校验 JSON 或 TOML 配置，由 MoonBit 现场计算 · 与 <code>moon run cmd/main -- --schema-check</code> / <code>--toml-schema-check</code> 相同；TOML 会先转成 JSON（日期时间算字符串）</p></div>
-    <p class="samples-label">示例（点一下就载入）</p>
-    <div class="samples" id="schema-samples">
-      <button class="chip" type="button" data-sample="通过">通过的配置</button>
-      <button class="chip" type="button" data-sample="端口越界">端口越界</button>
-      <button class="chip" type="button" data-sample="缺字段">缺必填字段</button>
-      <button class="chip" type="button" data-sample="TOML 配置">TOML 配置</button>
-      <button class="chip" type="button" data-sample="$ref 示例">$ref 示例</button>
-      <button class="chip" type="button" data-sample="pattern 示例">pattern 示例</button>
-    </div>
-    <div class="diff-inputs">
-      <label>JSON Schema
-        <textarea id="schema-input" spellcheck="false">{
-  "type": "object",
-  "required": ["name", "port"],
-  "properties": {
-    "name": { "type": "string", "minLength": 1 },
-    "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
-    "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true }
-  },
-  "additionalProperties": false
-}</textarea>
-      </label>
-      <label>待校验的文档
-        <textarea id="schema-doc" spellcheck="false">{"name": "moonmark", "port": 8080, "tags": ["markdown", "toml"]}</textarea>
-      </label>
-    </div>
-    <div class="tools-buttons">
-      <label class="switch">文档格式
-        <select id="schema-format" aria-label="文档格式">
-          <option value="json" selected>JSON</option>
-          <option value="toml">TOML（v1.0）</option>
-          <option value="toml-11">TOML（v1.1）</option>
-        </select>
-      </label>
-      <button class="btn primary" id="schema-run" type="button">校验</button>
-      <span class="hint" id="schema-status"></span>
-    </div>
-    <pre class="tools-output" id="schema-output" hidden></pre>
-  </section>
-
-  <section class="tools" id="tool-perf" aria-label="性能对比">
-    <div class="tools-head"><h3>性能对比</h3>
-<p>点「在浏览器里实测」，MoonBit 现场生成约 200 KB 的 JSON 文档和约 100 KB 的 Markdown 文档，各跑 3 次取平均 · 数字来自你这台机器、这个浏览器，不是写死的</p></div>
-    <div class="tools-buttons">
-      <button class="btn primary" id="perf-run" type="button">在浏览器里实测</button>
-      <span class="hint" id="perf-status">还没测过。实测用的是 JS 后端构建（moonmark.js），比 native release 慢是正常的。</span>
-    </div>
-    <div id="perf-result" hidden>
-      <table class="perf-table">
-        <thead><tr><th>操作</th><th>文档大小</th><th>耗时（3 次平均）</th><th>吞吐</th><th>结论</th></tr></thead>
-        <tbody id="perf-rows"></tbody>
-      </table>
-      <p class="hint" id="perf-note" style="margin:8px 0 0"></p>
-    </div>
-    <div class="md-body" style="margin-top:12px"><p>参考值（开发机实测，2026-12-10，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）。Markdown 渲染的完整基准见性能基准页。</p></div>
-  </section>
-
-  <section class="tools" id="tool-blog" aria-label="下游项目">
-    <div class="tools-head"><h3>下游项目：博客引擎</h3>
-<p>一个真正用 moonmark 当库的项目 · 不是演示用的假数据</p></div>
-    <div class="md-body"><p>博客引擎在 <code>examples/blog-engine/</code>：它自己不解析 Markdown，只调用 moonmark 的公开 API（<code>render_page</code>、<code>analyze_document</code>、<code>to_plain_text</code>），把 3 篇示例文章变成首页、文章页、标签页和 RSS 订阅源。运行它：</p>
-<pre><code>moon run examples/blog-engine
-moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
-</code></pre>
-<p>它证明 moonmark 是基础设施：别的 MoonBit 项目可以直接依赖它做内容渲染，而不用自己再写一个解析器。</p></div>
-  </section>
-
-  <section class="tools" id="tool-docsite" aria-label="下游项目：文档站生成器">
-    <div class="tools-head"><h3>下游项目：文档站生成器</h3>
-<p>多页 Markdown → 带导航、搜索、站点地图的静态站 · 由 MoonBit 现场生成</p></div>
-    <div class="md-body"><p>点「生成文档站」，MoonBit 会现场生成一个 3 页的示例站（首页、3 个文档页、搜索页、搜索索引、站点地图）。生成的文件列在下面，点文件名可以在下方预览；站内链接在 iframe 预览里无法跳转（没有真实的服务器路径），想看完整站点可以运行 <code>moon run examples/docs-site</code>。</p>
-<p>点「一键生成并校验」，MoonBit 会现场跑完整的一键工作流：6 页示例站（<code>examples/docs-repo/</code> 的内容）+ 校验报告。示例站的故障排查页故意留了一个断链和一个跳级标题，报告会当场把它们抓出来；本地跑同样的工作流用 <code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code>。</p></div>
-    <div class="tools-buttons">
-      <button class="btn primary" id="docsite-run" type="button">生成文档站</button>
-      <button class="btn" id="docsite-workflow-run" type="button">一键生成并校验</button>
-      <span class="hint" id="docsite-status"></span>
-    </div>
-    <div class="samples" id="docsite-files" style="margin-top:12px"></div>
-    <iframe class="docsite-frame" id="docsite-frame" hidden sandbox="allow-scripts" title="文档站预览"></iframe>
-    <pre class="tools-output" id="docsite-source" hidden></pre>
-    <pre class="tools-output" id="docsite-report" hidden></pre>
-  </section>
-
-  <footer><p>文档：<a href="./guide.html">使用指南</a> · <a href="./api.html">API 概览</a> · <a href="./benchmarks.html">性能基准</a></p>
-<p>本页内容由 moonmark 自己渲染生成：标题、指标、工具说明与页脚写在 <code>demo/home.md</code> 里，构建时由 moonmark 本身渲染注入页面（<code>scripts/build_home.py</code>）；指南 / API / 搜索页同样由 moonmark 的文档站生成器生成。编辑器与工具的交互控件是手写的。</p>
+  <footer><p>文档：<a href="./guide.html">使用指南</a> · <a href="./api.html">API 概览</a> · <a href="./tools.html">工具集</a> · <a href="./config.html">配置转换</a> · <a href="./benchmarks.html">性能基准</a></p>
+<p>本页内容由 moonmark 自己渲染生成：标题、指标、应用与工具说明、页脚写在 <code>demo/home.md</code> 里，构建时由 moonmark 本身渲染注入首页与工具集页（<code>scripts/build_home.py</code>）；指南 / API / 搜索页同样由 moonmark 的文档站生成器生成。编辑器与工具的交互控件是手写的。</p>
 <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
-<p>命令行：<code>moon run cmd/main -- &quot;# Hello&quot;</code> · 文件转换：<code>sh scripts/moonmark --gfm notes.md</code> · 静态站：<code>sh scripts/moonmark-site.sh src out --gfm</code> · 一键文档站（含校验报告）：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 死链检查：<code>sh scripts/moonmark --check-links notes.md</code> · 代码高亮：<code>sh scripts/moonmark --highlight notes.md</code> · 差异对比：<code>sh scripts/moonmark --diff old.md new.md</code> · 导出 LaTeX：<code>sh scripts/moonmark --latex notes.md</code> · 导出纯文本：<code>sh scripts/moonmark --text notes.md</code></p></footer>
+<p>命令行：<code>moon run cmd/main -- &quot;# Hello&quot;</code> · 文档站：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 配置转换：<code>moon run cmd/main -- --convert=yaml 'a = 1'</code></p></footer>
 </div>
 <script type="module" src="./app.js"></script>
 </body>

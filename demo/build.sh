@@ -39,7 +39,7 @@ HEADER
 # 在模板里手写）。确定性生成，见 scripts/build_home.py。
 python3 scripts/build_home.py
 mkdir -p docs
-cp demo/index.html demo/app.js demo/moonmark.js docs/
+cp demo/index.html demo/app.js demo/tools.html demo/tools.js demo/moonmark.js docs/
 # 配置转换页（真实应用三）：独立页面，与演示页共用 moonmark.js。
 cp demo/config.html demo/config.js docs/
 # 许可全文随 Pages 一起发布：bundle 内嵌 MoonBit 标准库

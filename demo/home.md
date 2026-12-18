@@ -39,9 +39,15 @@
 
   GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾
 
+<!-- section:apps-intro -->
+
+## 不只是解析器
+
+同一个库长出的真实应用，每一个都能直接用。
+
 <!-- section:tools-intro -->
 
-## 更多工具
+## 工具集
 
 同一个库的其它能力，全部在浏览器里由 MoonBit 现场计算。
 
@@ -49,7 +55,7 @@
 
 ### AST 视图
 
-解析出的抽象语法树，随输入实时更新 · 与渲染用的是同一棵树（GFM / 扩展 / 数学开关同样生效）
+解析出的抽象语法树，随输入实时更新 · 与渲染用的是同一棵树（与编辑器的渲染设置一致）
 
 <!-- section:tool-dev -->
 
@@ -140,10 +146,10 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
 
 <!-- section:footer -->
 
-文档：[使用指南](./guide.html) · [API 概览](./api.html) · [性能基准](./benchmarks.html)
+文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [性能基准](./benchmarks.html)
 
-本页内容由 moonmark 自己渲染生成：标题、指标、工具说明与页脚写在 `demo/home.md` 里，构建时由 moonmark 本身渲染注入页面（`scripts/build_home.py`）；指南 / API / 搜索页同样由 moonmark 的文档站生成器生成。编辑器与工具的交互控件是手写的。
+本页内容由 moonmark 自己渲染生成：标题、指标、应用与工具说明、页脚写在 `demo/home.md` 里，构建时由 moonmark 本身渲染注入首页与工具集页（`scripts/build_home.py`）；指南 / API / 搜索页同样由 moonmark 的文档站生成器生成。编辑器与工具的交互控件是手写的。
 
 moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）· 离线可用：本页只依赖本地的 `moonmark.js`，不需要联网。
 
-命令行：`moon run cmd/main -- "# Hello"` · 文件转换：`sh scripts/moonmark --gfm notes.md` · 静态站：`sh scripts/moonmark-site.sh src out --gfm` · 一键文档站（含校验报告）：`sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs` · 死链检查：`sh scripts/moonmark --check-links notes.md` · 代码高亮：`sh scripts/moonmark --highlight notes.md` · 差异对比：`sh scripts/moonmark --diff old.md new.md` · 导出 LaTeX：`sh scripts/moonmark --latex notes.md` · 导出纯文本：`sh scripts/moonmark --text notes.md`
+命令行：`moon run cmd/main -- "# Hello"` · 文档站：`sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs` · 配置转换：`moon run cmd/main -- --convert=yaml 'a = 1'`
