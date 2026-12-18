@@ -106,6 +106,23 @@ pub fn analyze_report_text(md : String) -> String {
 }
 
 ///|
+/// Editor state JSON for the online editor: word count,
+/// reading time, heading outline and lint warnings in one
+/// call, computed by `editor_state_json` in the core library.
+#export_name("moonmark_editor")
+pub fn editor_state_text(md : String) -> String {
+  @lib.editor_state_json(md)
+}
+
+///|
+/// Export Markdown to a LaTeX fragment (the editor's
+/// "导出 LaTeX" download; same `to_latex` as the CLI).
+#export_name("moonmark_latex")
+pub fn latex_text(md : String) -> String {
+  @lib.to_latex(md)
+}
+
+///|
 /// Parse TOML (v1.0) text and return the document as normalized
 /// JSON (the same shape `moon run cmd/main -- --toml` prints:
 /// scalars as {"type", "value"} objects, tables as plain objects,

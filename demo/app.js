@@ -24,6 +24,8 @@ import {
   moonmark_stream_demo,
   moonmark_diff,
   moonmark_analyze,
+  moonmark_editor,
+  moonmark_latex,
   moonmark_ast_debug,
   moonmark_doc_site,
   moonmark_toml_parse,
@@ -591,6 +593,75 @@ function render() {
   $("spec-rate").textContent =
     stats.spec_passed + "/" + stats.spec_total + "（100%）";
   $("version-badge").textContent = stats.version;
+  updateEditorPanel(md);
+  try { localStorage.setItem("moonmark-editor-doc", md); } catch (e) { /* private mode */ }
+}
+
+// Editor panel: outline, word count / reading time and lint
+// warnings, all computed in MoonBit (moonmark_editor).
+function updateEditorPanel(md) {
+  const state = JSON.parse(moonmark_editor(md));
+  $("editor-meta").textContent =
+    "字数 " + state.words + " · 阅读时长约 " + state.reading_minutes +
+    " 分钟 · 自动保存到浏览器本地";
+  const outline = $("editor-outline");
+  if (state.outline.length === 0) {
+    outline.textContent = "（暂无标题）";
+  } else {
+    outline.innerHTML = "";
+    state.outline.forEach((h, idx) => {
+      const row = document.createElement("div");
+      row.style.marginLeft = (h.level - 1) * 14 + "px";
+      const link = document.createElement("a");
+      link.href = "#" + h.anchor;
+      link.textContent = h.text || "（空标题）";
+      link.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        const heads = preview.querySelectorAll("h1,h2,h3,h4,h5,h6");
+        if (heads[idx]) heads[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      row.appendChild(link);
+      outline.appendChild(row);
+    });
+  }
+  const lintEl = $("editor-lint");
+  const warnings = state.lint.map(
+    (w) => "第 " + w.line + " 行 [" + w.rule + "] " + w.message,
+  ).concat(state.issues);
+  lintEl.textContent = warnings.length === 0
+    ? "✓ 没有发现问题"
+    : warnings.join("\n");
+  lintEl.style.whiteSpace = "pre-wrap";
+}
+
+function downloadText(name, text, type) {
+  const blob = new Blob([text], { type: type + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportLatex() {
+  downloadText("moonmark-export.tex", moonmark_latex(input.value), "text/x-tex");
+}
+
+function exportMarkdown() {
+  downloadText("moonmark-export.md", input.value, "text/markdown");
+}
+
+function openMarkdownFile(file) {
+  if (!file) return;
+  file.text().then((text) => {
+    input.value = text;
+    currentSample = "";
+    document.querySelectorAll("#samples button").forEach((b) =>
+      b.classList.remove("active"),
+    );
+    render();
+  });
 }
 
 function loadSample(name) {
@@ -1290,6 +1361,10 @@ document.querySelectorAll("#toml-samples button").forEach((b) =>
 $("highlight-sample").addEventListener("click", loadHighlightSample);
 $("view-source").addEventListener("click", toggleSource);
 $("export-html").addEventListener("click", exportHtml);
+$("export-latex").addEventListener("click", exportLatex);
+$("export-md").addEventListener("click", exportMarkdown);
+$("open-md").addEventListener("click", () => $("open-md-file").click());
+$("open-md-file").addEventListener("change", (ev) => openMarkdownFile(ev.target.files[0]));
 $("copy-html").addEventListener("click", copyHtml);
 $("theme-toggle").addEventListener("click", toggleTheme);
 
@@ -1434,4 +1509,19 @@ console.assert(
   "moonmark_ast_debug smoke check failed",
 );
 
-loadSample("入门");
+console.assert(
+  JSON.parse(moonmark_editor("# T\n\nHello world.\n")).outline[0].text === "T" &&
+    moonmark_latex("# Hi\n").includes("\\section{Hi}"),
+  "moonmark editor smoke check failed",
+);
+
+// Restore the autosaved document if there is one; otherwise
+// start from the intro sample.
+let restored = null;
+try { restored = localStorage.getItem("moonmark-editor-doc"); } catch (e) { /* ignore */ }
+if (restored) {
+  input.value = restored;
+  render();
+} else {
+  loadSample("入门");
+}

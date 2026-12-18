@@ -74,6 +74,8 @@ pub fn doc_search_index_json(Array[DocPage], DocSiteConfig) -> String
 
 pub fn doc_site_config(String, String) -> DocSiteConfig
 
+pub fn editor_state_json(String) -> String
+
 pub fn escape_latex(String) -> String
 
 pub fn escape_text_chars(Array[Char]) -> String
