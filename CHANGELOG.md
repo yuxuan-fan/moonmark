@@ -1,5 +1,7 @@
 ## Unreleased
 
+- 第 152 轮展示页自举：首页内容改由 moonmark 自己渲染生成。标题、徽章、关键指标、12 个工具区说明与页脚从手写 HTML 移到 Markdown 源 `demo/home.md`，构建时由 moonmark CLI（`moon run cmd/main -- --gfm`）渲染，经 `scripts/build_home.py` 注入手写模板 `demo/index.template.html`（编辑器与工具的交互控件保留手写，app.js 依赖的全部元素 ID 不变），生成 `demo/index.html` 并同步 `docs/`；`demo/build.sh` 自动跑这一步，生成是确定性的。页脚如实注明「本页内容由 moonmark 自己渲染生成」。顺带修复 AST 工具区 section 上 12 个重复 id 属性的问题，每个工具区现在有各自唯一的锚点 id。README 在线编辑器一节补自举说明。
+
 - 第 151 轮性能优化（测试总数 4577 -> 4582，新增 5 个行为保持测试，见 `src/round151_test.mbt`）：定位并修复三处热路径浪费——① GFM 自动链接检查 `try_autolink_at` 原先在每个字符位置把剩余文本复制成字符串再比对前缀（每段文本 O(n²)），改为原地字符比对（新 `chars_start_with_at`），且只在触发字符 `w`/`h`/`f`/`@` 处尝试匹配；② 脚注提取每次 GFM 渲染都把全文拆行重组，无 `[^` 时走快速路径原样返回；相邻文本合并无相邻 Text 节点时不再复制；③ 实体表原先每次查找都重建 2,125 条数组并线性扫描，改为顶层表 + 二分查找（MoonBit 字符串序先比长度，故用自写字典序比较）；`decode_entities` 与 HTML 文本读取在无 `&` 时跳过字符串往返；`is_punct` 对 ASCII 非标点直接返回。同机同法对照（旧/新代码各跑两遍取中位，native release）：100 KB 文档 GFM 渲染 14.0 ms -> 3.18 ms（约快 4.4 倍），HTML -> Markdown 7.15 ms -> 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms -> 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms -> 33.7 ms，HTML -> Markdown 77.6 ms -> 42.3 ms。性能基准页与 README 性能表按 2026-12-18 实测重新生成（`python3 scripts/benchmarks.py`）。输出与优化前逐字相同，全部合规套件保持全绿。
 
 ## 0.31.0 — 2026-12-18

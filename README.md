@@ -103,7 +103,7 @@ nav = ["intro", "guide", "api"]
 
 ## 真实应用：在线 Markdown 编辑器
 
-演示页本身就是一个可直接用的在线 Markdown 编辑器（[打开编辑器](https://yuxuan-fan.github.io/moonmark/)）：分栏编辑与实时预览（GFM / 代码高亮 / 扩展语法 / 数学公式开关），文档大纲可点击跳转，字数与阅读时长、lint 检查提醒随输入实时更新，可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown，内容自动保存到浏览器本地（不上传）。解析、统计、大纲与检查全部由 MoonBit 编译的 JavaScript 在浏览器本地计算（JS 构建，不是 WASM），页面不重新实现解析逻辑；编辑器状态来自库函数 `editor_state_json`，LaTeX 导出与 CLI 的 `--latex` 用的是同一个 `to_latex`。
+演示页本身就是一个可直接用的在线 Markdown 编辑器（[打开编辑器](https://yuxuan-fan.github.io/moonmark/)）：分栏编辑与实时预览（GFM / 代码高亮 / 扩展语法 / 数学公式开关），文档大纲可点击跳转，字数与阅读时长、lint 检查提醒随输入实时更新，可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown，内容自动保存到浏览器本地（不上传）。解析、统计、大纲与检查全部由 MoonBit 编译的 JavaScript 在浏览器本地计算（JS 构建，不是 WASM），页面不重新实现解析逻辑；编辑器状态来自库函数 `editor_state_json`，LaTeX 导出与 CLI 的 `--latex` 用的是同一个 `to_latex`。展示页本身也自举：标题、指标、工具说明与页脚写在 `demo/home.md` 里，构建时由 moonmark 自己渲染注入页面（`scripts/build_home.py`，`demo/build.sh` 自动跑），指南 / API / 搜索页由文档站生成器生成。
 
 ## HTML → Markdown 往返说明
 

@@ -34,6 +34,10 @@ HEADER
 } > demo/moonmark.js
 # 同步一份到 docs/，供 GitHub Pages（源：main 分支 /docs 目录）发布；
 # Pages 上的演示页与本地 demo/ 保持一致。
+# 首页内容由 moonmark 自己渲染：demo/home.md 经 moonmark CLI 渲染
+# 注入 demo/index.template.html，生成 demo/index.html（交互控件
+# 在模板里手写）。确定性生成，见 scripts/build_home.py。
+python3 scripts/build_home.py
 mkdir -p docs
 cp demo/index.html demo/app.js demo/moonmark.js docs/
 # 许可全文随 Pages 一起发布：bundle 内嵌 MoonBit 标准库

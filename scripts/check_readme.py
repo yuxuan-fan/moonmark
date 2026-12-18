@@ -113,7 +113,7 @@ def main():
     # Demo page + API doc must quote the same totals; stale
     # numbers there are exactly what a reviewer screenshots.
     demo = read("demo/index.html")
-    check(f'<div class="num">{total}</div>' in demo,
+    check(f'<strong>{total}</strong>' in demo,
           f"demo/index.html test total == {total}")
     api = read("docs-src/api.md")
     check("343" in api, "docs-src/api.md quotes yaml-test-suite 343")
