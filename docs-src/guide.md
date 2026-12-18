@@ -87,7 +87,7 @@ cat notes.md | sh scripts/moonmark render --gfm -       # stdin
 sh scripts/moonmark docs docs-src /tmp/my-docs          # 文档站生成
 ```
 
-不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。注册表安装 `moon install yuxuan-fan/moonmark/cmd/moonmark` 需等下一个包含 `cmd/moonmark` 的版本发布后可用（0.31.0 还没有）。
+不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。注册表安装（0.32.0 起）：`moon install yuxuan-fan/moonmark/cmd/moonmark`。
 
 ## 在线演示
 

@@ -86,7 +86,7 @@ sh scripts/moonmark render --gfm notes.md -o notes.html  # 文件版（包装脚
 cat notes.md | sh scripts/moonmark render --gfm -       # stdin
 sh scripts/moonmark docs docs-src /tmp/my-docs          # 文档站生成
 </code></pre>
-<p>不安装也能跑：<code>moon run cmd/moonmark -- render &quot;# Hi&quot;</code>（旧入口 <code>moon run cmd/main -- ...</code> 同样可用）。注册表安装 <code>moon install yuxuan-fan/moonmark/cmd/moonmark</code> 需等下一个包含 <code>cmd/moonmark</code> 的版本发布后可用（0.31.0 还没有）。</p>
+<p>不安装也能跑：<code>moon run cmd/moonmark -- render &quot;# Hi&quot;</code>（旧入口 <code>moon run cmd/main -- ...</code> 同样可用）。注册表安装（0.32.0 起）：<code>moon install yuxuan-fan/moonmark/cmd/moonmark</code>。</p>
 <h2 id="在线演示">在线演示</h2>
 <p><a href="https://yuxuan-fan.github.io/moonmark/">演示页</a>可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。性能数字见<a href="https://yuxuan-fan.github.io/moonmark/benchmarks.html">性能基准页</a>。</p>
 <h2 id="生成文档站">生成文档站</h2>

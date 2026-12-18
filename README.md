@@ -83,10 +83,9 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000
 moonmark 自带一个命令行工具，动词子命令与标志两种写法等价，退出码：0 成功，1 输入解析/转换/校验失败或 lint 有问题，2 用法错误。
 
 ```sh
-# 安装（克隆仓库后；装到 ~/.moon/bin/moonmark）
-moon install ./cmd/moonmark
-# 注册表安装 moon install yuxuan-fan/moonmark/cmd/moonmark
-# 需等下一个包含 cmd/moonmark 的版本发布后可用（0.31.0 还没有）
+# 注册表安装（0.32.0 起；装到 ~/.moon/bin/moonmark）
+moon install yuxuan-fan/moonmark/cmd/moonmark
+# 或克隆仓库后本地安装：moon install ./cmd/moonmark
 
 moonmark render --gfm "# Hello *world*"   # Markdown → HTML
 moonmark latex "# Hi"                     # Markdown → LaTeX
