@@ -19,6 +19,8 @@ import {
   moonmark_stats_hl,
   moonmark_stats_gfm_hl,
   moonmark_stats_extra,
+  moonmark_render_options,
+  moonmark_stats_options,
   moonmark_lint,
   moonmark_toc,
   moonmark_stream_demo,
@@ -67,13 +69,39 @@ point = {
 const samples = {
   入门: `# moonmark
 
-一个用 **MoonBit** 写的 *CommonMark* 解析器。
+一个用 **MoonBit** 写的 *CommonMark* 解析器，通过官方全部 655 个示例。右边实时预览，下面每一节对应工具栏的一个开关，拨动开关就能看到差别。
 
-- 标题、段落、列表、引用
-- 代码块、链接、图片、强调
-- 通过 CommonMark 0.31.2 全部 655 个官方示例
+## GFM 开关（默认开）
 
-> 渲染结果在右边实时更新。
+| 功能 | 语法 |
+| --- | --- |
+| 表格 | 就是这一张 |
+| 删除线 | ~~旧价格~~ |
+
+- [x] 任务列表已完成
+- [ ] 关掉 GFM 开关，表格和删除线会变回字面文本
+
+## 代码高亮开关（默认关，打开试试）
+
+\`\`\`moonbit
+fn main {
+  let html = moonmark.render_gfm("# Hi")
+  println(html)
+}
+\`\`\`
+
+## 扩展语法开关（默认关，打开试试）
+
+定义列表
+:   打开「扩展语法」后，这一行会变成定义列表的释义。
+
+上标也一样：面积是 x^2^ 平方米。
+
+## 数学公式开关（默认关，打开试试）
+
+质能方程 $E = mc^2$，打开「数学公式」后会渲染成公式样式。
+
+> 渲染结果在右边实时更新。点下方示例 chips 还能载入更多专题示例。
 
 [了解 CommonMark](https://spec.commonmark.org/)
 `,
@@ -532,30 +560,31 @@ function astMode() {
   return "commonmark";
 }
 
+// The four toggles compose independently (moonmark_*_options):
+// each switch controls only its own feature group, so flipping
+// one never silently drops another (the old preset functions
+// bundled groups — e.g. turning math on dropped highlighting,
+// and turning GFM off did nothing while extra/math was on).
 function statsFor(md) {
-  if (mathToggle.checked) {
-    return JSON.parse(moonmark_stats_math(md));
-  }
-  if (extraToggle.checked) {
-    return JSON.parse(moonmark_stats_extra(md));
-  }
-  if (highlightToggle.checked) {
-    return JSON.parse(gfmToggle.checked ? moonmark_stats_gfm_hl(md) : moonmark_stats_hl(md));
-  }
-  return JSON.parse(gfmToggle.checked ? moonmark_stats_gfm(md) : moonmark_stats(md));
+  return JSON.parse(
+    moonmark_stats_options(
+      md,
+      gfmToggle.checked,
+      highlightToggle.checked,
+      extraToggle.checked,
+      mathToggle.checked,
+    ),
+  );
 }
 
 function htmlFor(md) {
-  if (mathToggle.checked) {
-    return moonmark_render_math(md);
-  }
-  if (extraToggle.checked) {
-    return moonmark_render_extra(md);
-  }
-  if (highlightToggle.checked) {
-    return gfmToggle.checked ? moonmark_render_gfm_hl(md) : moonmark_render_hl(md);
-  }
-  return gfmToggle.checked ? moonmark_render_gfm(md) : moonmark_render(md);
+  return moonmark_render_options(
+    md,
+    gfmToggle.checked,
+    highlightToggle.checked,
+    extraToggle.checked,
+    mathToggle.checked,
+  );
 }
 
 function render() {
@@ -1381,6 +1410,17 @@ console.assert(
   "moonmark_render_gfm smoke check failed",
 );
 console.assert(
+  // Toggles compose: math + highlight together keep both, and
+  // GFM off really turns the table off even with math on.
+  moonmark_render_options("```rust\nfn f() {}\n```\n\n$x^2$\n", true, true, false, true)
+    .includes("tok-k") &&
+    moonmark_render_options("```rust\nfn f() {}\n```\n\n$x^2$\n", true, true, false, true)
+      .includes("math-inline") &&
+    !moonmark_render_options("| a |\n| --- |\n| 1 |\n", false, false, false, true)
+      .includes("<table>"),
+  "moonmark_render_options composition smoke check failed",
+);
+console.assert(
   JSON.parse(moonmark_diff("# A\n\nOld.\n", "# A\n\nNew.\n")).changed === 1,
   "moonmark_diff smoke check failed",
 );
@@ -1516,10 +1556,25 @@ console.assert(
 );
 
 // Restore the autosaved document if there is one; otherwise
-// start from the intro sample.
+// start from the intro sample. An autosave that is exactly the
+// old intro sample (which contained none of the toggle
+// features, so the switches looked broken) is treated as no
+// autosave, so returning visitors get the new intro.
+const OLD_INTRO_SAMPLE = `# moonmark
+
+一个用 **MoonBit** 写的 *CommonMark* 解析器。
+
+- 标题、段落、列表、引用
+- 代码块、链接、图片、强调
+- 通过 CommonMark 0.31.2 全部 655 个官方示例
+
+> 渲染结果在右边实时更新。
+
+[了解 CommonMark](https://spec.commonmark.org/)
+`;
 let restored = null;
 try { restored = localStorage.getItem("moonmark-editor-doc"); } catch (e) { /* ignore */ }
-if (restored) {
+if (restored && restored !== OLD_INTRO_SAMPLE) {
   input.value = restored;
   render();
 } else {

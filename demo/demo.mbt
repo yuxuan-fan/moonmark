@@ -398,6 +398,62 @@ pub fn stats_json_math(md : String) -> String {
 }
 
 ///|
+/// Compose render options from the demo page's four independent
+/// toggles. Each toggle controls only its own feature group, so
+/// flipping one switch never silently drops another feature
+/// (the preset functions above bundle groups: e.g. the math
+/// preset turns highlighting back off).
+fn toggle_options(
+  gfm : Bool,
+  highlight : Bool,
+  extra : Bool,
+  math : Bool,
+) -> @lib.Options {
+  let mut opts = if gfm {
+    @lib.gfm_options()
+  } else {
+    @lib.commonmark_options()
+  }
+  if extra {
+    opts = @lib.with_superscript(@lib.with_definition_lists(opts))
+  }
+  if math {
+    opts = @lib.with_math(opts)
+  }
+  if highlight {
+    opts = @lib.with_highlight(opts)
+  }
+  opts
+}
+
+///|
+/// Render with the four demo toggles composed independently.
+#export_name("moonmark_render_options")
+pub fn render_html_options(
+  md : String,
+  gfm : Bool,
+  highlight : Bool,
+  extra : Bool,
+  math : Bool,
+) -> String {
+  @lib.render_with_options(md, toggle_options(gfm, highlight, extra, math))
+}
+
+///|
+/// Same as `stats_json`, with the four demo toggles composed
+/// independently.
+#export_name("moonmark_stats_options")
+pub fn stats_json_options(
+  md : String,
+  gfm : Bool,
+  highlight : Bool,
+  extra : Bool,
+  math : Bool,
+) -> String {
+  stats_json_with(md, toggle_options(gfm, highlight, extra, math))
+}
+
+///|
 /// Generate a three-page sample documentation site and return
 /// it as JSON: `{ "files": [{ "path", "content" }] }`. The
 /// site is built by `generate_doc_site` in the core library,
