@@ -296,6 +296,77 @@
     .install span { overflow-wrap:anywhere; }
     .editor-toolbar,.samples-row,.statusbar { max-width:100%; }
   }
+
+  /* polish iteration (2026-12-18): spacing rhythm, editor chrome,
+     mobile overflow fixes; overrides above, same element IDs */
+  body { background:
+    radial-gradient(960px 520px at 50% -160px, var(--accent-soft), transparent 72%),
+    var(--bg); }
+  .wrap { max-width:1240px; }
+  .topbar-in { max-width:1240px; }
+  .hero { padding:64px 0 34px; }
+  .hero h1 { font-size:3rem; margin-bottom:14px; }
+  .hero > p { max-width:720px; font-size:1.08rem; line-height:1.7; margin-bottom:24px; }
+  .install { padding:7px 7px 7px 20px; gap:14px; }
+  .install span { letter-spacing:.01em; }
+  .badges { margin-top:20px; }
+  .badges li { padding:4px 10px; font-size:.78rem; }
+  .showcase { margin:30px 0 22px; }
+  .showcase ul { gap:14px; }
+  .showcase li { padding:18px 20px 16px; border-radius:16px;
+    background:linear-gradient(180deg, var(--surface), var(--surface-muted)); }
+  .showcase li strong { font-size:1.85rem; }
+  .showcase li p:first-child { margin-bottom:6px; }
+  .editor-card { border-radius:20px;
+    box-shadow:0 1px 2px rgba(16,24,40,.05), 0 28px 64px -28px rgba(91,75,214,.35); }
+  .editor-toolbar { padding:10px 14px; gap:8px 13px; }
+  .editor-toolbar select { max-width:132px; }
+  .editor-toolbar .btn.small { padding:5px 10px; }
+  .btn.small { padding:5px 12px; border-radius:8px; }
+  .chip { padding:4px 11px; font-size:.82rem; white-space:nowrap; flex:0 0 auto; }
+  .samples-row { flex-wrap:nowrap; overflow-x:auto; padding:9px 14px;
+    scrollbar-width:thin; -webkit-overflow-scrolling:touch; }
+  .samples-label { flex:0 0 auto; }
+  .panes { grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);
+    height:clamp(460px, 64vh, 660px); }
+  .panes > * { min-width:0; min-height:0; }
+  .side { overflow-y:auto; padding:16px; }
+  .pane-head { background:var(--surface-muted); padding:8px 14px; }
+  textarea#input { min-height:0; overflow-y:auto; }
+  .preview { flex:1; min-height:0; overflow-y:auto; padding:4px 24px 24px; }
+  .statusbar { font-size:.8rem; padding:8px 14px; }
+  .tools { border-radius:16px; padding:20px 22px; min-width:0; }
+  .tools-head h3 { font-size:1.06rem; }
+  .tools-output,.ast-output,.md-body pre { max-width:100%; overflow-x:auto; }
+  .perf-table { display:block; overflow-x:auto; }
+  footer { line-height:1.75; }
+  @media (max-width: 1020px) {
+    .panes { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+    .side { max-height:150px; }
+  }
+  @media (max-width: 760px) {
+    .wrap { padding:0 12px 40px; }
+    .topbar nav a[href="./guide.html"],
+    .topbar nav a[href="./search.html"],
+    .topbar nav a[href="./benchmarks.html"] { display:none; }
+    .hero { padding:38px 2px 24px; }
+    .hero h1 { font-size:1.95rem; }
+    .hero > p { font-size:.98rem; }
+    .install { width:100%; border-radius:16px; padding:10px 12px;
+      flex-wrap:wrap; justify-content:center; text-align:center; }
+    .install span { overflow-wrap:anywhere; }
+    .showcase ul { gap:10px; }
+    .showcase li { padding:14px; overflow-wrap:anywhere; }
+    .showcase li strong { font-size:1.4rem; }
+    .panes { grid-template-columns:minmax(0,1fr); height:auto; }
+    .side { max-height:none; }
+    textarea#input { height:320px; flex:none; }
+    .preview { height:320px; flex:none; padding:4px 16px 18px; }
+    .editor-toolbar { gap:8px 12px; padding:10px 12px; }
+    .switch { font-size:.82rem; }
+    .tools { padding:16px; }
+    .tools-nav { margin-top:26px; }
+  }
 </style>
 <script>
   // Theme before first paint: stored choice, else system preference.
@@ -325,7 +396,7 @@
 <div class="wrap">
   <section class="hero">
     <h1>用 MoonBit 写的<br><span class="grad">CommonMark 解析器</span></h1>
-<p>官方示例 655/655 全过，带 GFM 扩展与 TOML / JSON / YAML 解析互转。下面就是它本身——在浏览器里实时运行，文档不上传。</p>
+<p>官方示例 655/655 全过，GFM 扩展与 TOML / JSON / YAML 解析互转，一库全包。下面就是它本身：在浏览器里实时运行，文档不上传。</p>
     <div class="install"><span>moon add yuxuan-fan/moonmark</span><a class="btn small primary" href="https://mooncakes.io/docs/yuxuan-fan/moonmark">Mooncakes</a></div>
     <div class="badges"><ul>
 <li><strong>✓ CommonMark 0.31.2 · 655/655</strong></li>
@@ -344,7 +415,7 @@
 </li>
 <li>
 <p><strong>4582</strong></p>
-<p>moon test 全部通过（含 TOML 1.0/1.1、JSONTestSuite 与 yaml-test-suite 343 例对照）</p>
+<p>moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）</p>
 </li>
 <li>
 <p><strong>2.63 ms</strong></p>

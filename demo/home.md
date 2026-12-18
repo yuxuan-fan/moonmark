@@ -10,7 +10,7 @@
 
 # 用 MoonBit 写的<br><span class="grad">CommonMark 解析器</span>
 
-官方示例 655/655 全过，带 GFM 扩展与 TOML / JSON / YAML 解析互转。下面就是它本身——在浏览器里实时运行，文档不上传。
+官方示例 655/655 全过，GFM 扩展与 TOML / JSON / YAML 解析互转，一库全包。下面就是它本身：在浏览器里实时运行，文档不上传。
 
 <!-- section:badges -->
 
@@ -29,7 +29,7 @@
 
 - **4582**
 
-  moon test 全部通过（含 TOML 1.0/1.1、JSONTestSuite 与 yaml-test-suite 343 例对照）
+  moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
 - **2.63 ms**
 
