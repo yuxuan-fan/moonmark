@@ -23,23 +23,23 @@
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
-| `moon test` | **4577 个测试全部通过** |
+| `moon test` | **4582 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单（另有 20 / 15 例因无效 UTF-8 无法嵌入为字符串、按名记录在数据文件头，嵌入的用例全部通过）；`json_spec_wbtest.mbt` 跑 287 个逐字嵌入的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 228 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账），`round146_test.mbt` 再跑 38 个（此前记录未嵌入的 `%TAG`/本地标签用例、解析器修复用例与未读文件，逐个读取后嵌入），`round147_test.mbt` 再跑 13 个（`!!binary`、`!!set`、复杂键结构断言与已满足期望的 `1.3-mod` 用例），合计 343 个；仅 BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）未嵌入；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 343 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码（非 UTF-8 字节保留 base64 文本形式）、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
 
 ## 性能
 
-实测数字（2026-12-11，本机，native release，各操作的中位值；完整表格与测量方法见 [性能基准页](docs/benchmarks.html)，在线版：https://yuxuan-fan.github.io/moonmark/benchmarks.html）：
+实测数字（2026-12-18，本机，native release，各操作的中位值；完整表格与测量方法见 [性能基准页](docs/benchmarks.html)，在线版：https://yuxuan-fan.github.io/moonmark/benchmarks.html）：
 
 | 操作 | 100 KB 文档（102,417 字节） | 1 MB 文档（1,048,864 字节） |
 | --- | --- | --- |
-| 解析（CommonMark） | 1.62 ms（63.4 MB/s） | 16.8 ms（62.5 MB/s） |
-| 渲染（CommonMark） | 2.63 ms（38.9 MB/s） | 30.0 ms（35.0 MB/s） |
-| 渲染（GFM，全部扩展） | 14.5 ms（7.0 MB/s） | 151.5 ms（6.9 MB/s） |
-| HTML → Markdown | 7.56 ms（13.5 MB/s） | 82.0 ms（12.8 MB/s） |
+| 解析（CommonMark） | 1.59 ms（64.2 MB/s） | 16.7 ms（62.8 MB/s） |
+| 渲染（CommonMark） | 2.52 ms（40.7 MB/s） | 28.9 ms（36.3 MB/s） |
+| 渲染（GFM，全部扩展） | 3.23 ms（31.7 MB/s） | 33.2 ms（31.6 MB/s） |
+| HTML → Markdown | 3.77 ms（27.2 MB/s） | 40.3 ms（26.0 MB/s） |
 
-JS 演示构建（node，同一份文档）渲染 100 KB 约 9.23 ms，比 native 慢约 3–4 倍。数字随机器而变；复现方法：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——cmark、pulldown-cmark 等没有在这台机器上跑过。
+JS 演示构建（node，同一份文档）渲染 100 KB 约 8.80 ms，比 native 慢约 3–4 倍。2026-12-18 第 151 轮性能优化（自动链接检查改为原地比对、脚注提取与实体解码加快速路径、实体表二分查找）后，同机同法对照：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍）；共享 CPU 虚拟机数字会浮动，量级稳定。数字随机器而变；复现方法：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——cmark、pulldown-cmark 等没有在这台机器上跑过。
 
 ## 安装
 

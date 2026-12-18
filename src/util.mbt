@@ -295,6 +295,28 @@ pub fn starts_with_ignore_case(chars : Array[Char], prefix : String) -> Bool {
 }
 
 ///|
+/// True when `chars[start..]` starts with `prefix`, compared in
+/// place without copying the remaining text.
+pub fn chars_start_with_at(
+  chars : Array[Char],
+  start : Int32,
+  prefix : String,
+) -> Bool {
+  let p = prefix.to_array()
+  if start < 0 || chars.length() - start < p.length() {
+    return false
+  }
+  let mut i = 0
+  while i < p.length() {
+    if chars[start + i] != p[i] {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
+///|
 /// Convert a char array to a String.
 pub fn chars_to_string(chars : Array[Char]) -> String {
   String::from_array(chars)

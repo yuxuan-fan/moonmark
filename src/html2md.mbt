@@ -233,6 +233,17 @@ fn HtmlParser::read_text(self : HtmlParser) -> Array[Char] {
     raw.push(self.chars[self.pos])
     self.pos += 1
   }
+  // Fast path: no '&', no entities — skip the String round-trip.
+  let mut has_amp = false
+  for c in raw {
+    if c == '&' {
+      has_amp = true
+      break
+    }
+  }
+  if !has_amp {
+    return raw
+  }
   // Reuse the link parser's entity decoder (named, decimal and
   // hex references; unknown or malformed ones stay literal).
   decode_entities(chars_to_string(raw)).to_array()

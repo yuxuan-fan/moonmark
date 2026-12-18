@@ -351,6 +351,10 @@ pub fn is_punct(c : Char) -> Bool {
     return true
   }
   let cp = c.to_int()
+  if cp < 128 {
+    // ASCII non-punctuation is never in the ranges below.
+    return false
+  }
   // Binary search over the sorted ranges.
   let mut lo = 0
   let mut hi = punct_ranges.length()

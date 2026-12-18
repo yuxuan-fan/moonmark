@@ -38,6 +38,8 @@ pub fn bench_toml_serialize_ms(Map[String, TomlValue], Int32) -> Double
 
 pub fn chars_equal(Array[Char], Array[Char]) -> Bool
 
+pub fn chars_start_with_at(Array[Char], Int32, String) -> Bool
+
 pub fn chars_to_string(Array[Char]) -> String
 
 pub fn check_links_with_statuses(String, Map[String, Int32]) -> Array[LintIssue]

@@ -482,6 +482,12 @@ pub fn try_table(
 /// specially (footnote definitions belong at
 /// the top level).
 pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
+  // Fast path: no footnote marker anywhere, so there is nothing
+  // to extract. This runs on every GFM render, and the full path
+  // splits the whole document into lines and rebuilds it.
+  if !input.contains("[^") {
+    return (input, Map([]))
+  }
   let lines = split_lines(input)
   let defs = Map([])
   let keep = []
@@ -662,6 +668,24 @@ pub fn parse_task_marker(text : Array[Char]) -> (Bool, Array[Char])? {
 /// needs to see the whole run at once. Merging is rendering
 /// neutral (adjacent Text nodes render identically concatenated).
 fn merge_adjacent_text(nodes : Array[Inline]) -> Array[Inline] {
+  // Fast path: no two neighbouring Text nodes, nothing to merge
+  // (the common case; avoids copying every text run).
+  let mut adjacent = false
+  let mut prev_text = false
+  for node in nodes {
+    let is_text = match node {
+      Text(_) => true
+      _ => false
+    }
+    if is_text && prev_text {
+      adjacent = true
+      break
+    }
+    prev_text = is_text
+  }
+  if !adjacent {
+    return nodes
+  }
   let out = []
   let mut buf = []
   let mut have_buf = false
@@ -831,32 +855,40 @@ fn gfm_split_text(
     // addresses. Never inside an existing link (see
     // `apply_gfm_inline_in_link`).
     if opts.autolinks && !in_link {
-      match try_autolink_at(chars, i) {
-        Some((href, text, end_pos)) => {
-          if buf.length() > 0 {
-            out.push(Text(buf))
-            buf = []
+      // Only w/h/f can start www./http(s)://ftp:// and only @
+      // can complete an email address; gating on the trigger
+      // character keeps plain text at one comparison per char.
+      let c = chars[i]
+      if c == 'w' || c == 'h' || c == 'f' {
+        match try_autolink_at(chars, i) {
+          Some((href, text, end_pos)) => {
+            if buf.length() > 0 {
+              out.push(Text(buf))
+              buf = []
+            }
+            out.push(Link([Text(text)], href, ""))
+            i = end_pos
+            continue
           }
-          out.push(Link([Text(text)], href, ""))
-          i = end_pos
-          continue
+          None => ()
         }
-        None => ()
       }
       // Email autolink: the local part (and possibly a leading
       // `mailto:` / `xmpp:` scheme) is the tail of `buf`.
-      match try_email_at(chars, i, buf) {
-        Some((link_start, href, text, end_pos)) => {
-          // Split the link text off the buffered text.
-          if link_start > 0 {
-            out.push(Text(sub_chars(buf, 0, link_start)))
+      if c == '@' {
+        match try_email_at(chars, i, buf) {
+          Some((link_start, href, text, end_pos)) => {
+            // Split the link text off the buffered text.
+            if link_start > 0 {
+              out.push(Text(sub_chars(buf, 0, link_start)))
+            }
+            buf = []
+            out.push(Link([Text(text.to_array())], href, ""))
+            i = end_pos
+            continue
           }
-          buf = []
-          out.push(Link([Text(text.to_array())], href, ""))
-          i = end_pos
-          continue
+          None => ()
         }
-        None => ()
       }
     }
     buf.push(chars[i])
@@ -1012,14 +1044,16 @@ fn try_autolink_at(
   chars : Array[Char],
   i : Int32,
 ) -> (String, Array[Char], Int32)? {
-  let rest = chars_to_string(sub_chars(chars, i, chars.length()))
-  let prefix = if rest.has_prefix("https://") {
+  // Compare the scheme in place. Building a String of the
+  // remaining text here (the old code) made GFM rendering
+  // quadratic in the length of each text run.
+  let prefix = if chars_start_with_at(chars, i, "https://") {
     "https://"
-  } else if rest.has_prefix("http://") {
+  } else if chars_start_with_at(chars, i, "http://") {
     "http://"
-  } else if rest.has_prefix("ftp://") {
+  } else if chars_start_with_at(chars, i, "ftp://") {
     "ftp://"
-  } else if rest.has_prefix("www.") {
+  } else if chars_start_with_at(chars, i, "www.") {
     "www."
   } else {
     return None

@@ -249,6 +249,9 @@ pub fn unescape_string(s : String) -> String {
 /// not entities); code points 0, surrogates and values above
 /// U+10FFFF become U+FFFD.
 pub fn decode_entities(s : String) -> String {
+  if !s.contains("&") {
+    return s
+  }
   let chars = s.to_array()
   let out = []
   let len = chars.length()

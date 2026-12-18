@@ -1,3 +1,7 @@
+## Unreleased
+
+- 第 151 轮性能优化（测试总数 4577 -> 4582，新增 5 个行为保持测试，见 `src/round151_test.mbt`）：定位并修复三处热路径浪费——① GFM 自动链接检查 `try_autolink_at` 原先在每个字符位置把剩余文本复制成字符串再比对前缀（每段文本 O(n²)），改为原地字符比对（新 `chars_start_with_at`），且只在触发字符 `w`/`h`/`f`/`@` 处尝试匹配；② 脚注提取每次 GFM 渲染都把全文拆行重组，无 `[^` 时走快速路径原样返回；相邻文本合并无相邻 Text 节点时不再复制；③ 实体表原先每次查找都重建 2,125 条数组并线性扫描，改为顶层表 + 二分查找（MoonBit 字符串序先比长度，故用自写字典序比较）；`decode_entities` 与 HTML 文本读取在无 `&` 时跳过字符串往返；`is_punct` 对 ASCII 非标点直接返回。同机同法对照（旧/新代码各跑两遍取中位，native release）：100 KB 文档 GFM 渲染 14.0 ms -> 3.18 ms（约快 4.4 倍），HTML -> Markdown 7.15 ms -> 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms -> 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms -> 33.7 ms，HTML -> Markdown 77.6 ms -> 42.3 ms。性能基准页与 README 性能表按 2026-12-18 实测重新生成（`python3 scripts/benchmarks.py`）。输出与优化前逐字相同，全部合规套件保持全绿。
+
 ## 0.31.0 — 2026-12-18
 
 - 第 149 轮真实应用二：在线 Markdown 编辑器（测试总数 4573 -> 4577，新增 4 个测试，见 `src/round149_test.mbt`）。演示页升级为完整编辑器产品：编辑区上移至工具区之前，新增编辑器面板（文档大纲可点击跳转、字数与阅读时长、lint 检查提醒实时更新，来自新库函数 `editor_state_json`），可打开本地 `.md` 文件，导出 HTML / LaTeX / Markdown（LaTeX 与 CLI `--latex` 同一个 `to_latex`），内容自动保存到浏览器 localStorage 并在刷新后恢复。README 新增「真实应用：在线 Markdown 编辑器」一节。

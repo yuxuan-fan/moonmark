@@ -398,7 +398,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 %%NATIVE_ROWS%%
       </tbody>
     </table>
-    <p class="hint" style="margin:8px 0 0">吞吐 = 文档字节数 ÷ 中位耗时（MB 按 10⁶ 字节计）。GFM 比纯 CommonMark 慢约 5 倍：GFM 打开全部扩展，脚注要先扫一遍全文提取定义，再加表格、删除线、任务列表、自动链接与 tagfilter 的处理。</p>
+    <p class="hint" style="margin:8px 0 0">吞吐 = 文档字节数 ÷ 中位耗时（MB 按 10⁶ 字节计）。GFM 打开全部扩展（表格、删除线、任务列表、自动链接、脚注、tagfilter），比纯 CommonMark 慢约 25%（2026-12-18 性能轮优化后；优化前慢约 5 倍，原因是自动链接检查对每个字符位置都复制剩余文本，见 CHANGELOG 第 151 轮）。</p>
   </section>
 
   <section class="tools" aria-label="JS 演示构建实测">
@@ -423,7 +423,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 %%JS_CMD%%</code></pre>
       </li>
       <li><b>复现</b>：<code>python3 scripts/benchmarks.py</code> 会重跑上面全部步骤并重新生成本页；原始数字（含最小 / 最大、批次数）在 <code>scripts/benchmarks_results.json</code>。</li>
-      <li><b>交叉核对</b>：10 KB 文档用另一条路（<code>moon run --release --target native cmd/main -- --bench</code>，100 次渲染取平均）复核过，与本表的中位值一致（CommonMark 约 0.25 ms/次，GFM 约 1.39 ms/次）。</li>
+      <li><b>优化前后对照</b>（2026-12-18 第 151 轮，同机同法，旧代码与新代码各跑两遍取中位）：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms → 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms → 33.7 ms，HTML → Markdown 77.6 ms → 42.3 ms。共享 CPU 虚拟机数字会浮动，量级稳定。</li>
     </ul>
     <h2>机器</h2>
     <pre>%%MACHINE%%</pre>
