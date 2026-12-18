@@ -15,7 +15,10 @@ What it does, in order:
   4. `node scripts/benchmarks_js.mjs <docs-dir>` — the same
      documents through the demo JS build under node.
   5. Write scripts/benchmarks_results.json (raw numbers +
-     machine + commands) and demo/benchmarks.html.
+     generic environment note + commands) and
+     demo/benchmarks.html. No machine-identifying details
+     (CPU model, memory, kernel, hostname, local paths) are
+     recorded or published.
 
 No comparisons with other implementations are measured or
 shown: cmark, pulldown-cmark and friends were not run here,
@@ -137,45 +140,42 @@ def main():
         assert nd["bytes"] == jd["bytes"], (nd["label"], nd["bytes"], jd["bytes"])
         assert jd["bytes"] == docs[nd["label"]].stat().st_size, nd["label"]
 
-    print("== 5. machine facts ==")
-    uname = run(["uname", "-a"]).strip()
-    cpuinfo = Path("/proc/cpuinfo").read_text(encoding="utf-8")
-    cpu = re.search(r"model name\s*:\s*(.+)", cpuinfo).group(1).strip()
-    nproc = run(["nproc"]).strip()
-    mem_total = run(["free", "-m"]).splitlines()[1].split()[1]
-    moon_version = run([MOON, "--version"]).splitlines()[0].strip()
-    node_version = run([NODE, "--version"]).strip()
+    print("== 5. environment note (generic, no machine details) ==")
+    # Only generic facts are published: shared-CPU cloud VM,
+    # toolchain versions (no paths), measurement date. CPU
+    # model, memory, kernel, hostname and local paths stay out.
+    moon_raw = run([MOON, "--version"]).splitlines()[0].strip()
+    moon_version = re.search(r"moon\s+[\d.]+", moon_raw).group(0)
+    node_raw = run([NODE, "--version"]).strip()
+    node_version = re.search(r"v\d+", node_raw).group(0)
     now_utc = datetime.now(timezone.utc)
     cst = timezone(timedelta(hours=8))
     now_cst = now_utc.astimezone(cst)
     date_str = now_cst.strftime("%Y-%m-%d")
     mod_text = (ROOT / "moon.mod").read_text(encoding="utf-8")
     version = re.search(r'^version\s*=\s*"([^"]+)"', mod_text, re.M).group(1)
-    machine_lines = (
-        f"CPU：{cpu} × {nproc} 核\n"
-        f"内存：{mem_total} MB\n"
-        f"{uname}\n"
+    env_lines = (
+        "在共享 CPU 的云虚拟机上测量，数字会浮动，见最小 – 最大列；"
+        "换机器重测数字会变，量级一般不变。\n"
         f"moon：{moon_version}\n"
         f"node：{node_version}\n"
-        f"测量时间：{now_cst.strftime('%Y-%m-%d %H:%M')} CST"
-        f"（{now_utc.strftime('%Y-%m-%d %H:%M')} UTC）"
+        f"测量日期：{date_str}"
     )
-    print(machine_lines)
+    print(env_lines)
+    # Commands as published: generic `moon`, never a local path.
+    native_cmd_str = "moon run --release --target native cmd/bench"
+    docs_cmd_str = native_cmd_str + " -- --docs"
 
     results = {
         "date": date_str,
-        "measured_at_cst": now_cst.strftime("%Y-%m-%d %H:%M:%S"),
-        "machine": {
-            "cpu": cpu,
-            "cores": int(nproc),
-            "mem_mb": int(mem_total),
-            "uname": uname,
+        "environment": {
+            "kind": "shared-CPU cloud VM",
             "moon": moon_version,
             "node": node_version,
         },
         "commands": {
-            "native": " ".join(NATIVE_CMD),
-            "docs": " ".join(DOCS_CMD),
+            "native": native_cmd_str,
+            "docs": docs_cmd_str,
             "js": f"node {JS_SCRIPT} <docs-dir>",
         },
         "native": native,
@@ -217,9 +217,9 @@ def main():
     html = html.replace("%%SHOWCASE%%", showcase)
     html = html.replace("%%NATIVE_ROWS%%", table_rows(native["docs"]))
     html = html.replace("%%JS_ROWS%%", table_rows(js["docs"]))
-    html = html.replace("%%MACHINE%%", machine_lines)
-    html = html.replace("%%NATIVE_CMD%%", " ".join(NATIVE_CMD))
-    html = html.replace("%%DOCS_CMD%%", " ".join(DOCS_CMD))
+    html = html.replace("%%ENV%%", env_lines)
+    html = html.replace("%%NATIVE_CMD%%", native_cmd_str)
+    html = html.replace("%%DOCS_CMD%%", docs_cmd_str)
     html = html.replace("%%JS_CMD%%", f"node {JS_SCRIPT} <docs-dir>")
     (ROOT / "demo" / "benchmarks.html").write_text(html, encoding="utf-8")
     print("wrote demo/benchmarks.html")
@@ -425,9 +425,8 @@ TEMPLATE = r"""<!DOCTYPE html>
       <li><b>复现</b>：<code>python3 scripts/benchmarks.py</code> 会重跑上面全部步骤并重新生成本页；原始数字（含最小 / 最大、批次数）在 <code>scripts/benchmarks_results.json</code>。</li>
       <li><b>优化前后对照</b>（2026-12-18 第 151 轮，同机同法，旧代码与新代码各跑两遍取中位）：100 KB 文档 GFM 渲染 14.0 ms → 3.18 ms（约快 4.4 倍），HTML → Markdown 7.15 ms → 3.83 ms（约快 1.9 倍），CommonMark 渲染 2.56 ms → 2.52 ms；1 MB 文档 GFM 渲染 148.8 ms → 33.7 ms，HTML → Markdown 77.6 ms → 42.3 ms。共享 CPU 虚拟机数字会浮动，量级稳定。</li>
     </ul>
-    <h2>机器</h2>
-    <pre>%%MACHINE%%</pre>
-    <p>这是一台共享 CPU 的云虚拟机，数字在不同次运行间会浮动（见表里的最小 – 最大列）；换机器重测，数字会变，量级一般不变。</p>
+    <h2>测量环境</h2>
+    <pre>%%ENV%%</pre>
     <h2>没有的对照</h2>
     <p>本页没有 cmark、pulldown-cmark 或任何其他实现的数字：它们没有在这台机器上跑过，不写没测过的数字。如需对照，在同一台机器、同一份文档上实测后再加。</p>
   </section>
