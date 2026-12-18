@@ -450,12 +450,14 @@ test "r139: format regex" {
   assert_true(@moonmark.format_value_is_valid("regex", "\\d{2,4}"))
   assert_true(!@moonmark.format_value_is_valid("regex", "("))
   // Lookaround and backreferences are supported since
-  // round 153; a backreference to an undefined group and
-  // Unicode property escapes are still invalid here
+  // round 153, Unicode property escapes since round 155;
+  // a backreference to an undefined group and an
+  // unsupported property name are still invalid here
   // rather than silently passed (see `format.mbt`).
   assert_true(@moonmark.format_value_is_valid("regex", "a(?=b)"))
   assert_true(!@moonmark.format_value_is_valid("regex", "\\1"))
-  assert_true(!@moonmark.format_value_is_valid("regex", "\\p{L}"))
+  assert_true(@moonmark.format_value_is_valid("regex", "\\p{L}"))
+  assert_true(!@moonmark.format_value_is_valid("regex", "\\p{Foo}"))
 }
 
 ///|

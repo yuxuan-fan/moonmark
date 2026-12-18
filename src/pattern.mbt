@@ -33,11 +33,24 @@
 /// - quantifiers `*` `+` `?` `{n}` `{n,}` `{n,m}`, with an
 ///   optional lazy `?` suffix (treated as greedy — for a
 ///   search/existence match the result is the same)
+/// - Unicode property escapes `\p{...}` / `\P{...}` (also
+///   inside character classes): every general category by
+///   short or long name (`\p{L}`, `\p{Lu}`,
+///   `\p{Uppercase_Letter}`, `\p{gc=Nd}`), the binary
+///   properties `Alphabetic`, `Uppercase`, `Lowercase`,
+///   `White_Space`, `ASCII_Hex_Digit`, `Hex_Digit`,
+///   `Emoji`, `Math`, `ASCII`, `Any`, and the scripts
+///   Latin, Greek, Cyrillic, Armenian, Hebrew, Arabic,
+///   Devanagari, Thai, Tibetan, Mongolian, Ethiopic,
+///   Georgian, Hangul, Han, Hiragana, Katakana, Bopomofo,
+///   Common and Inherited (`\p{sc=Han}` or `\p{Han}`).
+///   Property names match loosely (case, `_`, `-` and
+///   spaces ignored), as Unicode prescribes.
 ///
 /// Not yet implemented on the way to full ECMA-262
 /// compatibility (a pattern using them is an error, not a
-/// silent mis-match): Unicode property escapes
-/// (`\p{...}`) and backreferences beyond `\9`.
+/// silent mis-match): Unicode properties and scripts
+/// beyond the set above, and backreferences beyond `\9`.
 /// `regex_search` returns `Err` for those, and for malformed
 /// patterns (an unclosed `(` or `[`, a trailing `\`, an
 /// invalid `{n,m}`).
@@ -112,6 +125,11 @@ priv enum ClassItem {
   Single(Char)
   Range(Char, Char)
   Kind(Char)
+  // A Unicode property escape `\p{...}` (Bool false) or
+  // `\P{...}` (Bool true, the complement). The String is
+  // the canonical property name `parse_property_spec`
+  // resolved the escape to.
+  Prop(String, Bool)
   // Kind is one of 'd' (digit), 'w' (word), 's' (space);
   // the negated forms \D \W \S are represented by a
   // negated class holding the positive kind.
@@ -231,6 +249,11 @@ priv struct RegexParser {
   // Kind letter of the last class escape parsed by
   // `parse_class_atom` (see there).
   mut last_kind : Char
+  // Canonical property name of the last `\p{...}` /
+  // `\P{...}` parsed by `parse_class_atom`, and whether
+  // it was the negated `\P` form.
+  mut last_prop : String
+  mut last_prop_negated : Bool
   // Capturing groups seen so far (named included); the
   // next capturing group gets index `group_count + 1`.
   mut group_count : Int32
@@ -244,6 +267,8 @@ fn RegexParser::new(pattern : String) -> RegexParser {
     chars: pattern.to_array(),
     pos: 0,
     last_kind: 'd',
+    last_prop: "",
+    last_prop_negated: false,
     group_count: 0,
     group_names: Map([]),
   }
@@ -696,7 +721,12 @@ fn RegexParser::parse_class(self : RegexParser) -> RegexNode raise {
     match start {
       // A kind escape (\d, \w, \s, ...) can never be one
       // end of a range.
-      None => items.push(ClassItem::Kind(self.class_kind_char()))
+      None =>
+        if self.class_kind_char() == 'p' {
+          items.push(ClassItem::Prop(self.last_prop, self.last_prop_negated))
+        } else {
+          items.push(ClassItem::Kind(self.class_kind_char()))
+        }
       Some(a) =>
         // A '-' followed by something other than ']' (or
         // the end) makes a range; otherwise the '-' is a
@@ -788,6 +818,12 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Char? raise {
         self.pos += 1
         Some('\u{8}')
       }
+      'p' | 'P' => {
+        self.last_prop_negated = e == 'P'
+        self.last_prop = self.parse_property_spec()
+        self.last_kind = 'p'
+        None
+      }
       _ => {
         self.pos += 1
         Some(self.escape_char(e))
@@ -870,8 +906,11 @@ fn RegexParser::parse_escape(
         self.pos += 1
         RegexNode::Literal('k')
       }
-    'p' | 'P' =>
-      self.fail("unicode property escapes are not supported in patterns")
+    'p' | 'P' => {
+      let negated = e == 'P'
+      let name = self.parse_property_spec()
+      RegexNode::Class(negated, [ClassItem::Prop(name, false)])
+    }
     _ => {
       self.pos += 1
       RegexNode::Literal(self.escape_char(e))
@@ -1216,6 +1255,8 @@ fn class_item_matches(item : ClassItem, c : Char) -> Bool {
     ClassItem::Kind('s') => is_regex_space(c)
     ClassItem::Kind('S') => !is_regex_space(c)
     ClassItem::Kind(_) => false
+    ClassItem::Prop(name, negated) =>
+      unicode_property_matches(name, c) != negated
   }
 }
 
@@ -1287,4 +1328,289 @@ fn state_sets_equal(a : Array[MatchState], b : Array[MatchState]) -> Bool {
     }
   }
   true
+}
+
+///|
+/// Parse a `\p{...}` / `\P{...}` property specification.
+/// On entry `pos` points at the `p` / `P`; on return it
+/// points just past the closing `}`. The result is the
+/// canonical property name the matcher understands: a
+/// general-category code (`"L"`, `"Lu"`, ...), a binary
+/// property name (`"Alphabetic"`, ...), `"ASCII"`,
+/// `"Any"`, or `"Script:<name>"`. An unsupported or
+/// malformed specification is an error naming it, never
+/// a silent mis-match.
+fn RegexParser::parse_property_spec(self : RegexParser) -> String raise {
+  // Consume the 'p' / 'P'.
+  self.pos += 1
+  if self.peek() != Some('{') {
+    self.fail("unicode property escape must be written \\p{...} in pattern")
+  }
+  self.pos += 1
+  let start = self.pos
+  while !self.eof() && self.chars[self.pos] != '}' {
+    self.pos += 1
+  }
+  if self.eof() || self.pos == start {
+    self.fail("unclosed unicode property escape in pattern")
+  }
+  let spec = chars_to_string(sub_chars(self.chars, start, self.pos))
+  self.pos += 1 // consume '}'
+  match resolve_unicode_property(spec) {
+    Some(name) => name
+    None =>
+      self.fail("unsupported unicode property \"\\p{" + spec + "}\" in pattern")
+  }
+}
+
+///|
+/// Loose property-name matching, as Unicode prescribes:
+/// case, `_`, `-` and spaces are ignored.
+fn normalize_property_name(name : String) -> String {
+  let out = StringBuilder()
+  for c in name.to_array() {
+    if c == '_' || c == '-' || c == ' ' {
+      continue
+    }
+    if c >= 'A' && c <= 'Z' {
+      out.write_char(int_to_char(c.to_int() + 32))
+    } else {
+      out.write_char(c)
+    }
+  }
+  out.to_string()
+}
+
+///|
+/// Resolve a property specification (`L`, `gc=Lu`,
+/// `General_Category=Uppercase_Letter`, `Alphabetic`,
+/// `sc=Han`, `Han`, ...) to its canonical name, or
+/// `None` when moonmark does not support it.
+fn resolve_unicode_property(spec : String) -> String? {
+  // Split an optional `key=value` form.
+  let chars = spec.to_array()
+  let mut eq = -1
+  let mut i = 0
+  while i < chars.length() {
+    if chars[i] == '=' {
+      eq = i
+      break
+    }
+    i += 1
+  }
+  let (key, value) = if eq >= 0 {
+    (
+      normalize_property_name(chars_to_string(sub_chars(chars, 0, eq))),
+      normalize_property_name(
+        chars_to_string(sub_chars(chars, eq + 1, chars.length())),
+      ),
+    )
+  } else {
+    ("", normalize_property_name(spec))
+  }
+  if key == "gc" || key == "generalcategory" {
+    return general_category_code(value)
+  }
+  if key == "sc" || key == "script" || key == "scriptextensions" {
+    return script_property_name(value)
+  }
+  if key != "" {
+    return None
+  }
+  // Bare form: a general category, a binary property,
+  // or a script, in that order (ECMA-262 tries binary
+  // properties and general categories first; the names
+  // moonmark supports do not collide).
+  match general_category_code(value) {
+    Some(code) => return Some(code)
+    None => ()
+  }
+  match value {
+    "alphabetic" | "alpha" => Some("Alphabetic")
+    "uppercase" => Some("Uppercase")
+    "lowercase" => Some("Lowercase")
+    "whitespace" => Some("White_Space")
+    "asciihexdigit" | "ahex" => Some("ASCII_Hex_Digit")
+    "hexdigit" => Some("Hex_Digit")
+    "emoji" => Some("Emoji")
+    "math" => Some("Math")
+    "ascii" => Some("ASCII")
+    "any" => Some("Any")
+    _ => script_property_name(value)
+  }
+}
+
+///|
+/// The canonical code for a normalized general-category
+/// name (short `lu` or long `uppercaseletter`), or
+/// `None`.
+fn general_category_code(value : String) -> String? {
+  match value {
+    "l" | "letter" => Some("L")
+    "lu" | "uppercaseletter" => Some("Lu")
+    "ll" | "lowercaseletter" => Some("Ll")
+    "lt" | "titlecaseletter" => Some("Lt")
+    "lm" | "modifierletter" => Some("Lm")
+    "lo" | "otherletter" => Some("Lo")
+    "m" | "mark" | "combiningmark" => Some("M")
+    "mn" | "nonspacingmark" => Some("Mn")
+    "mc" | "spacingmark" => Some("Mc")
+    "me" | "enclosingmark" => Some("Me")
+    "n" | "number" => Some("N")
+    "nd" | "decimalnumber" | "digit" => Some("Nd")
+    "nl" | "letternumber" => Some("Nl")
+    "no" | "othernumber" => Some("No")
+    "p" | "punctuation" => Some("P")
+    "pc" | "connectorpunctuation" => Some("Pc")
+    "pd" | "dashpunctuation" => Some("Pd")
+    "ps" | "openpunctuation" => Some("Ps")
+    "pe" | "closepunctuation" => Some("Pe")
+    "pi" | "initialpunctuation" => Some("Pi")
+    "pf" | "finalpunctuation" => Some("Pf")
+    "po" | "otherpunctuation" => Some("Po")
+    "s" | "symbol" => Some("S")
+    "sm" | "mathsymbol" => Some("Sm")
+    "sc" | "currencysymbol" => Some("Sc")
+    "sk" | "modifiersymbol" => Some("Sk")
+    "so" | "othersymbol" => Some("So")
+    "z" | "separator" => Some("Z")
+    "zs" | "spaceseparator" => Some("Zs")
+    "zl" | "lineseparator" => Some("Zl")
+    "zp" | "paragraphseparator" => Some("Zp")
+    "c" | "other" => Some("C")
+    "cc" | "control" | "cntrl" => Some("Cc")
+    "cf" | "format" => Some("Cf")
+    "cs" | "surrogate" => Some("Cs")
+    "co" | "privateuse" => Some("Co")
+    "cn" | "unassigned" => Some("Cn")
+    _ => None
+  }
+}
+
+///|
+/// The canonical name for a normalized script name
+/// moonmark supports, or `None`.
+fn script_property_name(value : String) -> String? {
+  match value {
+    "latin" => Some("Script:Latin")
+    "greek" => Some("Script:Greek")
+    "cyrillic" => Some("Script:Cyrillic")
+    "armenian" => Some("Script:Armenian")
+    "hebrew" => Some("Script:Hebrew")
+    "arabic" => Some("Script:Arabic")
+    "devanagari" => Some("Script:Devanagari")
+    "thai" => Some("Script:Thai")
+    "tibetan" => Some("Script:Tibetan")
+    "mongolian" => Some("Script:Mongolian")
+    "ethiopic" => Some("Script:Ethiopic")
+    "georgian" => Some("Script:Georgian")
+    "hangul" => Some("Script:Hangul")
+    "han" => Some("Script:Han")
+    "hiragana" => Some("Script:Hiragana")
+    "katakana" => Some("Script:Katakana")
+    "bopomofo" => Some("Script:Bopomofo")
+    "common" => Some("Script:Common")
+    "inherited" => Some("Script:Inherited")
+    _ => None
+  }
+}
+
+///|
+/// The general category of a code point, from the merged
+/// interval table in `unicode_props.mbt` (gaps are Cn).
+fn unicode_category(cp : Int32) -> String {
+  let mut lo = 0
+  let mut hi = unicode_category_intervals.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (s, e, cat) = unicode_category_intervals[mid]
+    if cp < s {
+      hi = mid
+    } else if cp > e {
+      lo = mid + 1
+    } else {
+      return cat
+    }
+  }
+  "Cn"
+}
+
+///|
+/// True when `cp` lies in one of the sorted ranges.
+fn in_unicode_ranges(ranges : Array[(Int32, Int32)], cp : Int32) -> Bool {
+  let mut lo = 0
+  let mut hi = ranges.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (s, e) = ranges[mid]
+    if cp < s {
+      hi = mid
+    } else if cp > e {
+      lo = mid + 1
+    } else {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// True when character `c` has the canonical Unicode
+/// property `name` (see `resolve_unicode_property`).
+fn unicode_property_matches(name : String, c : Char) -> Bool {
+  let cp = c.to_int()
+  match name {
+    "Any" => true
+    "ASCII" => cp < 128
+    "Alphabetic" => {
+      let cat = unicode_category(cp)
+      cat == "Lu" ||
+      cat == "Ll" ||
+      cat == "Lt" ||
+      cat == "Lm" ||
+      cat == "Lo" ||
+      cat == "Nl" ||
+      in_unicode_ranges(other_alphabetic_ranges, cp)
+    }
+    "Uppercase" =>
+      unicode_category(cp) == "Lu" ||
+      in_unicode_ranges(other_uppercase_ranges, cp)
+    "Lowercase" =>
+      unicode_category(cp) == "Ll" ||
+      in_unicode_ranges(other_lowercase_ranges, cp)
+    "White_Space" => in_unicode_ranges(white_space_ranges, cp)
+    "ASCII_Hex_Digit" => in_unicode_ranges(ascii_hex_digit_ranges, cp)
+    "Hex_Digit" => in_unicode_ranges(hex_digit_ranges, cp)
+    "Emoji" => in_unicode_ranges(emoji_ranges, cp)
+    "Math" => in_unicode_ranges(math_ranges, cp)
+    "Script:Latin" => in_unicode_ranges(script_latin_ranges, cp)
+    "Script:Greek" => in_unicode_ranges(script_greek_ranges, cp)
+    "Script:Cyrillic" => in_unicode_ranges(script_cyrillic_ranges, cp)
+    "Script:Armenian" => in_unicode_ranges(script_armenian_ranges, cp)
+    "Script:Hebrew" => in_unicode_ranges(script_hebrew_ranges, cp)
+    "Script:Arabic" => in_unicode_ranges(script_arabic_ranges, cp)
+    "Script:Devanagari" => in_unicode_ranges(script_devanagari_ranges, cp)
+    "Script:Thai" => in_unicode_ranges(script_thai_ranges, cp)
+    "Script:Tibetan" => in_unicode_ranges(script_tibetan_ranges, cp)
+    "Script:Mongolian" => in_unicode_ranges(script_mongolian_ranges, cp)
+    "Script:Ethiopic" => in_unicode_ranges(script_ethiopic_ranges, cp)
+    "Script:Georgian" => in_unicode_ranges(script_georgian_ranges, cp)
+    "Script:Hangul" => in_unicode_ranges(script_hangul_ranges, cp)
+    "Script:Han" => in_unicode_ranges(script_han_ranges, cp)
+    "Script:Hiragana" => in_unicode_ranges(script_hiragana_ranges, cp)
+    "Script:Katakana" => in_unicode_ranges(script_katakana_ranges, cp)
+    "Script:Bopomofo" => in_unicode_ranges(script_bopomofo_ranges, cp)
+    "Script:Common" => in_unicode_ranges(script_common_ranges, cp)
+    "Script:Inherited" => in_unicode_ranges(script_inherited_ranges, cp)
+    // Otherwise the name is a general-category code:
+    // a one-letter code matches the whole major class.
+    _ => {
+      let cat = unicode_category(cp)
+      if name.length() == 1 {
+        cat.to_array()[0] == name.to_array()[0]
+      } else {
+        cat == name
+      }
+    }
+  }
 }

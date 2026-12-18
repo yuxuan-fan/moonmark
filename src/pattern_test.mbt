@@ -219,8 +219,9 @@ test "r17 pattern: invalid patterns are errors" {
 ///|
 test "r17 pattern: unsupported syntax is an error" {
   // Backreferences and lookaround are supported since
-  // round 153; Unicode property escapes are not yet.
-  assert_true(pat_err("\\p{L}"))
+  // round 153, Unicode property escapes since round 155;
+  // unsupported property names are still errors.
+  assert_true(pat_err("\\p{Foo}"))
   assert_true(pat_err("a{2,1}"))
 }
 

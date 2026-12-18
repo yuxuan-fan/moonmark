@@ -478,9 +478,11 @@ pub fn try_table(
 /// when an indented line follows them — so a footnote can hold a
 /// nested list, a fenced code block or a second paragraph. The
 /// spaces after the colon on the definition line itself are all
-/// stripped. Definitions inside code blocks are not recognised
-/// specially (footnote definitions belong at
-/// the top level).
+/// stripped. A definition-looking line inside a fenced code
+/// block is code, not a definition: fence state is tracked
+/// while scanning, so such lines stay in the document (and an
+/// indented code block cannot hold a definition either, since
+/// a definition line may be indented by at most 3 spaces).
 pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   // Fast path: no footnote marker anywhere, so there is nothing
   // to extract. This runs on every GFM render, and the full path
@@ -492,9 +494,33 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   let defs = Map([])
   let keep = []
   let mut i = 0
+  // Fenced-code state: the fence character and run length
+  // of the opening fence, or ('\u{0}', 0) outside a fence.
+  // Lines inside a fence are kept verbatim and never read
+  // as footnote definitions.
+  let mut fence_char : Char = '\u{0}'
+  let mut fence_len = 0
   while i < lines.length() {
     let line = lines[i]
     let indent = count_leading_spaces(line)
+    if fence_len > 0 {
+      keep.push(line)
+      if is_closing_fence(line, indent, fence_char, fence_len) {
+        fence_len = 0
+      }
+      i += 1
+      continue
+    }
+    match opening_fence(line, indent) {
+      Some((ch, len)) => {
+        fence_char = ch
+        fence_len = len
+        keep.push(line)
+        i += 1
+        continue
+      }
+      None => ()
+    }
     let def = if indent <= 3 { try_footnote_def(line, indent) } else { None }
     match def {
       Some((label, body)) => {
@@ -569,6 +595,69 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
     out.write_string("\n")
   }
   (out.to_string(), defs)
+}
+
+///|
+/// The fence a line opens, if any: at most 3 leading
+/// spaces, then a run of at least 3 backticks or tildes.
+/// A backtick fence's info string may not contain a
+/// backtick (CommonMark), so such a line is not a fence.
+fn opening_fence(line : Array[Char], indent : Int32) -> (Char, Int32)? {
+  if indent > 3 || indent >= line.length() {
+    return None
+  }
+  let ch = line[indent]
+  if ch != '`' && ch != '~' {
+    return None
+  }
+  let mut len = 0
+  while indent + len < line.length() && line[indent + len] == ch {
+    len += 1
+  }
+  if len < 3 {
+    return None
+  }
+  if ch == '`' {
+    let mut k = indent + len
+    while k < line.length() {
+      if line[k] == '`' {
+        return None
+      }
+      k += 1
+    }
+  }
+  Some((ch, len))
+}
+
+///|
+/// True when a line closes a fence opened with `len`
+/// copies of `ch`: at most 3 leading spaces, a run of at
+/// least `len` copies of `ch`, and nothing after it but
+/// spaces (CommonMark).
+fn is_closing_fence(
+  line : Array[Char],
+  indent : Int32,
+  ch : Char,
+  len : Int32,
+) -> Bool {
+  if indent > 3 {
+    return false
+  }
+  let mut run = 0
+  while indent + run < line.length() && line[indent + run] == ch {
+    run += 1
+  }
+  if run < len {
+    return false
+  }
+  let mut k = indent + run
+  while k < line.length() {
+    if line[k] != ' ' && line[k] != '\t' {
+      return false
+    }
+    k += 1
+  }
+  true
 }
 
 ///|

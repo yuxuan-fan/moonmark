@@ -89,10 +89,12 @@
 /// currently supports literals, escapes, `.`, character
 /// classes, `^` / `$`, `\b` / `\B`, groups (including
 /// named groups), backreferences (`\1` .. `\9`,
-/// `\k<name>`), lookaround, alternation and quantifiers.
-/// Unicode property escapes are not yet implemented; a
-/// pattern using them is a schema error, never a silent
-/// mis-match.
+/// `\k<name>`), lookaround, alternation, quantifiers and
+/// Unicode property escapes (`\p{...}`: general
+/// categories, a documented set of binary properties and
+/// scripts — see `pattern.mbt`). A pattern using an
+/// unsupported property is a schema error, never a
+/// silent mis-match.
 ///
 /// Other deliberate choices:
 /// - `type: "integer"` matches `JsonValue::Int` and a
