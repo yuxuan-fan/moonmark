@@ -45,7 +45,7 @@ KEY_NUMBERS = [
     ("TOML v1.1 invalid 487/487", r"487\s*/\s*487"),
     ("JSONTestSuite must-parse 95/95", r"95\s*/\s*95"),
     ("JSONTestSuite must-fail 171/171", r"171\s*/\s*171"),
-    ("yaml-test-suite 330 embedded", r"330"),
+    ("yaml-test-suite 343 embedded", r"343"),
 ]
 
 failures = []
@@ -116,7 +116,7 @@ def main():
     check(f'<div class="num">{total}</div>' in demo,
           f"demo/index.html test total == {total}")
     api = read("docs-src/api.md")
-    check("330" in api, "docs-src/api.md quotes yaml-test-suite 330")
+    check("343" in api, "docs-src/api.md quotes yaml-test-suite 343")
     for name, text in [("README.md", readme), ("demo/index.html", demo),
                        ("docs-src/api.md", api),
                        ("docs-src/guide.md", read("docs-src/guide.md"))]:

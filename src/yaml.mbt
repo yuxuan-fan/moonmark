@@ -660,7 +660,10 @@ fn YamlParser::parse_block(
       yaml_starts_mapping_entry(self.lines[self.pos], indent) ||
       yaml_starts_explicit_entry(self.lines[self.pos], indent)
     ) &&
-    !yaml_starts_flow(self.lines[self.pos], indent) {
+    (
+      !yaml_starts_flow(self.lines[self.pos], indent) ||
+      yaml_starts_flow_key(self.lines[self.pos], indent)
+    ) {
     self.parse_mapping(indent, depth, None)
   } else {
     let chars = self.lines[self.pos]
@@ -758,6 +761,56 @@ fn yaml_starts_flow(chars : Array[Char], start : Int32) -> Bool {
 }
 
 ///|
+/// True when the line at `start` begins a flow collection
+/// that is an implicit mapping key: the collection closes
+/// on this line and a `:` separator follows it
+/// (yaml-test-suite LX3P `[flow]: block`, Q9WF
+/// `{ first: Sammy, last: Sosa }: ...`). A flow collection
+/// spanning lines is not detected here.
+fn yaml_starts_flow_key(chars : Array[Char], start : Int32) -> Bool {
+  if !yaml_starts_flow(chars, start) {
+    return false
+  }
+  let mut depth = 0
+  let mut i = start
+  let mut quote : Char = '\u{0}'
+  while i < chars.length() {
+    let c = chars[i]
+    if quote != '\u{0}' {
+      if quote == '"' && c == '\\' {
+        i += 1
+      } else if c == quote {
+        if quote == '\'' && i + 1 < chars.length() && chars[i + 1] == '\'' {
+          i += 1
+        } else {
+          quote = '\u{0}'
+        }
+      }
+    } else if c == '\'' || c == '"' {
+      quote = c
+    } else if c == '[' || c == '{' {
+      depth += 1
+    } else if c == ']' || c == '}' {
+      depth -= 1
+      if depth == 0 {
+        let mut j = i + 1
+        while j < chars.length() && is_blank_char(chars[j]) {
+          j += 1
+        }
+        return j < chars.length() && yaml_is_colon_sep(chars, j)
+      }
+      if depth < 0 {
+        return false
+      }
+    } else if c == '#' && i > start && is_blank_char(chars[i - 1]) {
+      return false
+    }
+    i += 1
+  }
+  false
+}
+
+///|
 /// Parse a block mapping at `indent`. When `first` holds an
 /// entry, it is the mapping's first entry taken from a sequence
 /// item line (`- key: value`); the remaining entries come from
@@ -794,10 +847,12 @@ fn YamlParser::parse_mapping(
         if self.is_doc_marker(self.pos) {
           break
         }
-        if yaml_starts_flow(self.lines[self.pos], indent) {
-          // A flow collection cannot be a block mapping entry;
-          // leave it for the caller, which reports unexpected
-          // content after the document.
+        if yaml_starts_flow(self.lines[self.pos], indent) &&
+          !yaml_starts_flow_key(self.lines[self.pos], indent) {
+          // A flow collection that is not an implicit key
+          // cannot be a block mapping entry; leave it for
+          // the caller, which reports unexpected content
+          // after the document.
           break
         }
         if self.is_seq_item(self.pos, indent) {
@@ -876,6 +931,29 @@ fn YamlParser::colon_line_col(self : YamlParser, indent : Int32) -> Int32? {
 }
 
 ///|
+/// True when the next non-blank line after `line` is a `:`
+/// line at `indent`. Used to tell a compact mapping
+/// explicit key (`? earth: blue` + `: moon: white`,
+/// yaml-test-suite V9D5) from a plain explicit key with a
+/// stray `:` (`? a: 1`, an error).
+fn YamlParser::peek_colon_line_after(
+  self : YamlParser,
+  line : Int32,
+  indent : Int32,
+) -> Bool {
+  let mut p = line + 1
+  while p < self.lines.length() && self.is_blank_or_comment(p) {
+    p += 1
+  }
+  if p >= self.lines.length() {
+    return false
+  }
+  let chars = self.lines[p]
+  let ind = yaml_block_indent(chars)
+  ind == indent && ind < chars.length() && yaml_is_colon_sep(chars, ind)
+}
+
+///|
 /// Parse the value of an explicit `?` key entry whose `:` line
 /// is the current line (`self.pos`), at `indent`: the value on
 /// the `:` line itself, or a nested block on the following
@@ -907,8 +985,15 @@ fn YamlParser::parse_explicit_value(
   }
   if i < chars.length() && chars[i] != '#' {
     let line_no = self.pos
-    self.pos += 1
-    self.parse_value(chars, line_no, i, indent, indent, depth, true, true)
+    if yaml_starts_mapping_entry(chars, i) && !yaml_starts_flow(chars, i) {
+      // A compact mapping as the explicit value
+      // (yaml-test-suite V9D5: `: moon: white`).
+      let entry = self.yaml_parse_entry(chars, line_no, i, depth + 1)
+      self.parse_mapping(i, depth + 1, Some(entry))
+    } else {
+      self.pos += 1
+      self.parse_value(chars, line_no, i, indent, indent, depth, true, true)
+    }
   } else {
     self.pos += 1
     self.parse_following_node(indent, depth, true)
@@ -947,9 +1032,13 @@ fn YamlParser::parse_explicit_entry(
       return ("null", JsonValue::Null)
     }
     let kind = self.indent_of(self.pos)
-    if kind <= indent {
+    if kind < indent || (kind == indent && !self.is_seq_item(self.pos, indent)) {
       return ("null", JsonValue::Null)
     }
+    // A sequence at the `?` indent is the key
+    // (yaml-test-suite 6PBE: zero-indented sequences in
+    // explicit mapping keys); a more-indented block node
+    // is the key otherwise.
     let key_value = self.parse_block(depth + 1, indent)
     let key = yaml_key_string(key_value)
     return match self.colon_line_col(indent) {
@@ -1027,6 +1116,22 @@ fn YamlParser::parse_explicit_entry(
     // line, and leaves `self.pos` at the first line after
     // the scalar.
     let v = self.parse_block_scalar(qline, j, indent)
+    (v, self.pos - 1, self.lines[self.pos - 1].length(), false)
+  } else if yaml_is_seq_dash(chars, j) {
+    // A compact sequence as the explicit key
+    // (yaml-test-suite KK5P: `? - a` then a `:` line).
+    // Continuation items must be more indented than the
+    // `?` indent; the `:` line at that indent ends it.
+    let v = self.parse_sequence_first(depth + 1, chars, qline, j, indent)
+    (v, self.pos - 1, self.lines[self.pos - 1].length(), false)
+  } else if yaml_starts_mapping_entry(chars, j) &&
+    self.peek_colon_line_after(qline, indent) {
+    // A compact mapping as the explicit key
+    // (yaml-test-suite V9D5: `? earth: blue` then a
+    // `: moon: white` line). Without the following `:`
+    // line this stays the plain-key error below.
+    let entry = self.yaml_parse_entry(chars, qline, j, depth + 1)
+    let v = self.parse_mapping(j, depth + 1, Some(entry))
     (v, self.pos - 1, self.lines[self.pos - 1].length(), false)
   } else {
     let p = self.parse_plain_folded(chars, qline, j, indent)
@@ -1238,7 +1343,7 @@ fn YamlParser::parse_sequence_item_at(
       yaml_starts_mapping_entry(chars, r) ||
       yaml_starts_explicit_entry(chars, r)
     ) &&
-    !yaml_starts_flow(chars, r) {
+    (!yaml_starts_flow(chars, r) || yaml_starts_flow_key(chars, r)) {
     yaml_check_explicit_tab(chars, line_no, r)
     // "- key: value": the mapping starts on the dash line and
     // continues on the following lines at indent + 2.
@@ -1351,7 +1456,10 @@ fn YamlParser::yaml_parse_entry(
     }
     (v, line, after)
   } else if chars[i] == '{' || chars[i] == '[' {
-    let r = self.parse_flow(line, i, depth, start)
+    // A flow-collection implicit key (LX3P, Q9WF): the
+    // enclosing block indent is before the key start, so
+    // the opening bracket itself is not a continuation.
+    let r = self.parse_flow(line, i, depth, i - 1)
     self.pos = r.end_line + 1
     (r.value, r.end_line, r.end_col)
   } else {
@@ -2200,8 +2308,12 @@ fn yaml_scalar_text(value : JsonValue) -> String? {
 /// empty value of that kind, except `int` / `float` /
 /// `bool`, which cannot be empty. `!!binary` base64-decodes
 /// its scalar to a string (whitespace in the scalar is
-/// ignored, as the type definition allows); `!!timestamp`
-/// keeps its scalar as a string; `!!set` requires a
+/// ignored, as the type definition allows); when the
+/// decoded bytes are not valid UTF-8 text, `JsonValue` has
+/// no binary slot, so the scalar is kept in its base64
+/// text form exactly as written (the form the
+/// yaml-test-suite JSON expectation uses, 565N);
+/// `!!timestamp` keeps its scalar as a string; `!!set` requires a
 /// mapping and `!!omap` / `!!pairs` require a sequence. A
 /// local or custom tag keeps the node value as parsed —
 /// `JsonValue` has no tag slot — except that a scalar
@@ -2240,10 +2352,10 @@ fn yaml_apply_tag_to_node(
             Ok(bytes) =>
               match utf8_bytes_to_string(bytes) {
                 Ok(decoded) => return JsonValue::String(decoded)
-                Err(_) =>
-                  yaml_fail_at(
-                    line, 1, "!!binary value is not valid UTF-8 text",
-                  )
+                // Not UTF-8 text: JsonValue has no binary
+                // slot, so keep the base64 text form exactly
+                // as written (yaml-test-suite 565N).
+                Err(_) => return JsonValue::String(text)
               }
             Err(_) => yaml_fail_at(line, 1, "invalid base64 for tag '!!binary'")
           }

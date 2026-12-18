@@ -17,12 +17,10 @@
 /// yaml-test-suite repository (`src/*.yaml` on main, each
 /// file read on its own — no bulk download).
 ///
-/// Not embedded, recorded honestly: 565N (`!!binary` GIF —
-/// the decoded bytes are not valid UTF-8 text and
-/// `JsonValue` has no binary slot, so the suite's base64
-/// string expectation cannot be represented), 4FJ6 (nested
-/// implicit complex keys, no JSON in the suite), EXG3
-/// (`1.3-mod` expectation, not YAML 1.2).
+/// Not embedded in this round: 565N (`!!binary` GIF),
+/// 4FJ6 (nested implicit complex keys, no JSON in the
+/// suite) and EXG3 (`1.3-mod`); all three were embedded
+/// in round 147.
 ///
 /// In the suite's `src/*.yaml` files the marker `␣` means a
 /// trailing space, `∎` means no final newline, `—` is a
@@ -641,8 +639,8 @@ test "yaml146: round 146 accounting" {
   // stated.
   // This round embeds 38 more files (13 tag cases, 6
   // parser-fix cases, 19 not-yet-read files). Not
-  // embedded: 565N (binary not representable), 4FJ6
-  // (complex keys, no JSON), EXG3 (1.3-mod).
+  // embedded here: 565N, 4FJ6, EXG3 (embedded in
+  // round 147).
   let embedded_before = 292
   let embedded_now = 38
   assert_eq(embedded_before + embedded_now, 330)

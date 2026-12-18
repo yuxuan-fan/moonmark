@@ -30,7 +30,7 @@ moonmark 自有代码采用 MIT 许可（见 [LICENSE](LICENSE)）。该 MIT
 | toml-test cases, TOML 1.0 list (208 valid + 489 invalid) | `src/toml_spec_data.mbt` | `src/toml_test.mbt` |
 | toml-test cases, TOML 1.1 list (218 valid + 487 invalid) | `src/toml_spec_data_11.mbt` | `src/toml11_test.mbt` |
 | JSONTestSuite `test_parsing` cases (287 embedded; 2 more covered programmatically) | `src/json_spec_data.mbt` | `src/json_spec_wbtest.mbt`, `src/json_impl_wbtest.mbt`, `src/round141_test.mbt` |
-| yaml-test-suite cases (330 verbatim: 14 + 38 + 12 + 228 + 38) | `src/round132_test.mbt`, `src/round136_test.mbt`, `src/round142_test.mbt`, `src/round143a_test.mbt` – `src/round143g_test.mbt`, `src/round146_test.mbt` | same files |
+| yaml-test-suite cases (343 verbatim: 14 + 38 + 12 + 228 + 38 + 13) | `src/round132_test.mbt`, `src/round136_test.mbt`, `src/round142_test.mbt`, `src/round143a_test.mbt` – `src/round143g_test.mbt`, `src/round146_test.mbt`, `src/round147_test.mbt` | same files |
 | WHATWG HTML named character references (2,125 semicolon-terminated names) | `src/entities.mbt` | parser code (`src/inline.mbt` and related) |
 | Unicode Character Database general categories P and S (334 ranges) | `src/punct.mbt` | `is_punct`, used by `src/inline.mbt` |
 | MoonBit core standard library (compiled JavaScript output) | `demo/moonmark.js`, `docs/moonmark.js` | browser demo / GitHub Pages playground |
@@ -218,10 +218,11 @@ SOFTWARE.
 ## 5. yaml-test-suite
 
 - **Source:** https://github.com/yaml/yaml-test-suite
-  (330 cases embedded verbatim in `src/round132_test.mbt`,
+  (343 cases embedded verbatim in `src/round132_test.mbt`,
   `src/round136_test.mbt`, `src/round142_test.mbt`,
   `src/round143a_test.mbt` – `src/round143g_test.mbt` and
-  `src/round146_test.mbt`; each
+  `src/round146_test.mbt` and
+  `src/round147_test.mbt`; each
   of those files carries the attribution header comment).
   Some suite cases reproduce examples from the YAML 1.2
   specification (https://yaml.org/spec/1.2.2/, Copyright by the
