@@ -10,10 +10,11 @@
 /// below (UKK6 counts once: 3 subtests, 1 file). The other 7
 /// are recorded in the accounting test instead:
 /// - UGM3 (`!<tag:clarkevans.com,2002:invoice>` verbatim
-///   non-core tag) and ZYU8 (the suite itself marks it
-///   `skip: true`) are out of scope.
-/// - U3C3 and Z9M4 are not embedded; both use `%TAG`
-///   directives, supported since round 144.
+///   non-core tag) is not embedded here; it was embedded
+///   verbatim in round 146. ZYU8 (the suite itself marks
+///   it `skip: true`) is out of scope.
+/// - U3C3 and Z9M4 are not embedded here; both use `%TAG`
+///   directives and were embedded verbatim in round 146.
 /// - V9D5, X38W and XW4D are ambiguous: the suite gives no
 ///   JSON and each has a complex key (a mapping or a sequence)
 ///   that cannot be represented in `JsonValue::Object`

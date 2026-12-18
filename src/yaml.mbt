@@ -65,14 +65,6 @@ pub fn yaml_parse(input : String) -> Result[JsonValue, String] {
 }
 
 ///|
-/// True when `chars` is a directive line: it starts with
-/// `%`. Directives may appear at the start of the stream
-/// and after a `...` end marker.
-fn yaml_is_directive_line(chars : Array[Char]) -> Bool {
-  chars.length() > 0 && chars[0] == '%'
-}
-
-///|
 /// Consume `%` directive lines at the start of a document
 /// (yaml-test-suite 27NA, 2LFX). Returns true when at least
 /// one directive line was seen. `%YAML 1.2` and `%YAML 1.1`
@@ -358,16 +350,11 @@ pub fn yaml_parse_all(input : String) -> Result[Array[JsonValue], String] {
               )
             }
             parser.pos += 1
-            parser.skip_blank()
-            // A directive line (`%...`) may follow the end
-            // marker: the next loop iteration consumes it
-            // (yaml-test-suite 6ZKB, spec example 9.6).
-            // Anything else must be a document marker.
-            if parser.pos < parser.lines.length() &&
-              !parser.is_doc_marker(parser.pos) &&
-              !yaml_is_directive_line(parser.lines[parser.pos]) {
-              yaml_fail_at(parser.pos, 1, "unexpected content after document")
-            }
+            // What follows the end marker starts the next
+            // document: a directive line (yaml-test-suite
+            // 6ZKB, spec example 9.6), a `---` document, or
+            // a bare document (yaml-test-suite 7Z25). The
+            // next loop iteration handles all three.
           }
         } else {
           yaml_fail_at(parser.pos, 1, "unexpected content after document")
@@ -420,6 +407,11 @@ priv struct YamlParser {
   // spaces-only line counts for keep chomping only when it
   // is terminated by a line break).
   ends_with_newline : Bool
+  // Indent of the block enclosing the flow collection being
+  // parsed (-1 at the document root): flow continuation
+  // lines must be more indented than this (yaml-test-suite
+  // 9C9N, VJP3). Set by `parse_flow`.
+  mut flow_block_indent : Int32
 }
 
 ///|
@@ -508,6 +500,7 @@ fn YamlParser::new(input : String) -> YamlParser {
     anchors: Map([]),
     tag_handles: Map([]),
     ends_with_newline,
+    flow_block_indent: -1,
   }
 }
 
@@ -1023,9 +1016,18 @@ fn YamlParser::parse_explicit_entry(
     }
     (v, qline, after, false)
   } else if chars[j] == '{' || chars[j] == '[' {
-    let r = self.parse_flow(qline, j, depth)
+    let r = self.parse_flow(qline, j, depth, indent)
     self.pos = r.end_line + 1
     (r.value, r.end_line, r.end_col, false)
+  } else if chars[j] == '|' || chars[j] == '>' {
+    // A block scalar as the explicit key (yaml-test-suite
+    // 5WE3, spec example 8.17: `? |` then the key lines,
+    // then a `:` line at this indent). `parse_block_scalar`
+    // reads content from `self.pos`, already past the `?`
+    // line, and leaves `self.pos` at the first line after
+    // the scalar.
+    let v = self.parse_block_scalar(qline, j, indent)
+    (v, self.pos - 1, self.lines[self.pos - 1].length(), false)
   } else {
     let p = self.parse_plain_folded(chars, qline, j, indent)
     (yaml_resolve_plain(p.text), qline, p.end_col, true)
@@ -1349,7 +1351,7 @@ fn YamlParser::yaml_parse_entry(
     }
     (v, line, after)
   } else if chars[i] == '{' || chars[i] == '[' {
-    let r = self.parse_flow(line, i, depth)
+    let r = self.parse_flow(line, i, depth, start)
     self.pos = r.end_line + 1
     (r.value, r.end_line, r.end_col)
   } else {
@@ -2393,6 +2395,38 @@ fn YamlParser::parse_value(
     // No node on this line: a nested block on the following
     // lines, an indentless sequence, or an empty node (whose
     // value follows from the tag).
+    if tag != "" || anchor is Some(_) {
+      // The properties above apply to the following node; if
+      // that node carries its own anchor/tag on its line and
+      // it is not a collection whose children those
+      // properties belong to, the node would have two
+      // anchors or two tags (yaml-test-suite 4JVG).
+      self.skip_blank()
+      if self.pos < self.lines.length() && !self.is_doc_marker(self.pos) {
+        let nind = self.indent_of(self.pos)
+        let nchars = self.lines[self.pos]
+        if nind > fold_indent &&
+          nind < nchars.length() &&
+          (nchars[nind] == '&' || nchars[nind] == '!') &&
+          !yaml_starts_mapping_entry(nchars, nind) &&
+          !yaml_starts_explicit_entry(nchars, nind) &&
+          !self.is_seq_item(self.pos, nind) {
+          let (ntag, nanchor, _nafter) = yaml_parse_node_properties(
+            nchars,
+            self.pos,
+            nind,
+            false,
+            self.tag_handles,
+          )
+          if anchor is Some(_) && nanchor is Some(_) {
+            yaml_fail_at(self.pos, nind + 1, "duplicate anchor on a node")
+          }
+          if tag != "" && ntag != "" {
+            yaml_fail_at(self.pos, nind + 1, "duplicate tag on a node")
+          }
+        }
+      }
+    }
     let value = self.parse_following_node(
       fold_indent, depth, allow_indentless_seq,
     )
@@ -2546,7 +2580,7 @@ fn YamlParser::parse_value_no_anchor(
     }
     '|' | '>' => self.parse_block_scalar(line, start, parent_indent)
     '{' | '[' => {
-      let r = self.parse_flow(line, start, depth)
+      let r = self.parse_flow(line, start, depth, parent_indent)
       // Only whitespace or a comment may follow the closing
       // bracket on its line; a comment must be separated
       // from the bracket by whitespace (yaml-test-suite
@@ -3801,12 +3835,16 @@ fn YamlParser::parse_flow(
   line : Int32,
   start : Int32,
   depth : Int32,
+  block_indent : Int32,
 ) -> YamlFlowResult raise {
   if depth > yaml_max_depth {
     yaml_fail_at(line, start + 1, "nesting too deep (over 100 levels)")
   }
+  let saved = self.flow_block_indent
+  self.flow_block_indent = block_indent
   let pos = YamlFlowPos::{ line, col: start, }
   let value = self.flow_value(pos, depth)
+  self.flow_block_indent = saved
   YamlFlowResult::{ value, end_line: pos.line, end_col: pos.col, }
 }
 
@@ -3845,6 +3883,25 @@ fn YamlParser::flow_skip_ws(self : YamlParser, pos : YamlFlowPos) -> Unit raise 
           pos.line,
           1,
           "unexpected document marker in flow collection",
+        )
+      }
+      // A flow continuation line must be more indented than
+      // the enclosing block (yaml-test-suite 9C9N: `flow:
+      // [a,` then `b,` at column 0 is an error; VJP3).
+      // Only the first significant character of a line is
+      // checked: everything before it is blank.
+      let mut first = 0
+      while first < pos.col && is_blank_char(chars[first]) {
+        first += 1
+      }
+      if first == pos.col &&
+        pos.col <= self.flow_block_indent &&
+        chars[pos.col] != ']' &&
+        chars[pos.col] != '}' {
+        yaml_fail_at(
+          pos.line,
+          pos.col + 1,
+          "flow collection continuation line is not indented enough",
         )
       }
       return
@@ -3996,27 +4053,6 @@ fn YamlParser::flow_value(
 }
 
 ///|
-/// True when `chars[col]` is a `:` mapping separator in a
-/// flow collection: a `:` followed by whitespace, the end of
-/// the line, a flow indicator (`,`, `}`, `]`), or a node
-/// value start. A `:` followed by a plain character is not
-/// a separator (yaml-test-suite ZXT5: `:value` after a key
-/// on the next line is an error, not a mapping entry); it
-/// stays part of a plain scalar, the way `flow_plain` reads
-/// it.
-fn yaml_flow_colon_sep(chars : Array[Char], col : Int32) -> Bool {
-  chars[col] == ':' &&
-  (
-    col + 1 == chars.length() ||
-    is_blank_char(chars[col + 1]) ||
-    chars[col + 1] == ',' ||
-    chars[col + 1] == '}' ||
-    chars[col + 1] == ']' ||
-    yaml_is_value_start(chars[col + 1])
-  )
-}
-
-///|
 /// Parse a flow mapping after its opening `{` has been
 /// consumed. Keys are parsed by `flow_key` and converted with
 /// `yaml_key_string` (a string stays itself, anything else is
@@ -4130,6 +4166,8 @@ fn YamlParser::flow_sequence(
         pos.col + 1 >= self.lines[pos.line].length() ||
         is_blank_char(self.lines[pos.line][pos.col + 1])
       )
+    let item_start_line = pos.line
+    let item_start_col = pos.col
     let item = if starts_explicit {
       self.flow_key(pos, depth + 1)
     } else {
@@ -4150,8 +4188,24 @@ fn YamlParser::flow_sequence(
       )
     }
     let chars = self.lines[pos.line]
+    // An implicit plain key is limited to one line
+    // (yaml-test-suite DK4H: `[ key` then `: value ]` on
+    // the next line is an error): a plain scalar that
+    // started on an earlier line cannot be an implicit
+    // key, even when the `:` sits where the scalar stopped.
+    let start_chars = self.lines[item_start_line]
+    let plain_start = item_start_col < start_chars.length() &&
+      !(start_chars[item_start_col] == '\'' ||
+      start_chars[item_start_col] == '"' ||
+      start_chars[item_start_col] == '{' ||
+      start_chars[item_start_col] == '[' ||
+      start_chars[item_start_col] == '&' ||
+      start_chars[item_start_col] == '!' ||
+      start_chars[item_start_col] == '*' ||
+      start_chars[item_start_col] == '?')
     if chars[pos.col] == ':' &&
-      (yaml_flow_colon_sep(chars, pos.col) || pos.line == item_line) {
+      pos.line == item_line &&
+      (!plain_start || item_start_line == item_line) {
       // A single-pair implicit mapping in a flow sequence:
       // `[key: value]` is a sequence holding one mapping
       // (yaml-test-suite 87E4, L9U5). The key is converted
@@ -4421,6 +4475,24 @@ fn YamlParser::flow_plain(self : YamlParser, pos : YamlFlowPos) -> String raise 
       // A comment-only line after a line break ends the
       // scalar (yaml-test-suite L1108).
       return chars_to_string(out)
+    }
+    // A plain scalar's continuation line inside a flow
+    // collection must be more indented than the enclosing
+    // block (yaml-test-suite 9C9N, VJP3).
+    let mut first = 0
+    let lchars = self.lines[pos.line]
+    while first < lchars.length() && is_blank_char(lchars[first]) {
+      first += 1
+    }
+    if first <= self.flow_block_indent &&
+      lchars[first] != ']' &&
+      lchars[first] != '}' &&
+      lchars[first] != ',' {
+      yaml_fail_at(
+        pos.line,
+        first + 1,
+        "flow collection continuation line is not indented enough",
+      )
     }
   }
   chars_to_string(out)

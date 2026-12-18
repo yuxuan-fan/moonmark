@@ -6,13 +6,17 @@
 ///
 /// Batch 2 slice E covers 40 suite cases fetched individually
 /// from the yaml-test-suite repository (`src/*.yaml` on main,
-/// each file read on its own — no bulk download). 32 are
-/// embedded here as passing tests; 8 are recorded, not
-/// embedded (see the accounting test at the end of this file):
+/// each file read on its own — no bulk download). 37 are
+/// embedded here as passing tests; 3 are recorded, not
+/// embedded here (see the accounting test at the end of
+/// this file). The 5 cases once recorded as awaiting
+/// parser fixes (JEF9, K858, M7A3, MUS6, NAT4) were
+/// embedded with the central fixes and are counted:
 ///
-/// - J7PZ (`!!omap`, Spec Example 2.26) is not embedded;
-///   `!!omap` support landed in round 144.
-/// - JEF9 and K858 await parser fixes: a block scalar whose
+/// - J7PZ (`!!omap`, Spec Example 2.26) is not embedded
+///   here; `!!omap` support landed in round 144 and the
+///   case was embedded verbatim in round 146.
+/// - JEF9 and K858 once awaited parser fixes: a block scalar whose
 ///   content is only blank lines returns `""` for every
 ///   chomping mode, but keep (`|+`) must preserve one `\n`
 ///   per blank line (JEF9: `"\n\n"` and `"\n"`; K858 keep:
@@ -22,17 +26,14 @@
 ///   final newline (JEF9 subtest 3, `""`) from one with a
 ///   newline (JEF9 subtest 2, `"\n"`), which the parser's
 ///   line array does not record.
-/// - M7A3 awaits a parser fix: a `...` end marker that ends
+/// - M7A3 once awaited a parser fix: a `...` end marker that ends
 ///   an empty (comment-only) document after a previous
 ///   document's `...` is rejected as "unexpected document
 ///   end marker" by `yaml_parse_all`.
-/// - MUS6 was not embedded in this batch (`%YAML 1.1` is
-///   accepted since round 143's parser fixes; the case
-///   awaits verbatim embedding), but
-///   the suite accepts it (MUS6 subtest 3, `null`); the fix
-///   must also reject a `#` glued to the version
-///   (`%YAML 1.1#...`, MUS6 subtest 1, still an error).
-/// - NAT4 awaits a parser fix: `parse_quoted_block` keeps
+/// - MUS6 is embedded below: `%YAML 1.1` is accepted
+///   (subtest 3, `null`) and a `#` glued to the version
+///   (`%YAML 1.1#...`, subtest 1) is still an error.
+/// - NAT4 once awaited a parser fix: `parse_quoted_block` keeps
 ///   trailing whitespace before a line break as content and
 ///   folds a break before the closing quote to `\n` even
 ///   when the scalar has no non-whitespace content, so
@@ -660,17 +661,18 @@ test "yamlE: suite K858 spec example 8.6 empty scalar chomping" {
 test "yamlE: suite batch 2 slice E accounting" {
   // Round 142 ended with 64 embedded cases and 1
   // out-of-scope case (2XXW, `!!set`), 65 cases accounted.
-  // This slice covers 40 more files: 32 embedded here,
-  // 1 out of scope (J7PZ, `!!omap`), 5 needing a central
-  // fix (JEF9, K858, M7A3, MUS6, NAT4), and 2 ambiguous
-  // (KK5P, LX3P: complex keys, no JSON in the suite).
+  // This slice covers 40 more files: 37 embedded here
+  // (including JEF9, K858, M7A3, MUS6 and NAT4, embedded
+  // with the central parser fixes), 1 not embedded here
+  // (J7PZ, `!!omap`, embedded in round 146), and 2
+  // ambiguous (KK5P, LX3P: complex keys, no JSON).
   let embedded_before = 64
-  let embedded_now = 32
+  let embedded_now = 37
   let out_of_scope_before = 1
   let out_of_scope_now = 1
-  let needs_central_fix = 5
+  let needs_central_fix = 0
   let ambiguous = 2
-  assert_eq(embedded_before + embedded_now, 96)
+  assert_eq(embedded_before + embedded_now, 101)
   assert_eq(out_of_scope_before + out_of_scope_now, 2)
   assert_eq(
     embedded_before +

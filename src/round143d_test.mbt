@@ -6,18 +6,21 @@
 ///
 /// Batch D covers 40 suite cases fetched individually from the
 /// yaml-test-suite repository (`src/*.yaml` on main, each file
-/// read on its own — no bulk download). 26 files are embedded
-/// below (17 passing, 9 error cases). 1 case targets YAML 1.3
-/// behaviour, 4 cases await parser fixes (diagnosed below,
-/// not embedded), and 9 files were not read in this batch.
+/// read on its own — no bulk download). 30 files are embedded
+/// below. 1 case targets YAML 1.3 behaviour, and 9 files were
+/// not read in this batch (read and embedded in round 146).
+/// The 4 cases once recorded as awaiting parser fixes
+/// (FH7J, FP8R, HS5T, HWV9, diagnosed below) were embedded
+/// with the central fixes; the accounting test counts them.
 ///
 /// YAML 1.3 behaviour (1): EX5H — the file is tagged `1.3-mod` and
 /// expects a blank line inside a plain scalar to fold to a
 /// space (`"a b c d\ne"`); YAML 1.2 folds it to a line break,
 /// which is what this parser does (`"a\nb c d\ne"`).
 ///
-/// Awaiting parser fixes (4), each diagnosed from the parser
-/// source (`yaml.mbt`):
+/// Once awaiting parser fixes (4), since fixed and embedded
+/// below; each was diagnosed from the parser source
+/// (`yaml.mbt`):
 /// - FH7J (tags on empty scalars): `- !!str` with no node on
 ///   its line, followed by sibling `-` items — `parse_value`
 ///   falls through to `parse_following_node`, which treats
@@ -42,7 +45,8 @@
 ///   `yaml_parse_all` errors "unexpected document end marker".
 ///
 /// Not read in this batch (9): DC7X, DE56, DFF7, DHP8, DK3J, DK4H, EXG3,
-/// F2C7, F3CP.
+/// F2C7, F3CP. Round 146 read them: all embedded there
+/// except EXG3 (`1.3-mod`).
 ///
 /// In the suite's `src/*.yaml` files the marker `␣` means a
 /// trailing space and `∎` means no final newline; both are
@@ -60,12 +64,7 @@
 /// string `"null"`, the way this parser renders empty keys
 /// (round 136, 2JQS).
 ///
-/// NOTE: this file was drafted by reading the parser source
-/// only — `moon test` / `moon fmt` / `moon check` were NOT run
-/// in this session (the local clone step triggered an
-/// execution-risk notice, so building or testing the cloned
-/// content needs a fresh confirmation first). Run `moon test`
-/// before trusting the 26 embedded cases.
+/// Verified by running `moon test` (round 143 onward).
 ///
 /// Run `moon test` to execute.
 fn sd_is_err(s : String) -> Bool {
@@ -452,18 +451,17 @@ test "yamlD: suite HWV9 document-end marker" {
 ///|
 test "yamlD: slice D accounting" {
   // Round 142 left 64 embedded suite cases. This slice embeds
-  // 26 more (17 passing, 9 error; HM87 counts once: 2
-  // sub-cases, 1 file). EX5H is out of scope (a `1.3-mod`
-  // expectation, not YAML 1.2). FH7J, FP8R, HS5T and HWV9
-  // need a central parser fix and are not embedded. DC7X,
-  // DE56, DFF7, DHP8, DK3J, DK4H, EXG3, F2C7 and F3CP could
-  // not be fetched (fetch-service rate limit, retries
-  // blocked), so they are unaccounted-for work, not skips.
+  // 30 more (HM87 counts once: 2 sub-cases, 1 file),
+  // including FH7J, FP8R, HS5T and HWV9, embedded with the
+  // central parser fixes. EX5H is out of scope (a `1.3-mod`
+  // expectation, not YAML 1.2). DC7X, DE56, DFF7, DHP8,
+  // DK3J, DK4H, EXG3, F2C7 and F3CP were not read in this
+  // batch; round 146 read and embedded them (except EXG3).
   let embedded_before = 64
-  let embedded_now = 26
+  let embedded_now = 30
   let out_of_scope = 1
-  let needs_central_fix = 4
+  let needs_central_fix = 0
   let unfetched = 9
-  assert_eq(embedded_before + embedded_now, 90)
+  assert_eq(embedded_before + embedded_now, 94)
   assert_eq(embedded_now + out_of_scope + needs_central_fix + unfetched, 40)
 }

@@ -699,9 +699,14 @@ test "yaml2: yaml_parse_all errors" {
     y2_all_err_msg("hello\nworld: 1\n"),
     "unexpected content after document (line 2, column 1)",
   )
+  // A bare document may follow a `...` end marker
+  // (yaml-test-suite 7Z25, embedded in round 146).
   assert_eq(
-    y2_all_err_msg("a: 1\n...\nb: 2\n"),
-    "unexpected content after document (line 3, column 1)",
+    y2_all("a: 1\n...\nb: 2\n"),
+    Ok([
+      @moonmark.JsonValue::Object(Map([("a", @moonmark.JsonValue::Int(1L))])),
+      @moonmark.JsonValue::Object(Map([("b", @moonmark.JsonValue::Int(2L))])),
+    ]),
   )
 }
 

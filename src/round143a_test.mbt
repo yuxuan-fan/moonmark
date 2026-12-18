@@ -8,17 +8,16 @@
 /// yaml-test-suite repository (`src/*.yaml` on main, each file
 /// read on its own — no bulk download).
 ///
-/// STATUS: 28 of the 40 files were read; 22 cases are
-/// embedded below as passing tests (see the accounting
-/// test). Not embedded: 3 non-core-tag / `%TAG` cases
-/// (565N `!!binary`, 5TYM `%TAG` + `!m!`, 6CK3 `%TAG` +
-/// `!local` / `!e!` — `%TAG` and `!!binary` are supported
-/// since round 144, but these cases were not fetched
-/// verbatim, so they stay unembedded), 3 cases awaiting
-/// parser fixes (4JVG, 5WE3, 6CA3), and 12 files not yet
-/// read (3HFZ, 3MYT, 3R3P, 3RLN, 3UYS, 4EJS, 4FJ6,
-/// 4GC6, 4H7K, 4HVU, 4UYU, 4V8U). Verified by running
-/// `moon test` when this batch was committed (round 143).
+/// STATUS: 28 of the 40 files were read in this batch; 22
+/// cases are embedded below as passing tests (see the
+/// accounting test). The rest were settled in round 146:
+/// 5TYM and 6CK3 (`%TAG`) embedded verbatim there, 565N
+/// (`!!binary` GIF) recorded as not representable in
+/// `JsonValue`, the 3 parser-fix cases (4JVG, 5WE3, 6CA3)
+/// fixed and embedded there, and the 12 not-yet-read files
+/// (3HFZ, 3MYT, 3R3P, 3RLN, 3UYS, 4EJS, 4FJ6, 4GC6, 4H7K,
+/// 4HVU, 4UYU, 4V8U) read there — all embedded except 4FJ6
+/// (complex keys, no JSON). Verified by `moon test`.
 ///
 /// In the suite's `src/*.yaml` files the marker `␣` means a
 /// trailing space and `∎` means no final newline; both are

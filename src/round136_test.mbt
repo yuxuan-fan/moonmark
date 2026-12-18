@@ -796,9 +796,9 @@ test "yaml3: errors, a colon after a plain explicit key on the same line" {
 // Cases NOT embedded (recorded honestly, not claimed as covered)
 // ---------------------------------------------------------------------
 //
-// - VJP3 (flow key at the wrong indent): the suite says it is an
-//   error, but this parser does not check flow indentation, so it
-//   is not embedded. VJP3:1 (properly indented) is embedded above.
+// - VJP3 (flow key at the wrong indent): embedded in round
+//   146 once flow continuation indentation was checked;
+//   VJP3:1 (properly indented) is embedded above.
 // - M5C3 / Z67P (a `!foo` local tag): not embedded verbatim;
 //   local-tag acceptance (the suite's expectation) is tested
 //   above since round 144.

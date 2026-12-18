@@ -1,3 +1,7 @@
+## Unreleased
+
+- 第 146 轮 yaml-test-suite 覆盖扩展（测试总数 4514 -> 4553，新增 39 个测试，见 `src/round146_test.mbt`）：逐字嵌入 38 个此前记录未嵌入的套件用例——`%TAG`/本地/逐字标签与 `!!omap`（5TYM、6CK3、6WLZ、7FWL、9WXW、C4HZ、CC74、CUP7、P76L、U3C3、Z9M4、J7PZ、UGM3）、解析器修复用例（4JVG 双锚点报错、5WE3 显式块标量键、6CA3、9C9N 与 VJP3 flow 续行缩进校验、7Z25 `...` 后裸文档）、此前未读文件 19 个（3HFZ、3MYT、3R3P、3RLN、3UYS、4EJS、4GC6、4H7K、4HVU、4UYU、4V8U、DC7X、DE56、DFF7、DHP8、DK3J、DK4H、F2C7、F3CP）；每个文件单独读取，不批量下载。解析器修复：flow 续行必须比外层块更缩进（闭合括号行除外）、flow 序列隐式 plain 键限单行（DK4H）、显式 `?` 块标量键、跨行双锚点/双标签报错、`...` 后允许裸文档（按套件/规范，旧的拒绝测试已更新）。记账更正：第 143d/e 切片的 FH7J、FP8R、HS5T、HWV9、JEF9、K858、M7A3、MUS6、NAT4 其实已随中央修复嵌入并通过，此前总数 283 少计 9 例；真实累计为 330 个逐字嵌入用例全部通过。未嵌入并按名记录：565N（`!!binary` GIF 解码后非 UTF-8，`JsonValue` 无二进制槽位）、4FJ6（复杂键、套件无 JSON）、EXG3（`1.3-mod`）。
+
 ## 0.30.0 — 2026-12-17
 
 - 第 145 轮发布前全面审计与一致性修复（测试总数 4512 -> 4514）：许可声明补全（cmark-gfm 三个测试文件按各自许可拆分署名：spec.txt GitHub, Inc. CC BY-SA 4.0、extensions.txt Yuki Izumi CC BY-SA 4.0、regression.txt BSD 2-Clause 全文；浏览器包头补 WHATWG/Unicode 署名，LICENSE 与 THIRD_PARTY_NOTICES.md 随 GitHub Pages 一起发布；生成脚本输出自带署名头）；正则引擎新增命名组 `(?<name>...)`，步数超限改为报错而非误报无匹配；JSON Schema / 正则 / YAML 的交付目标统一表述为完整标准兼容；演示页与文档数字同步（4514 个测试、yaml-test-suite 283 例），演示构建按实际产物称呼（JS 构建）；版本号升至 0.30.0。

@@ -15,9 +15,8 @@
 /// 96NN, 98YD.
 ///
 /// 6WLZ (local tag `!foo` + `%TAG` directive) and 7FWL
-/// (verbatim local tag `!<!bar>`) are NOT embedded verbatim
-/// (local tags and `%TAG` directives are supported since
-/// round 144, but these cases were not fetched verbatim).
+/// (verbatim local tag `!<!bar>`) are not embedded here;
+/// both were embedded verbatim in round 146.
 /// 6PBE (sequence as a mapping key) is NOT embedded: the suite
 /// gives no JSON for it and the string-keyed
 /// `JsonValue::Object` cannot express a sequence key, so the
@@ -28,9 +27,10 @@
 /// is pinned by the existing round 132 test
 /// (`"a: 1\n...\nb: 2\n"` errors), while libyaml/PyYAML
 /// agree with the rejection. Whether moonmark follows the
-/// suite/spec or libyaml here is a central decision; see the
-/// round 143 report. It is counted as "awaits a parser fix"
-/// in the accounting test below.
+/// suite/spec or libyaml here was a central decision;
+/// round 146 followed the suite/spec and embedded 7Z25
+/// there. It is counted as "awaits a parser fix" in this
+/// slice's accounting test below.
 /// 6M2F gives no JSON either; its expectation below is "my
 /// expectation", taken from the suite's event tree (empty key
 /// renders as the string "null", as in round 142's 2JQS).

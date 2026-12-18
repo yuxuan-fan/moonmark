@@ -12,9 +12,9 @@
 /// `—` is the suite's visible-space marker (one `—` = one space,
 /// e.g. Q5MG, PRH3, R4YG).
 ///
-/// Not embedded verbatim (recorded in the accounting test):
-/// P76L (`%TAG` directive — supported since round 144, but
-/// not fetched verbatim), Q9WF (complex key is a mapping)
+/// Not embedded here (recorded in the accounting test):
+/// P76L (`%TAG` directive — embedded verbatim in round
+/// 146), Q9WF (complex key is a mapping)
 /// and RZP5 (complex key is a sequence); `JsonValue` object keys
 /// are strings, so a mapping or sequence key cannot be
 /// represented.

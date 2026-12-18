@@ -11,16 +11,17 @@
 /// 9KBC, 9MAG, 9MMA, 9MQT (2 subtests), 9SA2, 9SHH, 9TFX,
 /// 9U5K, 9YRD, AB8U, AVM7, AZ63, AZW3, B3HG, B63P, BD7L,
 /// BF9H, CFD4, CML9, CN3R, CPZ3, CQ3W, CT4Q, CTN5, CVW2,
-/// CXX2. Four files are not embedded verbatim (non-core
-/// tags, supported since round 144): 9WXW (`!foo` + `%TAG`),
+/// CXX2. Four files are not embedded here (non-core tags,
+/// supported since round 144): 9WXW (`!foo` + `%TAG`),
 /// C4HZ (`%TAG` +
 /// `!shape`/`!circle`/`!line`/`!label`), CC74 (`%TAG !e!` +
-/// `!e!foo`), CUP7 (`!local`). BEC7 is ambiguous, not
-/// embedded: it expects `%YAML 1.3` to parse, but the parser
-/// rejects any `%YAML` version but 1.2 per another suite case
-/// (tag `1.3-err`, `src/yaml_test.mbt:670`), so the two cases
-/// conflict. 9C9N is not embedded: it awaits a parser fix
-/// (see the accounting test).
+/// `!e!foo`), CUP7 (`!local`) — all four embedded verbatim
+/// in round 146. BEC7 is ambiguous, not embedded: it
+/// expects `%YAML 1.3` to parse, but the parser rejects
+/// any `%YAML` version but 1.2 per another suite case
+/// (tag `1.3-err`), so the two cases conflict. 9C9N was
+/// fixed (flow continuation indentation) and embedded in
+/// round 146.
 ///
 /// This slice drove seven parser fixes in `src/yaml.mbt`:
 /// multiline quoted scalars in flow context (9BXH, 9SA2),
