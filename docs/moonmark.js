@@ -37987,7 +37987,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17bench__render__ms(input, opts, count
   return _M0FPC15bench21monotonic__clock__end(start) / 1000;
 }
 function _M0FP312yuxuan_2dfan8moonmark3src7version() {
-  return "0.31.0";
+  return "0.32.0";
 }
 function _M0FP312yuxuan_2dfan8moonmark3src13spec__version() {
   return "0.31.2";
