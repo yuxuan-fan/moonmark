@@ -1,0 +1,11 @@
+# moonmark 自己的文档站配置：由 scripts/moonmark-docs.sh 读取，
+# 经 generate_doc_site_with_validation 生成 docs/guide.html、
+# docs/api.html、docs/search.html、docs/search-index.json 与
+# docs/sitemap.xml（自举：本站由 moonmark 自己生成）。
+title = "moonmark 文档"
+base_url = "https://yuxuan-fan.github.io/moonmark"
+gfm = true
+highlight = true
+definition_lists = true
+superscript = true
+nav = ["guide", "api"]

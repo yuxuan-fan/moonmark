@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使用指南 — moonmark 文档</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#222;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#0b5fff}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
+<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar .site-title{font-weight:700;font-size:17px;margin:0 0 12px}nav.sidebar .site-title a{color:inherit;text-decoration:none;padding:0}nav.sidebar .search-link{margin-top:16px}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#222;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#0b5fff}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
 </head>
 <body>
 <div class="layout">
 <nav class="sidebar">
-<h2>参考</h2>
-<ul>
-<li><a href="api.html">API 概览</a></li>
-</ul>
+<p class="site-title"><a href="index.html">moonmark 文档</a></p>
 <h2>指南</h2>
 <ul>
 <li><a href="guide.html" class="active">使用指南</a></li>
 </ul>
+<h2>参考</h2>
+<ul>
+<li><a href="api.html">API 概览</a></li>
+</ul>
+<p class="search-link"><a href="search.html">搜索文档</a></p>
 </nav>
 <main>
 <aside>
@@ -54,18 +56,18 @@ sh demo/build.sh &amp;&amp; cd demo &amp;&amp; python3 -m http.server 8000
 </code></pre>
 <h2 id="渲染-markdown">渲染 Markdown</h2>
 <p>最常用的入口是 <code>render</code>（纯 CommonMark）和 <code>render_gfm</code>（GFM 扩展全开）：</p>
-<pre><code class="language-moonbit">let html = @moonmark.render(&quot;# Hello&quot;)
-let gfm = @moonmark.render_gfm(&quot;| a |\n| --- |\n| 1 |\n&quot;)
+<pre><code class="language-moonbit"><span class="tok-k">let</span> html = @moonmark.render(<span class="tok-s">"# Hello"</span>)
+<span class="tok-k">let</span> gfm = @moonmark.render_gfm(<span class="tok-s">"| a |\n| --- |\n| 1 |\n"</span>)
 </code></pre>
 <p>想自己选扩展，用 <code>render_with_options</code> 配 <code>Options</code>：</p>
-<pre><code class="language-moonbit">let opts = @moonmark.gfm_options()
-let html = @moonmark.render_with_options(&quot;# Hi&quot;, opts)
+<pre><code class="language-moonbit"><span class="tok-k">let</span> opts = @moonmark.gfm_options()
+<span class="tok-k">let</span> html = @moonmark.render_with_options(<span class="tok-s">"# Hi"</span>, opts)
 </code></pre>
 <p>GFM 扩展包括表格、删除线、任务列表、自动链接、脚注和 tagfilter；再往上还有定义列表、上标、下标、数学公式（<code>$...$</code> / <code>$$...$$</code>），见 <a href="api.html">API 概览</a>。</p>
 <h2 id="html-转回-markdown">HTML 转回 Markdown</h2>
 <p><code>html_to_markdown</code> 把 HTML 转回 Markdown：</p>
-<pre><code class="language-moonbit">let md = @moonmark.html_to_markdown(&quot;&lt;h1&gt;Hi&lt;/h1&gt;\n&lt;p&gt;A &lt;em&gt;brave&lt;/em&gt; new world.&lt;/p&gt;\n&quot;)
-// &quot;# Hi\n\nA *brave* new world.\n&quot;
+<pre><code class="language-moonbit"><span class="tok-k">let</span> md = @moonmark.html_to_markdown(<span class="tok-s">"&lt;h1&gt;Hi&lt;/h1&gt;\n&lt;p&gt;A &lt;em&gt;brave&lt;/em&gt; new world.&lt;/p&gt;\n"</span>)
+<span class="tok-c">// "# Hi\n\nA *brave* new world.\n"</span>
 </code></pre>
 <p>往返保留含义、不保证逐字相同：引用式链接变行内链接、软换行变空格、代码围栏信息串只留首词，完整损失清单见仓库 README 的「HTML → Markdown 往返说明」一节。</p>
 <h2 id="命令行">命令行</h2>
@@ -86,7 +88,8 @@ moon run cmd/main -- --json '{&quot;a&quot;: 1}'
 </code></pre>
 <p>这条命令还会出一份校验报告：断链、标题跳级、lint 问题都会被抓出来，报告不通过时退出码为 1。</p>
 <div class="prevnext">
-<a href="api.html">← API 概览</a>
+<span></span>
+<a href="api.html">API 概览 →</a>
 </div>
 </main>
 </div>

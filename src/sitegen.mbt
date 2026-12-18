@@ -252,6 +252,9 @@ fn doc_site_css() -> String {
   "color:#1a1a1a}.layout{display:flex;min-height:100vh}" +
   "nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;" +
   "padding:20px 16px;border-right:1px solid #ddd}" +
+  "nav.sidebar .site-title{font-weight:700;font-size:17px;margin:0 0 12px}" +
+  "nav.sidebar .site-title a{color:inherit;text-decoration:none;padding:0}" +
+  "nav.sidebar .search-link{margin-top:16px}" +
   "nav.sidebar h2{font-size:13px;text-transform:uppercase;" +
   "letter-spacing:.05em;color:#666;margin:20px 0 6px}" +
   "nav.sidebar h2:first-child{margin-top:0}" +
@@ -279,9 +282,20 @@ fn doc_site_css() -> String {
 /// Sidebar navigation for the site. The current page's link
 /// gets class `active`; pages are grouped under their section
 /// headings, in site order.
-fn doc_site_nav(pages : Array[DocPage], current : String) -> String {
+fn doc_site_nav(
+  config : DocSiteConfig,
+  pages : Array[DocPage],
+  current : String,
+) -> String {
   let sb = StringBuilder()
   sb.write_string("<nav class=\"sidebar\">\n")
+  if config.title != "" {
+    sb.write_string(
+      "<p class=\"site-title\"><a href=\"index.html\">" +
+      escape_text_str(config.title) +
+      "</a></p>\n",
+    )
+  }
   for section in doc_sections(pages) {
     sb.write_string("<h2>" + escape_text_str(section) + "</h2>\n<ul>\n")
     for page in pages {
@@ -300,6 +314,12 @@ fn doc_site_nav(pages : Array[DocPage], current : String) -> String {
     }
     sb.write_string("</ul>\n")
   }
+  let search_cls = if current == "search" { " class=\"active\"" } else { "" }
+  sb.write_string(
+    "<p class=\"search-link\"><a href=\"search.html\"" +
+    search_cls +
+    ">搜索文档</a></p>\n",
+  )
   sb.write_string("</nav>\n")
   sb.to_string()
 }
@@ -364,7 +384,7 @@ fn doc_site_page_shell(
   "</title>\n<style>" +
   doc_site_css() +
   "</style>\n</head>\n<body>\n<div class=\"layout\">\n" +
-  doc_site_nav(pages, current) +
+  doc_site_nav(config, pages, current) +
   "<main>\n" +
   body +
   "</main>\n</div>\n</body>\n</html>\n"
@@ -438,7 +458,13 @@ fn doc_search_page(config : DocSiteConfig, pages : Array[DocPage]) -> String {
     "  out.innerHTML = html || '<li>没有找到匹配的页面。</li>';\n" +
     "}\n" +
     "q.addEventListener('input', render);\nrender();\n</script>\n"
-  doc_site_page_shell(config, pages, "", config.title + " · 搜索", body)
+  doc_site_page_shell(
+    config,
+    pages,
+    "search",
+    config.title + " · 搜索",
+    body,
+  )
 }
 
 ///|

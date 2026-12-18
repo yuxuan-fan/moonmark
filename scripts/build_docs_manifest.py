@@ -3,6 +3,17 @@
 
 Usage: python3 scripts/build_docs_manifest.py INPUT_DIR [TITLE]
 
+An optional `site.toml` in INPUT_DIR configures the site:
+`title`, `base_url`, `gfm`, `highlight`, `definition_lists`,
+`subscript`, `superscript` (booleans) and `nav` (array of
+slugs, sidebar order). A TITLE argument overrides the
+config title. Example site.toml:
+
+    title = "我的文档"
+    base_url = "https://example.com/docs"
+    highlight = true
+    nav = ["intro", "guide", "api"]
+
 Reads every *.md file in INPUT_DIR (sorted by name), takes the
 slug from the file name, and reads `title` / `section` / `order`
 from the YAML-lite front matter when present (same front matter
@@ -17,6 +28,7 @@ The `title` front-matter key is not needed in the manifest:
 
 import json
 import sys
+import tomllib
 from pathlib import Path
 
 
@@ -46,6 +58,18 @@ def main():
         print(f"build_docs_manifest: no such directory: {input_dir}",
               file=sys.stderr)
         return 1
+    config = {}
+    site_toml = input_dir / "site.toml"
+    if site_toml.is_file():
+        try:
+            config = tomllib.loads(
+                site_toml.read_text(encoding="utf-8"))
+        except tomllib.TOMLDecodeError as e:
+            print(f"build_docs_manifest: bad site.toml: {e}",
+                  file=sys.stderr)
+            return 1
+    if not title:
+        title = str(config.get("title", ""))
     pages = []
     files = sorted(input_dir.glob("*.md"))
     for pos, path in enumerate(files, start=1):
@@ -64,8 +88,13 @@ def main():
             "order": order,
             "markdown": text,
         })
-    print(json.dumps({"title": title, "pages": pages},
-                     ensure_ascii=False))
+    manifest = {"title": title, "pages": pages}
+    for key in ("base_url", "gfm", "highlight",
+                "definition_lists", "subscript",
+                "superscript", "nav"):
+        if key in config:
+            manifest[key] = config[key]
+    print(json.dumps(manifest, ensure_ascii=False))
     return 0
 
 

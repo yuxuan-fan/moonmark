@@ -88,10 +88,10 @@ fn generated_files_from_manifest(
   json : String,
 ) -> Result[Array[(String, String)], String] {
   match @lib.parse_site_manifest(json) {
-    Ok(manifest) => {
-      let config = @lib.doc_site_config(manifest.title, "")
-      Ok(@lib.generate_doc_site_with_validation(manifest.pages, config))
-    }
+    Ok(manifest) =>
+      Ok(
+        @lib.generate_doc_site_with_validation(manifest.pages, manifest.config),
+      )
     Err(msg) => Err(msg)
   }
 }

@@ -301,7 +301,11 @@ test "round18: manifest to validated site end to end" {
     Ok(m) => m
     Err(_) => {
       assert_true(false)
-      @moonmark.SiteManifest::{ title: "", pages: [], }
+      @moonmark.SiteManifest::{
+        title: "",
+        pages: [],
+        config: @moonmark.doc_site_config("", ""),
+      }
     }
   }
   let config = @moonmark.doc_site_config(manifest.title, "")

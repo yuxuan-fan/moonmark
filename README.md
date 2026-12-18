@@ -23,7 +23,7 @@
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
-| `moon test` | **4568 个测试全部通过** |
+| `moon test` | **4573 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单（另有 20 / 15 例因无效 UTF-8 无法嵌入为字符串、按名记录在数据文件头，嵌入的用例全部通过）；`json_spec_wbtest.mbt` 跑 287 个逐字嵌入的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 228 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账），`round146_test.mbt` 再跑 38 个（此前记录未嵌入的 `%TAG`/本地标签用例、解析器修复用例与未读文件，逐个读取后嵌入），`round147_test.mbt` 再跑 13 个（`!!binary`、`!!set`、复杂键结构断言与已满足期望的 `1.3-mod` 用例），合计 343 个；仅 BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）未嵌入；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 343 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码（非 UTF-8 字节保留 base64 文本形式）、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
@@ -77,6 +77,29 @@ moon run cmd/main                        # 渲染内置示例
 sh demo/build.sh && cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
+
+## 真实应用：文档站生成器
+
+moonmark 不只是库：仓库里带一个可直接用的文档站生成器，一条命令把一个 Markdown 目录变成带侧栏导航、每页目录、站内搜索、代码高亮和站点地图的静态站，并附带校验报告（lint、断链、标题跳级，校验不过时脚本以非零码退出，可进 CI）。moonmark 自己的文档站就是用它生成的（源在 `docs-src/`，配置在 `docs-src/site.toml`；在线版：[使用指南](https://yuxuan-fan.github.io/moonmark/guide.html) · [API 概览](https://yuxuan-fan.github.io/moonmark/api.html) · [搜索](https://yuxuan-fan.github.io/moonmark/search.html)）。
+
+```sh
+# 用自带示例文档仓库试跑（6 页，含一页故意留的问题，校验报告会报出）
+sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs
+
+# 生成你自己的文档站：输入目录放 *.md，可选 site.toml 配置
+sh scripts/moonmark-docs.sh path/to/your-docs path/to/output
+```
+
+输入约定：文件名就是 slug（`intro.md` → `intro.html`）；front matter 的 `title` / `section` / `order` 决定标题、侧栏分组与顺序；`site.toml` 可选，配置站点标题、sitemap 基础 URL、GFM/高亮/扩展开关与侧栏顺序：
+
+```toml
+title = "我的文档"
+base_url = "https://example.com/docs"
+highlight = true
+nav = ["intro", "guide", "api"]
+```
+
+输出：`index.html`、每页一个 HTML、`search.html` + `search-index.json`（离线可搜）、`sitemap.xml`、`validation-report.md` / `.json`。生成核心是库函数 `generate_doc_site_with_validation`，也可从自己的 MoonBit 项目直接调用。
 
 ## HTML → Markdown 往返说明
 

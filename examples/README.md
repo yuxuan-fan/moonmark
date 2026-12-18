@@ -13,4 +13,4 @@ Runnable MoonBit examples built on the moonmark library
 | `docs-site/` | Doc-site generation with validation |
 | `docs-workflow/` | End-to-end docs workflow with a report |
 | `slides/` | Markdown slide decks |
-| `docs-repo/` | Sample Markdown sources for the doc-site examples |
+| `docs-repo/` | Sample Markdown sources + `site.toml` for the doc-site generator (`sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs`) |

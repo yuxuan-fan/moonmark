@@ -1,0 +1,5 @@
+# 示例站点配置（scripts/moonmark-docs.sh 自动读取）
+title = "示例文档站"
+base_url = "https://example.com/docs"
+highlight = true
+nav = ["intro", "quickstart", "install", "guide", "api", "troubleshooting"]

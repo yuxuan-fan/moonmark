@@ -619,6 +619,10 @@ pub fn site_validation_report_json(report : SiteValidationReport) -> String {
 /// ]}
 /// ```
 ///
+/// Optional site fields: `base_url` (string, sitemap base),
+/// `gfm` / `highlight` / `definition_lists` / `subscript` /
+/// `superscript` (booleans), and `nav` (array of slugs giving
+/// the sidebar order; listed pages sort first in that order).
 /// `title` is optional (default ""); `section` is optional
 /// (default "文档"); `order` is optional (default: the page's
 /// position in the list, 1-based). `slug` and `markdown` are
@@ -627,6 +631,13 @@ pub fn site_validation_report_json(report : SiteValidationReport) -> String {
 pub(all) struct SiteManifest {
   title : String
   pages : Array[DocPage]
+  // Full site configuration carried by the manifest: render
+  // options and base URL come from the optional manifest
+  // fields (`base_url`, `gfm`, `highlight`,
+  // `definition_lists`, `subscript`, `superscript`), so a
+  // `site.toml` next to the Markdown sources can drive the
+  // whole build. Defaults match `doc_site_config`.
+  config : DocSiteConfig
 }
 
 ///|
@@ -707,7 +718,96 @@ pub fn parse_site_manifest(json : String) -> Result[SiteManifest, String] {
     }
     pages.push(DocPage::{ slug, section, order, markdown, })
   }
-  Ok(SiteManifest::{ title, pages, })
+  let base_url = match obj.get("base_url") {
+    Some(String(u)) => u
+    Some(_) => return Err("清单的 base_url 必须是字符串")
+    None => ""
+  }
+  fn bool_field(
+    obj : Map[String, JsonValue],
+    key : String,
+    default : Bool,
+  ) -> Result[Bool, String] {
+    match obj.get(key) {
+      Some(Bool(b)) => Ok(b)
+      Some(_) => Err("清单的 " + key + " 必须是布尔值")
+      None => Ok(default)
+    }
+  }
+  let gfm = match bool_field(obj, "gfm", true) {
+    Ok(b) => b
+    Err(msg) => return Err(msg)
+  }
+  let highlight = match bool_field(obj, "highlight", false) {
+    Ok(b) => b
+    Err(msg) => return Err(msg)
+  }
+  let definition_lists = match bool_field(obj, "definition_lists", false) {
+    Ok(b) => b
+    Err(msg) => return Err(msg)
+  }
+  let subscript = match bool_field(obj, "subscript", false) {
+    Ok(b) => b
+    Err(msg) => return Err(msg)
+  }
+  let superscript = match bool_field(obj, "superscript", false) {
+    Ok(b) => b
+    Err(msg) => return Err(msg)
+  }
+  // `nav`: explicit sidebar order by slug. Listed pages move
+  // to the front in nav sequence (so section grouping follows
+  // the nav too) and get order 1..n; unlisted pages keep
+  // their own order after them.
+  let mut ordered_pages = pages
+  match obj.get("nav") {
+    Some(Array(items)) => {
+      let front = []
+      let mut nav_pos = 0
+      for item in items {
+        nav_pos += 1
+        match item {
+          String(slug) =>
+            for page in pages {
+              if page.slug == slug {
+                front.push(DocPage::{
+                  slug: page.slug,
+                  section: page.section,
+                  order: nav_pos - 1000,
+                  markdown: page.markdown,
+                })
+              }
+            }
+          _ => return Err("清单的 nav 必须是字符串数组")
+        }
+      }
+      let rest = []
+      for page in pages {
+        let mut listed = false
+        for item in items {
+          match item {
+            String(slug) => if slug == page.slug { listed = true }
+            _ => ()
+          }
+        }
+        if !listed {
+          rest.push(page)
+        }
+      }
+      ordered_pages = front + rest
+    }
+    Some(_) => return Err("清单的 nav 必须是字符串数组")
+    None => ()
+  }
+  let config = DocSiteConfig::{
+    title,
+    base_url,
+    gfm,
+    highlight,
+    definition_lists,
+    subscript,
+    superscript,
+  }
+  Ok(SiteManifest::{ title, pages: ordered_pages, config, })
 }
 
 ///|

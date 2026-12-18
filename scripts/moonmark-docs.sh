@@ -7,7 +7,10 @@
 #
 # INPUT_DIR holds *.md files (one page per file; the file name
 # is the slug, `title` / `section` / `order` come from the
-# front matter when present). OUTPUT_DIR receives the site:
+# front matter when present) and an optional `site.toml`
+# (title, base_url, gfm, highlight, definition_lists,
+# subscript, superscript, nav = [slugs in sidebar order]).
+# OUTPUT_DIR receives the site:
 # index.html, one <slug>.html per page, search.html,
 # search-index.json, sitemap.xml, validation-report.md and
 # validation-report.json.
