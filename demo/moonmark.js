@@ -8462,15 +8462,15 @@ function _M0MPC15bench5Bench4keepGsE(self, value) {
   const trait_object = { self: _M0MPC13ref3Ref3RefGsE(value), method_table: _M0FP093moonbitlang_2fcore_2fref_2fRef_5bString_5d_24as_24_40moonbitlang_2fcore_2fbench_2eOpaqueValue };
   self._storage = trait_object;
 }
-function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_4957, _x_4958) {
-  if (_x_4957 === 0) {
-    if (_x_4958 === 0) {
+function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_5114, _x_5115) {
+  if (_x_5114 === 0) {
+    if (_x_5115 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_4958 === 1) {
+    if (_x_5115 === 1) {
       return true;
     } else {
       return false;
@@ -43960,6 +43960,36 @@ function _M0FP312yuxuan_2dfan8moonmark3src16config__validate(input, from, schema
     return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src12ConfigFormatRPB5ArrayGsEEsE2Ok({ _0: source, _1: _M0FP312yuxuan_2dfan8moonmark3src22json__schema__validate(value, schema_value) });
   }
 }
+function _M0FP312yuxuan_2dfan8moonmark3src15analyze__report(a) {
+  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, `字数：${_M0MPC13int3Int18to__string_2einner(a.words, 10)}\n`);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, `字符数（不含空白）：${_M0MPC13int3Int18to__string_2einner(a.chars, 10)}\n`);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, `预计阅读时长：${_M0MPC13int3Int18to__string_2einner(a.reading_minutes, 10)} 分钟\n`);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, `标题：${_M0MPC13int3Int18to__string_2einner(a.headings, 10)} 个（H1 ${_M0MPC13int3Int18to__string_2einner(a.h1, 10)} / H2 ${_M0MPC13int3Int18to__string_2einner(a.h2, 10)} / H3 ${_M0MPC13int3Int18to__string_2einner(a.h3, 10)} / H4 ${_M0MPC13int3Int18to__string_2einner(a.h4, 10)} / H5 ${_M0MPC13int3Int18to__string_2einner(a.h5, 10)} / H6 ${_M0MPC13int3Int18to__string_2einner(a.h6, 10)}）\n`);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, `段落：${_M0MPC13int3Int18to__string_2einner(a.paragraphs, 10)} 个\n`);
+  _M0IPB13StringBuilderPB6Logger13write__string(sb, `链接：${_M0MPC13int3Int18to__string_2einner(a.links, 10)} 个，图片：${_M0MPC13int3Int18to__string_2einner(a.images, 10)} 个，代码块：${_M0MPC13int3Int18to__string_2einner(a.code_blocks, 10)} 个，表格：${_M0MPC13int3Int18to__string_2einner(a.tables, 10)} 个，列表项：${_M0MPC13int3Int18to__string_2einner(a.list_items, 10)} 个\n`);
+  if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(a.issues) === 0) {
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "标题结构：无问题\n");
+  } else {
+    _M0IPB13StringBuilderPB6Logger13write__string(sb, "标题结构问题：\n");
+    const _bind = a.issues;
+    const _bind$2 = _bind.len;
+    const _bind$3 = _bind.buf;
+    let _tmp = 0;
+    while (true) {
+      const _ = _tmp;
+      if (_ < _bind$2) {
+        const issue = _bind$3[_];
+        _M0IPB13StringBuilderPB6Logger13write__string(sb, `- ${issue}\n`);
+        _tmp = _ + 1 | 0;
+        continue;
+      } else {
+        break;
+      }
+    }
+  }
+  return _M0MPB13StringBuilder10to__string(sb);
+}
 function _M0FP312yuxuan_2dfan8moonmark3src15dump__ast__line(sb, depth, text) {
   const i = new _M0TPB8MutLocalGiE(0);
   while (true) {
@@ -44491,36 +44521,6 @@ function _M0FP312yuxuan_2dfan8moonmark3src10debug__ast(input, opts) {
   const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
   _M0IPB13StringBuilderPB6Logger13write__string(sb, "Document\n");
   _M0FP312yuxuan_2dfan8moonmark3src17dump__ast__blocks(blocks, refs, opts, labels, 1, sb);
-  return _M0MPB13StringBuilder10to__string(sb);
-}
-function _M0FP312yuxuan_2dfan8moonmark3src15analyze__report(a) {
-  const sb = _M0MPB13StringBuilder21StringBuilder_2einner(8);
-  _M0IPB13StringBuilderPB6Logger13write__string(sb, `字数：${_M0MPC13int3Int18to__string_2einner(a.words, 10)}\n`);
-  _M0IPB13StringBuilderPB6Logger13write__string(sb, `字符数（不含空白）：${_M0MPC13int3Int18to__string_2einner(a.chars, 10)}\n`);
-  _M0IPB13StringBuilderPB6Logger13write__string(sb, `预计阅读时长：${_M0MPC13int3Int18to__string_2einner(a.reading_minutes, 10)} 分钟\n`);
-  _M0IPB13StringBuilderPB6Logger13write__string(sb, `标题：${_M0MPC13int3Int18to__string_2einner(a.headings, 10)} 个（H1 ${_M0MPC13int3Int18to__string_2einner(a.h1, 10)} / H2 ${_M0MPC13int3Int18to__string_2einner(a.h2, 10)} / H3 ${_M0MPC13int3Int18to__string_2einner(a.h3, 10)} / H4 ${_M0MPC13int3Int18to__string_2einner(a.h4, 10)} / H5 ${_M0MPC13int3Int18to__string_2einner(a.h5, 10)} / H6 ${_M0MPC13int3Int18to__string_2einner(a.h6, 10)}）\n`);
-  _M0IPB13StringBuilderPB6Logger13write__string(sb, `段落：${_M0MPC13int3Int18to__string_2einner(a.paragraphs, 10)} 个\n`);
-  _M0IPB13StringBuilderPB6Logger13write__string(sb, `链接：${_M0MPC13int3Int18to__string_2einner(a.links, 10)} 个，图片：${_M0MPC13int3Int18to__string_2einner(a.images, 10)} 个，代码块：${_M0MPC13int3Int18to__string_2einner(a.code_blocks, 10)} 个，表格：${_M0MPC13int3Int18to__string_2einner(a.tables, 10)} 个，列表项：${_M0MPC13int3Int18to__string_2einner(a.list_items, 10)} 个\n`);
-  if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(a.issues) === 0) {
-    _M0IPB13StringBuilderPB6Logger13write__string(sb, "标题结构：无问题\n");
-  } else {
-    _M0IPB13StringBuilderPB6Logger13write__string(sb, "标题结构问题：\n");
-    const _bind = a.issues;
-    const _bind$2 = _bind.len;
-    const _bind$3 = _bind.buf;
-    let _tmp = 0;
-    while (true) {
-      const _ = _tmp;
-      if (_ < _bind$2) {
-        const issue = _bind$3[_];
-        _M0IPB13StringBuilderPB6Logger13write__string(sb, `- ${issue}\n`);
-        _tmp = _ + 1 | 0;
-        continue;
-      } else {
-        break;
-      }
-    }
-  }
   return _M0MPB13StringBuilder10to__string(sb);
 }
 function _M0FP312yuxuan_2dfan8moonmark4demo12render__html(md) {

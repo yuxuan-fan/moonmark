@@ -23,7 +23,7 @@
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171**；318 个去重用例全有交代（287 嵌入 + 2 程序化覆盖，其余为无效 UTF-8 / 过大 / 已删除） |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展（流集合、块标量、锚点别名、多文档、显式 `?` 键、核心标签、复杂键、多行标量折叠、指令、含 `:` 的锚名/别名） |
-| `moon test` | **4630 个测试全部通过** |
+| `moon test` | **4634 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 通过率是实测的，不是宣称的：`spec_wbtest.mbt` 把官方 `spec.txt` 的 655 个示例全部跑一遍，逐个比对输出 HTML；`gfm_spec_wbtest.mbt` 用 cmark-gfm 公开测试集的 59 个 GFM 专属示例逐例比对；`toml_test.mbt` / `toml11_test.mbt` 跑两个版本的官方清单（另有 20 / 15 例因无效 UTF-8 无法嵌入为字符串、按名记录在数据文件头，嵌入的用例全部通过）；`json_spec_wbtest.mbt` 跑 287 个逐字嵌入的官方用例，另有 2 个用例程序化覆盖（100000 层未闭合数组、`round141_test.mbt`；500 层嵌套数组、`json_impl_wbtest.mbt`）；其余 29 个去重用例无法嵌入为字符串（无效 UTF-8 24 个、过大 1 个、原文无法核实 3 个、上游已删除 1 个），已在测试里按名记录；`round132_test.mbt` 跑 14 个逐字嵌入的 yaml-test-suite 用例，`round136_test.mbt` 再跑 38 个逐字嵌入的用例（显式 `?` 键、核心标签、复杂键、多行标量折叠），`round142_test.mbt` 再跑 12 个逐字嵌入的用例（规范示例、指令、键字符、块标量修饰符、含 `:` 的锚名/别名），`round143a_test.mbt` 至 `round143g_test.mbt` 再跑 228 个逐字嵌入的用例（全量覆盖第 2 批，逐片记账），`round146_test.mbt` 再跑 38 个（此前记录未嵌入的 `%TAG`/本地标签用例、解析器修复用例与未读文件，逐个读取后嵌入），`round147_test.mbt` 再跑 13 个（`!!binary`、`!!set`、复杂键结构断言与已满足期望的 `1.3-mod` 用例），合计 343 个；仅 BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）未嵌入；`round144_test.mbt` 是本项目自写的 `%TAG` 指令与标签句柄解析测试。GFM 的 2 例未通过是测试集本身对同一输入的期望输出自相矛盾（spec.txt 与 extensions.txt 的任务列表属性顺序与自闭合斜杠不同），cmark-gfm 自身测试工具也跳过这两例，详见 [CHANGELOG.md](CHANGELOG.md)。YAML 的交付目标是完整 YAML 1.2 标准兼容，以 yaml-test-suite 全量用例为验收目标；当前 343 个逐字嵌入用例全部通过，覆盖率持续扩展中（未嵌入用例在各轮次测试文件里按名记账）。现已支持显式 `?` 键、核心标签（`!!str`/`!!int`/`!!float`/`!!bool`/`!!null`/`!!seq`/`!!map`）、YAML 类型标签（`!!binary` base64 解码（非 UTF-8 字节保留 base64 文本形式）、`!!timestamp`、`!!set`、`!!omap`、`!!pairs`）、本地与自定义标签、复杂键（渲染为紧凑 JSON 字符串作键）、别名作键、多行 plain/quoted 标量折叠、指令（`%YAML 1.1`/`1.2` 接受、其他版本报错；`%TAG` 声明标签句柄，主句柄/次句柄可重定义，命名句柄未声明或同文档重复声明报错，句柄不跨文档；保留指令按规范忽略；指令后必须跟 `---`）、含 `:` 的锚名/别名。
@@ -77,6 +77,34 @@ moon run cmd/main                        # 渲染内置示例
 sh demo/build.sh && cd demo && python3 -m http.server 8000
 # 打开 http://localhost:8000/
 ```
+
+## 命令行工具
+
+moonmark 自带一个命令行工具，动词子命令与标志两种写法等价，退出码：0 成功，1 输入解析/转换/校验失败或 lint 有问题，2 用法错误。
+
+```sh
+# 安装（克隆仓库后；装到 ~/.moon/bin/moonmark）
+moon install ./cmd/moonmark
+# 注册表安装 moon install yuxuan-fan/moonmark/cmd/moonmark
+# 需等下一个包含 cmd/moonmark 的版本发布后可用（0.31.0 还没有）
+
+moonmark render --gfm "# Hello *world*"   # Markdown → HTML
+moonmark latex "# Hi"                     # Markdown → LaTeX
+moonmark text "# Hi"                      # Markdown → 纯文本
+moonmark lint "# Hi"                      # lint（有问题退出码 1）
+moonmark convert yaml 'a = 1'             # 配置互转（自动识别输入）
+moonmark check 'a: 1'                     # 配置语法校验
+moonmark toml 'a = 1'                     # TOML → 规范化 JSON
+moonmark help                             # 全部动词与标志
+
+# 文件与 stdin 经包装脚本（MoonBit 无同步文件 IO）：
+sh scripts/moonmark render --gfm notes.md -o notes.html
+cat notes.md | sh scripts/moonmark render --gfm -
+sh scripts/moonmark convert yaml app.toml
+sh scripts/moonmark docs docs-src /tmp/my-docs   # 文档站生成
+```
+
+不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。CLI 逻辑在库模块 `src/cli.mbt`（`cli_run` 返回退出码），两个入口共用。
 
 ## 真实应用：文档站生成器
 

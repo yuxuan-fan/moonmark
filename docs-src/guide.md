@@ -66,17 +66,28 @@ let md = @moonmark.html_to_markdown("<h1>Hi</h1>\n<p>A <em>brave</em> new world.
 
 ## 命令行
 
-仓库自带 `cmd/main`，不用写代码也能用：
+仓库自带命令行工具，不用写代码也能用。克隆后安装（装到 `~/.moon/bin/moonmark`）：
 
 ```sh
-moon run cmd/main -- "# Hello *world*"
-moon run cmd/main -- --gfm $'| a |\n| --- |\n| 1 |'   # bash 换行写法
-moon run cmd/main -- --html-to-md "<h1>Hi</h1>"
-moon run cmd/main -- --lint $'# Hi\n\ntext'   # lint 一段 Markdown 文本
-sh scripts/moonmark --gfm notes.md   # 渲染文件（包装脚本读文件）
-moon run cmd/main -- --toml 'a = 1'
-moon run cmd/main -- --json '{"a": 1}'
+moon install ./cmd/moonmark
 ```
+
+动词子命令与标志两种写法等价，退出码：0 成功，1 输入解析/转换/校验失败或 lint 有问题，2 用法错误。
+
+```sh
+moonmark render --gfm "# Hello *world*"   # Markdown → HTML
+moonmark latex "# Hi"                     # Markdown → LaTeX
+moonmark lint "# Hi"                      # lint（有问题退出码 1）
+moonmark convert yaml 'a = 1'             # 配置互转（自动识别输入）
+moonmark check 'a: 1'                     # 配置语法校验
+moonmark toml 'a = 1'                     # TOML → 规范化 JSON
+moonmark help                             # 全部动词与标志
+sh scripts/moonmark render --gfm notes.md -o notes.html  # 文件版（包装脚本读文件）
+cat notes.md | sh scripts/moonmark render --gfm -       # stdin
+sh scripts/moonmark docs docs-src /tmp/my-docs          # 文档站生成
+```
+
+不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。注册表安装 `moon install yuxuan-fan/moonmark/cmd/moonmark` 需等下一个包含 `cmd/moonmark` 的版本发布后可用（0.31.0 还没有）。
 
 ## 在线演示
 

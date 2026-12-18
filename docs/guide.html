@@ -71,15 +71,22 @@ sh demo/build.sh &amp;&amp; cd demo &amp;&amp; python3 -m http.server 8000
 </code></pre>
 <p>往返保留含义、不保证逐字相同：引用式链接变行内链接、软换行变空格、代码围栏信息串只留首词，完整损失清单见仓库 README 的「HTML → Markdown 往返说明」一节。</p>
 <h2 id="命令行">命令行</h2>
-<p>仓库自带 <code>cmd/main</code>，不用写代码也能用：</p>
-<pre><code class="language-sh">moon run cmd/main -- &quot;# Hello *world*&quot;
-moon run cmd/main -- --gfm $'| a |\n| --- |\n| 1 |'   # bash 换行写法
-moon run cmd/main -- --html-to-md &quot;&lt;h1&gt;Hi&lt;/h1&gt;&quot;
-moon run cmd/main -- --lint $'# Hi\n\ntext'   # lint 一段 Markdown 文本
-sh scripts/moonmark --gfm notes.md   # 渲染文件（包装脚本读文件）
-moon run cmd/main -- --toml 'a = 1'
-moon run cmd/main -- --json '{&quot;a&quot;: 1}'
+<p>仓库自带命令行工具，不用写代码也能用。克隆后安装（装到 <code>~/.moon/bin/moonmark</code>）：</p>
+<pre><code class="language-sh">moon install ./cmd/moonmark
 </code></pre>
+<p>动词子命令与标志两种写法等价，退出码：0 成功，1 输入解析/转换/校验失败或 lint 有问题，2 用法错误。</p>
+<pre><code class="language-sh">moonmark render --gfm &quot;# Hello *world*&quot;   # Markdown → HTML
+moonmark latex &quot;# Hi&quot;                     # Markdown → LaTeX
+moonmark lint &quot;# Hi&quot;                      # lint（有问题退出码 1）
+moonmark convert yaml 'a = 1'             # 配置互转（自动识别输入）
+moonmark check 'a: 1'                     # 配置语法校验
+moonmark toml 'a = 1'                     # TOML → 规范化 JSON
+moonmark help                             # 全部动词与标志
+sh scripts/moonmark render --gfm notes.md -o notes.html  # 文件版（包装脚本读文件）
+cat notes.md | sh scripts/moonmark render --gfm -       # stdin
+sh scripts/moonmark docs docs-src /tmp/my-docs          # 文档站生成
+</code></pre>
+<p>不安装也能跑：<code>moon run cmd/moonmark -- render &quot;# Hi&quot;</code>（旧入口 <code>moon run cmd/main -- ...</code> 同样可用）。注册表安装 <code>moon install yuxuan-fan/moonmark/cmd/moonmark</code> 需等下一个包含 <code>cmd/moonmark</code> 的版本发布后可用（0.31.0 还没有）。</p>
 <h2 id="在线演示">在线演示</h2>
 <p><a href="https://yuxuan-fan.github.io/moonmark/">演示页</a>可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。性能数字见<a href="https://yuxuan-fan.github.io/moonmark/benchmarks.html">性能基准页</a>。</p>
 <h2 id="生成文档站">生成文档站</h2>

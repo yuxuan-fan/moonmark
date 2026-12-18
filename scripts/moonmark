@@ -9,11 +9,23 @@
 #
 # Usage:
 #   sh scripts/moonmark file.md                  render one file
-#   sh scripts/moonmark --gfm a.md b.md          GFM on, one doc per file
-#   sh scripts/moonmark --page --gfm a.md > a.html
+#   sh scripts/moonmark render --gfm a.md b.md   GFM on, one doc per file
+#   sh scripts/moonmark render --page --gfm a.md -o a.html
 #   sh scripts/moonmark --stats a.md             HTML + statistics
-#   cat a.md | sh scripts/moonmark --gfm -       read from stdin
+#   cat a.md | sh scripts/moonmark render --gfm -  read from stdin
+#   sh scripts/moonmark convert yaml app.toml    convert a config file
+#   sh scripts/moonmark check app.yaml           validate a config file
+#   sh scripts/moonmark docs INPUT_DIR OUTPUT_DIR [TITLE]
+#                                                build a documentation
+#                                                site (moonmark-docs.sh)
 #   sh scripts/moonmark --help                   CLI help
+#
+# Verb subcommands (render/latex/text/lint/analyze/toc/links/
+# diff/html-to-md/convert/check/schema/toml/json/yaml/version/
+# help) and flags are passed through to the CLI; -o/--output
+# FILE writes the result to a file instead of stdout.
+# Exit codes mirror the CLI: 0 ok, 1 input/validation failure,
+# 2 usage error.
 #   sh scripts/moonmark --check-links a.md       HEAD-check every http(s)
 #                                                link (curl); exit 1 if any
 #                                                is dead, 0 otherwise.
@@ -46,6 +58,12 @@ else
   exit 2
 fi
 
+# Documentation-site build: delegate to moonmark-docs.sh.
+if [ "${1:-}" = "docs" ]; then
+  shift
+  exec sh "$ROOT/scripts/moonmark-docs.sh" "$@"
+fi
+
 # Save the original stdin on fd 3: the render loop below reads its
 # file list from a pipe, so `-` (read from stdin) must use fd 3.
 exec 3<&0
@@ -54,22 +72,125 @@ flags=""
 files=""
 check_links=0
 diff_mode=0
-for arg in "$@"; do
+output=""
+verb=""
+convert_target=""
+while [ "$#" -gt 0 ]; do
+  arg="$1"; shift
   case "$arg" in
+    -o|--output)
+      if [ "$#" -eq 0 ]; then
+        echo "moonmark: $arg needs a file argument" >&2
+        exit 2
+      fi
+      output="$1"; shift ;;
+    --output=*)
+      output="${arg#--output=}" ;;
     --check-links)
       check_links=1 ;;
     --diff)
       diff_mode=1
       flags="$flags $arg" ;;
-    --convert=*|--config-check)
+    --convert=*|--config-check|--schema-check|--toml-schema-check|\
+    --schema-format|--schema-max-ref-depth=*|--schema-register=*|\
+    --gfm|--stats|--page|--bench|--bench-mb|--lint|--links|--highlight|\
+    --toc|--search-index|--latex|--text|--html-to-md|--analyze|\
+    --analyze-json|--deflist|--sup|--sub|--extra|--math|\
+    --toml|--toml-json|--toml11|--toml-serialize|--toml-serialize-bench|\
+    --toml-bench|--json|--json-bench|--yaml|--yaml-json|\
+    --json-to-toml|--toml-to-json|--help|-h|--version|-v)
       flags="$flags $arg" ;;
-    --gfm|--stats|--page|--bench|--lint|--links|--highlight|--toc|--search-index|--latex|--text|--toml|--toml-json|--toml11|--toml-serialize|--toml-serialize-bench|--toml-bench|--json|--json-bench|--json-to-toml|--toml-to-json|--help|-h|--version|-v)
-      flags="$flags $arg" ;;
+    render|latex|text|lint|analyze|toc|links|html-to-md|check|schema|\
+    toml|json|yaml|version|help)
+      if [ -z "$verb" ] && [ -z "$files" ]; then
+        verb="$arg"
+      else
+        files="$files
+$arg"
+      fi ;;
+    convert)
+      if [ -z "$verb" ] && [ -z "$files" ]; then
+        verb="convert"
+        if [ "$#" -eq 0 ]; then
+          echo "moonmark: convert needs a target format (json/toml/yaml)" >&2
+          exit 2
+        fi
+        convert_target="$1"; shift
+      else
+        files="$files
+$arg"
+      fi ;;
+    diff)
+      if [ -z "$verb" ] && [ -z "$files" ]; then
+        verb="diff"
+        diff_mode=1
+        flags="$flags --diff"
+      else
+        files="$files
+$arg"
+      fi ;;
+    --*)
+      echo "moonmark: unknown flag '$arg' (see --help)" >&2
+      exit 2 ;;
     *)
       files="$files
 $arg" ;;
   esac
 done
+# Verb -> flag (the CLI also accepts verbs, but the wrapper
+# reads files itself, so it passes the equivalent flag).
+case "$verb" in
+  ""|render) ;;
+  latex) flags="$flags --latex" ;;
+  text) flags="$flags --text" ;;
+  lint) flags="$flags --lint" ;;
+  analyze) flags="$flags --analyze" ;;
+  toc) flags="$flags --toc" ;;
+  links) flags="$flags --links" ;;
+  html-to-md) flags="$flags --html-to-md" ;;
+  check) flags="$flags --config-check" ;;
+  schema) flags="$flags --schema-check" ;;
+  toml) flags="$flags --toml" ;;
+  json) flags="$flags --json" ;;
+  yaml) flags="$flags --yaml" ;;
+  version) flags="$flags --version" ;;
+  help) flags="$flags --help" ;;
+  convert) flags="$flags --convert=$convert_target" ;;
+  diff) ;;
+esac
+
+# -o FILE: capture stdout to the file (the rest of the script
+# writes to stdout as usual). Done after arg parsing so usage
+# errors still reach the terminal.
+if [ -n "$output" ]; then
+  exec > "$output"
+fi
+
+# Two-input modes (schema validation; config check with a
+# schema file): read both files and pass them to one CLI
+# invocation, like diff. A single file falls through to the
+# render loop below.
+case " $flags " in
+  *" --schema-check "*|*" --toml-schema-check "*)
+    two_input=1 ;;
+  *" --config-check "*)
+    nfiles=$(printf '%s\n' "$files" | grep -c -v '^$' || true)
+    if [ "$nfiles" = 2 ]; then two_input=1; else two_input=0; fi ;;
+  *) two_input=0 ;;
+esac
+if [ "$two_input" = 1 ] && [ "$diff_mode" = 0 ]; then
+  set -- $(printf '%s\n' "$files" | grep -v '^$')
+  if [ "$#" != 2 ]; then
+    echo "moonmark: schema validation needs exactly two files (schema, document)" >&2
+    exit 2
+  fi
+  if [ ! -f "$1" ] || [ ! -f "$2" ]; then
+    echo "moonmark: no such file: $1 / $2" >&2
+    exit 2
+  fi
+  # shellcheck disable=SC2086
+  exec "$MOON" run cmd/main -- $flags -- "$(cat "$1")" "$(cat "$2")"
+fi
 
 # Diff mode: read exactly two files and pass both to one CLI
 # invocation (the render loop below would render them separately).

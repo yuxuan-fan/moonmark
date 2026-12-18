@@ -44,6 +44,12 @@ pub fn chars_to_string(Array[Char]) -> String
 
 pub fn check_links_with_statuses(String, Map[String, Int32]) -> Array[LintIssue]
 
+pub fn cli_expand_verbs(Array[String]) -> Array[String]
+
+pub fn cli_run(Array[String]) -> Int32
+
+pub fn cli_usage() -> String
+
 pub fn collect_http_links(String) -> Array[LinkCheck]
 
 pub fn commonmark_options() -> Options

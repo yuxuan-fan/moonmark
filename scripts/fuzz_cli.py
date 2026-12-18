@@ -4,7 +4,8 @@
 Generates random / mutated Markdown and TOML inputs with a fixed
 seed, feeds each one to the release binary (as a single argv
 argument, the way `scripts/moonmark` does), and checks that the
-process exits 0 within the timeout -- i.e. the parsers never
+process exits 0 or 1 within the timeout (1 = the CLI rejected
+the input, e.g. invalid TOML) -- i.e. the parsers never
 crash or hang on arbitrary bytes. This is the out-of-process
 counterpart to `fuzz_test.mbt` (which runs inside `moon test`).
 
@@ -83,7 +84,7 @@ def main():
         except subprocess.TimeoutExpired:
             print(f"TIMEOUT markdown #{k}: {doc!r}")
             return 1
-        if r.returncode != 0:
+        if r.returncode not in (0, 1):
             print(f"CRASH markdown #{k} rc={r.returncode}: {doc!r}")
             print(r.stderr.decode("utf-8", "replace")[:500])
             return 1
@@ -95,7 +96,7 @@ def main():
         except subprocess.TimeoutExpired:
             print(f"TIMEOUT toml #{k}: {doc!r}")
             return 1
-        if r.returncode != 0:
+        if r.returncode not in (0, 1):
             print(f"CRASH toml #{k} rc={r.returncode}: {doc!r}")
             print(r.stderr.decode("utf-8", "replace")[:500])
             return 1
