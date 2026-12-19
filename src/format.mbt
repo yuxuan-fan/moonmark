@@ -38,9 +38,9 @@
 /// - `regex` is checked with moonmark's regex engine
 ///   (`regex_is_valid` in `pattern.mbt`), whose delivery
 ///   goal is full ECMA-262 compatibility: a pattern using
-///   not-yet-implemented syntax (Unicode property escapes)
-///   fails here and is reported as such rather than
-///   silently passed.
+///   not-yet-implemented syntax (a Unicode property or
+///   script beyond the supported set) fails here and is
+///   reported as such rather than silently passed.
 /// - `uri-template` follows RFC 6570 expression structure
 ///   (operator, varname, `:maxLength`, `*` explode); it
 ///   checks structure, not whether the template expands.

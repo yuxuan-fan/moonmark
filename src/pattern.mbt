@@ -20,12 +20,18 @@
 /// - anchors `^` `$`, word boundaries `\b` `\B`
 /// - groups `(...)`, `(?:...)` and named groups
 ///   `(?<name>...)`, alternation `|`
-/// - backreferences `\1` .. `\9` and `\k<name>` (a
-///   reference to a group that did not participate matches
-///   the empty string, as ECMA-262 provides; a reference
-///   to a group that does not exist in the pattern is an
-///   error — the legacy octal-escape reading of `\1` ..
-///   `\7` is not supported)
+/// - backreferences `\1`, `\2`, ... (any number of
+///   digits, so `\10` is group 10 when the pattern has at
+///   least ten groups) and `\k<name>` (a reference to a
+///   group that did not participate matches the empty
+///   string, as ECMA-262 provides)
+/// - legacy octal escapes (ECMA-262 Annex B): a decimal
+///   escape whose value exceeds the number of groups is
+///   read as an octal escape (`\10` with fewer than ten
+///   groups is U+0008, `\01` is U+0001, `\400` is a
+///   space followed by `0`), and `\8` / `\9` with no
+///   such group are the literal digits; the same octal
+///   reading applies inside character classes
 /// - lookaround `(?=...)`, `(?!...)`, `(?<=...)`,
 ///   `(?<!...)` (variable-length lookbehind included;
 ///   captures made inside a positive lookahead/lookbehind
@@ -39,18 +45,34 @@
 ///   `\p{Uppercase_Letter}`, `\p{gc=Nd}`), the binary
 ///   properties `Alphabetic`, `Uppercase`, `Lowercase`,
 ///   `White_Space`, `ASCII_Hex_Digit`, `Hex_Digit`,
-///   `Emoji`, `Math`, `ASCII`, `Any`, and the scripts
+///   `Emoji`, `Math`, `ASCII`, `Any`, `Assigned`, `Dash`,
+///   `Default_Ignorable_Code_Point`, `Deprecated`,
+///   `Diacritic`, `Emoji_Component`, `Emoji_Modifier`,
+///   `Emoji_Modifier_Base`, `Emoji_Presentation`,
+///   `Extended_Pictographic`, `Extender`,
+///   `IDS_Binary_Operator`, `IDS_Trinary_Operator`,
+///   `Ideographic`, `Join_Control`,
+///   `Logical_Order_Exception`, `Noncharacter_Code_Point`,
+///   `Pattern_Syntax`, `Pattern_White_Space`,
+///   `Quotation_Mark`, `Radical`, `Regional_Indicator`,
+///   `Sentence_Terminal`, `Soft_Dotted`,
+///   `Terminal_Punctuation`, `Unified_Ideograph` and
+///   `Variation_Selector`, and the scripts
 ///   Latin, Greek, Cyrillic, Armenian, Hebrew, Arabic,
 ///   Devanagari, Thai, Tibetan, Mongolian, Ethiopic,
 ///   Georgian, Hangul, Han, Hiragana, Katakana, Bopomofo,
-///   Common and Inherited (`\p{sc=Han}` or `\p{Han}`).
+///   Common and Inherited (`\p{sc=Han}`, `\p{Han}`, or
+///   the four-letter code `\p{sc=Hani}`; `\p{scx=...}`
+///   reads Script_Extensions for the same scripts).
 ///   Property names match loosely (case, `_`, `-` and
 ///   spaces ignored), as Unicode prescribes.
 ///
 /// Not yet implemented on the way to full ECMA-262
 /// compatibility (a pattern using them is an error, not a
 /// silent mis-match): Unicode properties and scripts
-/// beyond the set above, and backreferences beyond `\9`.
+/// beyond the set above (the large derived binary sets
+/// such as `ID_Start`, `XID_Continue`, `Grapheme_Extend`
+/// and the `Changes_When_*` family among them).
 /// `regex_search` returns `Err` for those, and for malformed
 /// patterns (an unclosed `(` or `[`, a trailing `\`, an
 /// invalid `{n,m}`).
@@ -257,14 +279,22 @@ priv struct RegexParser {
   // Capturing groups seen so far (named included); the
   // next capturing group gets index `group_count + 1`.
   mut group_count : Int32
+  // Capturing groups in the whole pattern, counted by a
+  // pre-scan (`count_capturing_groups`) before parsing:
+  // whether a decimal escape is a backreference or a
+  // legacy octal escape depends on the total, including
+  // groups defined after the escape.
+  total_groups : Int32
   // Named group name -> group index.
   group_names : Map[String, Int32]
 }
 
 ///|
 fn RegexParser::new(pattern : String) -> RegexParser {
+  let chars = pattern.to_array()
   RegexParser::{
-    chars: pattern.to_array(),
+    total_groups: count_capturing_groups(chars),
+    chars,
     pos: 0,
     last_kind: 'd',
     last_prop: "",
@@ -294,12 +324,94 @@ fn[T] RegexParser::fail(_self : RegexParser, msg : String) -> T raise {
 }
 
 ///|
+/// Count the capturing groups in a pattern by scanning it
+/// once: escaped characters and character-class contents
+/// are skipped, `(?:...)` and lookaround do not capture,
+/// `(?<name>...)` does. The scan is deliberately forgiving
+/// of malformed input — the real parser reports those
+/// errors; the count only decides how decimal escapes are
+/// read, and a pattern that fails to parse never matches.
+fn count_capturing_groups(chars : Array[Char]) -> Int32 {
+  let mut count = 0
+  let mut i = 0
+  let n = chars.length()
+  while i < n {
+    match chars[i] {
+      '\\' => i += 2
+      '[' => {
+        i += 1
+        if i < n && chars[i] == '^' {
+          i += 1
+        }
+        // A leading ']' is a literal member, not the close.
+        if i < n && chars[i] == ']' {
+          i += 1
+        }
+        while i < n && chars[i] != ']' {
+          if chars[i] == '\\' {
+            i += 1
+          }
+          i += 1
+        }
+        i += 1
+      }
+      '(' => {
+        if i + 1 < n && chars[i + 1] == '?' {
+          // (?<name>...) captures; (?: (?= (?! (?<= (?<!
+          // do not.
+          if i + 3 < n &&
+            chars[i + 2] == '<' &&
+            chars[i + 3] != '=' &&
+            chars[i + 3] != '!' {
+            count += 1
+          }
+        } else {
+          count += 1
+        }
+        i += 1
+      }
+      _ => i += 1
+    }
+  }
+  count
+}
+
+///|
+/// The character a legacy octal escape stands for, with
+/// `pos` at its first digit (ECMA-262 Annex B
+/// LegacyOctalEscapeSequence): a first digit of 0-3 takes
+/// up to three octal digits, 4-7 takes up to two, and
+/// 8 / 9 are not octal at all — they stand for themselves.
+/// Consumes exactly the digits of the escape, so a digit
+/// after it (`\400` is a space then `0`) stays in the
+/// pattern. Also used for `\0` followed by an octal digit
+/// (`\01` is U+0001); a bare `\0` reads as U+0000 here too.
+fn RegexParser::parse_octal_escape(self : RegexParser) -> Char {
+  let first = self.chars[self.pos]
+  if first == '8' || first == '9' {
+    self.pos += 1
+    return first
+  }
+  let max_digits = if first <= '3' { 3 } else { 2 }
+  let mut value = 0
+  let mut taken = 0
+  while taken < max_digits &&
+        !self.eof() &&
+        self.chars[self.pos] >= '0' &&
+        self.chars[self.pos] <= '7' {
+    value = value * 8 + (self.chars[self.pos].to_int() - '0'.to_int())
+    self.pos += 1
+    taken += 1
+  }
+  int_to_char(value)
+}
+
+///|
 /// Parse a whole pattern and require the input to be fully
 /// consumed (a stray `)` is an error, not ignored input).
 /// Returns the tree and the number of capturing groups.
-/// Backreferences are checked against that count here: a
-/// reference to a group the pattern does not define is an
-/// error (the legacy octal reading is not supported).
+/// Named backreferences are checked here: a reference to
+/// a group the pattern does not define is an error.
 fn parse_regex(pattern : String) -> Result[(RegexNode, Int32), String] {
   let parser = RegexParser::new(pattern)
   try {
@@ -818,6 +930,11 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Char? raise {
         self.pos += 1
         Some('\u{8}')
       }
+      '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
+        // Inside a class a decimal escape is never a
+        // backreference: it is a legacy octal escape
+        // (or the literal digit for \8 / \9).
+        Some(self.parse_octal_escape())
       'p' | 'P' => {
         self.last_prop_negated = e == 'P'
         self.last_prop = self.parse_property_spec()
@@ -880,9 +997,32 @@ fn RegexParser::parse_escape(
       self.pos += 1
       RegexNode::WordBoundary(false)
     }
-    '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' => {
-      self.pos += 1
-      RegexNode::Backref(e.to_int() - '0'.to_int())
+    '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' => {
+      // Decimal escape (ECMA-262 Annex B): the whole digit
+      // run is a backreference when its value names a group
+      // the pattern defines (`\10` is group 10 with ten or
+      // more groups); otherwise it is a legacy octal escape
+      // (`\10` with fewer groups is U+0008, and `\123` is
+      // 'S' even with twelve groups, because 123 names no
+      // group) or, for `\8` / `\9` with no such group, the
+      // literal digit.
+      let mut end = self.pos
+      let mut value = 0
+      while end < self.chars.length() && is_digit(self.chars[end]) {
+        // Cap the accumulation: any value past the group
+        // count reads the same way, and a long digit run
+        // must not overflow.
+        if value <= self.total_groups {
+          value = value * 10 + (self.chars[end].to_int() - '0'.to_int())
+        }
+        end += 1
+      }
+      if value >= 1 && value <= self.total_groups {
+        self.pos = end
+        RegexNode::Backref(value)
+      } else {
+        RegexNode::Literal(self.parse_octal_escape())
+      }
     }
     'k' =>
       if self.pos + 1 < self.chars.length() && self.chars[self.pos + 1] == '<' {
@@ -1411,8 +1551,17 @@ fn resolve_unicode_property(spec : String) -> String? {
   if key == "gc" || key == "generalcategory" {
     return general_category_code(value)
   }
-  if key == "sc" || key == "script" || key == "scriptextensions" {
+  if key == "sc" || key == "script" {
     return script_property_name(value)
+  }
+  if key == "scx" || key == "scriptextensions" {
+    // Script_Extensions is its own property, not an alias
+    // of Script: `scx=Han` also matches characters used
+    // with Han whose Script value is Common or Inherited.
+    return match script_property_name(value) {
+      Some(name) => Some("ScriptX" + name[6:].to_owned())
+      None => None
+    }
   }
   if key != "" {
     return None
@@ -1436,6 +1585,33 @@ fn resolve_unicode_property(spec : String) -> String? {
     "math" => Some("Math")
     "ascii" => Some("ASCII")
     "any" => Some("Any")
+    "assigned" => Some("Assigned")
+    "dash" => Some("Dash")
+    "defaultignorablecodepoint" => Some("Default_Ignorable_Code_Point")
+    "deprecated" => Some("Deprecated")
+    "diacritic" => Some("Diacritic")
+    "emojicomponent" => Some("Emoji_Component")
+    "emojimodifier" => Some("Emoji_Modifier")
+    "emojimodifierbase" => Some("Emoji_Modifier_Base")
+    "emojipresentation" => Some("Emoji_Presentation")
+    "extendedpictographic" => Some("Extended_Pictographic")
+    "extender" => Some("Extender")
+    "idsbinaryoperator" => Some("IDS_Binary_Operator")
+    "idstrinaryoperator" => Some("IDS_Trinary_Operator")
+    "ideographic" => Some("Ideographic")
+    "joincontrol" => Some("Join_Control")
+    "logicalorderexception" => Some("Logical_Order_Exception")
+    "noncharactercodepoint" => Some("Noncharacter_Code_Point")
+    "patternsyntax" => Some("Pattern_Syntax")
+    "patternwhitespace" => Some("Pattern_White_Space")
+    "quotationmark" => Some("Quotation_Mark")
+    "radical" => Some("Radical")
+    "regionalindicator" => Some("Regional_Indicator")
+    "sentenceterminal" => Some("Sentence_Terminal")
+    "softdotted" => Some("Soft_Dotted")
+    "terminalpunctuation" => Some("Terminal_Punctuation")
+    "unifiedideograph" => Some("Unified_Ideograph")
+    "variationselector" => Some("Variation_Selector")
     _ => script_property_name(value)
   }
 }
@@ -1511,6 +1687,27 @@ fn script_property_name(value : String) -> String? {
     "bopomofo" => Some("Script:Bopomofo")
     "common" => Some("Script:Common")
     "inherited" => Some("Script:Inherited")
+    // Four-letter script codes (ISO 15924), as ECMA-262
+    // accepts alongside the long names.
+    "latn" => Some("Script:Latin")
+    "grek" => Some("Script:Greek")
+    "cyrl" => Some("Script:Cyrillic")
+    "armn" => Some("Script:Armenian")
+    "hebr" => Some("Script:Hebrew")
+    "arab" => Some("Script:Arabic")
+    "deva" => Some("Script:Devanagari")
+    "tibt" => Some("Script:Tibetan")
+    "mong" => Some("Script:Mongolian")
+    "ethi" => Some("Script:Ethiopic")
+    "geor" => Some("Script:Georgian")
+    "hang" => Some("Script:Hangul")
+    "hani" => Some("Script:Han")
+    "hira" => Some("Script:Hiragana")
+    "kana" => Some("Script:Katakana")
+    "bopo" => Some("Script:Bopomofo")
+    "zyyy" => Some("Script:Common")
+    "zinh" => Some("Script:Inherited")
+    "qaai" => Some("Script:Inherited")
     _ => None
   }
 }
@@ -1583,6 +1780,37 @@ fn unicode_property_matches(name : String, c : Char) -> Bool {
     "Hex_Digit" => in_unicode_ranges(hex_digit_ranges, cp)
     "Emoji" => in_unicode_ranges(emoji_ranges, cp)
     "Math" => in_unicode_ranges(math_ranges, cp)
+    "Assigned" => unicode_category(cp) != "Cn"
+    "Dash" => in_unicode_ranges(dash_ranges, cp)
+    "Default_Ignorable_Code_Point" =>
+      in_unicode_ranges(default_ignorable_code_point_ranges, cp)
+    "Deprecated" => in_unicode_ranges(deprecated_ranges, cp)
+    "Diacritic" => in_unicode_ranges(diacritic_ranges, cp)
+    "Emoji_Component" => in_unicode_ranges(emoji_component_ranges, cp)
+    "Emoji_Modifier" => in_unicode_ranges(emoji_modifier_ranges, cp)
+    "Emoji_Modifier_Base" => in_unicode_ranges(emoji_modifier_base_ranges, cp)
+    "Emoji_Presentation" => in_unicode_ranges(emoji_presentation_ranges, cp)
+    "Extended_Pictographic" =>
+      in_unicode_ranges(extended_pictographic_ranges, cp)
+    "Extender" => in_unicode_ranges(extender_ranges, cp)
+    "IDS_Binary_Operator" => in_unicode_ranges(ids_binary_operator_ranges, cp)
+    "IDS_Trinary_Operator" => in_unicode_ranges(ids_trinary_operator_ranges, cp)
+    "Ideographic" => in_unicode_ranges(ideographic_ranges, cp)
+    "Join_Control" => in_unicode_ranges(join_control_ranges, cp)
+    "Logical_Order_Exception" =>
+      in_unicode_ranges(logical_order_exception_ranges, cp)
+    "Noncharacter_Code_Point" =>
+      in_unicode_ranges(noncharacter_code_point_ranges, cp)
+    "Pattern_Syntax" => in_unicode_ranges(pattern_syntax_ranges, cp)
+    "Pattern_White_Space" => in_unicode_ranges(pattern_white_space_ranges, cp)
+    "Quotation_Mark" => in_unicode_ranges(quotation_mark_ranges, cp)
+    "Radical" => in_unicode_ranges(radical_ranges, cp)
+    "Regional_Indicator" => in_unicode_ranges(regional_indicator_ranges, cp)
+    "Sentence_Terminal" => in_unicode_ranges(sentence_terminal_ranges, cp)
+    "Soft_Dotted" => in_unicode_ranges(soft_dotted_ranges, cp)
+    "Terminal_Punctuation" => in_unicode_ranges(terminal_punctuation_ranges, cp)
+    "Unified_Ideograph" => in_unicode_ranges(unified_ideograph_ranges, cp)
+    "Variation_Selector" => in_unicode_ranges(variation_selector_ranges, cp)
     "Script:Latin" => in_unicode_ranges(script_latin_ranges, cp)
     "Script:Greek" => in_unicode_ranges(script_greek_ranges, cp)
     "Script:Cyrillic" => in_unicode_ranges(script_cyrillic_ranges, cp)
@@ -1602,6 +1830,25 @@ fn unicode_property_matches(name : String, c : Char) -> Bool {
     "Script:Bopomofo" => in_unicode_ranges(script_bopomofo_ranges, cp)
     "Script:Common" => in_unicode_ranges(script_common_ranges, cp)
     "Script:Inherited" => in_unicode_ranges(script_inherited_ranges, cp)
+    "ScriptX:Latin" => in_unicode_ranges(scriptx_latin_ranges, cp)
+    "ScriptX:Greek" => in_unicode_ranges(scriptx_greek_ranges, cp)
+    "ScriptX:Cyrillic" => in_unicode_ranges(scriptx_cyrillic_ranges, cp)
+    "ScriptX:Armenian" => in_unicode_ranges(scriptx_armenian_ranges, cp)
+    "ScriptX:Hebrew" => in_unicode_ranges(scriptx_hebrew_ranges, cp)
+    "ScriptX:Arabic" => in_unicode_ranges(scriptx_arabic_ranges, cp)
+    "ScriptX:Devanagari" => in_unicode_ranges(scriptx_devanagari_ranges, cp)
+    "ScriptX:Thai" => in_unicode_ranges(scriptx_thai_ranges, cp)
+    "ScriptX:Tibetan" => in_unicode_ranges(scriptx_tibetan_ranges, cp)
+    "ScriptX:Mongolian" => in_unicode_ranges(scriptx_mongolian_ranges, cp)
+    "ScriptX:Ethiopic" => in_unicode_ranges(scriptx_ethiopic_ranges, cp)
+    "ScriptX:Georgian" => in_unicode_ranges(scriptx_georgian_ranges, cp)
+    "ScriptX:Hangul" => in_unicode_ranges(scriptx_hangul_ranges, cp)
+    "ScriptX:Han" => in_unicode_ranges(scriptx_han_ranges, cp)
+    "ScriptX:Hiragana" => in_unicode_ranges(scriptx_hiragana_ranges, cp)
+    "ScriptX:Katakana" => in_unicode_ranges(scriptx_katakana_ranges, cp)
+    "ScriptX:Bopomofo" => in_unicode_ranges(scriptx_bopomofo_ranges, cp)
+    "ScriptX:Common" => in_unicode_ranges(scriptx_common_ranges, cp)
+    "ScriptX:Inherited" => in_unicode_ranges(scriptx_inherited_ranges, cp)
     // Otherwise the name is a general-category code:
     // a one-letter code matches the whole major class.
     _ => {

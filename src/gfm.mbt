@@ -483,6 +483,16 @@ pub fn try_table(
 /// while scanning, so such lines stay in the document (and an
 /// indented code block cannot hold a definition either, since
 /// a definition line may be indented by at most 3 spaces).
+/// A definition inside a blockquote (`> [^label]: body`, any
+/// nesting depth) is extracted the same way, with quoted
+/// continuation lines; the quote keeps a bare `>` placeholder
+/// where the definition stood so surrounding quoted
+/// paragraphs stay separate, and a placeholder left with no
+/// quoted content around it is removed again. A fenced code
+/// block inside a blockquote likewise shields the lines in
+/// it. (A definition indented under a list item needs no
+/// special case: at most 3 spaces of indent already reaches
+/// it, and its continuation lines are the indented ones.)
 pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   // Fast path: no footnote marker anywhere, so there is nothing
   // to extract. This runs on every GFM render, and the full path
@@ -493,35 +503,46 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
   let lines = split_lines(input)
   let defs = Map([])
   let keep = []
+  // Indices into `keep` of bare-`>` placeholders left where
+  // a quoted definition was extracted; cleaned up below.
+  let placeholders = []
   let mut i = 0
   // Fenced-code state: the fence character and run length
-  // of the opening fence, or ('\u{0}', 0) outside a fence.
+  // of the opening fence, or ('\u{0}', 0) outside a fence,
+  // plus the blockquote depth the fence was opened at.
   // Lines inside a fence are kept verbatim and never read
   // as footnote definitions.
   let mut fence_char : Char = '\u{0}'
   let mut fence_len = 0
+  let mut fence_depth = 0
   while i < lines.length() {
     let line = lines[i]
-    let indent = count_leading_spaces(line)
-    if fence_len > 0 {
+    let (depth, rest) = strip_blockquote_prefix(line)
+    let indent = count_leading_spaces(rest)
+    if fence_len > 0 && depth >= fence_depth {
       keep.push(line)
-      if is_closing_fence(line, indent, fence_char, fence_len) {
+      if depth == fence_depth &&
+        is_closing_fence(rest, indent, fence_char, fence_len) {
         fence_len = 0
       }
       i += 1
       continue
     }
-    match opening_fence(line, indent) {
+    // A line shallower than the fence's blockquote depth
+    // ends the quote, and with it any fence left open in it.
+    fence_len = 0
+    match opening_fence(rest, indent) {
       Some((ch, len)) => {
         fence_char = ch
         fence_len = len
+        fence_depth = depth
         keep.push(line)
         i += 1
         continue
       }
       None => ()
     }
-    let def = if indent <= 3 { try_footnote_def(line, indent) } else { None }
+    let def = if indent <= 3 { try_footnote_def(rest, indent) } else { None }
     match def {
       Some((label, body)) => {
         // Continuation lines: indented by at least 2 spaces.
@@ -533,7 +554,13 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
         let mut j = i + 1
         let mut pending_blanks = 0
         while j < lines.length() {
-          let next = lines[j]
+          // Continuation lines live at the definition's own
+          // blockquote depth; the checks below run on the
+          // line with its quote prefix stripped.
+          let (next_depth, next) = strip_blockquote_prefix(lines[j])
+          if next_depth != depth {
+            break
+          }
           if is_blank_line(next) {
             pending_blanks += 1
             j += 1
@@ -567,6 +594,19 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
         if !defs.contains(key) {
           defs.set(key, full_body)
         }
+        if depth > 0 {
+          // Keep the blockquote's shape where the definition
+          // stood; removed again below if nothing quoted
+          // remains around it.
+          let placeholder = []
+          let mut d = 0
+          while d < depth {
+            placeholder.push('>')
+            d += 1
+          }
+          placeholders.push(keep.length())
+          keep.push(placeholder)
+        }
         // Uncommitted blank lines stay in the document.
         i = j - pending_blanks
       }
@@ -576,13 +616,47 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
       }
     }
   }
+  // A placeholder with no quoted content on either side
+  // (the definition was the whole blockquote) would render
+  // as an empty blockquote; drop those. One between quoted
+  // lines stays, keeping the paragraphs around it separate.
+  let dropped = Map([])
+  for idx in placeholders {
+    let mut prev_quoted = false
+    let mut p = idx - 1
+    while p >= 0 && is_blank_line(keep[p]) {
+      p -= 1
+    }
+    if p >= 0 {
+      let (d, _) = strip_blockquote_prefix(keep[p])
+      prev_quoted = d > 0
+    }
+    let mut next_quoted = false
+    let mut q = idx + 1
+    while q < keep.length() && is_blank_line(keep[q]) {
+      q += 1
+    }
+    if q < keep.length() {
+      let (d, _) = strip_blockquote_prefix(keep[q])
+      next_quoted = d > 0
+    }
+    if !prev_quoted && !next_quoted {
+      dropped.set(idx, true)
+    }
+  }
   let out = StringBuilder()
   let mut k = 0
+  let mut written = 0
   while k < keep.length() {
-    if k > 0 {
+    if dropped.contains(k) {
+      k += 1
+      continue
+    }
+    if written > 0 {
       out.write_string("\n")
     }
     out.write_string(chars_to_string(keep[k]))
+    written += 1
     k += 1
   }
   // NB: `String::length()` counts UTF-16 code units, while
@@ -595,6 +669,39 @@ pub fn extract_footnotes(input : String) -> (String, Map[String, String]) {
     out.write_string("\n")
   }
   (out.to_string(), defs)
+}
+
+///|
+/// Strip blockquote markers from a line: repeatedly, at
+/// most 3 spaces, a `>`, and one optional space after it
+/// (CommonMark). Returns the nesting depth and the rest of
+/// the line; a line with no marker returns depth 0 and
+/// itself.
+fn strip_blockquote_prefix(line : Array[Char]) -> (Int32, Array[Char]) {
+  let mut depth = 0
+  let mut pos = 0
+  while true {
+    let mut p = pos
+    let mut spaces = 0
+    while p < line.length() && line[p] == ' ' && spaces < 4 {
+      p += 1
+      spaces += 1
+    }
+    if spaces > 3 || p >= line.length() || line[p] != '>' {
+      break
+    }
+    p += 1
+    if p < line.length() && line[p] == ' ' {
+      p += 1
+    }
+    depth += 1
+    pos = p
+  }
+  if depth == 0 {
+    (0, line)
+  } else {
+    (depth, sub_chars(line, pos, line.length()))
+  }
 }
 
 ///|

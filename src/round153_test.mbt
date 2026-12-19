@@ -297,8 +297,11 @@ test "r153 regex: named backreference" {
 
 ///|
 test "r153 regex: undefined backreferences are errors" {
-  assert_true(r153_pat_err("^\\1$"))
-  assert_true(r153_pat_err("^(a)\\2$"))
+  // Numbered escapes naming no group are legacy octal
+  // escapes since round 157, not errors; only a named
+  // reference to an undefined group still errors.
+  assert_true(r153_pat("^\\1$", "\u{1}"))
+  assert_true(r153_pat("^(a)\\2$", "a\u{2}"))
   assert_true(r153_pat_err("^\\k<nope>$"))
   assert_true(r153_pat_err("^(?<a>x)(?<a>y)$"))
   // A bare \k with no '<' is a literal k.

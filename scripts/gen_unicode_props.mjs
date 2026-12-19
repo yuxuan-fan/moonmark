@@ -119,6 +119,48 @@ const tables = [
   ["math_ranges", rangesOf(propertySet("Math"))],
 ];
 
+// Further ECMA-262 binary properties whose tables stay
+// small. The large derived sets (ID_Start / ID_Continue /
+// XID_*, Grapheme_*, the Changes_When_* family, Cased,
+// Case_Ignorable, Alphabetic-sized tables) are not stored;
+// `Assigned` needs no table (it is "category is not Cn").
+// Names here are the canonical property names; the table
+// name is the lowercased name plus `_ranges`.
+const binaryProperties = [
+  "Dash",
+  "Default_Ignorable_Code_Point",
+  "Deprecated",
+  "Diacritic",
+  "Emoji_Component",
+  "Emoji_Modifier",
+  "Emoji_Modifier_Base",
+  "Emoji_Presentation",
+  "Extended_Pictographic",
+  "Extender",
+  "IDS_Binary_Operator",
+  "IDS_Trinary_Operator",
+  "Ideographic",
+  "Join_Control",
+  "Logical_Order_Exception",
+  "Noncharacter_Code_Point",
+  "Pattern_Syntax",
+  "Pattern_White_Space",
+  "Quotation_Mark",
+  "Radical",
+  "Regional_Indicator",
+  "Sentence_Terminal",
+  "Soft_Dotted",
+  "Terminal_Punctuation",
+  "Unified_Ideograph",
+  "Variation_Selector",
+];
+for (const prop of binaryProperties) {
+  tables.push([
+    `${prop.toLowerCase()}_ranges`,
+    rangesOf(propertySet(prop)),
+  ]);
+}
+
 const scripts = [
   "Latin", "Greek", "Cyrillic", "Armenian", "Hebrew", "Arabic",
   "Devanagari", "Thai", "Tibetan", "Mongolian", "Ethiopic",
@@ -129,6 +171,12 @@ for (const script of scripts) {
   tables.push([
     `script_${script.toLowerCase()}_ranges`,
     rangesOf(propertySet(`sc=${script}`)),
+  ]);
+  // Script_Extensions (`scx=`): characters used with the
+  // script beyond those whose Script value it is.
+  tables.push([
+    `scriptx_${script.toLowerCase()}_ranges`,
+    rangesOf(propertySet(`scx=${script}`)),
   ]);
 }
 

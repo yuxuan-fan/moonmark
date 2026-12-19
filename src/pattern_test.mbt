@@ -237,7 +237,9 @@ test "r17 pattern: invalid pattern error messages name the problem" {
 test "r17 pattern: regex_is_valid helper" {
   assert_true(@moonmark.regex_is_valid("^[a-z]+$"))
   assert_true(!@moonmark.regex_is_valid("(unclosed"))
-  assert_true(!@moonmark.regex_is_valid("\\1"))
+  // `\1` with no group is a legacy octal escape (round
+  // 157), so it is a valid pattern.
+  assert_true(@moonmark.regex_is_valid("\\1"))
   assert_true(@moonmark.regex_is_valid(""))
 }
 
