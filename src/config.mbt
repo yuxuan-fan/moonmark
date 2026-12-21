@@ -277,14 +277,25 @@ pub fn config_convert(
 ) -> Result[(ConfigFormat, String), String] {
   let target = match config_format_of_name(to) {
     Some(f) => f
-    None => return Err("unknown target format '" + to + "'")
+    None =>
+      return Err(
+        "unknown target format '" + to + "' (expected json, toml or yaml)",
+      )
+  }
+  if trim_config_ws(input) == "" {
+    return Err("input is empty (nothing to convert)")
   }
   let source = if from.to_lower() == "auto" {
     detect_config_format(input)
   } else {
     match config_format_of_name(from) {
       Some(f) => f
-      None => return Err("unknown source format '" + from + "'")
+      None =>
+        return Err(
+          "unknown source format '" +
+          from +
+          "' (expected json, toml, yaml or auto)",
+        )
     }
   }
   match config_parse(input, source) {
@@ -313,7 +324,12 @@ pub fn config_validate(
   } else {
     match config_format_of_name(from) {
       Some(f) => f
-      None => return Err("unknown source format '" + from + "'")
+      None =>
+        return Err(
+          "unknown source format '" +
+          from +
+          "' (expected json, toml, yaml or auto)",
+        )
     }
   }
   match config_parse(input, source) {

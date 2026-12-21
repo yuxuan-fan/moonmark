@@ -844,7 +844,7 @@ console.assert(
   moonmark_json_parse('{"b": 1, "a": [true, null]}') ===
     '{"a":[true,null],"b":1}' &&
     moonmark_json_parse('{"a": 1,}').startsWith("error:") &&
-    moonmark_json_parse('"\\uD83D\\uDE00"') === '"\U0001F600"',
+    moonmark_json_parse('"\\uD83D\\uDE00"') === '"\u{1F600}"',
   "moonmark_json_parse smoke check failed",
 );
 console.assert(

@@ -35,18 +35,25 @@
 
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+ORIG_PWD=$PWD
 cd "$ROOT"
 
 if [ "$#" -lt 2 ]; then
   echo "usage: sh scripts/moonmark-docs.sh INPUT_DIR OUTPUT_DIR [TITLE]" >&2
-  exit 1
+  exit 2
 fi
-INPUT_DIR=$1
-OUTPUT_DIR=$2
+# Input/output are relative to the caller's directory, not
+# the project root we cd'ed to for `moon run`.
+case "$1" in /*) INPUT_DIR=$1 ;; *) INPUT_DIR=$ORIG_PWD/$1 ;; esac
+case "$2" in /*) OUTPUT_DIR=$2 ;; *) OUTPUT_DIR=$ORIG_PWD/$2 ;; esac
 TITLE=${3:-}
 
 if [ ! -d "$INPUT_DIR" ]; then
   echo "moonmark-docs: no such directory: $INPUT_DIR" >&2
+  exit 1
+fi
+if ! ls "$INPUT_DIR"/*.md >/dev/null 2>&1; then
+  echo "moonmark-docs: no .md files in $INPUT_DIR (one Markdown file per page)" >&2
   exit 1
 fi
 

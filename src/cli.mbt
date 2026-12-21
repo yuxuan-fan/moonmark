@@ -94,6 +94,13 @@ pub fn cli_expand_verbs(argv : Array[String]) -> Array[String] {
 
 ///|
 pub fn cli_run(argv : Array[String]) -> Int32 {
+  // No arguments at all: a first-time user wants the help,
+  // not a rendered demo document. (Flags with no input still
+  // render the built-in demo, e.g. `moonmark --gfm`.)
+  if argv.length() < 2 {
+    println(cli_usage())
+    return 0
+  }
   // argv[0] is the program path; user arguments start at index 1.
   // Verb subcommands (render/latex/convert/...) expand to flags.
   let args = cli_expand_verbs(argv)
@@ -229,7 +236,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
           }
         } else if arg.has_prefix("--convert=") {
           convert_spec = Some(cli_after_prefix(arg, "--convert="))
-        } else if arg.has_prefix("--") {
+        } else if arg.has_prefix("--") || is_short_option(arg) {
           bad_flag = Some(arg)
         } else {
           inputs.push(arg)
@@ -247,8 +254,14 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   match bad_flag {
     Some(flag) => {
       println("error: unknown flag '" + flag + "'")
-      println("")
-      println(cli_usage())
+      if flag == "-o" || flag == "--output" || flag.has_prefix("--output=") {
+        println(
+          "note: file input/output (-o FILE, stdin) goes through " +
+          "the scripts/moonmark wrapper; this binary takes literal " +
+          "text arguments",
+        )
+      }
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     None => ()
@@ -363,20 +376,18 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if diff_mode {
     if inputs.length() != 2 {
       println("error: --diff needs exactly two inputs (old and new)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     println(diff_report_with_options(inputs[0], inputs[1], opts))
-    return 2
+    return exit_code
   }
   if schema_check || toml_schema_check {
     if inputs.length() != 2 {
       println(
         "error: --schema-check / --toml-schema-check needs exactly two inputs (schema JSON, then the document)",
       )
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     match schema_flag_error {
@@ -454,24 +465,45 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if html_to_md {
     if inputs.length() == 0 {
       println("error: --html-to-md needs an input (HTML text)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     println(html_to_markdown(md))
-    return 2
+    return exit_code
   }
   match convert_spec {
     Some(spec) => {
+      if spec == "" {
+        println(
+          "error: convert needs a target format (json, toml or " +
+          "yaml), e.g. moonmark convert yaml 'a = 1'",
+        )
+        return 2
+      }
       if inputs.length() == 0 {
         println("error: --convert needs an input (config text)")
-        println("")
-        println(cli_usage())
+        println("Run 'moonmark --help' for the full verb/flag list.")
         return 2
       }
       let (from, to) = match split_first_colon(spec) {
         Some((f, t)) => (f, t)
         None => ("auto", spec)
+      }
+      if config_format_of_name(to) is None {
+        println(
+          "error: unknown target format '" +
+          to +
+          "' (expected json, toml or yaml)",
+        )
+        return 2
+      }
+      if from.to_lower() != "auto" && config_format_of_name(from) is None {
+        println(
+          "error: unknown source format '" +
+          from +
+          "' (expected json, toml, yaml or auto)",
+        )
+        return 2
       }
       match config_convert(md, from, to) {
         Ok((_, text)) => println(text)
@@ -490,8 +522,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
         "error: --config-check needs one input (config text), " +
         "optionally followed by a JSON Schema",
       )
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     let schema = if inputs.length() == 2 { Some(inputs[1]) } else { None }
@@ -516,8 +547,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if json_to_toml_mode {
     if inputs.length() == 0 {
       println("error: --json-to-toml needs an input (JSON text)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     match json_to_toml_text(md) {
@@ -534,8 +564,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if toml_to_json_mode {
     if inputs.length() == 0 {
       println("error: --toml-to-json needs an input (TOML text)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     let version = if toml11 { TomlVersion::V11 } else { TomlVersion::V10 }
@@ -551,8 +580,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if toml_mode {
     if inputs.length() == 0 {
       println("error: --toml needs an input (TOML text)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     let version = if toml11 { TomlVersion::V11 } else { TomlVersion::V10 }
@@ -602,8 +630,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if json_mode {
     if inputs.length() == 0 {
       println("error: --json needs an input (JSON text)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     if json_bench {
@@ -636,8 +663,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if yaml_mode {
     if inputs.length() == 0 {
       println("error: --yaml needs an input (YAML text)")
-      println("")
-      println(cli_usage())
+      println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
     match yaml_parse(md) {
@@ -882,6 +908,18 @@ fn split_first_colon(s : String) -> (String, String)? {
 }
 
 ///|
+/// A single-dash option like `-o` or `-x` (one ASCII letter).
+/// `-h` / `-v` are matched earlier; anything else in this
+/// shape is a mistyped flag, not Markdown input (use `-- -x`
+/// to render it literally). `-` alone and `-1` stay inputs.
+fn is_short_option(arg : String) -> Bool {
+  let chars = arg.to_array()
+  chars.length() == 2 &&
+  chars[0] == '-' &&
+  ((chars[1] >= 'a' && chars[1] <= 'z') || (chars[1] >= 'A' && chars[1] <= 'Z'))
+}
+
+///|
 fn join_inputs(inputs : Array[String]) -> String {
   let sb = StringBuilder()
   let mut i = 0
@@ -907,6 +945,13 @@ pub fn cli_usage() -> String {
   "  moonmark <verb> [flags] [INPUT ...]\n" +
   "  moonmark [flags] [INPUT ...]        (flag style)\n" +
   "  moon run cmd/moonmark -- <verb> ... (from a clone)\n" +
+  "\n" +
+  "Examples:\n" +
+  "  moonmark render --gfm \"# Hello *world*\"   Markdown -> HTML\n" +
+  "  moonmark convert yaml 'a = 1'             config -> YAML\n" +
+  "  moonmark check 'a: 1'                     validate a config\n" +
+  "  INPUT is literal text, not a file name; files and stdin\n" +
+  "  go through the scripts/moonmark wrapper (see below).\n" +
   "\n" +
   "Verbs:\n" +
   "  render       Markdown -> HTML (default)\n" +
@@ -954,6 +999,7 @@ pub fn cli_usage() -> String {
   "  --sub        enable subscript (H~2~O; only when\n" +
   "               strikethrough is off, so not with --gfm)\n" +
   "  --extra      GFM + definition lists + superscript\n" +
+  "  --math       render $...$ / $$...$$ math spans\n" +
   "  --toml       parse the input as TOML (v1.0) and print it\n" +
   "               as normalized JSON; on error print 'error: ...'\n" +
   "  --toml-json  same as --toml (explicit)\n" +
@@ -980,6 +1026,10 @@ pub fn cli_usage() -> String {
   "  --config-check  validate a config's syntax\n" +
   "               (auto-detected); a second input is a\n" +
   "               JSON Schema to validate against\n" +
+  "  --json       parse the input as JSON and print it as\n" +
+  "               normalized JSON (sorted keys); on error\n" +
+  "               print 'error: ...'\n" +
+  "  --json-bench time 100 JSON parses and print the result\n" +
   "  --yaml       parse the input as YAML 1.2 (block/flow\n" +
   "               collections, block scalars, tags and\n" +
   "               %TAG directives, anchors/aliases,\n" +

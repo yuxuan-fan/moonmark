@@ -45,6 +45,10 @@
 
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
+# The script cds to the project root (moon run needs it), but
+# file arguments are relative to the caller's directory:
+# remember it and absolutize paths against it below.
+ORIG_PWD=$PWD
 cd "$ROOT"
 
 # `moon` is usually on PATH; fall back to the standard install
@@ -157,6 +161,24 @@ case "$verb" in
   help) flags="$flags --help" ;;
   convert) flags="$flags --convert=$convert_target" ;;
   diff) ;;
+esac
+
+# Absolutize file paths (and -o) against the caller's
+# directory, since we cd'ed to the project root above.
+# `-` (stdin) and already-absolute paths pass through.
+TMP_FILES=$(mktemp)
+printf '%s\n' "$files" | while IFS= read -r f; do
+  [ -z "$f" ] && continue
+  case "$f" in
+    -|/*) printf '%s\n' "$f" ;;
+    *) printf '%s\n' "$ORIG_PWD/$f" ;;
+  esac
+done > "$TMP_FILES"
+files=$(cat "$TMP_FILES")
+rm -f "$TMP_FILES"
+case "$output" in
+  ""|/*) ;;
+  *) output="$ORIG_PWD/$output" ;;
 esac
 
 # -o FILE: capture stdout to the file (the rest of the script
@@ -295,6 +317,13 @@ fi
 
 # No files at all: read stdin (or show help if stdin is a terminal).
 if [ -z "$files" ]; then
+  case " $flags " in
+    *" --help "*|*" -h "*|*" --version "*|*" -v "*)
+      # Help/version never read stdin (it may be an open pipe
+      # with no writer, e.g. under CI, and cat would hang).
+      # shellcheck disable=SC2086
+      exec "$MOON" run cmd/main -- $flags ;;
+  esac
   if [ -t 0 ]; then
     exec "$MOON" run cmd/main -- --help
   fi

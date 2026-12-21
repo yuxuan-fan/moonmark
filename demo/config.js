@@ -86,6 +86,7 @@ const defaultSchema = `{
 
 let lastOutput = "";
 let lastOk = false;
+let lastFrom = "";
 
 function setPill(el, ok, text) {
   el.textContent = text;
@@ -94,6 +95,24 @@ function setPill(el, ok, text) {
 
 function run() {
   const input = $("config-input").value;
+  if (input.trim() === "") {
+    // Empty input is a starting state, not a conversion
+    // error (it used to report a misleading TOML complaint).
+    lastOk = false;
+    lastOutput = "";
+    $("config-detected").textContent = "";
+    $("config-input-fmt").textContent = "";
+    $("config-output-fmt").textContent =
+      "· " + NAMES[$("config-to").value];
+    const out = $("config-output");
+    out.classList.remove("error");
+    out.textContent = "（在左侧粘贴或打开 YAML / TOML / JSON 配置，这里显示转换结果）";
+    setPill($("config-status"), true, "等待输入");
+    $("config-copy").disabled = true;
+    $("config-download").disabled = true;
+    runSchema();
+    return;
+  }
   const from = $("config-from").value;
   const to = $("config-to").value;
   const t0 = performance.now();
@@ -101,6 +120,7 @@ function run() {
   const ms = performance.now() - t0;
   const out = $("config-output");
   lastOk = result.ok;
+  lastFrom = result.from;
   $("config-detected").textContent =
     from === "auto" && input.trim() !== ""
       ? `已识别为 ${NAMES[result.from] || result.from}`
@@ -135,8 +155,8 @@ function runSchema(detectedFrom) {
   const from = $("config-from").value;
   const schema = $("config-schema").value;
   const pill = $("config-schema-status");
-  if (schema.trim() === "") {
-    setPill(pill, true, "填入 Schema 后自动校验");
+  if (schema.trim() === "" || input.trim() === "") {
+    setPill(pill, true, "填入配置与 Schema 后自动校验");
     return;
   }
   const result = JSON.parse(
@@ -198,7 +218,9 @@ $("config-swap").addEventListener("click", () => {
   const to = $("config-to").value;
   $("config-input").value = lastOutput;
   $("config-from").value = to;
-  $("config-to").value = to === "yaml" ? "toml" : "yaml";
+  // Swap back to the format the input was actually read as,
+  // not a guessed one (JSON output used to swap to YAML).
+  $("config-to").value = lastFrom && lastFrom !== to ? lastFrom : "yaml";
   run();
 });
 $("config-open").addEventListener("click", () => $("config-file").click());
