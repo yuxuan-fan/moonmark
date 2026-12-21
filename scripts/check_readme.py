@@ -8,7 +8,7 @@ Checks (all must pass, exit code 0):
      README.mbt.md, CHANGELOG.md (latest entry) and
      PUBLISH_CHECKLIST.md all agree.
   3. The key conformance numbers appear in both READMEs and agree
-     with each other: CommonMark 655/655, GFM 57/59, TOML v1.0
+     with each other: CommonMark 655/655, GFM 59/59, TOML v1.0
      208/208 valid + 489/489 invalid, TOML v1.1 218/218 valid +
      487/487 invalid, TOML serialise round-trip 208/208 + 218/218,
      JSONTestSuite sampled must-parse 95/95 + must-fail 171/171.
@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # (label, regex) for numbers that must appear in both READMEs.
 KEY_NUMBERS = [
     ("CommonMark 655/655", r"655\s*/\s*655"),
-    ("GFM 57/59", r"57\s*/\s*59"),
+    ("GFM 59/59", r"59\s*/\s*59"),
     ("TOML v1.0 valid 208/208", r"208\s*/\s*208"),
     ("TOML v1.0 invalid 489/489", r"489\s*/\s*489"),
     ("TOML v1.1 valid 218/218", r"218\s*/\s*218"),

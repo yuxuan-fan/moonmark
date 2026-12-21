@@ -75,16 +75,22 @@ moon install ./cmd/moonmark
 动词子命令与标志两种写法等价，退出码：0 成功，1 输入解析/转换/校验失败或 lint 有问题，2 用法错误。
 
 ```sh
+# 渲染与检查
 moonmark render --gfm "# Hello *world*"   # Markdown → HTML
 moonmark latex "# Hi"                     # Markdown → LaTeX
 moonmark lint "# Hi"                      # lint（有问题退出码 1）
+
+# 配置格式
 moonmark convert yaml 'a = 1'             # 配置互转（自动识别输入）
 moonmark check 'a: 1'                     # 配置语法校验
 moonmark toml 'a = 1'                     # TOML → 规范化 JSON
+
+# 文件、stdin 与文档站（包装脚本读文件）
+sh scripts/moonmark render --gfm notes.md -o notes.html
+cat notes.md | sh scripts/moonmark render --gfm -
+sh scripts/moonmark docs docs-src /tmp/my-docs
+
 moonmark help                             # 全部动词与标志
-sh scripts/moonmark render --gfm notes.md -o notes.html  # 文件版（包装脚本读文件）
-cat notes.md | sh scripts/moonmark render --gfm -       # stdin
-sh scripts/moonmark docs docs-src /tmp/my-docs          # 文档站生成
 ```
 
 不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。注册表安装（0.32.0 起）：`moon install yuxuan-fan/moonmark/cmd/moonmark`。

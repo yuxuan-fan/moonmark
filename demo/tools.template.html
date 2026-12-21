@@ -457,6 +457,15 @@
   </div>
 </nav>
 <div class="wrap">
+  <div class="tools-intro">{{home:tools-intro}}</div>
+  <div class="tools-nav" aria-label="工具导航">
+    <a href="#tool-ast">AST</a><a href="#tool-dev">开发者工具</a><a href="#tool-diff">差异对比</a>
+    <a href="#tool-toml">TOML</a><a href="#tool-json">JSON</a><a href="#tool-yaml">YAML</a>
+    <a href="#tool-convert">JSON ↔ TOML</a><a href="#tool-html2md">HTML → Markdown</a>
+    <a href="#tool-schema">Schema 校验</a><a href="#tool-perf">性能实测</a>
+    <a href="#tool-blog">博客引擎</a><a href="#tool-docsite">文档站生成器</a>
+  </div>
+
   <section class="tools" aria-label="Markdown 输入" style="margin-top:28px">
     <div class="tools-head"><h3>Markdown 输入</h3><p>AST 视图与开发者工具作用于这份文档，改动实时生效。</p></div>
     <div class="diff-inputs" style="grid-template-columns:1fr 1fr">
@@ -475,15 +484,6 @@
       <div class="preview" id="preview" style="min-height:180px;border:1px solid var(--border);border-radius:var(--radius-sm);margin-top:6px"></div></div>
     </div>
   </section>
-
-  <div class="tools-intro">{{home:tools-intro}}</div>
-  <div class="tools-nav" aria-label="工具导航">
-    <a href="#tool-ast">AST</a><a href="#tool-dev">开发者工具</a><a href="#tool-diff">差异对比</a>
-    <a href="#tool-toml">TOML</a><a href="#tool-json">JSON</a><a href="#tool-yaml">YAML</a>
-    <a href="#tool-convert">JSON ↔ TOML</a><a href="#tool-html2md">HTML → Markdown</a>
-    <a href="#tool-schema">Schema 校验</a><a href="#tool-perf">性能实测</a>
-    <a href="#tool-blog">博客引擎</a><a href="#tool-docsite">文档站生成器</a>
-  </div>
 
 <section class="tools" id="tool-ast" aria-label="AST 视图">
     <div class="tools-head">{{home:tool-ast}}</div>

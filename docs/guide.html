@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>使用指南 — moonmark 文档</title>
-<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar .site-title{font-weight:700;font-size:17px;margin:0 0 12px}nav.sidebar .site-title a{color:inherit;text-decoration:none;padding:0}nav.sidebar .search-link{margin-top:16px}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#222;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#0b5fff}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
+<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar .site-title{font-weight:700;font-size:17px;margin:0 0 12px}nav.sidebar .site-title a{color:inherit;text-decoration:none;padding:0}nav.sidebar .search-link{margin-top:16px}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#5b4bd6;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#5b4bd6}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse;display:block;overflow-x:auto}main h1{font-size:2rem;line-height:1.25}main h2{font-size:1.45rem;margin-top:1.6em}main h3{font-size:1.15rem}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
 </head>
 <body>
 <div class="layout">
@@ -75,16 +75,22 @@ sh demo/build.sh &amp;&amp; cd demo &amp;&amp; python3 -m http.server 8000
 <pre><code class="language-sh">moon install ./cmd/moonmark
 </code></pre>
 <p>动词子命令与标志两种写法等价，退出码：0 成功，1 输入解析/转换/校验失败或 lint 有问题，2 用法错误。</p>
-<pre><code class="language-sh">moonmark render --gfm &quot;# Hello *world*&quot;   # Markdown → HTML
+<pre><code class="language-sh"># 渲染与检查
+moonmark render --gfm &quot;# Hello *world*&quot;   # Markdown → HTML
 moonmark latex &quot;# Hi&quot;                     # Markdown → LaTeX
 moonmark lint &quot;# Hi&quot;                      # lint（有问题退出码 1）
+
+# 配置格式
 moonmark convert yaml 'a = 1'             # 配置互转（自动识别输入）
 moonmark check 'a: 1'                     # 配置语法校验
 moonmark toml 'a = 1'                     # TOML → 规范化 JSON
+
+# 文件、stdin 与文档站（包装脚本读文件）
+sh scripts/moonmark render --gfm notes.md -o notes.html
+cat notes.md | sh scripts/moonmark render --gfm -
+sh scripts/moonmark docs docs-src /tmp/my-docs
+
 moonmark help                             # 全部动词与标志
-sh scripts/moonmark render --gfm notes.md -o notes.html  # 文件版（包装脚本读文件）
-cat notes.md | sh scripts/moonmark render --gfm -       # stdin
-sh scripts/moonmark docs docs-src /tmp/my-docs          # 文档站生成
 </code></pre>
 <p>不安装也能跑：<code>moon run cmd/moonmark -- render &quot;# Hi&quot;</code>（旧入口 <code>moon run cmd/main -- ...</code> 同样可用）。注册表安装（0.32.0 起）：<code>moon install yuxuan-fan/moonmark/cmd/moonmark</code>。</p>
 <h2 id="在线演示">在线演示</h2>

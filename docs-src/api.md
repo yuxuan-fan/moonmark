@@ -79,4 +79,13 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | `version() -> String` | 库版本，如 `"0.33.0"` |
 | `spec_version() -> String` | 目标 CommonMark 规格，如 `"0.31.2"` |
 
-合规数字（实测，见仓库 README）：CommonMark 0.31.2 官方示例 655/655，GFM 对照 cmark-gfm 57/59（另 2 例为测试集自相矛盾），TOML v1.0 有效 208/208、无效 489/489，TOML v1.1 有效 218/218、无效 487/487，JSONTestSuite 318 个去重用例全有交代（287 逐字嵌入 + 2 程序化覆盖 + 29 无法嵌入按名记录；必须解析 95/95、必须拒绝 171/171），yaml-test-suite 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展。
+合规数字（实测，详见仓库 README）：
+
+| 项目 | 结果 |
+| --- | --- |
+| CommonMark 0.31.2 | 655/655 |
+| GFM（cmark-gfm） | 59/59（按上游归一化比对：属性顺序/自闭合忽略） |
+| TOML v1.0 | 有效 208/208、无效 489/489 |
+| TOML v1.1 | 有效 218/218、无效 487/487 |
+| JSONTestSuite | 必须解析 95/95、必须拒绝 171/171（318 个去重用例全有交代） |
+| yaml-test-suite | 343 个逐字嵌入用例全部通过，覆盖率持续扩展 |

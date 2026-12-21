@@ -470,8 +470,6 @@
 <p>官方示例 655/655 全过，GFM 扩展与 TOML / JSON / YAML 解析互转，一库全包。下面就是它本身：在浏览器里实时运行，文档不上传。</p>
     <div class="install"><span>moon add yuxuan-fan/moonmark</span><a class="btn small primary" href="https://mooncakes.io/docs/yuxuan-fan/moonmark">Mooncakes</a></div>
     <div class="badges"><ul>
-<li><strong>✓ CommonMark 0.31.2 · 655/655</strong></li>
-<li><strong>✓ GFM 对照 cmark-gfm · 57/59</strong></li>
 <li>v<span id="version-badge">0.33.0</span></li>
 <li>表格 / 删除线 / 任务列表 / 脚注</li>
 <li>定义列表 / 上标 / 下标 / 数学公式</li>
@@ -486,7 +484,7 @@
 <p>CommonMark 0.31.2 官方示例 · 100% 通过</p>
 </li>
 <li>
-<p><strong>4685</strong></p>
+<p><strong>4686</strong></p>
 <p>moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）</p>
 </li>
 <li>
@@ -494,8 +492,8 @@
 <p>native release 渲染 100 KB 文档（38.9 MB/s，2026-12-11 实测）</p>
 </li>
 <li>
-<p><strong>57/59</strong></p>
-<p>GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾</p>
+<p><strong>59/59</strong></p>
+<p>GFM 对照 cmark-gfm 公开测试集 · 按上游归一化比对（属性顺序/自闭合忽略）</p>
 </li>
 </ul></section>
 
@@ -583,7 +581,6 @@
   </section>
 
   <footer><p>文档：<a href="./guide.html">使用指南</a> · <a href="./api.html">API 概览</a> · <a href="./tools.html">工具集</a> · <a href="./config.html">配置转换</a> · <a href="./benchmarks.html">性能基准</a></p>
-<p>本页内容由 moonmark 自己渲染生成：标题、指标、应用与工具说明、页脚写在 <code>demo/home.md</code> 里，构建时由 moonmark 本身渲染注入首页与工具集页（<code>scripts/build_home.py</code>）；指南 / API / 搜索页同样由 moonmark 的文档站生成器生成。编辑器与工具的交互控件是手写的。</p>
 <p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
 <p>命令行：<code>moon run cmd/main -- &quot;# Hello&quot;</code> · 文档站：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 配置转换：<code>moon run cmd/main -- --convert=yaml 'a = 1'</code></p></footer>
 </div>

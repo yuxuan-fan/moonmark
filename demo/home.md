@@ -14,8 +14,6 @@
 
 <!-- section:badges -->
 
-- **✓ CommonMark 0.31.2 · 655/655**
-- **✓ GFM 对照 cmark-gfm · 57/59**
 - v<span id="version-badge">0.33.0</span>
 - 表格 / 删除线 / 任务列表 / 脚注
 - 定义列表 / 上标 / 下标 / 数学公式
@@ -31,7 +29,7 @@
 
   CommonMark 0.31.2 官方示例 · 100% 通过
 
-- **4685**
+- **4686**
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
@@ -39,9 +37,9 @@
 
   native release 渲染 100 KB 文档（38.9 MB/s，2026-12-11 实测）
 
-- **57/59**
+- **59/59**
 
-  GFM 对照 cmark-gfm 公开测试集 · 另 2 例为测试集自相矛盾
+  GFM 对照 cmark-gfm 公开测试集 · 按上游归一化比对（属性顺序/自闭合忽略）
 
 <!-- section:apps-intro -->
 
@@ -151,8 +149,6 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
 <!-- section:footer -->
 
 文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [性能基准](./benchmarks.html)
-
-本页内容由 moonmark 自己渲染生成：标题、指标、应用与工具说明、页脚写在 `demo/home.md` 里，构建时由 moonmark 本身渲染注入首页与工具集页（`scripts/build_home.py`）；指南 / API / 搜索页同样由 moonmark 的文档站生成器生成。编辑器与工具的交互控件是手写的。
 
 moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）· 离线可用：本页只依赖本地的 `moonmark.js`，不需要联网。
 

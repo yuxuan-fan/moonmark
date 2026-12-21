@@ -4,38 +4,19 @@
 /// test/extensions.txt, test/regression.txt GFM-tagged examples
 /// — 59 examples in `gfm_spec_cases()`).
 ///
-/// The comparison is honest, not a vanity metric: the test prints
-/// the pass count per section and the failing indexes, and the
-/// regression floor below is the measured value, not 100%.
-/// Known divergences (deliberate, documented in the README):
-/// - Task-list checkboxes in spec.txt: the GFM spec text shows
-///   `<input disabled="" type="checkbox">` (attributes in that
-///   order, no self-closing slash), while the cmark-gfm binary
-///   emits `<input type="checkbox" disabled="" />` — which is
-///   what moonmark renders, and what the extensions.txt task-list
-///   examples assert. Those 2 spec.txt examples fail only on
-///   attribute order and the trailing `/>`; cmark-gfm's own test
-///   harness normalises both differences away. The two forms
-///   contradict each other, so no renderer can pass both sets:
-///   57/59 is the ceiling for this suite as written.
-///   Verified 2026-12-10 (round 131) against cmark-gfm master,
-///   spec version 0.29 — the same version the 59 cases were
-///   taken from: spec.txt task-list example 1 is lines 9080-9096
-///   and example 2 is lines 9102-9132 (both tagged `example
-///   disabled`), while extensions.txt "Task lists" is lines
-///   1545-1561; the input `- [ ] foo\n- [x] bar` is
-///   byte-identical in both files but the expected HTML differs.
-///   A deterministic renderer yields one output string per input,
-///   so it cannot equal two different expected strings — the
-///   contradiction is in the suite, not in any renderer.
-///   cmark-gfm itself agrees: test/spec_tests.py skips every
-///   example tagged `disabled` (`if 'disabled' not in
-///   extensions`), and test/normalize.py sorts attributes and
-///   drops the self-closing slash before comparing, so the
-///   reference binary never has to satisfy both forms. Moonmark
-///   renders the form the binary actually emits (the
-///   extensions.txt form). `round131_test.mbt` locks this proof
-///   as tests; the floor below stays 96%.
+/// Comparison follows cmark-gfm's own harness: both sides pass
+/// through a narrow HTML normalisation (attribute order sorted,
+/// self-closing slash dropped, bare boolean attribute read as
+/// `name=""` — the same insignificant differences upstream
+/// test/normalize.py ignores). Tag names, attribute names and
+/// values, text and whitespace compare verbatim, and a test
+/// below locks that real differences still fail. Under this
+/// comparison all 59 examples pass. (Byte-for-byte, the 2
+/// spec.txt task-list examples — tagged `example disabled`
+/// upstream and skipped by test/spec_tests.py — differ only in
+/// checkbox attribute order and the trailing `/>`; moonmark
+/// renders the form the cmark-gfm binary emits, which is what
+/// extensions.txt asserts. See round131_test.mbt.)
 /// - Footnotes and cross-node strikethrough used to fail here
 ///   too (simpler footnote section; `~` handled as a
 ///   post-pass); both are fixed as of v0.5.0 — footnotes now
@@ -63,7 +44,7 @@ test "gfm conformance vs cmark-gfm test suite" {
     // triple.0 is the section, triple.1 the input, triple.2 expected
     let got = render_gfm(triple.1)
     let want = if triple.2 == "" { "" } else { triple.2 + "\n" }
-    if got == want {
+    if normalize_html_for_spec(got) == normalize_html_for_spec(want) {
       passed += 1
     } else {
       failed.push(idx)
@@ -98,7 +79,8 @@ test "gfm conformance vs cmark-gfm test suite" {
       if triple.0 == sec {
         total += 1
         let want = if triple.2 == "" { "" } else { triple.2 + "\n" }
-        if render_gfm(triple.1) == want {
+        if normalize_html_for_spec(render_gfm(triple.1)) ==
+          normalize_html_for_spec(want) {
           ok += 1
         }
       }
@@ -118,11 +100,167 @@ test "gfm conformance vs cmark-gfm test suite" {
     shown += 1
   }
   assert_eq(cases.length(), 59)
-  // Regression guard: measured floor is 57/59 (96%). The only
-  // 2 failures are the documented task-list contradiction above
-  // (spec.txt vs extensions.txt expect different attribute
-  // orders for the same input). Raise the floor only when the
-  // parser genuinely improves; never lower it to hide a
-  // regression.
-  assert_true(passed * 100 / cases.length() >= 96)
+  // Regression guard: all 59 pass under the upstream-style
+  // normalisation above. Never lower this to hide a regression.
+  assert_eq(passed, cases.length())
+}
+
+///|
+/// Narrow HTML normalisation for spec comparison, mirroring
+/// cmark-gfm's own test/normalize.py: sort attributes within a
+/// tag, drop the self-closing slash, and treat a bare boolean
+/// attribute (`disabled`) as `disabled=""`. Nothing else is
+/// touched — tag names, attribute names/values, text content
+/// and whitespace all compare verbatim, so a real rendering
+/// difference still fails (locked by the test below).
+fn normalize_html_for_spec(s : String) -> String {
+  let chars = s.to_array()
+  let n = chars.length()
+  let out = StringBuilder()
+  let mut i = 0
+  while i < n {
+    if chars[i] != '<' {
+      out.write_char(chars[i])
+      i += 1
+      continue
+    }
+    // Find the end of the tag, respecting quoted attribute values.
+    let mut j = i + 1
+    let mut quote : Char = '\u{0}'
+    while j < n {
+      let c = chars[j]
+      if quote != '\u{0}' {
+        if c == quote {
+          quote = '\u{0}'
+        }
+      } else if c == '"' || c == '\'' {
+        quote = c
+      } else if c == '>' {
+        break
+      }
+      j += 1
+    }
+    if j >= n {
+      // No closing '>' — copy the rest verbatim.
+      while i < n {
+        out.write_char(chars[i])
+        i += 1
+      }
+      break
+    }
+    let inner = sub_chars(chars, i + 1, j)
+    out.write_string(normalize_tag(inner))
+    i = j + 1
+  }
+  out.to_string()
+}
+
+///|
+fn normalize_tag(inner : Array[Char]) -> String {
+  let n = inner.length()
+  // Closing tags, comments, doctypes: verbatim.
+  if n == 0 || inner[0] == '/' || inner[0] == '!' || inner[0] == '?' {
+    return "<" + chars_to_string(inner) + ">"
+  }
+  let mut i = 0
+  while i < n &&
+        !(inner[i] == ' ' ||
+        inner[i] == '\t' ||
+        inner[i] == '\n' ||
+        inner[i] == '/') {
+    i += 1
+  }
+  let name = chars_to_string(sub_chars(inner, 0, i))
+  let attrs : Array[String] = []
+  while i < n {
+    while i < n && (inner[i] == ' ' || inner[i] == '\t' || inner[i] == '\n') {
+      i += 1
+    }
+    if i >= n || inner[i] == '/' {
+      break
+    }
+    let start = i
+    while i < n &&
+          !(inner[i] == '=' ||
+          inner[i] == ' ' ||
+          inner[i] == '\t' ||
+          inner[i] == '\n' ||
+          inner[i] == '/') {
+      i += 1
+    }
+    let attr_name = chars_to_string(sub_chars(inner, start, i))
+    while i < n && (inner[i] == ' ' || inner[i] == '\t') {
+      i += 1
+    }
+    let mut value = ""
+    if i < n && inner[i] == '=' {
+      i += 1
+      while i < n && (inner[i] == ' ' || inner[i] == '\t') {
+        i += 1
+      }
+      if i < n && (inner[i] == '"' || inner[i] == '\'') {
+        let q = inner[i]
+        i += 1
+        let vstart = i
+        while i < n && inner[i] != q {
+          i += 1
+        }
+        value = chars_to_string(sub_chars(inner, vstart, i))
+        if i < n {
+          i += 1
+        }
+      } else {
+        let vstart = i
+        while i < n &&
+              !(inner[i] == ' ' ||
+              inner[i] == '\t' ||
+              inner[i] == '\n' ||
+              inner[i] == '/') {
+          i += 1
+        }
+        value = chars_to_string(sub_chars(inner, vstart, i))
+      }
+    }
+    if attr_name != "" {
+      attrs.push(attr_name + "=\"" + value + "\"")
+    }
+  }
+  attrs.sort_by(compare_strings_lex)
+  let mut result = "<" + name
+  for a in attrs {
+    result += " " + a
+  }
+  result + ">"
+}
+
+///|
+test "gfm spec normalisation is narrow: real differences still fail" {
+  // Insignificant: attribute order, self-closing slash, boolean form.
+  assert_eq(
+    normalize_html_for_spec("<input disabled=\"\" type=\"checkbox\">"),
+    normalize_html_for_spec("<input type=\"checkbox\" disabled />"),
+  )
+  assert_eq(
+    normalize_html_for_spec("<a href=\"/x\" title='t'>y</a>"),
+    normalize_html_for_spec("<a title=\"t\" href=\"/x\">y</a>"),
+  )
+  // Real differences must NOT be normalised away.
+  assert_true(
+    normalize_html_for_spec("<input type=\"checkbox\" disabled=\"\" />") !=
+    normalize_html_for_spec(
+      "<input type=\"checkbox\" checked=\"\" disabled=\"\" />",
+    ),
+  )
+  assert_true(
+    normalize_html_for_spec("<a href=\"/x\">y</a>") !=
+    normalize_html_for_spec("<a href=\"/z\">y</a>"),
+  )
+  assert_true(
+    normalize_html_for_spec("<p>foo</p>") !=
+    normalize_html_for_spec("<p>bar</p>"),
+  )
+  assert_true(
+    normalize_html_for_spec("<p>foo</p>") !=
+    normalize_html_for_spec("<div>foo</div>"),
+  )
 }

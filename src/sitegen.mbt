@@ -261,9 +261,9 @@ fn doc_site_css() -> String {
   "nav.sidebar ul{list-style:none;margin:0;padding:0}" +
   "nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;" +
   "color:#1a1a1a;text-decoration:none}" +
-  "nav.sidebar a.active{background:#222;color:#fff}" +
+  "nav.sidebar a.active{background:#5b4bd6;color:#fff}" +
   "main{flex:1;max-width:760px;padding:24px 32px}" +
-  "main a{color:#0b5fff}.prevnext{display:flex;" +
+  "main a{color:#5b4bd6}.prevnext{display:flex;" +
   "justify-content:space-between;margin-top:32px;" +
   "border-top:1px solid #ddd;padding-top:16px}" +
   "pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}" +
@@ -271,7 +271,9 @@ fn doc_site_css() -> String {
   "pre code{background:none;padding:0}" +
   "blockquote{border-left:3px solid #888;margin-left:0;" +
   "padding-left:12px;color:#666}" +
-  "img{max-width:100%}table{border-collapse:collapse}" +
+  "img{max-width:100%}table{border-collapse:collapse;display:block;overflow-x:auto}" +
+  "main h1{font-size:2rem;line-height:1.25}main h2{font-size:1.45rem;margin-top:1.6em}" +
+  "main h3{font-size:1.15rem}" +
   "th,td{border:1px solid #888;padding:6px 12px}" +
   "@media (max-width:700px){.layout{flex-direction:column}" +
   "nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}" +

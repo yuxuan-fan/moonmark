@@ -186,7 +186,7 @@
     </div>
   </main>
 
-  <section class="notes">
+  <section class="notes" style="max-width:760px">
     <p>命令行同款：<code>moon run cmd/main -- --convert=yaml 'a = 1'</code>（自动识别输入；<code>--convert=toml:yaml</code> 显式指定），校验：<code>moon run cmd/main -- --config-check 'a: 1'</code>，文件版：<code>sh scripts/moonmark --convert=yaml app.toml</code>。库函数是 <code>config_convert</code> / <code>config_validate</code> / <code>detect_config_format</code>。</p>
     <p>如实说明类型损失：TOML 日期时间转到 JSON/YAML 变成字符串；YAML 锚点、标签、注释不保留；<code>null</code> 没有 TOML 写法，转换会报错并指出键路径；<code>.inf</code>/<code>.nan</code> 没有 JSON 写法，同样报错而不是悄悄变成 null。输出键已排序、格式化规范化。</p>
   </section>
