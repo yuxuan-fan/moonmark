@@ -44,3 +44,28 @@ jobs:
       - name: moon test --release
         run: |
           moon test --target all --release
+
+      # Native CLI binary per OS, uploaded as a build artifact on
+      # pushes to main (not on pull requests). The artifact also
+      # carries LICENSE / THIRD_PARTY_NOTICES.md: the binary
+      # contains MoonBit core standard-library code (Apache-2.0).
+      - name: build native CLI
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          sh scripts/build_native.sh
+          mkdir -p artifact
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp dist/moonmark.exe "artifact/moonmark-${RUNNER_OS}-${RUNNER_ARCH}.exe"
+          else
+            cp dist/moonmark "artifact/moonmark-${RUNNER_OS}-${RUNNER_ARCH}"
+          fi
+          cp LICENSE THIRD_PARTY_NOTICES.md artifact/
+
+      - name: upload native CLI artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: moonmark-${{ runner.os }}-${{ runner.arch }}
+          path: artifact/
+          retention-days: 30

@@ -25,6 +25,22 @@ moon install yuxuan-fan/moonmark/cmd/moonmark
 moonmark render --gfm "# Hello *world*"
 ```
 
+也可以从源码构建原生二进制（单文件，不依赖 MoonBit 运行时；
+Linux x86-64 实测 strip 后约 2.2 MB）：
+
+```sh
+git clone https://github.com/yuxuan-fan/moonmark
+cd moonmark
+sh scripts/build_native.sh   # 产物 dist/moonmark（Windows 为 .exe）
+./dist/moonmark render --gfm "# Hello *world*"
+```
+
+预编译二进制：CI 在每次推送到 main 时为 Linux / macOS / Windows
+各构建一份并上传为 GitHub Actions artifact（仓库 Actions 页对应
+运行的 Artifacts 区，保留 30 天），附 LICENSE 与
+THIRD_PARTY_NOTICES.md。GitHub Release 尚未发布，发布后预编译包
+也会放在 Releases 页。
+
 ## 合规对照
 
 数字都是实测的，测试都在仓库里，可以自己跑（`moon test`）。
@@ -196,18 +212,21 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 
 ## 性能
 
-实测（2026-12-18，native release，中位值；完整表格与测量方法见
+实测（2026-12-21，native release，中位值；完整表格与测量方法见
 [性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)）：
 
 | 操作 | 100 KB 文档 | 1 MB 文档 |
 | --- | --- | --- |
-| 解析（CommonMark） | 1.59 ms（64.2 MB/s） | 16.7 ms（62.8 MB/s） |
-| 渲染（CommonMark） | 2.52 ms（40.7 MB/s） | 28.9 ms（36.3 MB/s） |
-| 渲染（GFM，全部扩展） | 3.23 ms（31.7 MB/s） | 33.2 ms（31.6 MB/s） |
-| HTML → Markdown | 3.77 ms（27.2 MB/s） | 40.3 ms（26.0 MB/s） |
+| 解析（CommonMark） | 1.58 ms（65.0 MB/s） | 17.6 ms（59.7 MB/s） |
+| 渲染（CommonMark） | 2.55 ms（40.2 MB/s） | 26.9 ms（39.0 MB/s） |
+| 渲染（GFM，全部扩展） | 3.25 ms（31.6 MB/s） | 34.7 ms（30.2 MB/s） |
+| HTML → Markdown | 3.82 ms（26.8 MB/s） | 44.1 ms（23.8 MB/s） |
 
-JS 演示构建（node，同一份文档）渲染 100 KB 约 8.80 ms，
-比 native 慢约 3–4 倍。数字随机器而变，量级一般不变；
+浏览器引擎（node，同一份 100 KB 文档）：WebAssembly 构建
+（wasm-gc）渲染约 4.23 ms，JavaScript 回退构建约 9.33 ms，
+wasm 约快 2.2 倍；体积上 wasm 1,186,458 字节（gzip 388,541），
+JS 2,469,393 字节（gzip 335,343）——原始体积约减半，gzip 后
+wasm 略大。数字随机器而变，量级一般不变；
 复现：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——
 cmark、pulldown-cmark 等没有在这台机器上跑过。
 
