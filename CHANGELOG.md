@@ -1,3 +1,7 @@
+## Unreleased
+
+- 第 164 轮正则 `v` 标志（unicodeSets，测试总数 4668 -> 4681，新增 13 个自写测试，见 `src/round164_test.mbt`；另以随机生成的 157 个集合表达式对参考 ECMA-262 引擎做差分核对，1570 条断言全过，临时测试文件核对后已删除）：新增 `regex_search_with_flags` / `regex_is_valid_with_flags` 入口（`regex_search` 保持无标志的 JSON Schema 读法），实现 `u` 与 `v` 两个标志。`v` 模式字符类集合运算：嵌套类、`&&` 交集、`--` 差集（操作数须为单个类操作数——字符、`\w`/`\p{...}` 等转义、`\q{...}` 或嵌套类，范围与多项并集须用嵌套类包裹，`&&` 与 `--` 同层不混用，链式 `a&&b&&a` / `a--b--c` 可）、`\q{ab|cd}` 字符串字面量（备选可为空或单字符，类可匹配多字符字符串，交/差运算按集合成员作用于字符串，取反类不得含长度非 1 的字符串）、保留标点 `( ) [ ] { } / - \ |` 与双写保留标点（`!!`、`~~` 等）须转义。`u`/`v` 共同的 unicode 模式限制：`\u{...}` 码位转义、代理对转义读作一个码位、identity 转义限于语法字符、无旧式八进制、`[]` 为空类/`[^]` 匹配任意字符、量词不得跟在断言后或单独出现、裸 `]`/`}`/`{` 报错；`\cA` 控制转义各模式补齐。字面量与类项内部改存码位整数，孤代理转义不再误变替换字符。尚未实现并报错点名：`d`/`g`/`i`/`m`/`s`/`y` 标志、Unicode 字符串属性（`\p{RGI_Emoji}`、`\p{Basic_Emoji}` 等）。
+
 ## 0.33.0 — 2026-12-21
 
 - 第 162 轮 JSON Schema content 关键字补全（测试总数 4662 -> 4668，新增 6 个自写测试，见 `src/round162_test.mbt`）：`contentMediaType` 不再要求与 `application/json` 逐字相等——参数（`application/json; charset=utf-8`）、大小写、`+json` 后缀类型（`application/vnd.api+json`）此前被静默跳过、内容不校验，现均按 JSON 校验并适用 `contentSchema`；新增 YAML（`application/yaml`/`text/yaml`/`application/x-yaml`/`+yaml`）与 TOML（`application/toml`，日期时间转字符串）内容解析与 `contentSchema` 校验，复用既有解析器。`contentEncoding` 补齐 RFC 2045 其余值：`quoted-printable` 解码并校验（`src/base64.mbt` 新增 `quoted_printable_decode`，裸 `=` 与字面控制字符报错，解码后须为合法 UTF-8 并喂给媒体类型检查），`7bit`/`8bit`/`binary` 为恒等；未知编码仍无断言、跳过媒体检查而不判实例无效。不可校验的媒体类型（如 `text/plain`）仍无断言。

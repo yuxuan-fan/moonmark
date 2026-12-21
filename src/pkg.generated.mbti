@@ -246,7 +246,11 @@ pub fn quoted_printable_decode(String) -> Result[Array[Int32], String]
 
 pub fn regex_is_valid(String) -> Bool
 
+pub fn regex_is_valid_with_flags(String, String) -> Bool
+
 pub fn regex_search(String, String) -> Result[Bool, String]
+
+pub fn regex_search_with_flags(String, String, String) -> Result[Bool, String]
 
 pub fn render(String) -> String
 

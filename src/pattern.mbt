@@ -39,43 +39,55 @@
 /// - quantifiers `*` `+` `?` `{n}` `{n,}` `{n,m}`, with an
 ///   optional lazy `?` suffix (treated as greedy — for a
 ///   search/existence match the result is the same)
-/// - Unicode property escapes `\p{...}` / `\P{...}` (also
+/// - Unicode property escapes `\\p{...}` / `\\P{...}` (also
 ///   inside character classes): every general category by
-///   short or long name (`\p{L}`, `\p{Lu}`,
-///   `\p{Uppercase_Letter}`, `\p{gc=Nd}`), the binary
-///   properties `Alphabetic`, `Uppercase`, `Lowercase`,
-///   `White_Space`, `ASCII_Hex_Digit`, `Hex_Digit`,
-///   `Emoji`, `Math`, `ASCII`, `Any`, `Assigned`, `Dash`,
-///   `Default_Ignorable_Code_Point`, `Deprecated`,
-///   `Diacritic`, `Emoji_Component`, `Emoji_Modifier`,
-///   `Emoji_Modifier_Base`, `Emoji_Presentation`,
-///   `Extended_Pictographic`, `Extender`,
-///   `IDS_Binary_Operator`, `IDS_Trinary_Operator`,
-///   `Ideographic`, `Join_Control`,
-///   `Logical_Order_Exception`, `Noncharacter_Code_Point`,
-///   `Pattern_Syntax`, `Pattern_White_Space`,
-///   `Quotation_Mark`, `Radical`, `Regional_Indicator`,
-///   `Sentence_Terminal`, `Soft_Dotted`,
-///   `Terminal_Punctuation`, `Unified_Ideograph` and
-///   `Variation_Selector`, and the scripts
-///   Latin, Greek, Cyrillic, Armenian, Hebrew, Arabic,
-///   Devanagari, Thai, Tibetan, Mongolian, Ethiopic,
-///   Georgian, Hangul, Han, Hiragana, Katakana, Bopomofo,
-///   Common and Inherited (`\p{sc=Han}`, `\p{Han}`, or
-///   the four-letter code `\p{sc=Hani}`; `\p{scx=...}`
-///   reads Script_Extensions for the same scripts).
-///   Property names match loosely (case, `_`, `-` and
-///   spaces ignored), as Unicode prescribes.
+///   short or long name (`\\p{L}`, `\\p{Lu}`,
+///   `\\p{Uppercase_Letter}`, `\\p{gc=Nd}`), every
+///   ECMA-262 binary property (by canonical name or
+///   PropertyAliases short name), and all 175 Unicode
+///   scripts (`\\p{sc=Han}` or the four-letter code
+///   `\\p{sc=Hani}`; `\\p{scx=...}` reads
+///   Script_Extensions). Property names match loosely
+///   (case, `_`, `-` and spaces ignored), as Unicode
+///   prescribes.
+///
+/// Flags (`regex_search_with_flags` /
+/// `regex_is_valid_with_flags`; `regex_search` itself is
+/// the flagless form JSON Schema uses):
+/// - `u` (unicode mode): `\\u{...}` code-point escapes,
+///   surrogate-pair escapes read as one code point,
+///   identity escapes restricted to syntax characters,
+///   no legacy octal escapes, `[]` is the empty class,
+///   quantifiers may not follow assertions or stand
+///   alone, and a lone `]` / `}` / `{` is an error.
+/// - `v` (unicodeSets mode): everything `u` does, plus
+///   character-class set operations — nested classes
+///   `[[a][b]]`, intersection `[[a-z]&&[^aeiou]]` (the
+///   operands of `&&` / `--` are single class operands:
+///   a character, an escape such as `\\w` or `\\p{L}`,
+///   a `\\q{...}` string disjunction, or a nested class;
+///   a range or a multi-item union must be wrapped in a
+///   nested class, and `&&` and `--` do not mix at one
+///   level), subtraction `[[a-z]--[aeiou]]`, and string
+///   literals `\\q{ab|cd}` inside classes (an alternative
+///   may be empty or a single character; a class matching
+///   strings matches any of them, and set operations
+///   apply to the strings as set members). A negated
+///   class may not contain a string whose length is not
+///   one, as ECMA-262 provides. Reserved punctuators
+///   `( ) [ ] { } / - \\ |` must be escaped inside a
+///   `v`-mode class (and inside `\\q{...}`), as must
+///   doubled reserved punctuators (`!!`, `##`, `~~`,
+///   ...); a single `&` or `!` is a literal.
 ///
 /// Not yet implemented on the way to full ECMA-262
 /// compatibility (a pattern using them is an error, not a
-/// silent mis-match): Unicode properties and scripts
-/// beyond the set above (the large derived binary sets
-/// such as `ID_Start`, `XID_Continue`, `Grapheme_Extend`
-/// and the `Changes_When_*` family among them).
-/// `regex_search` returns `Err` for those, and for malformed
-/// patterns (an unclosed `(` or `[`, a trailing `\`, an
-/// invalid `{n,m}`).
+/// silent mis-match): the `d`, `g`, `i`, `m`, `s` and
+/// `y` flags, and the Unicode properties of strings
+/// (`\\p{RGI_Emoji}`, `\\p{Basic_Emoji}` and kin, which
+/// only `v` mode admits). `regex_search` returns `Err`
+/// for those, and for malformed patterns (an unclosed
+/// `(` or `[`, a trailing `\\`, an invalid `{n,m}`).
 ///
 /// Matching is by backtracking, but each node returns the
 /// SET of all possible match states (end position plus the
@@ -102,7 +114,47 @@
 /// somewhere, `Ok(false)` when it does not, `Err(msg)`
 /// when the pattern is invalid or uses unsupported syntax.
 pub fn regex_search(pattern : String, text : String) -> Result[Bool, String] {
-  match parse_regex(pattern) {
+  regex_search_mode(pattern, 0, text)
+}
+
+///|
+/// Search `text` for `pattern` under ECMA-262 `flags`
+/// (unanchored, like `regex_search`). The `u` (unicode)
+/// and `v` (unicodeSets) flags are implemented; `v`
+/// adds character-class set operations (`&&`, `--`,
+/// nested classes, `\\q{...}` string literals). The
+/// `d`, `g`, `i`, `m`, `s` and `y` flags are not yet
+/// implemented and are an `Err` naming the flag, as are
+/// a repeated flag, an unknown flag, and `u` together
+/// with `v` (ECMA-262 forbids the combination).
+///
+/// ```moonbit nocheck
+/// @moonmark.regex_search_with_flags("[[a-z]--[aeiou]]", "v", "b")
+/// // Ok(true)
+/// @moonmark.regex_search_with_flags("[[a-z]--[aeiou]]", "v", "e")
+/// // Ok(false)
+/// ```
+pub fn regex_search_with_flags(
+  pattern : String,
+  flags : String,
+  text : String,
+) -> Result[Bool, String] {
+  match parse_regex_flags(flags) {
+    Err(msg) => Err(msg)
+    Ok(mode) => regex_search_mode(pattern, mode, text)
+  }
+}
+
+///|
+/// The flagless / `u` / `v` search shared by
+/// `regex_search` and `regex_search_with_flags`; `mode`
+/// is 0 (no flags), 1 (`u`) or 2 (`v`).
+fn regex_search_mode(
+  pattern : String,
+  mode : Int32,
+  text : String,
+) -> Result[Bool, String] {
+  match parse_regex(pattern, mode) {
     Err(msg) => Err(msg)
     Ok((root, group_count)) => {
       let matcher = RegexMatcher::new(text)
@@ -131,10 +183,68 @@ pub fn regex_search(pattern : String, text : String) -> Result[Bool, String] {
 /// syntax (parses without error). The text argument is
 /// ignored; use `regex_search` to actually match.
 pub fn regex_is_valid(pattern : String) -> Bool {
-  match parse_regex(pattern) {
+  match parse_regex(pattern, 0) {
     Ok(_) => true
     Err(_) => false
   }
+}
+
+///|
+/// True when `pattern` is a valid pattern under ECMA-262
+/// `flags` (see `regex_search_with_flags` for which flags
+/// are implemented).
+pub fn regex_is_valid_with_flags(pattern : String, flags : String) -> Bool {
+  match parse_regex_flags(flags) {
+    Err(_) => false
+    Ok(mode) =>
+      match parse_regex(pattern, mode) {
+        Ok(_) => true
+        Err(_) => false
+      }
+  }
+}
+
+///|
+/// Read an ECMA-262 flag string into the parser mode:
+/// 0 when neither `u` nor `v` is present, 1 for `u`, 2
+/// for `v`. A repeated or unknown flag, `u` with `v`,
+/// and the not-yet-implemented `d` / `g` / `i` / `m` /
+/// `s` / `y` flags are errors naming the flag.
+fn parse_regex_flags(flags : String) -> Result[Int32, String] {
+  let mut mode = 0
+  let seen = []
+  for c in flags.to_array() {
+    let mut duplicate = false
+    for other in seen {
+      if other == c {
+        duplicate = true
+      }
+    }
+    if duplicate {
+      return Err("duplicate regex flag \"" + c.to_string() + "\"")
+    }
+    seen.push(c)
+    match c {
+      'u' =>
+        if mode == 2 {
+          return Err("regex flags \"u\" and \"v\" cannot be combined")
+        } else {
+          mode = 1
+        }
+      'v' =>
+        if mode == 1 {
+          return Err("regex flags \"u\" and \"v\" cannot be combined")
+        } else {
+          mode = 2
+        }
+      'd' | 'g' | 'i' | 'm' | 's' | 'y' =>
+        return Err(
+          "regex flag \"" + c.to_string() + "\" is not yet implemented",
+        )
+      _ => return Err("unknown regex flag \"" + c.to_string() + "\"")
+    }
+  }
+  Ok(mode)
 }
 
 // ---------------------------------------------------------------------
@@ -144,8 +254,11 @@ pub fn regex_is_valid(pattern : String) -> Bool {
 ///|
 /// One item inside a character class.
 priv enum ClassItem {
-  Single(Char)
-  Range(Char, Char)
+  // Code points, not `Char`: a `\\uD83D` escape names a
+  // surrogate code point no `Char` can hold, and it must
+  // not silently become the replacement character.
+  Single(Int32)
+  Range(Int32, Int32)
   Kind(Char)
   // A Unicode property escape `\p{...}` (Bool false) or
   // `\P{...}` (Bool true, the complement). The String is
@@ -163,9 +276,15 @@ priv enum ClassItem {
 /// is `node{min,max}` with `max == -1` for unbounded.
 priv enum RegexNode {
   Empty
-  Literal(Char)
+  Literal(Int32)
   Any
   Class(Bool, Array[ClassItem])
+  // A `v`-mode character class: the set expression, plus
+  // the strings of length other than one it matches
+  // (from `\\q{...}`; single-character strings are in
+  // the expression's items). Each string is a code-point
+  // array; the empty string matches the empty string.
+  ClassSet(ClassExpr, Array[Array[Int32]])
   Start
   End
   WordBoundary(Bool)
@@ -187,6 +306,25 @@ priv enum RegexNode {
   Lookahead(Bool, RegexNode)
   // `(?<=...)` / `(?<!...)`: the Bool is true for positive.
   Lookbehind(Bool, RegexNode)
+}
+
+///|
+/// A `v`-mode character-class set expression. A `Leaf`
+/// is a union of class items plus the `\\q{...}`
+/// strings it carries (every alternative, single
+/// characters included — those are also `Single` items);
+/// `Union` joins nested classes and items at one level,
+/// `Inter` is `&&`, `Diff` is `--` (the left operand
+/// minus each right operand in turn), and `Neg` is a
+/// leading `^`. The character set and the string set of
+/// an expression are read off it by `class_expr_matches`
+/// and `class_expr_strings`.
+priv enum ClassExpr {
+  Leaf(Array[ClassItem], Array[Array[Int32]])
+  Union(Array[ClassExpr])
+  Inter(Array[ClassExpr])
+  Diff(ClassExpr, Array[ClassExpr])
+  Neg(ClassExpr)
 }
 
 ///|
@@ -268,6 +406,17 @@ let regex_step_budget : Int32 = 100000
 priv struct RegexParser {
   chars : Array[Char]
   mut pos : Int32
+  // 0 = no flags (legacy / Annex B readings), 1 = `u`
+  // (unicode mode), 2 = `v` (unicodeSets mode).
+  mode : Int32
+  // Nesting depth of `v`-mode classes, bounded so a
+  // pattern of nothing but `[[[[...` errors instead of
+  // overflowing the stack.
+  mut class_depth : Int32
+  // Whether the last `\\u` escape `escape_codepoint`
+  // read was the braced `\\u{...}` form (a braced
+  // surrogate never pairs with a following escape).
+  mut last_escape_braced : Bool
   // Kind letter of the last class escape parsed by
   // `parse_class_atom` (see there).
   mut last_kind : Char
@@ -290,11 +439,14 @@ priv struct RegexParser {
 }
 
 ///|
-fn RegexParser::new(pattern : String) -> RegexParser {
+fn RegexParser::new(pattern : String, mode : Int32) -> RegexParser {
   let chars = pattern.to_array()
   RegexParser::{
-    total_groups: count_capturing_groups(chars),
+    total_groups: count_capturing_groups(chars, mode),
     chars,
+    mode,
+    class_depth: 0,
+    last_escape_braced: false,
     pos: 0,
     last_kind: 'd',
     last_prop: "",
@@ -331,7 +483,7 @@ fn[T] RegexParser::fail(_self : RegexParser, msg : String) -> T raise {
 /// of malformed input — the real parser reports those
 /// errors; the count only decides how decimal escapes are
 /// read, and a pattern that fails to parse never matches.
-fn count_capturing_groups(chars : Array[Char]) -> Int32 {
+fn count_capturing_groups(chars : Array[Char], mode : Int32) -> Int32 {
   let mut count = 0
   let mut i = 0
   let n = chars.length()
@@ -339,21 +491,34 @@ fn count_capturing_groups(chars : Array[Char]) -> Int32 {
     match chars[i] {
       '\\' => i += 2
       '[' => {
+        // Skip the class. In `v` mode classes nest, so
+        // track the depth; in the other modes a `[`
+        // inside a class is a literal member and the
+        // first unescaped `]` closes (a leading `]` is
+        // a literal member only without flags — with
+        // `u` / `v`, `[]` is the empty class).
+        let mut depth = 1
         i += 1
         if i < n && chars[i] == '^' {
           i += 1
         }
-        // A leading ']' is a literal member, not the close.
-        if i < n && chars[i] == ']' {
+        if mode == 0 && i < n && chars[i] == ']' {
           i += 1
         }
-        while i < n && chars[i] != ']' {
-          if chars[i] == '\\' {
-            i += 1
+        while i < n && depth > 0 {
+          match chars[i] {
+            '\\' => i += 2
+            '[' if mode == 2 => {
+              depth += 1
+              i += 1
+            }
+            ']' => {
+              depth -= 1
+              i += 1
+            }
+            _ => i += 1
           }
-          i += 1
         }
-        i += 1
       }
       '(' => {
         if i + 1 < n && chars[i + 1] == '?' {
@@ -412,8 +577,11 @@ fn RegexParser::parse_octal_escape(self : RegexParser) -> Char {
 /// Returns the tree and the number of capturing groups.
 /// Named backreferences are checked here: a reference to
 /// a group the pattern does not define is an error.
-fn parse_regex(pattern : String) -> Result[(RegexNode, Int32), String] {
-  let parser = RegexParser::new(pattern)
+fn parse_regex(
+  pattern : String,
+  mode : Int32,
+) -> Result[(RegexNode, Int32), String] {
+  let parser = RegexParser::new(pattern, mode)
   try {
     let node = parser.parse_alt()
     if !parser.eof() {
@@ -575,6 +743,31 @@ fn RegexParser::parse_seq(self : RegexParser) -> RegexNode raise {
 /// Parse one atom plus its quantifier, if any.
 fn RegexParser::parse_quantified(self : RegexParser) -> RegexNode raise {
   let atom = self.parse_atom()
+  if self.mode > 0 {
+    // Unicode mode: a quantifier may not follow an
+    // assertion (`^*`, `(?=a)*`, `\\b+` are errors), and
+    // a `{` after an atom must start a well-formed
+    // counted quantifier (a bare `{` is not a literal).
+    let assertion = match atom {
+      RegexNode::Start | RegexNode::End | RegexNode::WordBoundary(_) => true
+      RegexNode::Lookahead(_, _) | RegexNode::Lookbehind(_, _) => true
+      _ => false
+    }
+    match self.peek() {
+      Some('*') | Some('+') | Some('?') =>
+        if assertion {
+          self.fail("quantifier cannot follow an assertion in pattern")
+        }
+      Some('{') =>
+        if assertion {
+          self.fail("quantifier cannot follow an assertion in pattern")
+        } else if self.pos + 1 >= self.chars.length() ||
+          !is_digit(self.chars[self.pos + 1]) {
+          self.fail("incomplete quantifier {n,m} in pattern")
+        }
+      _ => ()
+    }
+  }
   match self.peek() {
     Some('*') => {
       self.pos += 1
@@ -686,16 +879,25 @@ fn RegexParser::parse_atom(self : RegexParser) -> RegexNode raise {
       self.pos += 1
       RegexNode::End
     }
-    Some('[') => self.parse_class()
+    Some('[') =>
+      if self.mode == 2 {
+        self.parse_class_set()
+      } else {
+        self.parse_class()
+      }
     Some('(') => self.parse_group()
     Some('\\') => {
       self.pos += 1
       self.parse_escape(false)
     }
     Some(')') => self.fail("unexpected ')' in pattern")
+    Some('*') | Some('+') | Some('?') if self.mode > 0 =>
+      self.fail("quantifier has nothing to repeat in pattern")
+    Some('{') | Some('}') | Some(']') if self.mode > 0 =>
+      self.fail("lone quantifier bracket in pattern")
     Some(c) => {
       self.pos += 1
-      RegexNode::Literal(c)
+      RegexNode::Literal(c.to_int())
     }
   }
 }
@@ -819,7 +1021,10 @@ fn RegexParser::parse_class(self : RegexParser) -> RegexNode raise {
     self.pos += 1
   }
   let items = []
-  let mut first = true
+  // Without flags a leading `]` is a literal member;
+  // with `u`, `[]` is the empty class and `[^]` matches
+  // any character. (`v` classes parse elsewhere.)
+  let mut first = self.mode == 0
   let mut closed = false
   while !self.eof() {
     let c = self.chars[self.pos]
@@ -850,7 +1055,7 @@ fn RegexParser::parse_class(self : RegexParser) -> RegexNode raise {
           let end_atom = self.parse_class_atom()
           match end_atom {
             Some(b) => {
-              if a.to_int() > b.to_int() {
+              if a > b {
                 self.fail("invalid character class range in pattern")
               }
               items.push(ClassItem::Range(a, b))
@@ -867,17 +1072,10 @@ fn RegexParser::parse_class(self : RegexParser) -> RegexNode raise {
   if !closed {
     self.fail("unclosed character class in pattern")
   }
-  if items.length() == 0 {
-    // `[]` never closes (the `]` is taken literally), so
-    // reaching here with no items means `[^]` — a class
-    // that matches nothing except... treat `[^]` as the
-    // negated empty class, i.e. any single character.
-    // It is reachable only as `[^]`; `[]` fails above.
-    if negated {
-      return RegexNode::Any
-    }
-    self.fail("empty character class in pattern")
-  }
+  // An empty item list is the `u`-mode `[]` (matches
+  // nothing) or `[^]` (the negated empty class, matching
+  // any single character, line breaks included); without
+  // flags `[]` never closes, so it cannot arise there.
   RegexNode::Class(negated, items)
 }
 
@@ -899,7 +1097,7 @@ fn RegexParser::class_kind_char(self : RegexParser) -> Char {
 /// escape (`\d` / `\w` / `\s` and their negations, which
 /// become a negated class item — see below). A `-` on its
 /// own is a literal single character.
-fn RegexParser::parse_class_atom(self : RegexParser) -> Char? raise {
+fn RegexParser::parse_class_atom(self : RegexParser) -> Int32? raise {
   if self.eof() {
     self.fail("unclosed character class in pattern")
   }
@@ -928,13 +1126,33 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Char? raise {
       'b' => {
         // Inside a class, \b is a backspace.
         self.pos += 1
-        Some('\u{8}')
+        Some(8)
       }
       '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
-        // Inside a class a decimal escape is never a
-        // backreference: it is a legacy octal escape
-        // (or the literal digit for \8 / \9).
-        Some(self.parse_octal_escape())
+        if self.mode > 0 {
+          // Unicode mode has no octal escapes: `\0` not
+          // followed by a digit is NUL, anything else is
+          // an error.
+          if e == '0' &&
+            (
+              self.pos + 1 >= self.chars.length() ||
+              !is_digit(self.chars[self.pos + 1])
+            ) {
+            self.pos += 1
+            Some(0)
+          } else {
+            self.fail("invalid decimal escape in character class in pattern")
+          }
+        } else {
+          // Inside a class a decimal escape is never a
+          // backreference: it is a legacy octal escape
+          // (or the literal digit for \8 / \9).
+          Some(self.parse_octal_escape().to_int())
+        }
+      'q' if self.mode > 0 =>
+        // `\q{...}` exists only in `v`-mode classes,
+        // which parse elsewhere.
+        self.fail("\\q is only valid in a v-mode character class in pattern")
       'p' | 'P' => {
         self.last_prop_negated = e == 'P'
         self.last_prop = self.parse_property_spec()
@@ -943,13 +1161,447 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Char? raise {
       }
       _ => {
         self.pos += 1
-        Some(self.escape_char(e))
+        Some(self.maybe_combine_surrogate(self.escape_codepoint(e, true)))
       }
     }
   } else {
     self.pos += 1
-    Some(c)
+    Some(c.to_int())
   }
+}
+
+///|
+/// Parse a `v`-mode character class starting at `[` into
+/// a `ClassSet` node: the set expression plus the
+/// strings of length other than one it matches.
+fn RegexParser::parse_class_set(self : RegexParser) -> RegexNode raise {
+  let expr = self.parse_v_class_expr()
+  let strings = []
+  for str in class_expr_strings(expr) {
+    if str.length() != 1 {
+      push_unique_string(strings, str)
+    }
+  }
+  RegexNode::ClassSet(expr, strings)
+}
+
+///|
+/// Parse one `v`-mode class (the outer class or a nested
+/// one) starting at `[`, returning its set expression
+/// with any leading `^` applied. A negated class whose
+/// expression may contain a string of length other than
+/// one is an error, as ECMA-262 provides.
+fn RegexParser::parse_v_class_expr(self : RegexParser) -> ClassExpr raise {
+  self.class_depth += 1
+  if self.class_depth > 200 {
+    self.fail("character class nested too deeply in pattern")
+  }
+  // Consume '['.
+  self.pos += 1
+  let mut negated = false
+  if self.peek() == Some('^') {
+    negated = true
+    self.pos += 1
+  }
+  let body = self.parse_v_class_body()
+  match self.peek() {
+    Some(']') => self.pos += 1
+    _ => self.fail("unclosed character class in pattern")
+  }
+  self.class_depth -= 1
+  if negated {
+    if class_expr_may_contain_strings(body) {
+      self.fail("negated character class may not contain strings in pattern")
+    }
+    ClassExpr::Neg(body)
+  } else {
+    body
+  }
+}
+
+///|
+/// True when a `v`-mode class expression may contain a
+/// string of length other than one (the ECMA-262
+/// `MayContainStrings` reading): a leaf with such a
+/// `\\q{...}` alternative, a union when any part may, an
+/// intersection only when every operand may, a
+/// subtraction when its left operand may.
+fn class_expr_may_contain_strings(expr : ClassExpr) -> Bool {
+  match expr {
+    ClassExpr::Leaf(_, strings) => {
+      for str in strings {
+        if str.length() != 1 {
+          return true
+        }
+      }
+      false
+    }
+    ClassExpr::Union(parts) => {
+      for part in parts {
+        if class_expr_may_contain_strings(part) {
+          return true
+        }
+      }
+      false
+    }
+    ClassExpr::Inter(parts) => {
+      for part in parts {
+        if !class_expr_may_contain_strings(part) {
+          return false
+        }
+      }
+      parts.length() > 0
+    }
+    ClassExpr::Diff(left, _) => class_expr_may_contain_strings(left)
+    ClassExpr::Neg(inner) => class_expr_may_contain_strings(inner)
+  }
+}
+
+///|
+/// Parse the inside of a `v`-mode class, up to (not
+/// including) the closing `]`: a union of items and
+/// nested classes, or a chain of single operands joined
+/// by `&&` (intersection) or `--` (subtraction). The two
+/// operators do not mix at one level, and a range or a
+/// multi-item union cannot be an operand — wrap it in a
+/// nested class (`[[a-z]&&[^aeiou]]`, not
+/// `[a-z&&[^aeiou]]`).
+fn RegexParser::parse_v_class_body(self : RegexParser) -> ClassExpr raise {
+  let parts : Array[ClassExpr] = []
+  let part_is_range : Array[Bool] = []
+  let mut op = ""
+  let op_parts : Array[ClassExpr] = []
+  while !self.eof() && self.peek() != Some(']') {
+    let c = self.chars[self.pos]
+    let next = if self.pos + 1 < self.chars.length() {
+      Some(self.chars[self.pos + 1])
+    } else {
+      None
+    }
+    let operator = if c == '&' && next == Some('&') {
+      "&&"
+    } else if c == '-' && next == Some('-') {
+      "--"
+    } else {
+      ""
+    }
+    if operator != "" {
+      if op != "" && op != operator {
+        self.fail(
+          "character class set operations && and -- cannot be mixed in pattern",
+        )
+      }
+      if op == "" {
+        if parts.length() != 1 || part_is_range[0] {
+          self.fail(
+            "character class set operation " +
+            operator +
+            " needs a single class operand on its left in pattern (wrap a range or union in a nested class)",
+          )
+        }
+        op = operator
+        op_parts.push(parts[0])
+      }
+      self.pos += 2
+      if operator == "&&" && self.peek() == Some('&') {
+        self.fail("invalid character class set operation &&& in pattern")
+      }
+      op_parts.push(self.parse_v_operand())
+    } else if op != "" {
+      self.fail(
+        "character class set operation " +
+        op +
+        " takes single class operands in pattern (wrap a union in a nested class)",
+      )
+    } else {
+      let (expr, is_range) = self.parse_v_union_element()
+      parts.push(expr)
+      part_is_range.push(is_range)
+    }
+  }
+  if self.eof() {
+    self.fail("unclosed character class in pattern")
+  }
+  match op {
+    "&&" => ClassExpr::Inter(op_parts)
+    "--" => {
+      let rights = []
+      let mut i = 1
+      while i < op_parts.length() {
+        rights.push(op_parts[i])
+        i += 1
+      }
+      ClassExpr::Diff(op_parts[0], rights)
+    }
+    _ =>
+      match parts.length() {
+        0 => ClassExpr::Leaf([], [])
+        1 => parts[0]
+        _ => ClassExpr::Union(parts)
+      }
+  }
+}
+
+///|
+/// Parse one item of a `v`-mode class union: a single
+/// operand, or a range `a-z` whose ends are single
+/// characters. Returns the expression and whether it was
+/// a range (a range cannot be a set-operation operand).
+fn RegexParser::parse_v_union_element(
+  self : RegexParser,
+) -> (ClassExpr, Bool) raise {
+  let (expr, start) = self.parse_v_operand_char()
+  match start {
+    Some(a) =>
+      if self.peek() == Some('-') &&
+        self.pos + 1 < self.chars.length() &&
+        self.chars[self.pos + 1] != '-' &&
+        self.chars[self.pos + 1] != ']' {
+        self.pos += 1
+        let (_, end) = self.parse_v_operand_char()
+        match end {
+          Some(b) => {
+            if a > b {
+              self.fail("invalid character class range in pattern")
+            }
+            (ClassExpr::Leaf([ClassItem::Range(a, b)], []), true)
+          }
+          None =>
+            self.fail(
+              "character class range cannot end with a class escape, nested class or \\\\q{...} in pattern",
+            )
+        }
+      } else {
+        (expr, false)
+      }
+    None => (expr, false)
+  }
+}
+
+///|
+/// Parse one operand of a `v`-mode class set operation.
+fn RegexParser::parse_v_operand(self : RegexParser) -> ClassExpr raise {
+  let (expr, _) = self.parse_v_operand_char()
+  expr
+}
+
+///|
+/// Parse one `v`-mode class operand: a nested class, a
+/// character, or an escape (`\\d`, `\\p{...}`, `\\q{...}`,
+/// ...). Returns the expression and, when the operand is
+/// a single character, its code point (so a union item
+/// can become a range). Reserved punctuators
+/// `( ) [ ] { } / - \\ |` must be escaped, as must a
+/// doubled reserved punctuator (`!!`, `##`, `~~`, ...);
+/// a single `&` is a literal.
+fn RegexParser::parse_v_operand_char(
+  self : RegexParser,
+) -> (ClassExpr, Int32?) raise {
+  if self.eof() {
+    self.fail("unclosed character class in pattern")
+  }
+  let c = self.chars[self.pos]
+  match c {
+    '[' => (self.parse_v_class_expr(), None)
+    '\\' => {
+      self.pos += 1
+      if self.eof() {
+        self.fail("trailing backslash in pattern")
+      }
+      let e = self.chars[self.pos]
+      match e {
+        'd' | 'w' | 's' | 'D' | 'W' | 'S' => {
+          self.pos += 1
+          (ClassExpr::Leaf([ClassItem::Kind(e)], []), None)
+        }
+        'p' | 'P' => {
+          let negated = e == 'P'
+          let name = self.parse_property_spec()
+          (ClassExpr::Leaf([ClassItem::Prop(name, negated)], []), None)
+        }
+        'q' => {
+          let strings = self.parse_q_strings()
+          let items = []
+          for str in strings {
+            if str.length() == 1 {
+              items.push(ClassItem::Single(str[0]))
+            }
+          }
+          (ClassExpr::Leaf(items, strings), None)
+        }
+        'b' => {
+          // Inside a class, \b is a backspace.
+          self.pos += 1
+          (ClassExpr::Leaf([ClassItem::Single(8)], []), Some(8))
+        }
+        '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
+          if e == '0' &&
+            (
+              self.pos + 1 >= self.chars.length() ||
+              !is_digit(self.chars[self.pos + 1])
+            ) {
+            self.pos += 1
+            (ClassExpr::Leaf([ClassItem::Single(0)], []), Some(0))
+          } else {
+            self.fail("invalid decimal escape in character class in pattern")
+          }
+        _ => {
+          self.pos += 1
+          let code = self.maybe_combine_surrogate(
+            self.escape_codepoint(e, true),
+          )
+          (ClassExpr::Leaf([ClassItem::Single(code)], []), Some(code))
+        }
+      }
+    }
+    '-' =>
+      self.fail("'-' must be escaped in a v-mode character class in pattern")
+    '(' | ')' | '{' | '}' | '/' | '|' | ']' =>
+      self.fail(
+        "'" +
+        c.to_string() +
+        "' must be escaped in a v-mode character class in pattern",
+      )
+    _ => {
+      if is_reserved_double_punctuator(c) &&
+        self.pos + 1 < self.chars.length() &&
+        self.chars[self.pos + 1] == c {
+        self.fail(
+          "doubled reserved punctuator '" +
+          c.to_string() +
+          c.to_string() +
+          "' must be escaped in a v-mode character class in pattern",
+        )
+      }
+      self.pos += 1
+      (ClassExpr::Leaf([ClassItem::Single(c.to_int())], []), Some(c.to_int()))
+    }
+  }
+}
+
+///|
+/// Whether `c` is one of the characters whose doubling
+/// is a reserved punctuator in a `v`-mode class (`!!`,
+/// `##`, `$$`, `%%`, `**`, `++`, `,,`, `..`, `::`, `;;`,
+/// `<<`, `==`, `>>`, `??`, `@@`, `^^`, `` `` ``, `~~`;
+/// `&&` and `--` are the set operators).
+fn is_reserved_double_punctuator(c : Char) -> Bool {
+  match c {
+    '!'
+    | '#'
+    | '$'
+    | '%'
+    | '*'
+    | '+'
+    | ','
+    | '.'
+    | ':'
+    | ';'
+    | '<'
+    | '='
+    | '>'
+    | '?'
+    | '@'
+    | '^'
+    | '`'
+    | '~' => true
+    _ => false
+  }
+}
+
+///|
+/// Parse a `\\q{...}` string disjunction inside a
+/// `v`-mode class. On entry `pos` points at the `q`; on
+/// return it points just past the closing `}`. The
+/// result is the alternatives as code-point arrays (an
+/// alternative may be empty). Reserved punctuators must
+/// be escaped inside, as in the class itself, and only
+/// character escapes are allowed — no `\\d`, `\\p{...}`
+/// or nested `\\q`.
+fn RegexParser::parse_q_strings(
+  self : RegexParser,
+) -> Array[Array[Int32]] raise {
+  // Consume 'q'.
+  self.pos += 1
+  if self.peek() != Some('{') {
+    self.fail("\\\\q must be written \\\\q{...} in pattern")
+  }
+  self.pos += 1
+  let alternatives : Array[Array[Int32]] = []
+  let mut current : Array[Int32] = []
+  while true {
+    if self.eof() {
+      self.fail("unclosed \\\\q{...} in pattern")
+    }
+    let c = self.chars[self.pos]
+    match c {
+      '}' => {
+        self.pos += 1
+        alternatives.push(current)
+        break
+      }
+      '|' => {
+        self.pos += 1
+        alternatives.push(current)
+        current = []
+      }
+      '\\' => {
+        self.pos += 1
+        if self.eof() {
+          self.fail("trailing backslash in pattern")
+        }
+        let e = self.chars[self.pos]
+        match e {
+          'b' => {
+            self.pos += 1
+            current.push(8)
+          }
+          '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
+            if e == '0' &&
+              (
+                self.pos + 1 >= self.chars.length() ||
+                !is_digit(self.chars[self.pos + 1])
+              ) {
+              self.pos += 1
+              current.push(0)
+            } else {
+              self.fail("invalid decimal escape in \\\\q{...} in pattern")
+            }
+          'd' | 'w' | 's' | 'D' | 'W' | 'S' | 'B' | 'p' | 'P' | 'q' | 'k' =>
+            self.fail(
+              "escape \\\\" +
+              e.to_string() +
+              " is not allowed in \\\\q{...} in pattern",
+            )
+          _ => {
+            self.pos += 1
+            current.push(
+              self.maybe_combine_surrogate(self.escape_codepoint(e, true)),
+            )
+          }
+        }
+      }
+      '(' | ')' | '[' | ']' | '{' | '/' | '-' =>
+        self.fail(
+          "'" + c.to_string() + "' must be escaped in \\\\q{...} in pattern",
+        )
+      _ => {
+        if (is_reserved_double_punctuator(c) || c == '&') &&
+          self.pos + 1 < self.chars.length() &&
+          self.chars[self.pos + 1] == c {
+          self.fail(
+            "doubled reserved punctuator '" +
+            c.to_string() +
+            c.to_string() +
+            "' must be escaped in \\\\q{...} in pattern",
+          )
+        }
+        self.pos += 1
+        current.push(c.to_int())
+      }
+    }
+  }
+  alternatives
 }
 
 ///|
@@ -998,6 +1650,29 @@ fn RegexParser::parse_escape(
       RegexNode::WordBoundary(false)
     }
     '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' => {
+      if self.mode > 0 {
+        // Unicode mode: a decimal escape is a
+        // backreference when it names a group, `\0` not
+        // followed by a digit is NUL, and anything else
+        // (no octal reading) is an error.
+        let mut end = self.pos
+        let mut value = 0
+        while end < self.chars.length() && is_digit(self.chars[end]) {
+          if value <= self.total_groups {
+            value = value * 10 + (self.chars[end].to_int() - '0'.to_int())
+          }
+          end += 1
+        }
+        if value >= 1 && value <= self.total_groups {
+          self.pos = end
+          return RegexNode::Backref(value)
+        }
+        if e == '0' && end == self.pos + 1 {
+          self.pos += 1
+          return RegexNode::Literal(0)
+        }
+        self.fail("invalid decimal escape in pattern")
+      }
       // Decimal escape (ECMA-262 Annex B): the whole digit
       // run is a backreference when its value names a group
       // the pattern defines (`\10` is group 10 with ten or
@@ -1021,7 +1696,7 @@ fn RegexParser::parse_escape(
         self.pos = end
         RegexNode::Backref(value)
       } else {
-        RegexNode::Literal(self.parse_octal_escape())
+        RegexNode::Literal(self.parse_octal_escape().to_int())
       }
     }
     'k' =>
@@ -1040,11 +1715,13 @@ fn RegexParser::parse_escape(
         let name = chars_to_string(sub_chars(self.chars, name_start, self.pos))
         self.pos += 1 // consume '>'
         RegexNode::NamedBackref(name)
+      } else if self.mode > 0 {
+        self.fail("invalid named backreference in pattern")
       } else {
         // A bare \k not followed by '<' is a literal 'k'
         // (ECMA-262 Annex B behaviour without named groups).
         self.pos += 1
-        RegexNode::Literal('k')
+        RegexNode::Literal('k'.to_int())
       }
     'p' | 'P' => {
       let negated = e == 'P'
@@ -1053,24 +1730,51 @@ fn RegexParser::parse_escape(
     }
     _ => {
       self.pos += 1
-      RegexNode::Literal(self.escape_char(e))
+      RegexNode::Literal(
+        self.maybe_combine_surrogate(self.escape_codepoint(e, false)),
+      )
     }
   }
 }
 
 ///|
-/// The character an escape letter stands for (`\n`, `\xHH`,
-/// `\uHHHH`, `\0`, or the letter itself for punctuation).
-/// The escape letter is `e`; multi-character escapes
-/// consume their extra input here.
-fn RegexParser::escape_char(self : RegexParser, e : Char) -> Char raise {
+/// The code point an escape letter stands for (`\n`,
+/// `\xHH`, `\uHHHH`, `\u{...}` in unicode mode, `\cA`,
+/// or the letter itself for punctuation). The escape
+/// letter is `e`; multi-character escapes consume their
+/// extra input here. In unicode mode an identity escape
+/// is only a syntax character or `/` (inside a `v`-mode
+/// class, also `-` and the reserved double punctuators;
+/// inside a `u`-mode class, also `-`) — `\a`, `\-`
+/// outside a class and `\!` outside a `v`-mode class
+/// are errors there, not literals.
+fn RegexParser::escape_codepoint(
+  self : RegexParser,
+  e : Char,
+  in_class : Bool,
+) -> Int32 raise {
+  self.last_escape_braced = false
   match e {
-    'n' => '\n'
-    'r' => '\r'
-    't' => '\t'
-    'f' => '\u{C}'
-    'v' => '\u{B}'
-    '0' => '\u{0}'
+    'n' => '\n'.to_int()
+    'r' => '\r'.to_int()
+    't' => '\t'.to_int()
+    'f' => 0xC
+    'v' => 0xB
+    '0' => 0
+    'c' =>
+      // `\cA` .. `\cZ` (either case) are the control
+      // characters U+0001 .. U+001A. Without a following
+      // letter it is an error in unicode mode; without
+      // flags the `c` stands for itself.
+      if self.pos < self.chars.length() && is_alpha(self.chars[self.pos]) {
+        let value = self.chars[self.pos].to_int() % 32
+        self.pos += 1
+        value
+      } else if self.mode > 0 {
+        self.fail("invalid \\c escape in pattern")
+      } else {
+        'c'.to_int()
+      }
     'x' => {
       // `pos` points at the first hex digit: the escape
       // letter itself was already consumed by the caller.
@@ -1082,30 +1786,137 @@ fn RegexParser::escape_char(self : RegexParser, e : Char) -> Char raise {
       match (hi, lo) {
         (Some(h), Some(l)) => {
           self.pos += 2
-          int_to_char(h * 16 + l)
+          h * 16 + l
         }
         _ => self.fail("invalid \\x escape in pattern")
       }
     }
-    'u' => {
-      // `pos` points at the first of the four hex digits.
-      if self.pos + 3 >= self.chars.length() {
-        self.fail("incomplete \\u escape in pattern")
-      }
-      let mut value = 0
-      let mut i = 0
-      while i <= 3 {
-        match self.hex_value(self.chars[self.pos + i]) {
-          Some(d) => value = value * 16 + d
-          None => self.fail("invalid \\u escape in pattern")
+    'u' =>
+      if self.mode > 0 && self.peek() == Some('{') {
+        // `\u{...}`: one to six hex digits naming a code
+        // point up to U+10FFFF.
+        self.last_escape_braced = true
+        self.pos += 1
+        let mut value = 0
+        let mut digits = 0
+        while !self.eof() && self.chars[self.pos] != '}' {
+          match self.hex_value(self.chars[self.pos]) {
+            Some(d) => {
+              value = value * 16 + d
+              digits += 1
+              if digits > 6 || value > 0x10FFFF {
+                self.fail("invalid \\u{...} escape in pattern")
+              }
+            }
+            None => self.fail("invalid \\u{...} escape in pattern")
+          }
+          self.pos += 1
         }
-        i += 1
+        if self.eof() || digits == 0 {
+          self.fail("invalid \\u{...} escape in pattern")
+        }
+        self.pos += 1 // consume '}'
+        value
+      } else {
+        // `pos` points at the first of the four hex digits.
+        if self.pos + 3 >= self.chars.length() {
+          self.fail("incomplete \\u escape in pattern")
+        }
+        let mut value = 0
+        let mut i = 0
+        while i <= 3 {
+          match self.hex_value(self.chars[self.pos + i]) {
+            Some(d) => value = value * 16 + d
+            None => self.fail("invalid \\u escape in pattern")
+          }
+          i += 1
+        }
+        self.pos += 4
+        value
       }
-      self.pos += 4
-      int_to_char(value)
+    _ => {
+      if self.mode > 0 && !is_identity_escape_char(e, in_class, self.mode) {
+        self.fail("invalid escape \\" + e.to_string() + " in pattern")
+      }
+      e.to_int()
     }
-    _ => e
   }
+}
+
+///|
+/// Whether `e` may be identity-escaped in unicode mode:
+/// a syntax character or `/` anywhere, plus `-` inside a
+/// class, plus — inside a `v`-mode class only — the
+/// reserved punctuators `&` and the doubled-punctuator
+/// characters (`!`, `#`, `~`, ...).
+fn is_identity_escape_char(e : Char, in_class : Bool, mode : Int32) -> Bool {
+  match e {
+    '^'
+    | '$'
+    | '\\'
+    | '.'
+    | '*'
+    | '+'
+    | '?'
+    | '('
+    | ')'
+    | '['
+    | ']'
+    | '{'
+    | '}'
+    | '|'
+    | '/' => true
+    '-' => in_class
+    '&'
+    | '!'
+    | '#'
+    | '%'
+    | ','
+    | ':'
+    | ';'
+    | '<'
+    | '='
+    | '>'
+    | '@'
+    | '`'
+    | '~' => in_class && mode == 2
+    _ => false
+  }
+}
+
+///|
+/// In unicode mode, a high-surrogate `\uHHHH` escape
+/// immediately followed by a low-surrogate `\uHHHH`
+/// escape is one code point; combine the pair (the
+/// braced form never pairs). Returns the code point to
+/// match, consuming the second escape when it pairs.
+fn RegexParser::maybe_combine_surrogate(
+  self : RegexParser,
+  code : Int32,
+) -> Int32 {
+  if self.mode == 0 ||
+    self.last_escape_braced ||
+    code < 0xD800 ||
+    code > 0xDBFF ||
+    self.pos + 5 >= self.chars.length() ||
+    self.chars[self.pos] != '\\' ||
+    self.chars[self.pos + 1] != 'u' {
+    return code
+  }
+  let mut low = 0
+  let mut i = 0
+  while i <= 3 {
+    match self.hex_value(self.chars[self.pos + 2 + i]) {
+      Some(d) => low = low * 16 + d
+      None => return code
+    }
+    i += 1
+  }
+  if low < 0xDC00 || low > 0xDFFF {
+    return code
+  }
+  self.pos += 6
+  0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00)
 }
 
 ///|
@@ -1161,8 +1972,8 @@ fn RegexMatcher::match_node(
   let pos = state.pos
   match node {
     RegexNode::Empty => [state]
-    RegexNode::Literal(c) =>
-      if pos < self.text.length() && self.text[pos] == c {
+    RegexNode::Literal(code) =>
+      if pos < self.text.length() && self.text[pos].to_int() == code {
         [state.at(pos + 1)]
       } else {
         []
@@ -1182,6 +1993,34 @@ fn RegexMatcher::match_node(
       } else {
         []
       }
+    RegexNode::ClassSet(expr, strings) => {
+      // A `v`-mode class matches one character in its
+      // character set, or any of its `\\q{...}` strings
+      // (the empty string included). Every reachable end
+      // position is returned, so a shorter string stays
+      // available when a longer one leads nowhere.
+      let out = []
+      if pos < self.text.length() && class_expr_matches(expr, self.text[pos]) {
+        push_unique_state(out, state.at(pos + 1))
+      }
+      for str in strings {
+        let len = str.length()
+        if pos + len <= self.text.length() {
+          let mut ok = true
+          let mut i = 0
+          while ok && i < len {
+            if self.text[pos + i].to_int() != str[i] {
+              ok = false
+            }
+            i += 1
+          }
+          if ok {
+            push_unique_state(out, state.at(pos + len))
+          }
+        }
+      }
+      out
+    }
     RegexNode::Start => if pos == 0 { [state] } else { [] }
     RegexNode::End => if pos == self.text.length() { [state] } else { [] }
     RegexNode::WordBoundary(want) =>
@@ -1386,8 +2225,8 @@ fn RegexMatcher::match_repeat(
 /// whitespace). An uppercase kind matches the complement.
 fn class_item_matches(item : ClassItem, c : Char) -> Bool {
   match item {
-    ClassItem::Single(x) => c == x
-    ClassItem::Range(lo, hi) => c >= lo && c <= hi
+    ClassItem::Single(x) => c.to_int() == x
+    ClassItem::Range(lo, hi) => c.to_int() >= lo && c.to_int() <= hi
     ClassItem::Kind('d') => is_digit(c)
     ClassItem::Kind('D') => !is_digit(c)
     ClassItem::Kind('w') => is_word_char(c)
@@ -1409,6 +2248,151 @@ fn class_matches(items : Array[ClassItem], c : Char) -> Bool {
     }
   }
   false
+}
+
+///|
+/// True when character `c` is in the character set of a
+/// `v`-mode class expression.
+fn class_expr_matches(expr : ClassExpr, c : Char) -> Bool {
+  match expr {
+    ClassExpr::Leaf(items, _) => class_matches(items, c)
+    ClassExpr::Union(parts) => {
+      for part in parts {
+        if class_expr_matches(part, c) {
+          return true
+        }
+      }
+      false
+    }
+    ClassExpr::Inter(parts) => {
+      for part in parts {
+        if !class_expr_matches(part, c) {
+          return false
+        }
+      }
+      true
+    }
+    ClassExpr::Diff(left, rights) => {
+      if !class_expr_matches(left, c) {
+        return false
+      }
+      for right in rights {
+        if class_expr_matches(right, c) {
+          return false
+        }
+      }
+      true
+    }
+    ClassExpr::Neg(inner) => !class_expr_matches(inner, c)
+  }
+}
+
+///|
+/// The `\\q{...}` strings a `v`-mode class expression
+/// carries, after set operations: union collects,
+/// intersection keeps the strings every operand
+/// contains, subtraction drops the strings a right
+/// operand contains. A negated expression carries none
+/// (its parser rejects strings of length other than
+/// one, and single characters live in the items).
+fn class_expr_strings(expr : ClassExpr) -> Array[Array[Int32]] {
+  match expr {
+    ClassExpr::Leaf(_, strings) => strings
+    ClassExpr::Union(parts) => {
+      let out = []
+      for part in parts {
+        for str in class_expr_strings(part) {
+          push_unique_string(out, str)
+        }
+      }
+      out
+    }
+    ClassExpr::Inter(parts) => {
+      let out = []
+      for part in parts {
+        for str in class_expr_strings(part) {
+          let mut everywhere = true
+          for other in parts {
+            if !class_expr_contains_string(other, str) {
+              everywhere = false
+            }
+          }
+          if everywhere {
+            push_unique_string(out, str)
+          }
+        }
+      }
+      out
+    }
+    ClassExpr::Diff(left, rights) => {
+      let out = []
+      for str in class_expr_strings(left) {
+        let mut removed = false
+        for right in rights {
+          if class_expr_contains_string(right, str) {
+            removed = true
+          }
+        }
+        if !removed {
+          push_unique_string(out, str)
+        }
+      }
+      out
+    }
+    ClassExpr::Neg(_) => []
+  }
+}
+
+///|
+/// True when the set a `v`-mode class expression denotes
+/// contains `str` as a member: a single character is a
+/// member when it is in the character set, any other
+/// string when it is one of the expression's `\\q{...}`
+/// strings after set operations.
+fn class_expr_contains_string(expr : ClassExpr, str : Array[Int32]) -> Bool {
+  if str.length() == 1 {
+    // A code point no `Char` can hold (a lone surrogate
+    // from a `\\q{\\uD83D}`) is in no character set
+    // this engine matches against scalar text, but it
+    // can still be a `\\q{...}` member by identity.
+    match str[0].to_char() {
+      Some(c) => if class_expr_matches(expr, c) { return true }
+      None => ()
+    }
+  }
+  for candidate in class_expr_strings(expr) {
+    if code_points_equal(candidate, str) {
+      return true
+    }
+  }
+  false
+}
+
+///|
+/// True when two code-point arrays are the same string.
+fn code_points_equal(a : Array[Int32], b : Array[Int32]) -> Bool {
+  if a.length() != b.length() {
+    return false
+  }
+  let mut i = 0
+  while i < a.length() {
+    if a[i] != b[i] {
+      return false
+    }
+    i += 1
+  }
+  true
+}
+
+///|
+/// Push `str` onto `arr` unless it is already there.
+fn push_unique_string(arr : Array[Array[Int32]], str : Array[Int32]) -> Unit {
+  for existing in arr {
+    if code_points_equal(existing, str) {
+      return
+    }
+  }
+  arr.push(str)
 }
 
 ///|
@@ -1499,7 +2483,34 @@ fn RegexParser::parse_property_spec(self : RegexParser) -> String raise {
   match resolve_unicode_property(spec) {
     Some(name) => name
     None =>
-      self.fail("unsupported unicode property \"\\p{" + spec + "}\" in pattern")
+      if is_property_of_strings(spec) {
+        self.fail(
+          "unicode property of strings \"\\p{" +
+          spec +
+          "}\" is not yet implemented in pattern",
+        )
+      } else {
+        self.fail(
+          "unsupported unicode property \"\\p{" + spec + "}\" in pattern",
+        )
+      }
+  }
+}
+
+///|
+/// Whether `spec` names a Unicode property of strings
+/// (`RGI_Emoji` and kin), which only `v` mode admits
+/// and this engine does not implement yet.
+fn is_property_of_strings(spec : String) -> Bool {
+  match normalize_property_name(spec) {
+    "basicemoji"
+    | "emojikeycapsequence"
+    | "rgiemoji"
+    | "rgiemojimodifiersequence"
+    | "rgiemojiflagsequence"
+    | "rgiemojitagsequence"
+    | "rgiemojizwjsequence" => true
+    _ => false
   }
 }
 
