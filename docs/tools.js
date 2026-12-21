@@ -3,7 +3,8 @@
 // The 12 tool sections used to pile onto the homepage; they live
 // here now so the homepage stays a focused product page. This
 // file owns NO Markdown logic: every computation is the MoonBit
-// module (moonmark.js). The shared Markdown input at the top
+// module (loaded by engine.js as WebAssembly where supported,
+// JavaScript otherwise). The shared Markdown input at the top
 // feeds the AST view and the developer tools.
 
 import {
@@ -21,6 +22,7 @@ import {
   moonmark_toml_serialize_11,
   moonmark_json_parse,
   moonmark_json_bench,
+  moonmark_stats,
   moonmark_yaml_parse,
   moonmark_json_to_toml,
   moonmark_toml_to_json,
@@ -29,9 +31,14 @@ import {
   moonmark_schema_validate_json,
   moonmark_schema_validate_toml,
   moonmark_schema_validate_toml_11,
-} from "./moonmark.js";
+  moonmark_engine_kind,
+} from "./engine.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
+$("perf-status").textContent =
+  moonmark_engine_kind === "wasm"
+    ? "还没测过。实测用的是 WebAssembly 构建（moonmark.wasm，wasm-gc），比 native release 慢是正常的。"
+    : "还没测过。此浏览器不支持 wasm-gc，实测用的是 JavaScript 回退构建（moonmark.js），比 native release 慢是正常的。";
 const input = $("input");
 const preview = $("preview");
 let streamTimer = null;

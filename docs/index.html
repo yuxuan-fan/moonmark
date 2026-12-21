@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>moonmark 在线 Markdown 编辑器 · MoonBit CommonMark 解析器</title>
-<meta name="description" content="moonmark 在线 Markdown 编辑器：分栏编辑与实时预览、文档大纲、字数与阅读时长、lint 检查、导出 HTML / LaTeX，全部由 MoonBit 编译的 JavaScript 在浏览器本地计算。">
+<meta name="description" content="moonmark 在线 Markdown 编辑器：分栏编辑与实时预览、文档大纲、字数与阅读时长、lint 检查、导出 HTML / LaTeX，全部由 MoonBit 编译的 WebAssembly（不支持时回退 JavaScript）在浏览器本地计算。">
 <style>
   :root { --radius: 14px; --radius-sm: 9px;
     --shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 30px rgba(16,24,40,.07); }
@@ -545,7 +545,7 @@
     <div class="statusbar">
       <span id="editor-meta">字数 — · 阅读时长 — · 自动保存到浏览器本地</span>
       <span class="stats" id="stats"></span>
-      <span style="margin-left:auto" title="浏览器里实测：performance.now() 包住一次页面渲染（含 MoonBit 统计计算与 DOM 更新），用的是 JS 演示构建 moonmark.js，不是 native release。">渲染耗时 <b id="render-ms">—</b></span>
+      <span style="margin-left:auto" title="浏览器里实测：performance.now() 包住一次页面渲染（含 MoonBit 统计计算与 DOM 更新），用的是浏览器引擎（WebAssembly 优先，不支持时回退 JavaScript），不是 native release。">渲染耗时 <b id="render-ms">—</b></span>
     </div>
   </section>
 
@@ -581,9 +581,9 @@
   </section>
 
   <footer><p>文档：<a href="./guide.html">使用指南</a> · <a href="./api.html">API 概览</a> · <a href="./tools.html">工具集</a> · <a href="./config.html">配置转换</a> · <a href="./benchmarks.html">性能基准</a></p>
-<p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的 <code>moonmark.js</code>，不需要联网。</p>
+<p>moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（<code>moon test</code> 实测）· 离线可用：本页只依赖本地的引擎文件（<code>moonmark.wasm</code>，不支持时回退 <code>moonmark.js</code>），不需要联网 · <span id="engine-kind"></span>。</p>
 <p>命令行：<code>moon run cmd/main -- &quot;# Hello&quot;</code> · 文档站：<code>sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs</code> · 配置转换：<code>moon run cmd/main -- --convert=yaml 'a = 1'</code></p></footer>
 </div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=20261221"></script>
 </body>
 </html>

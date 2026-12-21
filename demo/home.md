@@ -150,6 +150,6 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
 
 文档：[使用指南](./guide.html) · [API 概览](./api.html) · [工具集](./tools.html) · [配置转换](./config.html) · [性能基准](./benchmarks.html)
 
-moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）· 离线可用：本页只依赖本地的 `moonmark.js`，不需要联网。
+moonmark <span id="version"></span> · CommonMark <span id="spec-version"></span> 官方示例通过率 <b id="spec-rate"></b>（`moon test` 实测）· 离线可用：本页只依赖本地的引擎文件（`moonmark.wasm`，不支持时回退 `moonmark.js`），不需要联网 · <span id="engine-kind"></span>。
 
 命令行：`moon run cmd/main -- "# Hello"` · 文档站：`sh scripts/moonmark-docs.sh examples/docs-repo /tmp/my-docs` · 配置转换：`moon run cmd/main -- --convert=yaml 'a = 1'`

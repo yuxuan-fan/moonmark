@@ -12,9 +12,12 @@ Schema validator and related tools. Main package: `src/`
 - Embedded third-party test data and data tables are attributed
   in `THIRD_PARTY_NOTICES.md`; any new embedded material needs an
   entry there plus a header comment in the data file.
-- The browser demo is a JS build (`sh demo/build.sh`); it also
-  syncs `docs/` for GitHub Pages. Do not hand-edit
-  `demo/moonmark.js` / `docs/moonmark.js`.
+- The browser demo is built by `sh demo/build.sh`: wasm-gc
+  release (`demo/moonmark.wasm`, primary) plus a JS build
+  (`demo/moonmark.js`, fallback); `demo/engine.js` picks at load
+  time. It also syncs `docs/` for GitHub Pages. Do not hand-edit
+  the generated `moonmark.wasm` / `moonmark.js` in `demo/` or
+  `docs/`.
 - Delivery goals are full standard compatibility (CommonMark,
   GFM, TOML, JSON, YAML 1.2, JSON Schema draft 2020-12,
   ECMA-262 regex); state gaps as not-yet-implemented items on

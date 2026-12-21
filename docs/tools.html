@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>moonmark 工具集 · AST / 差异 / TOML / JSON / YAML</title>
-<meta name="description" content="moonmark 在线 Markdown 编辑器：分栏编辑与实时预览、文档大纲、字数与阅读时长、lint 检查、导出 HTML / LaTeX，全部由 MoonBit 编译的 JavaScript 在浏览器本地计算。">
+<meta name="description" content="moonmark 在线 Markdown 编辑器：分栏编辑与实时预览、文档大纲、字数与阅读时长、lint 检查、导出 HTML / LaTeX，全部由 MoonBit 编译的 WebAssembly（不支持时回退 JavaScript）在浏览器本地计算。">
 <style>
   :root { --radius: 14px; --radius-sm: 9px;
     --shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 30px rgba(16,24,40,.07); }
@@ -738,7 +738,7 @@ owner:
 <p>点「在浏览器里实测」，MoonBit 现场生成约 200 KB 的 JSON 文档和约 100 KB 的 Markdown 文档，各跑 3 次取平均 · 数字来自你这台机器、这个浏览器，不是写死的</p></div>
     <div class="tools-buttons">
       <button class="btn primary" id="perf-run" type="button">在浏览器里实测</button>
-      <span class="hint" id="perf-status">还没测过。实测用的是 JS 后端构建（moonmark.js），比 native release 慢是正常的。</span>
+      <span class="hint" id="perf-status">还没测过。实测用的是浏览器引擎（WebAssembly 优先，不支持时回退 JavaScript），比 native release 慢是正常的。</span>
     </div>
     <div id="perf-result" hidden>
       <table class="perf-table">
@@ -781,6 +781,6 @@ moon test   # 博客引擎有 10 个测试，含排序、标签页、RSS 转义
     <p>工具说明写在 <code>demo/home.md</code> 里，构建时由 moonmark 自己渲染注入本页；交互控件手写，计算全部在浏览器本地完成。</p>
   </footer>
 </div>
-<script type="module" src="./tools.js"></script>
+<script type="module" src="./tools.js?v=20261221"></script>
 </body>
 </html>

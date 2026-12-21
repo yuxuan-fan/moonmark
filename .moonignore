@@ -16,6 +16,8 @@ node_modules/
 # Generated browser bundle and generated docs pages in demo/
 # (rebuild with sh demo/build.sh)
 /demo/moonmark.js
+/demo/moonmark.wasm
+/demo/moonmark.wasm.license
 /demo/guide.html
 /demo/api.html
 /demo/search.html

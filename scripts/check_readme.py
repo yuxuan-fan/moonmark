@@ -19,7 +19,10 @@ Checks (all must pass, exit code 0):
      PUBLISH_CHECKLIST.md agrees across the files.
   5. The demo page and API doc quote the same test total and
      yaml-test-suite count, and no public page carries stale
-     scope wording ("抽样", "子集", "WASM 演示").
+     scope wording ("抽样", "子集", or the pre-wasm claim that
+     the browser build is "不是 WASM" / JS-only). The browser
+     engine is wasm-gc first with a JS fallback, and the README
+     must say so.
   6. With --verify-tests, run `moon test` and check the reported
      total equals the quoted test total (this is slow, ~10 s).
 
@@ -133,8 +136,21 @@ def main():
     for name, text in [("README.md", readme), ("demo/index.html", demo),
                        ("docs-src/api.md", api),
                        ("docs-src/guide.md", read("docs-src/guide.md"))]:
-        for bad in ["抽样", "子集", "WASM 演示", "WebAssembly"]:
+        for bad in ["抽样", "子集", "不是 WASM", "JS 构建，不是",
+                    "纯 JS", "纯 JavaScript"]:
             check(bad not in text, f"{name} has no stale wording: {bad}")
+    # Browser engine: wasm-gc primary + JS fallback, in both the
+    # demo/ tree and the docs/ GitHub Pages copy, byte-identical.
+    check("WebAssembly" in readme and "回退" in readme,
+          "README.md states wasm engine with JS fallback")
+    for name in ["moonmark.wasm", "moonmark.wasm.license",
+                 "engine.js", "moonmark.js"]:
+        demo_bytes = (ROOT / "demo" / name).read_bytes() \
+            if (ROOT / "demo" / name).exists() else None
+        docs_bytes = (ROOT / "docs" / name).read_bytes() \
+            if (ROOT / "docs" / name).exists() else None
+        check(demo_bytes is not None and demo_bytes == docs_bytes,
+              f"demo/{name} == docs/{name} (browser engine files)")
 
     if verify_tests and total is not None:
         moon = shutil.which("moon") or os.path.expanduser("~/.moon/bin/moon")

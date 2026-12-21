@@ -142,8 +142,10 @@ front matter 的 `title` / `section` / `order` 决定标题、侧栏分组与顺
 （GFM / 代码高亮 / 扩展语法 / 数学公式默认全部开启，工具栏齿轮里可逐项
 关掉），大纲可点击跳转，字数、阅读时长与 lint 提醒随输入更新，
 可打开本地 `.md`，导出 HTML / LaTeX / Markdown，内容自动保存到浏览器
-本地、不上传。解析全部由 MoonBit 编译的 JavaScript 在浏览器本地完成
-（JS 构建，不是 WASM）。展示页本身也自举：内容写在 `demo/home.md`，
+本地、不上传。解析全部在浏览器本地完成：优先用 MoonBit 编译的
+WebAssembly（wasm-gc，`demo/moonmark.wasm`），浏览器不支持时自动
+回退到 JavaScript 构建（`demo/moonmark.js`），页脚会标明当前引擎。
+展示页本身也自举：内容写在 `demo/home.md`，
 构建时由 moonmark 自己渲染注入。
 
 ### 配置文件转换工具
@@ -229,7 +231,7 @@ cmark、pulldown-cmark 等没有在这台机器上跑过。
 src/          主包：解析器、渲染器与工具
 cmd/moonmark/ CLI 入口（cmd/main/ 为旧入口）
 cmd/bench/    性能基准
-demo/         浏览器演示页（JS 构建）
+demo/         浏览器演示页（wasm-gc 构建 + JS 回退）
 docs-src/     文档站 Markdown 源（由 moonmark 自己生成）
 docs/         GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh）
 examples/     可运行示例（博客、文档站、聊天、幻灯片）
@@ -245,8 +247,9 @@ moonmark 自有代码采用 MIT 许可，见 [LICENSE](LICENSE)。
 ## Third-party test data / licenses（第三方测试资料与许可）
 
 本仓库内嵌了第三方规范与测试套件的资料作为合规测试数据，以及解析器
-自用的字符引用与 Unicode 数据表（标点、通用类别、派生属性与文字系统）；浏览器分发文件（`demo/moonmark.js`、
-`docs/moonmark.js`）还编译进了 MoonBit 核心标准库代码。moonmark 的
+自用的字符引用与 Unicode 数据表（标点、通用类别、派生属性与文字系统）；浏览器分发文件（`demo/moonmark.wasm`、
+`docs/moonmark.wasm`、`demo/moonmark.js`、`docs/moonmark.js`）还编译进了
+MoonBit 核心标准库代码。moonmark 的
 MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料与代码；
 它们仍遵循各自的原始许可，完整署名与许可文本见
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
@@ -281,8 +284,9 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
   Unicode, Inc.，Unicode License v3
   （https://www.unicode.org/license.txt），见
   THIRD_PARTY_NOTICES.md 第 7 节
-- **MoonBit 核心标准库**（编译进浏览器分发文件 `demo/moonmark.js`、
-  `docs/moonmark.js`）：Copyright 2025 International Digital Economy
+- **MoonBit 核心标准库**（编译进浏览器分发文件 `demo/moonmark.wasm`、
+  `docs/moonmark.wasm`、`demo/moonmark.js`、`docs/moonmark.js`）：
+  Copyright 2025 International Digital Economy
   Academy，Apache License 2.0
   （http://www.apache.org/licenses/LICENSE-2.0），许可全文与上游
   NOTICE 署名见 THIRD_PARTY_NOTICES.md 第 8 节

@@ -1,15 +1,17 @@
 // Config converter page glue for moonmark.
 //
 // The page owns the DOM only: format detection, conversion and
-// validation are computed by the MoonBit module (moonmark.js,
-// built from demo/demo.mbt) through moonmark_config_convert /
+// validation are computed by the MoonBit module (demo/demo.mbt,
+// loaded by engine.js as WebAssembly where supported, JavaScript
+// otherwise) through moonmark_config_convert /
 // moonmark_config_validate — the same config_convert /
 // config_validate the CLI --convert / --config-check run.
 
 import {
   moonmark_config_convert,
   moonmark_config_validate,
-} from "./moonmark.js";
+  moonmark_engine_kind,
+} from "./engine.js?v=20261221";
 
 const $ = (id) => document.getElementById(id);
 const NAMES = { json: "JSON", toml: "TOML", yaml: "YAML" };
@@ -263,6 +265,10 @@ $("theme-toggle").addEventListener("click", () => {
 });
 applyTheme(document.documentElement.getAttribute("data-theme") || "light");
 
+$("engine-kind").textContent =
+  moonmark_engine_kind === "wasm"
+    ? "WebAssembly（wasm-gc）"
+    : "JavaScript（此浏览器不支持 wasm-gc，已回退）";
 loadSample("yaml");
 
 // Smoke checks: the exports behave as the page expects.

@@ -2,9 +2,10 @@
 //
 // The page owns the DOM (textarea, preview pane, sample picker).
 // It owns NO Markdown logic: rendering and statistics are computed
-// by the MoonBit module (moonmark.js, built from demo/demo.mbt with
-// `moon build --target js demo`). What you see is exactly what the
-// tests in `moonmark_test.mbt` and `spec_wbtest.mbt` cover.
+// by the MoonBit module (demo/demo.mbt, loaded by engine.js as
+// WebAssembly where supported, JavaScript otherwise). What you see
+// is exactly what the tests in `moonmark_test.mbt` and
+// `spec_wbtest.mbt` cover.
 
 import {
   moonmark_render,
@@ -44,7 +45,8 @@ import {
   moonmark_schema_validate_json,
   moonmark_schema_validate_toml,
   moonmark_schema_validate_toml_11,
-} from "./moonmark.js";
+  moonmark_engine_kind,
+} from "./engine.js?v=20261221";
 
 const samples = {
   入门: `# moonmark
@@ -592,6 +594,10 @@ function render() {
   $("spec-rate").textContent =
     stats.spec_passed + "/" + stats.spec_total + "（100%）";
   $("version-badge").textContent = stats.version;
+  $("engine-kind").textContent =
+    moonmark_engine_kind === "wasm"
+      ? "引擎：WebAssembly（wasm-gc）"
+      : "引擎：JavaScript（此浏览器不支持 wasm-gc，已回退）";
   updateEditorPanel(md);
   try { localStorage.setItem("moonmark-editor-doc", md); } catch (e) { /* private mode */ }
 }

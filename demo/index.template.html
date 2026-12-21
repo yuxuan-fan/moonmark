@@ -7,7 +7,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>moonmark 在线 Markdown 编辑器 · MoonBit CommonMark 解析器</title>
-<meta name="description" content="moonmark 在线 Markdown 编辑器：分栏编辑与实时预览、文档大纲、字数与阅读时长、lint 检查、导出 HTML / LaTeX，全部由 MoonBit 编译的 JavaScript 在浏览器本地计算。">
+<meta name="description" content="moonmark 在线 Markdown 编辑器：分栏编辑与实时预览、文档大纲、字数与阅读时长、lint 检查、导出 HTML / LaTeX，全部由 MoonBit 编译的 WebAssembly（不支持时回退 JavaScript）在浏览器本地计算。">
 <style>
   :root { --radius: 14px; --radius-sm: 9px;
     --shadow: 0 1px 2px rgba(16,24,40,.05), 0 10px 30px rgba(16,24,40,.07); }
@@ -522,7 +522,7 @@
     <div class="statusbar">
       <span id="editor-meta">字数 — · 阅读时长 — · 自动保存到浏览器本地</span>
       <span class="stats" id="stats"></span>
-      <span style="margin-left:auto" title="浏览器里实测：performance.now() 包住一次页面渲染（含 MoonBit 统计计算与 DOM 更新），用的是 JS 演示构建 moonmark.js，不是 native release。">渲染耗时 <b id="render-ms">—</b></span>
+      <span style="margin-left:auto" title="浏览器里实测：performance.now() 包住一次页面渲染（含 MoonBit 统计计算与 DOM 更新），用的是浏览器引擎（WebAssembly 优先，不支持时回退 JavaScript），不是 native release。">渲染耗时 <b id="render-ms">—</b></span>
     </div>
   </section>
 
@@ -558,6 +558,6 @@
 
   <footer>{{home:footer}}</footer>
 </div>
-<script type="module" src="./app.js"></script>
+<script type="module" src="./app.js?v=20261221"></script>
 </body>
 </html>
