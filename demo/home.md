@@ -33,9 +33,9 @@
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
-- **2.52 ms**
+- **2.55 ms**
 
-  native release 渲染 100 KB 文档（40.7 MB/s，2026-12-18 实测）
+  native release 渲染 100 KB 文档（40.2 MB/s，2026-12-21 实测）
 
 - **59/59**
 

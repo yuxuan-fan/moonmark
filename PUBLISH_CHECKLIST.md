@@ -44,7 +44,8 @@
       （含 LICENSE 与 THIRD_PARTY_NOTICES.md 副本）
 - [ ] `moon package --list` 核对发布包内容无误。发布包按
       `.moonignore` 过滤：`docs/`（Pages 发布副本）、
-      `demo/moonmark.js`（生成的浏览器包）、demo 里同步的
+      `demo/moonmark.js` / `demo/moonmark.wasm`（生成的浏览器
+      构建）、demo 里同步的
       指南/API/搜索页、`AGENTS.md` 与本清单不进包；
       README、LICENSE、THIRD_PARTY_NOTICES.md、src、cmd、
       demo 源码、docs-src、examples、scripts 保留

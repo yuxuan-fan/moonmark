@@ -93,8 +93,9 @@ sh scripts/moonmark docs docs-src /tmp/my-docs
 moonmark help                             # 全部动词与标志
 </code></pre>
 <p>不安装也能跑：<code>moon run cmd/moonmark -- render &quot;# Hi&quot;</code>（旧入口 <code>moon run cmd/main -- ...</code> 同样可用）。注册表安装（0.32.0 起）：<code>moon install yuxuan-fan/moonmark/cmd/moonmark</code>。</p>
+<p>也可以构建原生二进制（单文件，不依赖 MoonBit 运行时）：克隆后运行 <code>sh scripts/build_native.sh</code>，产物在 <code>dist/moonmark</code>（Windows 为 <code>dist/moonmark.exe</code>）。预编译二进制由 CI 在推送到 main 时为 Linux / macOS / Windows 各构建一份并上传为 GitHub Actions artifact（保留 30 天）；GitHub Release 尚未发布。</p>
 <h2 id="在线演示">在线演示</h2>
-<p><a href="https://yuxuan-fan.github.io/moonmark/">演示页</a>可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。性能数字见<a href="https://yuxuan-fan.github.io/moonmark/benchmarks.html">性能基准页</a>。</p>
+<p><a href="https://yuxuan-fan.github.io/moonmark/">演示页</a>可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。浏览器引擎优先用 MoonBit 编译的 WebAssembly（wasm-gc），不支持时自动回退 JavaScript 构建，页脚会标明当前引擎。性能数字见<a href="https://yuxuan-fan.github.io/moonmark/benchmarks.html">性能基准页</a>。</p>
 <h2 id="生成文档站">生成文档站</h2>
 <p><code>generate_doc_site</code> 把一组 Markdown 页面变成带导航、搜索、站点地图的静态站；本页和 <a href="api.html">API 概览</a>就是用它生成的，源文件在仓库的 <code>docs-src/</code>，构建步骤在 <code>scripts/build_docs_pages.sh</code>，<code>demo/build.sh</code> 会一起跑：</p>
 <pre><code class="language-sh">sh scripts/moonmark-docs.sh docs-src /tmp/my-docs &quot;moonmark 文档&quot;

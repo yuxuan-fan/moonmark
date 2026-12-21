@@ -4,16 +4,20 @@ it as docs/benchmarks.html (via demo/benchmarks.html, the source
 of truth — demo/build.sh syncs it to docs/).
 
 What it does, in order:
-  1. `sh demo/build.sh` — rebuild the demo JS build from current
-     source, so the node numbers measure the same code.
+  1. `sh demo/build.sh` — rebuild the demo wasm-gc and JS builds
+     from current source, so the node numbers measure the same
+     code.
   2. `moon run --release --target native cmd/bench -- --docs` —
      dump the four benchmark documents (byte-identical for both
      engines) into a temp dir.
   3. `moon run --release --target native cmd/bench` — native
      release numbers (parse, CommonMark render, GFM render,
      HTML -> Markdown), median of N samples each.
-  4. `node scripts/benchmarks_js.mjs <docs-dir>` — the same
-     documents through the demo JS build under node.
+  4. `node scripts/benchmarks_wasm.mjs <docs-dir>` and
+     `node scripts/benchmarks_js.mjs <docs-dir>` — the same
+     documents through the demo wasm-gc build (the browser
+     pages' primary engine) and the JS fallback build, under
+     node.
   5. Write scripts/benchmarks_results.json (raw numbers +
      generic environment note + commands) and
      demo/benchmarks.html. No machine-identifying details
@@ -46,6 +50,7 @@ NODE = shutil.which("node") or "node"
 NATIVE_CMD = [MOON, "run", "--release", "--target", "native", "cmd/bench"]
 DOCS_CMD = NATIVE_CMD + ["--", "--docs"]
 JS_SCRIPT = "scripts/benchmarks_js.mjs"
+WASM_SCRIPT = "scripts/benchmarks_wasm.mjs"
 
 OP_LABELS = {
     "parse": "解析（CommonMark，仅解析）",
@@ -112,7 +117,7 @@ def table_rows(docs):
 
 
 def main():
-    print("== 1. rebuild demo JS build ==")
+    print("== 1. rebuild demo wasm-gc + JS builds ==")
     run(["sh", "demo/build.sh"])
     print("== 2. dump benchmark documents ==")
     docs_out = run(DOCS_CMD)
@@ -131,16 +136,20 @@ def main():
 
     print("== 3. native release measurement ==")
     native = json.loads(run(NATIVE_CMD))
-    print("== 4. JS demo build measurement (node) ==")
+    print("== 4. wasm-gc demo build measurement (node) ==")
+    wasm = json.loads(run([NODE, WASM_SCRIPT, str(tmp)]))
+    print("== 5. JS demo build measurement (node) ==")
     js = json.loads(run([NODE, JS_SCRIPT, str(tmp)]))
 
-    # The two engines must have measured the same documents.
+    # All engines must have measured the same documents.
+    for nd, wd in zip(native["docs"], wasm["docs"]):
+        assert nd["label"] == wd["label"] and nd["bytes"] == wd["bytes"]
     for nd, jd in zip(native["docs"], js["docs"]):
         assert nd["label"] == jd["label"], (nd["label"], jd["label"])
         assert nd["bytes"] == jd["bytes"], (nd["label"], nd["bytes"], jd["bytes"])
         assert jd["bytes"] == docs[nd["label"]].stat().st_size, nd["label"]
 
-    print("== 5. environment note (generic, no machine details) ==")
+    print("== 6. environment note (generic, no machine details) ==")
     # No environment characterization is published: only
     # toolchain versions (no paths) and the measurement date.
     # CPU model, memory, kernel, hostname, machine type and
@@ -176,9 +185,11 @@ def main():
         "commands": {
             "native": native_cmd_str,
             "docs": docs_cmd_str,
+            "wasm": f"node {WASM_SCRIPT} <docs-dir>",
             "js": f"node {JS_SCRIPT} <docs-dir>",
         },
         "native": native,
+        "wasm": wasm,
         "js": js,
     }
     (ROOT / "scripts" / "benchmarks_results.json").write_text(
@@ -186,28 +197,28 @@ def main():
         encoding="utf-8",
     )
 
-    # Headline cards (native 100 KB / 1 MB render, native 100 KB
-    # HTML -> Markdown, JS 100 KB render).
+    # Headline cards (native 100 KB / 1 MB render, wasm-gc and
+    # JS-fallback 100 KB render — the two browser engines).
     d100, r100 = find_op(native["docs"], "100 KB", "render")
     d1m, r1m = find_op(native["docs"], "1 MB", "render")
-    _, h100 = find_op(native["docs"], "100 KB", "html_to_markdown")
+    _, w100 = find_op(wasm["docs"], "100 KB", "render")
     _, j100 = find_op(js["docs"], "100 KB", "render")
     showcase = (
         '<div class="card"><div class="num">{r100} ms</div>'
         '<div class="label">native release 渲染 100 KB 文档（中位，{b100} 字节）</div></div>'
         '<div class="card"><div class="num">{r1m} ms</div>'
         '<div class="label">native release 渲染 1 MB 文档（中位，{b1m} 字节，{t1m} MB/s）</div></div>'
-        '<div class="card"><div class="num">{h100} ms</div>'
-        '<div class="label">native release HTML → Markdown，100 KB 文档（中位）</div></div>'
+        '<div class="card"><div class="num">{w100} ms</div>'
+        '<div class="label">WebAssembly 构建（node）渲染同一份 100 KB 文档（中位）</div></div>'
         '<div class="card"><div class="num">{j100} ms</div>'
-        '<div class="label">JS 演示构建（node）渲染同一份 100 KB 文档（中位）</div></div>'
+        '<div class="label">JavaScript 回退构建（node）渲染同一份 100 KB 文档（中位）</div></div>'
     ).format(
         r100=fmt_ms(r100["median_ms"]),
         b100=fmt_bytes(d100["bytes"]),
         r1m=fmt_ms(r1m["median_ms"]),
         b1m=fmt_bytes(d1m["bytes"]),
         t1m=f"{r1m['throughput_mbs']:.1f}",
-        h100=fmt_ms(h100["median_ms"]),
+        w100=fmt_ms(w100["median_ms"]),
         j100=fmt_ms(j100["median_ms"]),
     )
 
@@ -216,19 +227,21 @@ def main():
     html = html.replace("%%VERSION%%", version)
     html = html.replace("%%SHOWCASE%%", showcase)
     html = html.replace("%%NATIVE_ROWS%%", table_rows(native["docs"]))
+    html = html.replace("%%WASM_ROWS%%", table_rows(wasm["docs"]))
     html = html.replace("%%JS_ROWS%%", table_rows(js["docs"]))
     html = html.replace("%%ENV%%", env_lines)
     html = html.replace("%%NATIVE_CMD%%", native_cmd_str)
     html = html.replace("%%DOCS_CMD%%", docs_cmd_str)
+    html = html.replace("%%WASM_CMD%%", f"node {WASM_SCRIPT} <docs-dir>")
     html = html.replace("%%JS_CMD%%", f"node {JS_SCRIPT} <docs-dir>")
     (ROOT / "demo" / "benchmarks.html").write_text(html, encoding="utf-8")
     print("wrote demo/benchmarks.html")
-    print("== 6. sync to docs/ (build.sh copies demo/benchmarks.html) ==")
+    print("== 7. sync to docs/ (build.sh copies demo/benchmarks.html) ==")
     run(["sh", "demo/build.sh"])
     print("headline: 100 KB render native",
           fmt_ms(r100["median_ms"]), "ms;",
           "1 MB render native", fmt_ms(r1m["median_ms"]), "ms;",
-          "100 KB html->md native", fmt_ms(h100["median_ms"]), "ms;",
+          "100 KB render wasm", fmt_ms(w100["median_ms"]), "ms;",
           "100 KB render js", fmt_ms(j100["median_ms"]), "ms")
 
 
@@ -238,7 +251,7 @@ TEMPLATE = r"""<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>moonmark · 性能基准</title>
-<meta name="description" content="moonmark 在本机实测的性能数字：CommonMark 解析与渲染、GFM 渲染、HTML → Markdown，native release 与 JS 演示构建。">
+<meta name="description" content="moonmark 在本机实测的性能数字：CommonMark 解析与渲染、GFM 渲染、HTML → Markdown，native release、WebAssembly（wasm-gc）与 JavaScript 回退构建。">
 <style>
   :root {
     --radius: 16px;
@@ -372,11 +385,11 @@ TEMPLATE = r"""<!DOCTYPE html>
       <div class="logo" aria-hidden="true">🌙</div>
       <div>
         <h1>moonmark <small>性能基准</small></h1>
-        <p class="sub">本机实测的性能数字，不是宣称值：同一份文档、同一份代码，在 native release 与 JS 演示构建下各跑若干次取中位。数字随机器而变，复现方法见下。</p>
+        <p class="sub">本机实测的性能数字，不是宣称值：同一份文档、同一份代码，在 native release、WebAssembly（wasm-gc，浏览器主引擎）与 JavaScript 回退构建下各跑若干次取中位。数字随机器而变，复现方法见下。</p>
         <div class="badges">
           <span class="badge">测量日期 %%DATE%%</span>
           <span class="badge neutral">v%%VERSION%%</span>
-          <span class="badge neutral">native release + JS 演示构建</span>
+          <span class="badge neutral">native release + wasm-gc + JS 回退</span>
         </div>
       </div>
     </div>
@@ -401,15 +414,26 @@ TEMPLATE = r"""<!DOCTYPE html>
     <p class="hint" style="margin:8px 0 0">吞吐 = 文档字节数 ÷ 中位耗时（MB 按 10⁶ 字节计）。GFM 打开全部扩展（表格、删除线、任务列表、自动链接、脚注、tagfilter），比纯 CommonMark 慢约 25%（2026-12-18 性能轮优化后；优化前慢约 5 倍，原因是自动链接检查对每个字符位置都复制剩余文本，见 CHANGELOG 第 151 轮）。</p>
   </section>
 
-  <section class="tools" aria-label="JS 演示构建实测">
-    <div class="tools-head">JS 演示构建（node） <span>demo/moonmark.js · 与演示页同一份构建 · 同一份文档</span></div>
+  <section class="tools" aria-label="WebAssembly 构建实测">
+    <div class="tools-head">WebAssembly 构建（node） <span>demo/moonmark.wasm · wasm-gc release · 演示页主引擎 · 同一份文档</span></div>
+    <table class="perf-table">
+      <thead><tr><th>文档</th><th>大小</th><th>操作</th><th>中位耗时</th><th>最小 – 最大</th><th>样本数</th><th>吞吐</th></tr></thead>
+      <tbody>
+%%WASM_ROWS%%
+      </tbody>
+    </table>
+    <p class="hint" style="margin:8px 0 0">演示页优先加载这份 <code>moonmark.wasm</code>（wasm-gc + JS String Builtins）；浏览器不支持时自动回退到下面的 JavaScript 构建，页脚会标明当前引擎。浏览器里跑同一份构建，耗时与 node 接近但受浏览器与机器影响。解析（仅解析）没有出现在浏览器引擎的表里：演示包没有导出只解析不渲染的入口。</p>
+  </section>
+
+  <section class="tools" aria-label="JavaScript 回退构建实测">
+    <div class="tools-head">JavaScript 回退构建（node） <span>demo/moonmark.js · 不支持 wasm-gc 时的回退 · 同一份文档</span></div>
     <table class="perf-table">
       <thead><tr><th>文档</th><th>大小</th><th>操作</th><th>中位耗时</th><th>最小 – 最大</th><th>样本数</th><th>吞吐</th></tr></thead>
       <tbody>
 %%JS_ROWS%%
       </tbody>
     </table>
-    <p class="hint" style="margin:8px 0 0">演示构建是 <code>moon build --target js</code> 产出的纯 JS，不是 WASM；浏览器里跑同一份构建，耗时与 node 接近但受浏览器与机器影响。JS 构建比 native 慢约 3–4 倍是正常的。解析（仅解析）没有出现在 JS 表里：演示包没有导出只解析不渲染的入口。</p>
+    <p class="hint" style="margin:8px 0 0">回退构建是 <code>moon build --target js</code> 产出的 JavaScript，与 wasm 构建同一份 MoonBit 源码、输出逐字相同，只是更慢。</p>
   </section>
 
   <section aria-label="测量方法">
@@ -420,6 +444,7 @@ TEMPLATE = r"""<!DOCTYPE html>
       <li><b>命令</b>（仓库根目录下跑）：
         <pre><code>%%NATIVE_CMD%%
 %%DOCS_CMD%%
+%%WASM_CMD%%
 %%JS_CMD%%</code></pre>
       </li>
       <li><b>复现</b>：<code>python3 scripts/benchmarks.py</code> 会重跑上面全部步骤并重新生成本页；原始数字（含最小 / 最大、批次数）在 <code>scripts/benchmarks_results.json</code>。</li>

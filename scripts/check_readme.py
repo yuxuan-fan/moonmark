@@ -135,7 +135,11 @@ def main():
     check("343" in api, "docs-src/api.md quotes yaml-test-suite 343")
     for name, text in [("README.md", readme), ("demo/index.html", demo),
                        ("docs-src/api.md", api),
-                       ("docs-src/guide.md", read("docs-src/guide.md"))]:
+                       ("docs-src/guide.md", read("docs-src/guide.md")),
+                       ("demo/benchmarks.html", read("demo/benchmarks.html")),
+                       ("demo/tools.html", read("demo/tools.html")),
+                       ("demo/config.html", read("demo/config.html")),
+                       ("demo/home.md", read("demo/home.md"))]:
         for bad in ["抽样", "子集", "不是 WASM", "JS 构建，不是",
                     "纯 JS", "纯 JavaScript"]:
             check(bad not in text, f"{name} has no stale wording: {bad}")

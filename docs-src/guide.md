@@ -95,9 +95,11 @@ moonmark help                             # 全部动词与标志
 
 不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。注册表安装（0.32.0 起）：`moon install yuxuan-fan/moonmark/cmd/moonmark`。
 
+也可以构建原生二进制（单文件，不依赖 MoonBit 运行时）：克隆后运行 `sh scripts/build_native.sh`，产物在 `dist/moonmark`（Windows 为 `dist/moonmark.exe`）。预编译二进制由 CI 在推送到 main 时为 Linux / macOS / Windows 各构建一份并上传为 GitHub Actions artifact（保留 30 天）；GitHub Release 尚未发布。
+
 ## 在线演示
 
-[演示页](https://yuxuan-fan.github.io/moonmark/)可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。性能数字见[性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)。
+[演示页](https://yuxuan-fan.github.io/moonmark/)可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。浏览器引擎优先用 MoonBit 编译的 WebAssembly（wasm-gc），不支持时自动回退 JavaScript 构建，页脚会标明当前引擎。性能数字见[性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)。
 
 ## 生成文档站
 
