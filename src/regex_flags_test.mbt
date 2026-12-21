@@ -7,8 +7,8 @@
 /// cross-checked against a reference ECMA-262 engine,
 /// including a randomized differential run (4,300+
 /// pattern/flags/text cases, temporary test file deleted
-/// after the run). The `d` / `g` / `y` flags remain not
-/// yet implemented and error by name.
+/// after the run). The `d` / `g` / `y` flags are covered
+/// in `regex_exec_test.mbt`.
 
 ///|
 fn flags_ok(pattern : String, flags : String, text : String) -> Bool {
@@ -147,11 +147,9 @@ test "regex flags: combinations and remaining gaps" {
   assert_true(@moonmark.regex_is_valid_with_flags("[a]", "imsu"))
   assert_true(!@moonmark.regex_is_valid_with_flags("[a]", "ii"))
   assert_true(!@moonmark.regex_is_valid_with_flags("[a]", "mm"))
-  // d / g / y are not yet implemented, named in the error.
-  assert_true(flags_err("[a]", "d"))
-  assert_true(flags_err("[a]", "g"))
-  assert_true(flags_err("[a]", "y"))
-  assert_true(flags_err("[a]", "ig"))
+  // d / g / y are implemented (see regex_exec_test.mbt).
+  assert_true(@moonmark.regex_is_valid_with_flags("[a]", "dgy"))
+  assert_true(flags_ok("[a]", "ig", "A"))
   // \s is the ECMA-262 set (White_Space plus U+FEFF),
   // with or without flags.
   assert_true(flags_ok("^\\s$", "", "\u{00A0}"))

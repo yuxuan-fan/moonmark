@@ -244,9 +244,13 @@ pub fn push_chars(Array[Char], Array[Char]) -> Unit
 
 pub fn quoted_printable_decode(String) -> Result[Array[Int32], String]
 
+pub fn regex_exec(String, String, String, Int32) -> Result[RegexExec, String]
+
 pub fn regex_is_valid(String) -> Bool
 
 pub fn regex_is_valid_with_flags(String, String) -> Bool
+
+pub fn regex_match_all(String, String, String) -> Result[Array[RegexMatch], String]
 
 pub fn regex_search(String, String) -> Result[Bool, String]
 
@@ -560,6 +564,21 @@ pub(all) struct Options {
   subscript : Bool
   superscript : Bool
   math : Bool
+}
+
+pub struct RegexExec {
+  match_ : RegexMatch?
+  last_index : Int32
+}
+
+pub struct RegexMatch {
+  text : String
+  index : Int32
+  end_index : Int32
+  groups : Array[String?]
+  named_groups : Map[String, String?]
+  indices : Array[(Int32, Int32)?]?
+  named_indices : Map[String, (Int32, Int32)?]?
 }
 
 pub(all) struct SchemaOptions {

@@ -39,8 +39,8 @@
 ///   captures made inside a positive lookahead/lookbehind
 ///   are retained, as ECMA-262 provides)
 /// - quantifiers `*` `+` `?` `{n}` `{n,}` `{n,m}`, with an
-///   optional lazy `?` suffix (treated as greedy — for a
-///   search/existence match the result is the same)
+///   optional lazy `?` suffix (honoured by `regex_exec`'s
+///   preference order; existence search is unaffected)
 /// - Unicode property escapes `\\p{...}` / `\\P{...}` (also
 ///   inside character classes): every general category by
 ///   short or long name (`\\p{L}`, `\\p{Lu}`,
@@ -54,8 +54,10 @@
 ///   prescribes.
 ///
 /// Flags (`regex_search_with_flags` /
-/// `regex_is_valid_with_flags`; `regex_search` itself is
-/// the flagless form JSON Schema uses):
+/// `regex_is_valid_with_flags` / `regex_exec` /
+/// `regex_match_all`; `regex_search` itself is the
+/// flagless form JSON Schema uses). All eight ECMA-262
+/// flags are implemented:
 /// - `i` (ignoreCase): literals, character classes
 ///   (ranges, `\\p{...}` and the `\\d` / `\\w` / `\\s`
 ///   kinds included), `\\q{...}` strings and
@@ -99,13 +101,24 @@
 ///   doubled reserved punctuators (`!!`, `##`, `~~`,
 ///   ...); a single `&` or `!` is a literal.
 ///
+/// - `d` (hasIndices): `regex_exec` / `regex_match_all`
+///   results carry start/end index pairs for the whole
+///   match and every group, named groups included.
+/// - `g` (global): `regex_exec` searches from the given
+///   `last_index` and reports the next one;
+///   `regex_match_all` iterates every match.
+/// - `y` (sticky): the match must start exactly at
+///   `last_index` (`regex_search_with_flags`, which has
+///   no `last_index`, anchors at 0).
+///
 /// Not yet implemented on the way to full ECMA-262
 /// compatibility (a pattern using them is an error, not a
-/// silent mis-match): the `d`, `g` and `y` flags, and
-/// the Unicode properties of strings
+/// silent mis-match): the Unicode properties of strings
 /// (`\\p{RGI_Emoji}`, `\\p{Basic_Emoji}` and kin, which
-/// only `v` mode admits). `regex_search_with_flags`
-/// (and flagless `regex_search`) returns `Err`
+/// only `v` mode admits), and duplicate capture-group
+/// names in disjoint alternatives (ES2025 admits them;
+/// here a repeated name is still an error). The entry
+/// points return `Err`
 /// for those, and for malformed patterns (an unclosed
 /// `(` or `[`, a trailing `\\`, an invalid `{n,m}`).
 ///
@@ -139,16 +152,20 @@ pub fn regex_search(pattern : String, text : String) -> Result[Bool, String] {
 
 ///|
 /// Search `text` for `pattern` under ECMA-262 `flags`
-/// (unanchored, like `regex_search`). Implemented:
-/// `i` (ignoreCase, by ECMA-262 Canonicalize), `m`
-/// (multiline `^` / `$`), `s` (dotAll), `u` (unicode)
-/// and `v` (unicodeSets; adds character-class set
+/// (unanchored, like `regex_search`). All eight flags
+/// are implemented: `d` (hasIndices), `g` (global), `i`
+/// (ignoreCase, by ECMA-262 Canonicalize), `m`
+/// (multiline `^` / `$`), `s` (dotAll), `u` (unicode),
+/// `v` (unicodeSets; adds character-class set
 /// operations `&&`, `--`, nested classes and
-/// `\\q{...}` string literals). The `d`, `g` and `y`
-/// flags are not yet implemented and are an `Err`
-/// naming the flag, as are a repeated flag, an unknown
-/// flag, and `u` together with `v` (ECMA-262 forbids
-/// the combination).
+/// `\\q{...}` string literals) and `y` (sticky). For
+/// this existence search `d` and `g` change nothing and
+/// `y` anchors the match at position 0; use
+/// `regex_exec` / `regex_match_all` for match text,
+/// groups, indices and `last_index` iteration. A
+/// repeated flag, an unknown flag, and `u` together
+/// with `v` are an `Err` (ECMA-262 forbids the
+/// combination).
 ///
 /// ```moonbit nocheck
 /// @moonmark.regex_search_with_flags("[[a-z]--[aeiou]]", "v", "b")
@@ -175,13 +192,18 @@ fn regex_search_mode(
   flags : RegexFlags,
   text : String,
 ) -> Result[Bool, String] {
-  match parse_regex(pattern, flags) {
+  match parse_regex(pattern, flags, false) {
     Err(msg) => Err(msg)
-    Ok((root, group_count)) => {
+    Ok((root, group_count, _)) => {
       let matcher = RegexMatcher::new(text, flags)
       let chars = text.to_array()
       let mut start = 0
-      while start <= chars.length() {
+      // `y` (sticky) anchors the search at the starting
+      // position — 0 for this entry point, which has no
+      // lastIndex; `d` and `g` do not change whether a
+      // match exists.
+      let last_start = if flags.sticky { 0 } else { chars.length() }
+      while start <= last_start {
         let ends = matcher.match_node(
           root,
           MatchState::initial(start, group_count),
@@ -204,7 +226,7 @@ fn regex_search_mode(
 /// syntax (parses without error). The text argument is
 /// ignored; use `regex_search` to actually match.
 pub fn regex_is_valid(pattern : String) -> Bool {
-  match parse_regex(pattern, RegexFlags::none()) {
+  match parse_regex(pattern, RegexFlags::none(), false) {
     Ok(_) => true
     Err(_) => false
   }
@@ -218,7 +240,7 @@ pub fn regex_is_valid_with_flags(pattern : String, flags : String) -> Bool {
   match parse_regex_flags(flags) {
     Err(_) => false
     Ok(parsed) =>
-      match parse_regex(pattern, parsed) {
+      match parse_regex(pattern, parsed, false) {
         Ok(_) => true
         Err(_) => false
       }
@@ -226,31 +248,642 @@ pub fn regex_is_valid_with_flags(pattern : String, flags : String) -> Bool {
 }
 
 ///|
-/// The implemented ECMA-262 flags: `mode` is 0 (neither
-/// `u` nor `v`), 1 (`u`, unicode mode) or 2 (`v`,
-/// unicodeSets mode); the Bools are `i`, `m` and `s`.
+/// One `regex_exec` / `regex_match_all` match. All
+/// positions are character (code point) indices into the
+/// text — MoonBit strings are sequences of `Char`, so
+/// unlike ECMA-262's UTF-16 code-unit indices an astral
+/// character counts once. `groups[i]` is capture group
+/// `i + 1` (`None` when it did not participate);
+/// `named_groups` holds the same for `(?<name>...)`
+/// groups. `indices` / `named_indices` are the `d`
+/// flag's start/end pairs — `indices[0]` is the whole
+/// match, `indices[i + 1]` group `i + 1` — and are
+/// `None` as a whole when the `d` flag is absent, as
+/// ECMA-262 provides.
+pub struct RegexMatch {
+  text : String
+  index : Int32
+  end_index : Int32
+  groups : Array[String?]
+  named_groups : Map[String, String?]
+  indices : Array[(Int32, Int32)?]?
+  named_indices : Map[String, (Int32, Int32)?]?
+}
+
+///|
+/// The outcome of one `regex_exec` call: the match (or
+/// `None`) and the `last_index` to pass to the next call,
+/// following ECMA-262 `RegExp.prototype.exec` — on a
+/// match under `g` / `y` it is the match end, on failure
+/// under `g` / `y` it resets to 0, and without `g` / `y`
+/// it is the `last_index` that was passed in, unchanged.
+pub struct RegexExec {
+  match_ : RegexMatch?
+  last_index : Int32
+}
+
+///|
+/// ECMA-262 `RegExp.prototype.exec`: find the leftmost
+/// match of `pattern` under `flags` in `text`, honouring
+/// the preference order (alternation order, greedy vs
+/// lazy quantifiers) and returning the match text,
+/// capture groups and — under the `d` flag — indices.
+///
+/// `last_index` is the ECMA-262 `lastIndex`: with `g` the
+/// search starts there, with `y` (sticky) the match must
+/// start exactly there, and without either it is ignored
+/// (the search starts at 0). A negative `last_index`
+/// reads as 0; one past the end of the text fails under
+/// `g` / `y`. An empty match does not advance
+/// `last_index` by itself (that is `regex_match_all`'s
+/// job, as in ECMA-262). All eight ECMA-262 flags
+/// (`d g i m s u v y`) are implemented; `u` with `v`, a
+/// repeated or unknown flag, and a malformed pattern are
+/// `Err`, as is a match that exceeds the step budget.
+pub fn regex_exec(
+  pattern : String,
+  flags : String,
+  text : String,
+  last_index : Int32,
+) -> Result[RegexExec, String] {
+  match parse_regex_flags(flags) {
+    Err(msg) => Err(msg)
+    Ok(parsed) => regex_exec_mode(pattern, parsed, text, last_index)
+  }
+}
+
+///|
+/// ECMA-262 `String.prototype.matchAll`: every match of
+/// `pattern` under `flags` in `text`, in order. The `g`
+/// flag is required (an `Err` without it, as ECMA-262
+/// throws); `y` may be combined with it for sticky
+/// iteration. After an empty match the search advances
+/// by one character, as ECMA-262's AdvanceStringIndex
+/// provides (one code point here, in every mode).
+pub fn regex_match_all(
+  pattern : String,
+  flags : String,
+  text : String,
+) -> Result[Array[RegexMatch], String] {
+  match parse_regex_flags(flags) {
+    Err(msg) => Err(msg)
+    Ok(parsed) =>
+      if !parsed.global {
+        Err("regex_match_all requires the \"g\" flag")
+      } else {
+        let out = []
+        let mut last = 0
+        let mut done = false
+        while !done {
+          match regex_exec_mode(pattern, parsed, text, last) {
+            Err(msg) => return Err(msg)
+            Ok(exec) =>
+              match exec.match_ {
+                None => done = true
+                Some(m) => {
+                  out.push(m)
+                  last = if m.end_index == m.index {
+                    m.end_index + 1
+                  } else {
+                    exec.last_index
+                  }
+                }
+              }
+          }
+        }
+        Ok(out)
+      }
+  }
+}
+
+///|
+/// The exec shared by `regex_exec` and
+/// `regex_match_all`.
+fn regex_exec_mode(
+  pattern : String,
+  flags : RegexFlags,
+  text : String,
+  last_index : Int32,
+) -> Result[RegexExec, String] {
+  match parse_regex(pattern, flags, true) {
+    Err(msg) => Err(msg)
+    Ok((root, group_count, group_names)) => {
+      let matcher = RegexMatcher::new(text, flags)
+      let len = matcher.text.length()
+      let stateful = flags.global || flags.sticky
+      let from = if stateful {
+        if last_index < 0 {
+          0
+        } else {
+          last_index
+        }
+      } else {
+        0
+      }
+      if stateful && from > len {
+        return Ok(RegexExec::{ match_: None, last_index: 0, })
+      }
+      let last_start = if flags.sticky { from } else { len }
+      let mut start = from
+      while start <= last_start {
+        let found = matcher.exec_node(
+          root,
+          MatchState::initial(start, group_count),
+          fn(st) { Some(st) },
+        )
+        if matcher.over_budget() {
+          return Err("pattern matching exceeded the step budget")
+        }
+        match found {
+          Some(end_state) => {
+            let m = build_regex_match(
+              matcher.text,
+              start,
+              end_state,
+              group_count,
+              group_names,
+              flags.has_indices,
+            )
+            return Ok(RegexExec::{
+              match_: Some(m),
+              last_index: if stateful {
+                end_state.pos
+              } else {
+                last_index
+              },
+            })
+          }
+          None => start += 1
+        }
+      }
+      Ok(RegexExec::{
+        match_: None,
+        last_index: if stateful {
+          0
+        } else {
+          last_index
+        },
+      })
+    }
+  }
+}
+
+///|
+/// Assemble the public match value from a finished
+/// ordered match.
+fn build_regex_match(
+  text : Array[Char],
+  start : Int32,
+  end_state : MatchState,
+  group_count : Int32,
+  group_names : Map[String, Int32],
+  has_indices : Bool,
+) -> RegexMatch {
+  fn slice(a : Int32, b : Int32) -> String {
+    let out = []
+    let mut i = a
+    while i < b {
+      out.push(text[i])
+      i += 1
+    }
+    String::from_array(out)
+  }
+
+  let groups = []
+  let indices = []
+  indices.push(Some((start, end_state.pos)))
+  let mut i = 1
+  while i <= group_count {
+    match end_state.caps[i] {
+      Some((a, b)) => {
+        groups.push(Some(slice(a, b)))
+        indices.push(Some((a, b)))
+      }
+      None => {
+        groups.push(None)
+        indices.push(None)
+      }
+    }
+    i += 1
+  }
+  let named_groups : Map[String, String?] = Map([])
+  let named_indices : Map[String, (Int32, Int32)?] = Map([])
+  for name in group_names.keys() {
+    let index = group_names[name]
+    named_groups[name] = groups[index - 1]
+    named_indices[name] = indices[index]
+  }
+  RegexMatch::{
+    text: slice(start, end_state.pos),
+    index: start,
+    end_index: end_state.pos,
+    groups,
+    named_groups,
+    indices: if has_indices {
+      Some(indices)
+    } else {
+      None
+    },
+    named_indices: if has_indices {
+      Some(named_indices)
+    } else {
+      None
+    },
+  }
+}
+
+///|
+/// The capture-group indices appearing inside `node`
+/// (for the ECMA-262 rule that a repetition clears the
+/// captures of groups inside it before each iteration
+/// after the first).
+fn collect_group_indices(node : RegexNode, out : Array[Int32]) -> Unit {
+  match node {
+    RegexNode::Group(index, inner) => {
+      out.push(index)
+      collect_group_indices(inner, out)
+    }
+    RegexNode::Seq(parts) | RegexNode::Alt(parts) =>
+      for part in parts {
+        collect_group_indices(part, out)
+      }
+    RegexNode::Repeat(inner, _, _, _) => collect_group_indices(inner, out)
+    RegexNode::Lookahead(_, inner) => collect_group_indices(inner, out)
+    RegexNode::Lookbehind(_, inner) => collect_group_indices(inner, out)
+    _ => ()
+  }
+}
+
+///|
+/// A copy of `state` with the given capture slots
+/// cleared.
+fn MatchState::cleared(self : MatchState, indices : Array[Int32]) -> MatchState {
+  if indices.length() == 0 {
+    self
+  } else {
+    let caps = []
+    for c in self.caps {
+      caps.push(c)
+    }
+    for index in indices {
+      if index < caps.length() {
+        caps[index] = None
+      }
+    }
+    MatchState::{ pos: self.pos, caps, }
+  }
+}
+
+///|
+/// Ordered (backtracking) matching for `regex_exec`:
+/// the first complete match in ECMA-262 preference order
+/// — alternation branches in order, greedy quantifiers
+/// taking as much as possible, lazy ones as little —
+/// with `cont` deciding whether a candidate end state is
+/// acceptable (returning `None` backtracks). The
+/// existence search (`regex_search`) keeps the set-based
+/// matcher; this one exists because exec must choose
+/// *which* match, not just whether one exists. Each node
+/// visit counts against the same step budget.
+fn RegexMatcher::exec_node(
+  self : RegexMatcher,
+  node : RegexNode,
+  state : MatchState,
+  cont : (MatchState) -> MatchState?,
+) -> MatchState? {
+  self.steps += 1
+  if self.over_budget() {
+    return None
+  }
+  let pos = state.pos
+  match node {
+    RegexNode::Empty => cont(state)
+    RegexNode::Literal(code) =>
+      if pos < self.text.length() &&
+        self.chars_equal(self.text[pos].to_int(), code) {
+        cont(state.at(pos + 1))
+      } else {
+        None
+      }
+    RegexNode::Any =>
+      if pos < self.text.length() &&
+        (self.flags.dot_all || !is_line_terminator(self.text[pos])) {
+        cont(state.at(pos + 1))
+      } else {
+        None
+      }
+    RegexNode::Class(negated, items) =>
+      if pos < self.text.length() &&
+        class_matches(items, self.text[pos], self.flags) != negated {
+        cont(state.at(pos + 1))
+      } else {
+        None
+      }
+    RegexNode::ClassSet(expr, strings) => {
+      // `\\q{...}` strings are tried longest first (the
+      // class is a set; ECMA-262 reads the longest string
+      // member that lets the rest match), then the single
+      // character in the set expression.
+      let ordered = []
+      for str in strings {
+        ordered.push(str)
+      }
+      let mut i = 0
+      while i < ordered.length() {
+        let mut j = i + 1
+        while j < ordered.length() {
+          if ordered[j].length() > ordered[i].length() {
+            let tmp = ordered[i]
+            ordered[i] = ordered[j]
+            ordered[j] = tmp
+          }
+          j += 1
+        }
+        i += 1
+      }
+      let mut result : MatchState? = None
+      let mut k = 0
+      while result is None && k < ordered.length() {
+        let str = ordered[k]
+        let len = str.length()
+        if len > 0 && pos + len <= self.text.length() {
+          let mut ok = true
+          let mut t = 0
+          while ok && t < len {
+            if !self.chars_equal(self.text[pos + t].to_int(), str[t]) {
+              ok = false
+            }
+            t += 1
+          }
+          if ok {
+            result = cont(state.at(pos + len))
+          }
+        }
+        k += 1
+      }
+      if result is None &&
+        pos < self.text.length() &&
+        class_expr_matches(expr, self.text[pos], self.flags) {
+        result = cont(state.at(pos + 1))
+      }
+      if result is None {
+        // The empty string member, if the class has one.
+        for str in strings {
+          if str.length() == 0 {
+            result = cont(state)
+          }
+        }
+      }
+      result
+    }
+    RegexNode::Start =>
+      if pos == 0 ||
+        (
+          self.flags.multiline &&
+          pos > 0 &&
+          is_line_terminator(self.text[pos - 1])
+        ) {
+        cont(state)
+      } else {
+        None
+      }
+    RegexNode::End =>
+      if pos == self.text.length() ||
+        (
+          self.flags.multiline &&
+          pos < self.text.length() &&
+          is_line_terminator(self.text[pos])
+        ) {
+        cont(state)
+      } else {
+        None
+      }
+    RegexNode::WordBoundary(want) =>
+      if is_word_boundary(self.text, pos, self.flags) == want {
+        cont(state)
+      } else {
+        None
+      }
+    RegexNode::Seq(parts) => self.exec_seq(parts, 0, state, cont)
+    RegexNode::Alt(branches) => {
+      let mut result : MatchState? = None
+      let mut i = 0
+      while result is None && i < branches.length() {
+        result = self.exec_node(branches[i], state, cont)
+        i += 1
+      }
+      result
+    }
+    RegexNode::Repeat(inner, min, max, is_lazy) => {
+      let inner_groups = []
+      collect_group_indices(inner, inner_groups)
+      self.exec_repeat(inner, min, max, is_lazy, inner_groups, 0, state, cont)
+    }
+    RegexNode::Group(index, inner) =>
+      self.exec_node(inner, state, fn(st) { cont(st.captured(index, pos)) })
+    RegexNode::Backref(index) =>
+      if index < state.caps.length() {
+        match state.caps[index] {
+          None => cont(state)
+          Some((cap_start, cap_end)) => {
+            let len = cap_end - cap_start
+            let mut ok = pos + len <= self.text.length()
+            let mut i = 0
+            while ok && i < len {
+              if !self.chars_equal(
+                  self.text[pos + i].to_int(),
+                  self.text[cap_start + i].to_int(),
+                ) {
+                ok = false
+              }
+              i += 1
+            }
+            if ok {
+              cont(state.at(pos + len))
+            } else {
+              None
+            }
+          }
+        }
+      } else {
+        cont(state)
+      }
+    RegexNode::NamedBackref(_) => None
+    RegexNode::Lookahead(positive, inner) =>
+      if positive {
+        // Captures made inside are retained; the position
+        // does not move. Backtracking may re-enter the
+        // lookahead for another capture assignment when
+        // the rest of the pattern fails, as ECMA-262
+        // provides.
+        self.exec_node(inner, state, fn(st) { cont(st.at(pos)) })
+      } else {
+        match self.exec_node(inner, state, fn(st) { Some(st) }) {
+          Some(_) => None
+          None => if self.over_budget() { None } else { cont(state) }
+        }
+      }
+    RegexNode::Lookbehind(positive, inner) => {
+      // Try every start up to `pos`, earliest first, and
+      // keep matches ending exactly at `pos`. (ECMA-262
+      // evaluates lookbehind right-to-left, so when
+      // several capture assignments inside could end at
+      // `pos`, the distribution among groups can differ
+      // from a browser's; whether it matches, and the
+      // overall span, agree.)
+      let mut result : MatchState? = None
+      let mut start = 0
+      while result is None && start <= pos {
+        self.steps += 1
+        if self.over_budget() {
+          return None
+        }
+        result = self.exec_node(inner, state.at(start), fn(st) {
+          if st.pos == pos {
+            if positive {
+              cont(st)
+            } else {
+              Some(st)
+            }
+          } else {
+            None
+          }
+        })
+        start += 1
+      }
+      if positive {
+        result
+      } else if result is None && !self.over_budget() {
+        cont(state)
+      } else {
+        None
+      }
+    }
+  }
+}
+
+///|
+/// Ordered matching of `parts[index..]` in sequence.
+fn RegexMatcher::exec_seq(
+  self : RegexMatcher,
+  parts : Array[RegexNode],
+  index : Int32,
+  state : MatchState,
+  cont : (MatchState) -> MatchState?,
+) -> MatchState? {
+  if index >= parts.length() {
+    cont(state)
+  } else {
+    self.exec_node(parts[index], state, fn(st) {
+      self.exec_seq(parts, index + 1, st, cont)
+    })
+  }
+}
+
+///|
+/// Ordered repetition: greedy tries one more iteration
+/// before accepting, lazy accepts before trying more
+/// (once `min` is met). An iteration that matches the
+/// empty string once `min` is met fails that path, as
+/// ECMA-262 provides, so empty-matching bodies cannot
+/// loop; captures of groups inside the body are cleared
+/// before each iteration after the first.
+fn RegexMatcher::exec_repeat(
+  self : RegexMatcher,
+  inner : RegexNode,
+  min : Int32,
+  max : Int32,
+  is_lazy : Bool,
+  inner_groups : Array[Int32],
+  count : Int32,
+  state : MatchState,
+  cont : (MatchState) -> MatchState?,
+) -> MatchState? {
+  self.steps += 1
+  if self.over_budget() {
+    return None
+  }
+  fn try_more() -> MatchState? {
+    if max >= 0 && count >= max {
+      None
+    } else {
+      let start_state = if count == 0 {
+        state
+      } else {
+        state.cleared(inner_groups)
+      }
+      self.exec_node(inner, start_state, fn(st) {
+        if st.pos == state.pos && count >= min {
+          None
+        } else {
+          self.exec_repeat(
+            inner,
+            min,
+            max,
+            is_lazy,
+            inner_groups,
+            count + 1,
+            st,
+            cont,
+          )
+        }
+      })
+    }
+  }
+
+  if is_lazy && count >= min {
+    match cont(state) {
+      Some(done) => Some(done)
+      None => try_more()
+    }
+  } else {
+    match try_more() {
+      Some(done) => Some(done)
+      None => if count >= min { cont(state) } else { None }
+    }
+  }
+}
+
+///|
+/// The ECMA-262 flags: `mode` is 0 (neither `u` nor
+/// `v`), 1 (`u`, unicode mode) or 2 (`v`, unicodeSets
+/// mode); the Bools are `i`, `m`, `s`, `d`, `g` and
+/// `y`.
 priv struct RegexFlags {
   mode : Int32
   ignore_case : Bool
   multiline : Bool
   dot_all : Bool
+  has_indices : Bool
+  global : Bool
+  sticky : Bool
 }
 
 ///|
 /// No flags: the flagless form JSON Schema uses.
 fn RegexFlags::none() -> RegexFlags {
-  RegexFlags::{ mode: 0, ignore_case: false, multiline: false, dot_all: false, }
+  RegexFlags::{
+    mode: 0,
+    ignore_case: false,
+    multiline: false,
+    dot_all: false,
+    has_indices: false,
+    global: false,
+    sticky: false,
+  }
 }
 
 ///|
 /// Read an ECMA-262 flag string. A repeated or unknown
-/// flag, `u` with `v`, and the not-yet-implemented
-/// `d` / `g` / `y` flags are errors naming the flag.
+/// flag, and `u` with `v`, are errors naming the flag.
 fn parse_regex_flags(flags : String) -> Result[RegexFlags, String] {
   let mut mode = 0
   let mut ignore_case = false
   let mut multiline = false
   let mut dot_all = false
+  let mut has_indices = false
+  let mut global = false
+  let mut sticky = false
   let seen = []
   for c in flags.to_array() {
     let mut duplicate = false
@@ -279,14 +912,21 @@ fn parse_regex_flags(flags : String) -> Result[RegexFlags, String] {
       'i' => ignore_case = true
       'm' => multiline = true
       's' => dot_all = true
-      'd' | 'g' | 'y' =>
-        return Err(
-          "regex flag \"" + c.to_string() + "\" is not yet implemented",
-        )
+      'd' => has_indices = true
+      'g' => global = true
+      'y' => sticky = true
       _ => return Err("unknown regex flag \"" + c.to_string() + "\"")
     }
   }
-  Ok(RegexFlags::{ mode, ignore_case, multiline, dot_all, })
+  Ok(RegexFlags::{
+    mode,
+    ignore_case,
+    multiline,
+    dot_all,
+    has_indices,
+    global,
+    sticky,
+  })
 }
 
 // ---------------------------------------------------------------------
@@ -332,7 +972,7 @@ priv enum RegexNode {
   WordBoundary(Bool)
   Seq(Array[RegexNode])
   Alt(Array[RegexNode])
-  Repeat(RegexNode, Int32, Int32)
+  Repeat(RegexNode, Int32, Int32, Bool)
   // A capturing group; the index is 1-based, in order of
   // the opening parenthesis (named groups included).
   Group(Int32, RegexNode)
@@ -626,7 +1266,8 @@ fn RegexParser::parse_octal_escape(self : RegexParser) -> Char {
 fn parse_regex(
   pattern : String,
   flags : RegexFlags,
-) -> Result[(RegexNode, Int32), String] {
+  keep_groups : Bool,
+) -> Result[(RegexNode, Int32, Map[String, Int32]), String] {
   let parser = RegexParser::new(pattern, flags)
   try {
     let node = parser.parse_alt()
@@ -635,8 +1276,8 @@ fn parse_regex(
     }
     let referenced = []
     collect_backrefs(node, parser, referenced)
-    let resolved = resolve_backrefs(node, parser, referenced)
-    Ok((resolved, parser.group_count))
+    let resolved = resolve_backrefs(node, parser, referenced, keep_groups)
+    Ok((resolved, parser.group_count, parser.group_names))
   } catch {
     Failure(msg) => Err(msg)
     err => Err(err.to_string())
@@ -664,7 +1305,7 @@ fn collect_backrefs(
       for part in parts {
         collect_backrefs(part, parser, referenced)
       }
-    RegexNode::Repeat(inner, _, _) =>
+    RegexNode::Repeat(inner, _, _, _) =>
       collect_backrefs(inner, parser, referenced)
     RegexNode::Group(_, inner) => collect_backrefs(inner, parser, referenced)
     RegexNode::Lookahead(_, inner) =>
@@ -688,6 +1329,7 @@ fn resolve_backrefs(
   node : RegexNode,
   parser : RegexParser,
   referenced : Array[Int32],
+  keep_groups : Bool,
 ) -> RegexNode raise {
   match node {
     RegexNode::NamedBackref(name) =>
@@ -711,28 +1353,35 @@ fn resolve_backrefs(
     RegexNode::Seq(parts) => {
       let out = []
       for part in parts {
-        out.push(resolve_backrefs(part, parser, referenced))
+        out.push(resolve_backrefs(part, parser, referenced, keep_groups))
       }
       RegexNode::Seq(out)
     }
     RegexNode::Alt(parts) => {
       let out = []
       for part in parts {
-        out.push(resolve_backrefs(part, parser, referenced))
+        out.push(resolve_backrefs(part, parser, referenced, keep_groups))
       }
       RegexNode::Alt(out)
     }
-    RegexNode::Repeat(inner, min, max) =>
-      RegexNode::Repeat(resolve_backrefs(inner, parser, referenced), min, max)
+    RegexNode::Repeat(inner, min, max, is_lazy) =>
+      RegexNode::Repeat(
+        resolve_backrefs(inner, parser, referenced, keep_groups),
+        min,
+        max,
+        is_lazy,
+      )
     RegexNode::Group(index, inner) => {
-      let resolved_inner = resolve_backrefs(inner, parser, referenced)
+      let resolved_inner = resolve_backrefs(
+        inner, parser, referenced, keep_groups,
+      )
       let mut is_referenced = false
       for r in referenced {
         if r == index {
           is_referenced = true
         }
       }
-      if is_referenced {
+      if is_referenced || keep_groups {
         RegexNode::Group(index, resolved_inner)
       } else {
         resolved_inner
@@ -741,12 +1390,12 @@ fn resolve_backrefs(
     RegexNode::Lookahead(positive, inner) =>
       RegexNode::Lookahead(
         positive,
-        resolve_backrefs(inner, parser, referenced),
+        resolve_backrefs(inner, parser, referenced, keep_groups),
       )
     RegexNode::Lookbehind(positive, inner) =>
       RegexNode::Lookbehind(
         positive,
-        resolve_backrefs(inner, parser, referenced),
+        resolve_backrefs(inner, parser, referenced, keep_groups),
       )
     _ => node
   }
@@ -817,18 +1466,18 @@ fn RegexParser::parse_quantified(self : RegexParser) -> RegexNode raise {
   match self.peek() {
     Some('*') => {
       self.pos += 1
-      self.eat_lazy_marker()
-      RegexNode::Repeat(atom, 0, -1)
+      let is_lazy = self.eat_lazy_marker()
+      RegexNode::Repeat(atom, 0, -1, is_lazy)
     }
     Some('+') => {
       self.pos += 1
-      self.eat_lazy_marker()
-      RegexNode::Repeat(atom, 1, -1)
+      let is_lazy = self.eat_lazy_marker()
+      RegexNode::Repeat(atom, 1, -1, is_lazy)
     }
     Some('?') => {
       self.pos += 1
-      self.eat_lazy_marker()
-      RegexNode::Repeat(atom, 0, 1)
+      let is_lazy = self.eat_lazy_marker()
+      RegexNode::Repeat(atom, 0, 1, is_lazy)
     }
     Some('{') =>
       // Only a '{' followed by a digit (or a comma, the
@@ -839,8 +1488,8 @@ fn RegexParser::parse_quantified(self : RegexParser) -> RegexNode raise {
       if self.pos + 1 < self.chars.length() &&
         (is_digit(self.chars[self.pos + 1]) || self.chars[self.pos + 1] == ',') {
         let (min, max) = self.parse_counted()
-        self.eat_lazy_marker()
-        RegexNode::Repeat(atom, min, max)
+        let is_lazy = self.eat_lazy_marker()
+        RegexNode::Repeat(atom, min, max, is_lazy)
       } else {
         atom
       }
@@ -849,11 +1498,16 @@ fn RegexParser::parse_quantified(self : RegexParser) -> RegexNode raise {
 }
 
 ///|
-/// Consume a lazy `?` after a quantifier (accepted, but
-/// matching stays greedy — existence is unaffected).
-fn RegexParser::eat_lazy_marker(self : RegexParser) -> Unit {
+/// Consume a lazy `?` after a quantifier; true when one
+/// was present. Existence search ignores it (the set of
+/// reachable states is the same); `regex_exec` honours
+/// the lazy preference order.
+fn RegexParser::eat_lazy_marker(self : RegexParser) -> Bool {
   if self.peek() == Some('?') {
     self.pos += 1
+    true
+  } else {
+    false
   }
 }
 
@@ -2136,7 +2790,7 @@ fn RegexMatcher::match_node(
       }
       out
     }
-    RegexNode::Repeat(inner, min, max) =>
+    RegexNode::Repeat(inner, min, max, _) =>
       self.match_repeat(inner, min, max, state)
     RegexNode::Group(index, inner) => {
       let out = []
@@ -2582,6 +3236,9 @@ fn class_expr_contains_string(
             ignore_case,
             multiline: false,
             dot_all: false,
+            has_indices: false,
+            global: false,
+            sticky: false,
           }) {
           return true
         }

@@ -37,7 +37,7 @@ moonmark render --gfm "# Hello *world*"
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171** |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
-| `moon test` | **4693 个测试全部通过** |
+| `moon test` | **4700 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 比对方式与记账，如实说明：
@@ -98,14 +98,19 @@ moonmark render --gfm "# Hello *world*"
     旧式八进制转义、lookahead/lookbehind
   - Unicode 属性转义 `\p{...}`：全部通用类别、ECMA-262 全部二元属性、
     全部 175 个文字系统（`sc=`/`scx=`）
-  - `regex_search_with_flags` 的 `i`/`m`/`s`/`u`/`v` 标志：
+  - 全部八个 ECMA-262 标志 `d`/`g`/`i`/`m`/`s`/`u`/`v`/`y`：
     `i` 按 ECMA-262 Canonicalize 大小写不敏感匹配（`u`/`v` 下
     Unicode 简单大小写折叠，如 `k` 匹配 U+212A；无 `u`/`v` 时
     旧式大写读法），`m` 多行 `^`/`$`，`s` 让 `.` 匹配行终止符，
     `v`（unicodeSets）含字符类集合运算（嵌套类、`&&` 交集、
     `--` 差集、`\q{...}` 字符串字面量）
-  - 尚未实现：`d`/`g`/`y` 标志与 Unicode 字符串属性，
-    使用时报错并点名
+  - `regex_exec` / `regex_match_all`：ECMA-262 exec 语义——
+    匹配文本、捕获组（含命名组）、`d` 的起止索引对、
+    `g` 的 `last_index` 迭代与失败重置、`y` 粘性锚定，
+    偏好顺序（分支顺序、贪婪/惰性、重复内捕获清除）与
+    参考引擎差分核对一致；索引为字符（码位）单位
+  - 尚未实现：Unicode 字符串属性（如 `\p{RGI_Emoji}`）与
+    不相交分支中的重名捕获组，使用时报错并点名
 
 ## 真实应用
 

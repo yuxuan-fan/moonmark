@@ -277,7 +277,15 @@
 </tr>
 <tr>
 <td><code>regex_search_with_flags(pattern, flags, text) -&gt; Result[Bool, String]</code></td>
-<td>带标志的正则搜索；已实现 <code>i</code>（Canonicalize 大小写不敏感）/<code>m</code>（多行锚点）/<code>s</code>（dotAll）/<code>u</code>/<code>v</code>（unicodeSets，含字符类集合运算与 <code>\q{...}</code> 字符串字面量）</td>
+<td>带标志的存在性搜索；全部八个 ECMA-262 标志已实现（<code>d</code>/<code>g</code>/<code>i</code>/<code>m</code>/<code>s</code>/<code>u</code>/<code>v</code>/<code>y</code>；此处 <code>d</code>/<code>g</code> 不影响结果，<code>y</code> 锚定位置 0）</td>
+</tr>
+<tr>
+<td><code>regex_exec(pattern, flags, text, last_index) -&gt; Result[RegexExec, String]</code></td>
+<td>ECMA-262 exec：最左匹配的文本、捕获组（含命名组）、<code>d</code> 索引对与下一个 <code>last_index</code>（<code>g</code> 从 <code>last_index</code> 搜索、<code>y</code> 必须恰在该处匹配、失败在 <code>g</code>/<code>y</code> 下重置为 0）；索引为字符（码位）单位</td>
+</tr>
+<tr>
+<td><code>regex_match_all(pattern, flags, text) -&gt; Result[Array[RegexMatch], String]</code></td>
+<td>ECMA-262 matchAll：全部匹配依次返回（须带 <code>g</code>，可叠加 <code>y</code>；空匹配后前进一个字符）</td>
 </tr>
 <tr>
 <td><code>regex_is_valid(pattern)</code> / <code>regex_is_valid_with_flags(pattern, flags)</code></td>
@@ -285,7 +293,7 @@
 </tr>
 </tbody>
 </table>
-<p>正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 <code>\p{...}</code>（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 <code>sc=</code>/<code>scx=</code>）。<code>d</code>/<code>g</code>/<code>y</code> 标志与 Unicode 字符串属性尚未实现，使用时报错并点名。</p>
+<p>正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 <code>\p{...}</code>（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 <code>sc=</code>/<code>scx=</code>）。Unicode 字符串属性（如 <code>\p{RGI_Emoji}</code>）与不相交分支中的重名捕获组尚未实现，使用时报错并点名。</p>
 <h2 id="版本与规格">版本与规格</h2>
 <table>
 <thead>

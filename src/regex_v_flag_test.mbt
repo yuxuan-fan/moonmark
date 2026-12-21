@@ -47,13 +47,12 @@ test "regex_v_flag regex flags: parsing" {
   assert_true(!@moonmark.regex_is_valid_with_flags("[a]", "vu"))
   assert_true(!@moonmark.regex_is_valid_with_flags("[a]", "vv"))
   assert_true(!@moonmark.regex_is_valid_with_flags("[a]", "x"))
-  // i / m / s are implemented; d / g / y are not yet,
-  // and are named in the error.
+  // All eight ECMA-262 flags are implemented.
   assert_true(@moonmark.regex_is_valid_with_flags("[a]", "ims"))
   assert_true(@moonmark.regex_is_valid_with_flags("[a]", "imsv"))
-  assert_true(regex_v_flag_err("[a]", "g"))
-  assert_true(regex_v_flag_err("[a]", "y"))
-  assert_true(regex_v_flag_err("[a]", "d"))
+  assert_true(@moonmark.regex_is_valid_with_flags("[a]", "dgimsuvy") == false)
+  assert_true(@moonmark.regex_is_valid_with_flags("[a]", "dgimsuy"))
+  assert_true(@moonmark.regex_is_valid_with_flags("[a]", "dgimsvy"))
   // Empty flags are the legacy reading.
   match @moonmark.regex_search_with_flags("[a&&b]", "", "&") {
     Ok(matched) => assert_true(matched)
