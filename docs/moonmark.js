@@ -1284,10 +1284,11 @@ function _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode3Alt(param0) {
   this._0 = param0;
 }
 _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode3Alt.prototype.$tag = 9;
-function _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(param0, param1, param2) {
+function _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(param0, param1, param2, param3) {
   this._0 = param0;
   this._1 = param1;
   this._2 = param2;
+  this._3 = param3;
 }
 _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat.prototype.$tag = 10;
 function _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode5Group(param0, param1) {
@@ -1381,11 +1382,14 @@ function _M0TPB5ArrayGRPB5ArrayGiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
 }
-function _M0TP312yuxuan_2dfan8moonmark3src10RegexFlags(param0, param1, param2, param3) {
+function _M0TP312yuxuan_2dfan8moonmark3src10RegexFlags(param0, param1, param2, param3, param4, param5, param6) {
   this.mode = param0;
   this.ignore_case = param1;
   this.multiline = param2;
   this.dot_all = param3;
+  this.has_indices = param4;
+  this.global = param5;
+  this.sticky = param6;
 }
 function _M0TPB8MutLocalGRPB5ArrayGiEE(param0) {
   this.val = param0;
@@ -1456,14 +1460,14 @@ function _M0DTPC16result6ResultGUiiERPC15error5ErrorE2Ok(param0) {
   this._0 = param0;
 }
 _M0DTPC16result6ResultGUiiERPC15error5ErrorE2Ok.prototype.$tag = 1;
-function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE3Err(param0) {
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE3Err(param0) {
   this._0 = param0;
 }
-_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE3Err.prototype.$tag = 0;
-function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE2Ok(param0) {
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE3Err.prototype.$tag = 0;
+function _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE2Ok(param0) {
   this._0 = param0;
 }
-_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE2Ok.prototype.$tag = 1;
+_M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE2Ok.prototype.$tag = 1;
 function _M0TPB5ArrayGOUiiEE(param0, param1) {
   this.buf = param0;
   this.len = param1;
@@ -8845,15 +8849,15 @@ function _M0MPC15bench5Bench4keepGsE(self, value) {
   const trait_object = { self: _M0MPC13ref3Ref3RefGsE(value), method_table: _M0FP093moonbitlang_2fcore_2fref_2fRef_5bString_5d_24as_24_40moonbitlang_2fcore_2fbench_2eOpaqueValue };
   self._storage = trait_object;
 }
-function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_5412, _x_5413) {
-  if (_x_5412 === 0) {
-    if (_x_5413 === 0) {
+function _M0IP312yuxuan_2dfan8moonmark3src11TomlVersionPB2Eq5equal(_x_5563, _x_5564) {
+  if (_x_5563 === 0) {
+    if (_x_5564 === 0) {
       return true;
     } else {
       return false;
     }
   } else {
-    if (_x_5413 === 1) {
+    if (_x_5564 === 1) {
       return true;
     } else {
       return false;
@@ -31659,7 +31663,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17collect__backrefs(node, parser, refe
     continue;
   }
 }
-function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, referenced) {
+function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, referenced, keep_groups) {
   let positive;
   let inner;
   _L: {
@@ -31669,9 +31673,10 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
       let index;
       let inner$3;
       _L$3: {
-        let min;
-        let inner$4;
         let max;
+        let inner$4;
+        let min;
+        let is_lazy;
         _L$4: {
           let parts;
           _L$5: {
@@ -31711,9 +31716,11 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
                       const _inner = _Repeat._0;
                       const _min = _Repeat._1;
                       const _max = _Repeat._2;
-                      min = _min;
-                      inner$4 = _inner;
+                      const _is_lazy = _Repeat._3;
                       max = _max;
+                      inner$4 = _inner;
+                      min = _min;
+                      is_lazy = _is_lazy;
                       break _L$4;
                     }
                     case 11: {
@@ -31773,7 +31780,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
               const _ = _tmp;
               if (_ < _bind) {
                 const part = _bind$2[_];
-                const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(part, parser, referenced);
+                const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(part, parser, referenced, keep_groups);
                 let _tmp$2;
                 if (_bind$3.$tag === 1) {
                   const _ok = _bind$3;
@@ -31798,7 +31805,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
             const _ = _tmp;
             if (_ < _bind) {
               const part = _bind$2[_];
-              const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(part, parser, referenced);
+              const _bind$3 = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(part, parser, referenced, keep_groups);
               let _tmp$2;
               if (_bind$3.$tag === 1) {
                 const _ok = _bind$3;
@@ -31815,7 +31822,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
           }
           return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode3Alt(out));
         }
-        const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner$4, parser, referenced);
+        const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner$4, parser, referenced, keep_groups);
         let _tmp;
         if (_bind.$tag === 1) {
           const _ok = _bind;
@@ -31823,9 +31830,9 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
         } else {
           return _bind;
         }
-        return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(_tmp, min, max));
+        return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(_tmp, min, max, is_lazy));
       }
-      const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner$3, parser, referenced);
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner$3, parser, referenced, keep_groups);
       let resolved_inner;
       if (_bind.$tag === 1) {
         const _ok = _bind;
@@ -31850,9 +31857,9 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
           break;
         }
       }
-      return is_referenced.val ? new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode5Group(index, resolved_inner)) : new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(resolved_inner);
+      return is_referenced.val || keep_groups ? new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode5Group(index, resolved_inner)) : new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(resolved_inner);
     }
-    const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner$2, parser, referenced);
+    const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner$2, parser, referenced, keep_groups);
     let _tmp;
     if (_bind.$tag === 1) {
       const _ok = _bind;
@@ -31862,7 +31869,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, refe
     }
     return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode9Lookahead(positive$2, _tmp));
   }
-  const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner, parser, referenced);
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(inner, parser, referenced, keep_groups);
   let _tmp;
   if (_bind.$tag === 1) {
     const _ok = _bind;
@@ -31991,9 +31998,9 @@ function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser4peek(self) {
 function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self) {
   if (_M0IPC16option6OptionPB2Eq5equalGcE(_M0MP312yuxuan_2dfan8moonmark3src11RegexParser4peek(self), 63)) {
     self.pos = self.pos + 1 | 0;
-    return;
+    return true;
   } else {
-    return;
+    return false;
   }
 }
 function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17class__kind__char(self) {
@@ -34669,7 +34676,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src29class__expr__contains__string(expr, 
         }
         break _L;
       }
-      if (_M0FP312yuxuan_2dfan8moonmark3src20class__expr__matches(expr, c, new _M0TP312yuxuan_2dfan8moonmark3src10RegexFlags(2, ignore_case, false, false))) {
+      if (_M0FP312yuxuan_2dfan8moonmark3src20class__expr__matches(expr, c, new _M0TP312yuxuan_2dfan8moonmark3src10RegexFlags(2, ignore_case, false, false, false, false, false))) {
         return true;
       }
     }
@@ -36131,18 +36138,18 @@ function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17parse__quantified(self)
       switch (_x) {
         case 42: {
           self.pos = self.pos + 1 | 0;
-          _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
-          return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, 0, -1));
+          const is_lazy = _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
+          return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, 0, -1, is_lazy));
         }
         case 43: {
           self.pos = self.pos + 1 | 0;
-          _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
-          return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, 1, -1));
+          const is_lazy$2 = _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
+          return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, 1, -1, is_lazy$2));
         }
         case 63: {
           self.pos = self.pos + 1 | 0;
-          _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
-          return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, 0, 1));
+          const is_lazy$3 = _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
+          return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, 0, 1, is_lazy$3));
         }
         case 123: {
           if ((self.pos + 1 | 0) < _M0MPC15array5Array6lengthGcE(self.chars) && (_M0FP312yuxuan_2dfan8moonmark3src9is__digit(_M0MPC15array5Array2atGcE(self.chars, self.pos + 1 | 0)) || _M0MPC15array5Array2atGcE(self.chars, self.pos + 1 | 0) === 44)) {
@@ -36163,8 +36170,8 @@ function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17parse__quantified(self)
               max = _max;
               break _L$2;
             }
-            _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
-            return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, min, max));
+            const is_lazy$4 = _M0MP312yuxuan_2dfan8moonmark3src11RegexParser17eat__lazy__marker(self);
+            return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(new _M0DTP312yuxuan_2dfan8moonmark3src9RegexNode6Repeat(atom, min, max, is_lazy$4));
           } else {
             return new _M0DTPC16result6ResultGRP312yuxuan_2dfan8moonmark3src9RegexNodeRPC15error5ErrorE2Ok(atom);
           }
@@ -36451,7 +36458,7 @@ function _M0MP312yuxuan_2dfan8moonmark3src11RegexParser12parse__group(self) {
   }
   return _M0MP312yuxuan_2dfan8moonmark3src11RegexParser4failGURP312yuxuan_2dfan8moonmark3src9ClassExprOiEE(self, "unclosed group in pattern");
 }
-function _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags) {
+function _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags, keep_groups) {
   const parser = _M0MP312yuxuan_2dfan8moonmark3src11RegexParser3new(pattern, flags);
   let _try_err;
   _L: {
@@ -36478,7 +36485,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags) {
     }
     const referenced = new _M0TPB5ArrayGiE([], 0);
     _M0FP312yuxuan_2dfan8moonmark3src17collect__backrefs(node, parser, referenced);
-    const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, referenced);
+    const _bind$2 = _M0FP312yuxuan_2dfan8moonmark3src17resolve__backrefs(node, parser, referenced, keep_groups);
     let resolved;
     if (_bind$2.$tag === 1) {
       const _ok = _bind$2;
@@ -36488,7 +36495,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags) {
       _try_err = _err._0;
       break _L;
     }
-    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE2Ok({ _0: resolved, _1: parser.group_count });
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE2Ok({ _0: resolved, _1: parser.group_count, _2: parser.group_names });
   }
   let err;
   _L$2: {
@@ -36504,15 +36511,15 @@ function _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags) {
         break _L$2;
       }
     }
-    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE3Err(msg);
+    return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE3Err(msg);
   }
-  return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiEsE3Err(_M0FP15Error10to__string(err));
+  return new _M0DTPB6ResultGURP312yuxuan_2dfan8moonmark3src9RegexNodeiRPB3MapGsiEEsE3Err(_M0FP15Error10to__string(err));
 }
 function _M0MP312yuxuan_2dfan8moonmark3src10RegexFlags4none() {
-  return new _M0TP312yuxuan_2dfan8moonmark3src10RegexFlags(0, false, false, false);
+  return new _M0TP312yuxuan_2dfan8moonmark3src10RegexFlags(0, false, false, false, false, false, false);
 }
 function _M0FP312yuxuan_2dfan8moonmark3src16regex__is__valid(pattern) {
-  const _bind = _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, _M0MP312yuxuan_2dfan8moonmark3src10RegexFlags4none());
+  const _bind = _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, _M0MP312yuxuan_2dfan8moonmark3src10RegexFlags4none(), false);
   if (_bind.$tag === 1) {
     return true;
   } else {
@@ -38307,9 +38314,9 @@ function _M0MP312yuxuan_2dfan8moonmark3src12RegexMatcher11match__node(self, node
         let index$2;
         let inner$3;
         _L$4: {
-          let min;
-          let inner$4;
           let max;
+          let inner$4;
+          let min;
           _L$5: {
             let branches;
             _L$6: {
@@ -38383,9 +38390,9 @@ function _M0MP312yuxuan_2dfan8moonmark3src12RegexMatcher11match__node(self, node
                             const _inner = _Repeat._0;
                             const _min = _Repeat._1;
                             const _max = _Repeat._2;
-                            min = _min;
-                            inner$4 = _inner;
                             max = _max;
+                            inner$4 = _inner;
+                            min = _min;
                             break _L$5;
                           }
                           case 11: {
@@ -38795,12 +38802,12 @@ function _M0MP312yuxuan_2dfan8moonmark3src12RegexMatcher3new(text, flags) {
   return new _M0TP312yuxuan_2dfan8moonmark3src12RegexMatcher(_M0MPC16string6String9to__array(text), 0, flags);
 }
 function _M0FP312yuxuan_2dfan8moonmark3src19regex__search__mode(pattern, flags, text) {
-  let root;
   let group_count;
+  let root;
   _L: {
     let msg;
     _L$2: {
-      const _bind = _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags);
+      const _bind = _M0FP312yuxuan_2dfan8moonmark3src12parse__regex(pattern, flags, false);
       if (_bind.$tag === 0) {
         const _Err = _bind;
         const _msg = _Err._0;
@@ -38811,8 +38818,8 @@ function _M0FP312yuxuan_2dfan8moonmark3src19regex__search__mode(pattern, flags, 
         const _x = _Ok._0;
         const _root = _x._0;
         const _group_count = _x._1;
-        root = _root;
         group_count = _group_count;
+        root = _root;
         break _L;
       }
     }
@@ -38821,8 +38828,9 @@ function _M0FP312yuxuan_2dfan8moonmark3src19regex__search__mode(pattern, flags, 
   const matcher = _M0MP312yuxuan_2dfan8moonmark3src12RegexMatcher3new(text, flags);
   const chars = _M0MPC16string6String9to__array(text);
   const start = new _M0TPB8MutLocalGiE(0);
+  const last_start = flags.sticky ? 0 : _M0MPC15array5Array6lengthGcE(chars);
   while (true) {
-    if (start.val <= _M0MPC15array5Array6lengthGcE(chars)) {
+    if (start.val <= last_start) {
       const ends = _M0MP312yuxuan_2dfan8moonmark3src12RegexMatcher11match__node(matcher, root, _M0MP312yuxuan_2dfan8moonmark3src10MatchState7initial(start.val, group_count));
       if (_M0MPC15array5Array6lengthGRP312yuxuan_2dfan8moonmark3src14SchemaResourceE(ends) > 0) {
         return new _M0DTPB6ResultGbsE2Ok(true);
