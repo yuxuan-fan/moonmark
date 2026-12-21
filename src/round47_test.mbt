@@ -695,7 +695,7 @@ test "r47 convert: json empty object to toml is empty" {
 
 ///|
 test "r47 tools: version and spec version are pinned" {
-  assert_eq(@moonmark.version(), "0.32.0")
+  assert_eq(@moonmark.version(), "0.33.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }
 
