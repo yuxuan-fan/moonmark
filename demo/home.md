@@ -14,7 +14,7 @@
 
 <!-- section:badges -->
 
-- v<span id="version-badge">0.33.0</span>
+- v<span id="version-badge">0.34.0</span>
 - 表格 / 删除线 / 任务列表 / 脚注
 - 定义列表 / 上标 / 下标 / 数学公式
 - TOML · JSON · YAML · JSON Schema
@@ -33,9 +33,9 @@
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
-- **2.63 ms**
+- **2.52 ms**
 
-  native release 渲染 100 KB 文档（38.9 MB/s，2026-12-11 实测）
+  native release 渲染 100 KB 文档（40.7 MB/s，2026-12-18 实测）
 
 - **59/59**
 
@@ -115,7 +115,7 @@ YAML / TOML / JSON 任意互转，自动识别输入格式，语法与 JSON Sche
 
 <!-- section:tool-perf-note -->
 
-参考值（开发机实测，2026-12-10，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）。Markdown 渲染的完整基准见性能基准页。
+参考值（2026-12-10 实测，1.6 MB JSON 文档，native release，10 次平均）：解析约 48 ms（约 34 MB/s），序列化约 43 ms（约 38 MB/s）。Markdown 渲染的完整基准见性能基准页。
 
 <!-- section:tool-blog -->
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Regenerate moonmark/src/json_spec_data.mbt from nst/JSONTestSuite.
 
-Reads the `test_parsing` files downloaded into
-~/workspace/moonbit-hackathon/jts-data/ (plain JSON data files,
-one per case) and embeds every case as a JsonCase: the file
+Reads the `test_parsing` files from a local copy of
+nst/JSONTestSuite (plain JSON data files, one per case)
+and embeds every case as a JsonCase: the file
 name (without `.json`), the file content, and its kind:
 `y_*` must parse, `n_*` must fail, `i_*` is
 implementation-defined (the suite itself does not fix the
@@ -14,19 +14,26 @@ string literal and are skipped; their names are listed in
 the generated file header so the skip is visible, not silent.
 
 Usage:
-  python3 scripts/gen_json_spec_data.py
+  python3 scripts/gen_json_spec_data.py [DATA_DIR]
 
-The download itself lives outside this repo (see
-~/workspace/moonbit-hackathon/jts-data/dl3.sh — jsDelivr
-mirror of the same files; raw.githubusercontent.com times
-out from this VM). Re-run the download, then this script,
-to refresh the embedded set.
+DATA_DIR is the directory holding the `test_parsing` files
+plus a `files.txt` listing them, one name per line. It may
+also be given via the JSONTESTSUITE_DIR environment
+variable; the default is `jts-data/` next to this repo.
+Download the files from nst/JSONTestSuite first, then run
+this script to refresh the embedded set.
 """
 
+import os
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = Path.home() / "workspace" / "moonbit-hackathon" / "jts-data"
+DATA = Path(
+    sys.argv[1]
+    if len(sys.argv) > 1
+    else os.environ.get("JSONTESTSUITE_DIR", ROOT.parent / "jts-data")
+)
 
 
 def mb_str(s: str) -> str:

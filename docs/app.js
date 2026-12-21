@@ -175,7 +175,7 @@ Setext 二级
 `,
   博客文章: `# 为什么我选择用 MoonBit 写解析器
 
-*2026-12-09 · moonmark 团队*
+*2026-12-09*
 
 写解析器最难的不是语法，而是**标准**。CommonMark 有 655 个官方例子，每一个都是外部裁判：过了就是过了，没过就是没过。
 
@@ -188,8 +188,7 @@ Setext 二级
 | 指标 | 数值 |
 | --- | ---: |
 | CommonMark 例子 | 655/655 |
-| 小文档单次渲染 | 约 0.02 ms |
-| 117 KB 文档渲染 | 约 65 ms |
+| 100 KB 文档渲染（native release） | 2.52 ms（2026-12-18 实测） |
 
 > 解析器不是玩具，是基础设施。
 `,
@@ -475,11 +474,12 @@ moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，可作库
 
 | 操作 | 100 KB 文档 | 1 MB 文档 |
 | --- | --- | --- |
-| 渲染（CommonMark） | 2.63 ms | 30.0 ms |
-| 渲染（GFM） | 14.5 ms | 151.5 ms |
-| HTML → Markdown | 7.56 ms | 82.0 ms |
+| 解析（CommonMark） | 1.59 ms | 16.7 ms |
+| 渲染（CommonMark） | 2.52 ms | 28.9 ms |
+| 渲染（GFM，全部扩展） | 3.23 ms | 33.2 ms |
+| HTML → Markdown | 3.77 ms | 40.3 ms |
 
-数字是 2026-12-11 在本机实测的中位值，完整表格见[性能基准页](benchmarks.html)。
+数字是 2026-12-18 实测的中位值（native release），完整表格见[性能基准页](benchmarks.html)。
 
 ## 快速开始
 

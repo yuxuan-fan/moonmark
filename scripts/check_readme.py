@@ -5,8 +5,9 @@ Checks (all must pass, exit code 0):
   1. README.md and README.mbt.md (the mooncakes readme named by
      moon.mod) are byte-identical.
   2. The version in moon.mod, src/moonmark.mbt version(), README.md,
-     README.mbt.md, CHANGELOG.md (latest entry) and
-     PUBLISH_CHECKLIST.md all agree.
+     README.mbt.md, CHANGELOG.md (latest entry),
+     PUBLISH_CHECKLIST.md, demo/home.md (badge),
+     demo/benchmarks.html and docs-src/api.md all agree.
   3. The key conformance numbers appear in both READMEs and agree
      with each other: CommonMark 655/655, GFM 59/59, TOML v1.0
      208/208 valid + 489/489 invalid, TOML v1.1 218/218 valid +
@@ -92,6 +93,18 @@ def main():
     checklist = read("PUBLISH_CHECKLIST.md")
     check(f"`{version}`" in checklist,
           f"PUBLISH_CHECKLIST.md mentions version {version}")
+
+    # Every other place the version is quoted must agree too;
+    # a stale badge is exactly what a reviewer screenshots.
+    home = read("demo/home.md")
+    check(f'id="version-badge">{version}<' in home,
+          f"demo/home.md badge == {version}")
+    bench = read("demo/benchmarks.html")
+    check(bench.count(f"v{version}") >= 2,
+          f"demo/benchmarks.html quotes v{version} (badge + footer)")
+    api_doc = read("docs-src/api.md")
+    check(f'"{version}"' in api_doc,
+          f"docs-src/api.md version() example == {version}")
 
     for label, pat in KEY_NUMBERS:
         in_readme = re.search(pat, readme) is not None

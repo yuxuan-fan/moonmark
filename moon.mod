@@ -3,7 +3,7 @@
 
 name = "yuxuan-fan/moonmark"
 
-version = "0.33.0"
+version = "0.34.0"
 
 readme = "README.mbt.md"
 
@@ -30,8 +30,10 @@ keywords = [
   "yaml",
   "regex",
   "diff",
+  "html-to-markdown",
+  "config",
 ]
 
 preferred_target = "wasm"
 
-description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, HTML-to-Markdown conversion, a linter, TOC/search-index tools, streaming rendering, code highlighting, document diff, a TOML v1.0/v1.1 parser, a JSON parser, a YAML 1.2 parser, JSON<->TOML conversion, a JSON Schema validator and a regex engine"
+description = "CommonMark Markdown parser and HTML renderer written in MoonBit, with GFM extensions, HTML-to-Markdown conversion, a linter, TOC/search-index tools, streaming rendering, code highlighting, document diff, a TOML v1.0/v1.1 parser, a JSON parser, a YAML 1.2 parser, YAML/TOML/JSON conversion, a JSON Schema validator and a regex engine"

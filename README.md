@@ -1,7 +1,7 @@
 # moonmark 🌙
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.33.0。
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.34.0。
 
 - 在线编辑器：https://yuxuan-fan.github.io/moonmark/
 - 使用指南：https://yuxuan-fan.github.io/moonmark/guide.html
@@ -93,16 +93,16 @@ moonmark render --gfm "# Hello *world*"
   `format` 断言可选、`propertyNames`、`content*`（base64/
   quoted-printable 解码、JSON/YAML/TOML 媒体类型含 `+json` 后缀与参数）、
   可配引用深度等关键字
-- **正则引擎**：交付目标为完整 ECMA-262 兼容。
-  已支持命名组、反向引用（任意位数，`\10` 可指第 10 组）/`\k<name>`、
-  旧式八进制转义、lookahead/lookbehind；
-  Unicode 属性转义 `\p{...}`（全部通用类别、ECMA-262 全部二元属性
-  与全部 175 个文字系统 `sc=`/`scx=`）；
-  `regex_search_with_flags` 支持 `u` 与 `v`（unicodeSets）标志，
-  `v` 模式含字符类集合运算（嵌套类、`&&` 交集、`--` 差集、
-  `\q{...}` 字符串字面量）。
-  `d`/`g`/`i`/`m`/`s`/`y` 标志与 Unicode 字符串属性尚未实现，
-  使用时报错并点名
+- **正则引擎**：交付目标为完整 ECMA-262 兼容。已支持：
+  - 命名组、反向引用（任意位数，`\10` 可指第 10 组）/`\k<name>`、
+    旧式八进制转义、lookahead/lookbehind
+  - Unicode 属性转义 `\p{...}`：全部通用类别、ECMA-262 全部二元属性、
+    全部 175 个文字系统（`sc=`/`scx=`）
+  - `regex_search_with_flags` 的 `u` 与 `v`（unicodeSets）标志；
+    `v` 模式含字符类集合运算（嵌套类、`&&` 交集、`--` 差集、
+    `\q{...}` 字符串字面量）
+  - 尚未实现：`d`/`g`/`i`/`m`/`s`/`y` 标志与 Unicode 字符串属性，
+    使用时报错并点名
 
 ## 真实应用
 
@@ -237,7 +237,7 @@ moonmark 自有代码采用 MIT 许可，见 [LICENSE](LICENSE)。
 ## Third-party test data / licenses（第三方测试资料与许可）
 
 本仓库内嵌了第三方规范与测试套件的资料作为合规测试数据，以及解析器
-自用的字符引用与标点数据表；浏览器分发文件（`demo/moonmark.js`、
+自用的字符引用与 Unicode 数据表（标点、通用类别、派生属性与文字系统）；浏览器分发文件（`demo/moonmark.js`、
 `docs/moonmark.js`）还编译进了 MoonBit 核心标准库代码。moonmark 的
 MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料与代码；
 它们仍遵循各自的原始许可，完整署名与许可文本见
@@ -258,17 +258,21 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
   Copyright (c) 2018 TOML authors，MIT License
 - **JSONTestSuite**（`src/json_spec_data.mbt`）：Copyright (c) 2016
   Nicolas Seriot，MIT License
-- **yaml-test-suite**（`src/round132_test.mbt`、`src/round136_test.mbt`、
-  `src/round142_test.mbt`、`src/round143a_test.mbt`–`src/round143g_test.mbt`、
-  `src/round146_test.mbt`、`src/round147_test.mbt`，共 343 例）：Copyright (c) 2016-2020 Ingy döt Net，MIT License
+- **yaml-test-suite**（逐轮测试文件 `src/round*_test.mbt`，共 343 例，
+  文件清单见 THIRD_PARTY_NOTICES.md）：Copyright (c) 2016-2020
+  Ingy döt Net，MIT License
 - **WHATWG HTML 命名字符引用**（`src/entities.mbt`，2,125 个分号结尾
   名称）：Copyright © WHATWG (Apple, Google, Mozilla, Microsoft)，
   HTML Standard 为 Creative Commons Attribution 4.0 International
   （CC BY 4.0，https://creativecommons.org/licenses/by/4.0/），并入
   源码的部分为 BSD 3-Clause License
-- **Unicode Character Database 通用类别 P 与 S**（`src/punct.mbt`，
-  334 个码点范围）：Copyright © 1991-2026 Unicode, Inc.，
-  Unicode License v3（https://www.unicode.org/license.txt）
+- **Unicode Character Database**（Unicode 17.0）：通用类别 P 与 S
+  （`src/punct.mbt`，334 个码点范围），以及正则 `\p{...}` 用的
+  通用类别区间、派生属性与文字系统范围（`src/unicode_props.mbt`，
+  由 `scripts/gen_unicode_props.mjs` 生成）：Copyright © 1991-2026
+  Unicode, Inc.，Unicode License v3
+  （https://www.unicode.org/license.txt），见
+  THIRD_PARTY_NOTICES.md 第 7 节
 - **MoonBit 核心标准库**（编译进浏览器分发文件 `demo/moonmark.js`、
   `docs/moonmark.js`）：Copyright 2025 International Digital Economy
   Academy，Apache License 2.0

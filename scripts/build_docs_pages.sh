@@ -14,8 +14,12 @@
 # jumps and lint issues fail the build), and guide.html,
 # api.html, search.html, search-index.json and sitemap.xml
 # are copied into docs/ — the playground's docs/index.html
-# and docs/benchmarks.html are never touched. demo/build.sh
-# runs this script so one command rebuilds everything.
+# and docs/benchmarks.html are never touched. The same pages
+# are also copied into demo/, so serving demo/ locally (as
+# the README instructs) has working guide/api/search links
+# instead of 404s; GitHub Pages still serves docs/ only.
+# demo/build.sh runs this script so one command rebuilds
+# everything.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT"
@@ -33,6 +37,24 @@ mkdir -p docs
 for f in "$TMP/guide.html" "$TMP/api.html" "$TMP/search.html"; do
   sed 's/href="\(guide\|api\)\.md"/href="\1.html"/g' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 done
+# The generator's sitemap lists only the pages it generated
+# (home, guide, api); the hand-written playground pages live
+# next to them on Pages, so add them here.
+BASE=$(sed -n 's/^base_url *= *"\(.*\)"/\1/p' docs-src/site.toml)
+python3 - "$TMP/sitemap.xml" "$BASE" <<'SITEMAP_EOF'
+import sys
+path, base = sys.argv[1], sys.argv[2].rstrip("/")
+xml = open(path, encoding="utf-8").read()
+extra = "".join(
+    "<url><loc>%s/%s</loc></url>\n" % (base, page)
+    for page in ("tools.html", "config.html", "benchmarks.html")
+    if "/%s<" % page not in xml
+)
+open(path, "w", encoding="utf-8").write(
+    xml.replace("</urlset>", extra + "</urlset>"))
+SITEMAP_EOF
 cp "$TMP/guide.html" "$TMP/api.html" "$TMP/search.html" \
   "$TMP/search-index.json" "$TMP/sitemap.xml" docs/
-echo "docs pages built: docs/guide.html docs/api.html docs/search.html docs/search-index.json docs/sitemap.xml"
+cp "$TMP/guide.html" "$TMP/api.html" "$TMP/search.html" \
+  "$TMP/search-index.json" demo/
+echo "docs pages built: docs/guide.html docs/api.html docs/search.html docs/search-index.json docs/sitemap.xml (+ demo/ copies)"

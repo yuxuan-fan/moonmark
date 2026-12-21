@@ -85,7 +85,8 @@
 /// silent mis-match): the `d`, `g`, `i`, `m`, `s` and
 /// `y` flags, and the Unicode properties of strings
 /// (`\\p{RGI_Emoji}`, `\\p{Basic_Emoji}` and kin, which
-/// only `v` mode admits). `regex_search` returns `Err`
+/// only `v` mode admits). `regex_search_with_flags`
+/// (and flagless `regex_search`) returns `Err`
 /// for those, and for malformed patterns (an unclosed
 /// `(` or `[`, a trailing `\\`, an invalid `{n,m}`).
 ///

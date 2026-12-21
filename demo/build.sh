@@ -10,7 +10,9 @@ moon build --target js demo
 # standard-library code (Apache-2.0) compiled in alongside
 # moonmark's own code (MIT), plus the WHATWG named character
 # reference table (CC BY 4.0 / BSD 3-Clause in source code) and
-# Unicode punctuation ranges (Unicode License v3) that the
+# Unicode Character Database ranges (punctuation, general
+# categories, derived properties and scripts; Unicode
+# License v3) that the
 # parser embeds; full texts in THIRD_PARTY_NOTICES.md. The
 # trailing sourceMappingURL is dropped: the map file is not
 # distributed, so the reference would dangle.
@@ -24,7 +26,8 @@ moon build --target js demo
  * HTML named character reference table (Copyright (c) WHATWG (Apple,
  * Google, Mozilla, Microsoft); CC BY 4.0, BSD 3-Clause for portions
  * incorporated into source code), and Unicode Character Database
- * punctuation ranges (Copyright (c) 1991-2026 Unicode, Inc.; Unicode
+ * ranges (punctuation, general categories, derived properties and
+ * scripts; Copyright (c) 1991-2026 Unicode, Inc.; Unicode
  * License v3). Full license texts and attribution:
  * THIRD_PARTY_NOTICES.md in the repository root
  * (https://github.com/yuxuan-fan/moonmark/blob/main/THIRD_PARTY_NOTICES.md).

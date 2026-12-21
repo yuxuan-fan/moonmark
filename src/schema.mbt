@@ -93,13 +93,19 @@
 /// delivery goal is full ECMA-262 compatibility; it
 /// currently supports literals, escapes, `.`, character
 /// classes, `^` / `$`, `\b` / `\B`, groups (including
-/// named groups), backreferences (`\1` .. `\9`,
-/// `\k<name>`), lookaround, alternation, quantifiers and
-/// Unicode property escapes (`\p{...}`: general
-/// categories, a documented set of binary properties and
-/// scripts — see `pattern.mbt`). A pattern using an
-/// unsupported property is a schema error, never a
-/// silent mis-match.
+/// named groups), backreferences (any number of digits —
+/// `\10` can name group 10 — and `\k<name>`), legacy
+/// octal escapes, lookaround, alternation, quantifiers
+/// and Unicode property escapes (`\p{...}`: every general
+/// category, every ECMA-262 binary property and all 175
+/// Unicode scripts via `sc=` / `scx=`). The `u` and `v`
+/// (unicodeSets) flags are available through
+/// `regex_search_with_flags`; JSON Schema `pattern`
+/// itself is the flagless form. The `d` / `g` / `i` /
+/// `m` / `s` / `y` flags and the Unicode properties of
+/// strings are not yet implemented — a pattern using
+/// them (or an unsupported property) is a schema error,
+/// never a silent mis-match. See `pattern.mbt`.
 ///
 /// Other deliberate choices:
 /// - `type: "integer"` matches `JsonValue::Int` and a

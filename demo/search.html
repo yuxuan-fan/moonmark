@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonmark 文档 · 搜索 — moonmark 文档</title>
+<style>body{font-family:system-ui,sans-serif;margin:0;line-height:1.6;color:#1a1a1a}.layout{display:flex;min-height:100vh}nav.sidebar{width:240px;flex-shrink:0;background:#f6f6f6;padding:20px 16px;border-right:1px solid #ddd}nav.sidebar .site-title{font-weight:700;font-size:17px;margin:0 0 12px}nav.sidebar .site-title a{color:inherit;text-decoration:none;padding:0}nav.sidebar .search-link{margin-top:16px}nav.sidebar h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#666;margin:20px 0 6px}nav.sidebar h2:first-child{margin-top:0}nav.sidebar ul{list-style:none;margin:0;padding:0}nav.sidebar a{display:block;padding:4px 8px;border-radius:6px;color:#1a1a1a;text-decoration:none}nav.sidebar a.active{background:#5b4bd6;color:#fff}main{flex:1;max-width:760px;padding:24px 32px}main a{color:#5b4bd6}.prevnext{display:flex;justify-content:space-between;margin-top:32px;border-top:1px solid #ddd;padding-top:16px}pre{background:#8882;padding:12px;border-radius:8px;overflow-x:auto}code{background:#8882;padding:1px 5px;border-radius:4px}pre code{background:none;padding:0}blockquote{border-left:3px solid #888;margin-left:0;padding-left:12px;color:#666}img{max-width:100%}table{border-collapse:collapse;display:block;overflow-x:auto}main h1{font-size:2rem;line-height:1.25}main h2{font-size:1.45rem;margin-top:1.6em}main h3{font-size:1.15rem}th,td{border:1px solid #888;padding:6px 12px}@media (max-width:700px){.layout{flex-direction:column}nav.sidebar{width:auto;border-right:none;border-bottom:1px solid #ddd}main{padding:16px}}</style>
+</head>
+<body>
+<div class="layout">
+<nav class="sidebar">
+<p class="site-title"><a href="index.html">moonmark 文档</a></p>
+<h2>指南</h2>
+<ul>
+<li><a href="guide.html">使用指南</a></li>
+</ul>
+<h2>参考</h2>
+<ul>
+<li><a href="api.html">API 概览</a></li>
+</ul>
+<p class="search-link"><a href="search.html" class="active">搜索文档</a></p>
+</nav>
+<main>
+<h1>搜索</h1>
+<p><input id="q" type="search" placeholder="输入关键词搜索文档…" style="width:100%;padding:10px;font-size:16px" autofocus></p>
+<ul id="results"></ul>
+<script>
+var INDEX = [{"slug":"guide","title":"使用指南","headings":["使用指南","安装","渲染 Markdown","HTML 转回 Markdown","命令行","在线演示","生成文档站"],"text":"使用指南 moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一个工具箱：GFM 扩展、HTML → Markdown 逆向转换、linter、目录、文档站生成器、TOML / JSON / YAML 解析都在同一个库里。本页讲怎么用；函数清单见 API 概览 (api.md)。 安装 需要 MoonBit 工具链，然后在你的项目里添加依赖： mo…"},{"slug":"api","title":"API 概览","headings":["API 概览","渲染","解析与 AST","HTML → Markdown","文档工具","TOML / JSON / YAML","校验与正则","版本与规格"],"text":"API 概览 moonmark 的主包是 yuxuan-fan/moonmark/src，在 MoonBit 里以 @moonmark 引用。下面是常用入口；完整清单见 src/ 各模块的公开函数与 pkg.generated.mbti。用法示例见使用指南 (guide.md)。 渲染 函数 | 说明 render(input : String) -> String | CommonMark 0.…"}];
+var q = document.getElementById('q');
+var out = document.getElementById('results');
+function render() {
+  var needle = q.value.trim().toLowerCase();
+  var html = '';
+  INDEX.forEach(function (page) {
+    var hay = (page.title + ' ' + page.headings.join(' ') + ' ' + page.text).toLowerCase();
+    if (!needle || hay.indexOf(needle) >= 0) {
+      html += '<li><a href="' + page.slug + '.html">' + page.title + '</a> — ' + page.text + '</li>';
+    }
+  });
+  out.innerHTML = html || '<li>没有找到匹配的页面。</li>';
+}
+q.addEventListener('input', render);
+render();
+</script>
+</main>
+</div>
+</body>
+</html>
+

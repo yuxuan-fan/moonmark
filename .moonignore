@@ -1,0 +1,25 @@
+# Files excluded from the mooncakes package (moon package /
+# moon publish). When this file exists it replaces .gitignore
+# for packaging, so the .gitignore entries are repeated here.
+.DS_Store
+_build/
+target/
+target
+.mooncakes/
+.moonagent/
+__pycache__/
+*.pyc
+node_modules/
+
+# GitHub Pages publishing copy (duplicate of demo/ + docs pages)
+/docs/
+# Generated browser bundle and generated docs pages in demo/
+# (rebuild with sh demo/build.sh)
+/demo/moonmark.js
+/demo/guide.html
+/demo/api.html
+/demo/search.html
+/demo/search-index.json
+# Maintainer-only files
+/AGENTS.md
+/PUBLISH_CHECKLIST.md

@@ -11,6 +11,15 @@
 // Inc.; Unicode License v3. See THIRD_PARTY_NOTICES.md.
 //
 // Usage: node scripts/gen_unicode_props.mjs > src/unicode_props.mbt
+// Requires a Node runtime whose Unicode version is 17.0
+// (process.versions.unicode); the script refuses to run
+// otherwise, so the tables cannot silently drift.
+
+if (process.versions.unicode !== "17.0") {
+  throw new Error(
+    `gen_unicode_props: need Unicode 17.0 runtime, got ${process.versions.unicode}`,
+  );
+}
 
 const MAX = 0x10ffff;
 

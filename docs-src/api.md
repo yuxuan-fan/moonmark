@@ -68,15 +68,28 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | `toml_serialize(table : Map[String, TomlValue]) -> String` | TOML 规范化序列化（键已排序） |
 | `json_parse(json) -> Result[JsonValue, String]` | 严格 RFC 8259 JSON 解析 |
 | `json_serialize(value) -> String` | JSON 序列化（键已排序） |
-| `json_schema_validate_text(json, schema)` | JSON Schema 校验（交付目标：完整 draft 2020-12 兼容） |
 | `yaml_parse(yaml) -> Result[JsonValue, String]` | YAML 1.2 解析（交付目标：完整标准兼容） |
+| `yaml_parse_all(yaml) -> Result[Array[JsonValue], String]` | YAML 多文档流解析（每文档一个值） |
+| `yaml_to_json(value : JsonValue) -> String` | YAML 值序列化为规范化 JSON（键已排序） |
 | `json_to_toml_text(json)` / `toml_to_json_text(toml, version)` | JSON ↔ TOML 互转 |
+| `config_convert(input, from, to)` | YAML / TOML / JSON 任意互转；`from` 可为 `"auto"` 自动识别，返回识别出的源格式与格式化输出 |
+
+## 校验与正则
+
+| 函数 | 说明 |
+| --- | --- |
+| `json_schema_validate_text(json, schema)` | JSON Schema 校验（交付目标：完整 draft 2020-12 兼容） |
+| `regex_search(pattern, text) -> Result[Bool, String]` | ECMA-262 正则搜索（无标志形式，JSON Schema `pattern` 用的就是它） |
+| `regex_search_with_flags(pattern, flags, text) -> Result[Bool, String]` | 带标志的正则搜索；已实现 `u` 与 `v`（unicodeSets，含字符类集合运算与 `\q{...}` 字符串字面量） |
+| `regex_is_valid(pattern)` / `regex_is_valid_with_flags(pattern, flags)` | 模式是否合法（后者按标志判断） |
+
+正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 `\p{...}`（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 `sc=`/`scx=`）。`d`/`g`/`i`/`m`/`s`/`y` 标志与 Unicode 字符串属性尚未实现，使用时报错并点名。
 
 ## 版本与规格
 
 | 函数 | 说明 |
 | --- | --- |
-| `version() -> String` | 库版本，如 `"0.33.0"` |
+| `version() -> String` | 库版本，如 `"0.34.0"` |
 | `spec_version() -> String` | 目标 CommonMark 规格，如 `"0.31.2"` |
 
 合规数字（实测，详见仓库 README）：
@@ -88,4 +101,4 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | TOML v1.0 | 有效 208/208、无效 489/489 |
 | TOML v1.1 | 有效 218/218、无效 487/487 |
 | JSONTestSuite | 必须解析 95/95、必须拒绝 171/171（318 个去重用例全有交代） |
-| yaml-test-suite | 343 个逐字嵌入用例全部通过，覆盖率持续扩展 |
+| yaml-test-suite | 343 个逐字嵌入用例全部通过；仅 BEC7（套件对 `%YAML 1.3` 的期望自相矛盾）与 ZYU8（套件自标 `skip: true`）未嵌入，未嵌入用例按名记账 |
