@@ -6,7 +6,8 @@
  * HTML named character reference table (Copyright (c) WHATWG (Apple,
  * Google, Mozilla, Microsoft); CC BY 4.0, BSD 3-Clause for portions
  * incorporated into source code), and Unicode Character Database
- * punctuation ranges (Copyright (c) 1991-2026 Unicode, Inc.; Unicode
+ * ranges (punctuation, general categories, derived properties and
+ * scripts; Copyright (c) 1991-2026 Unicode, Inc.; Unicode
  * License v3). Full license texts and attribution:
  * THIRD_PARTY_NOTICES.md in the repository root
  * (https://github.com/yuxuan-fan/moonmark/blob/main/THIRD_PARTY_NOTICES.md).
@@ -41368,7 +41369,7 @@ function _M0FP312yuxuan_2dfan8moonmark3src17bench__render__ms(input, opts, count
   return _M0FPC15bench21monotonic__clock__end(start) / 1000;
 }
 function _M0FP312yuxuan_2dfan8moonmark3src7version() {
-  return "0.33.0";
+  return "0.34.0";
 }
 function _M0FP312yuxuan_2dfan8moonmark3src13spec__version() {
   return "0.31.2";
