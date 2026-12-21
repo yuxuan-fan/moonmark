@@ -16,7 +16,7 @@
 /// upstream and skipped by test/spec_tests.py — differ only in
 /// checkbox attribute order and the trailing `/>`; moonmark
 /// renders the form the cmark-gfm binary emits, which is what
-/// extensions.txt asserts. See round131_test.mbt.)
+/// extensions.txt asserts. See gfm_ceiling_render_test.mbt.)
 /// - Footnotes and cross-node strikethrough used to fail here
 ///   too (simpler footnote section; `~` handled as a
 ///   post-pass); both are fixed as of v0.5.0 — footnotes now

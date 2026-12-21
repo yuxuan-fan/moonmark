@@ -80,10 +80,10 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | --- | --- |
 | `json_schema_validate_text(json, schema)` | JSON Schema 校验（交付目标：完整 draft 2020-12 兼容） |
 | `regex_search(pattern, text) -> Result[Bool, String]` | ECMA-262 正则搜索（无标志形式，JSON Schema `pattern` 用的就是它） |
-| `regex_search_with_flags(pattern, flags, text) -> Result[Bool, String]` | 带标志的正则搜索；已实现 `u` 与 `v`（unicodeSets，含字符类集合运算与 `\q{...}` 字符串字面量） |
+| `regex_search_with_flags(pattern, flags, text) -> Result[Bool, String]` | 带标志的正则搜索；已实现 `i`（Canonicalize 大小写不敏感）/`m`（多行锚点）/`s`（dotAll）/`u`/`v`（unicodeSets，含字符类集合运算与 `\q{...}` 字符串字面量） |
 | `regex_is_valid(pattern)` / `regex_is_valid_with_flags(pattern, flags)` | 模式是否合法（后者按标志判断） |
 
-正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 `\p{...}`（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 `sc=`/`scx=`）。`d`/`g`/`i`/`m`/`s`/`y` 标志与 Unicode 字符串属性尚未实现，使用时报错并点名。
+正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 `\p{...}`（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 `sc=`/`scx=`）。`d`/`g`/`y` 标志与 Unicode 字符串属性尚未实现，使用时报错并点名。
 
 ## 版本与规格
 

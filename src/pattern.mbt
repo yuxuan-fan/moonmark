@@ -13,7 +13,9 @@
 ///   `\n \r \t \f \v \0` `\xHH` `\uHHHH`, plus `\.` and any
 ///   other escaped punctuation as a literal (so `\\`, `\/`,
 ///   `\*`, ... match themselves)
-/// - `.` (any character except a line break)
+/// - `.` (any character except a line terminator:
+///   `\\n`, `\\r`, U+2028, U+2029; the `s` flag lifts
+///   that exclusion)
 /// - character classes `[...]` (ranges, `[^...]` negation,
 ///   escapes inside the class, a leading `]` and a leading
 ///   or trailing `-` taken literally)
@@ -54,6 +56,23 @@
 /// Flags (`regex_search_with_flags` /
 /// `regex_is_valid_with_flags`; `regex_search` itself is
 /// the flagless form JSON Schema uses):
+/// - `i` (ignoreCase): literals, character classes
+///   (ranges, `\\p{...}` and the `\\d` / `\\w` / `\\s`
+///   kinds included), `\\q{...}` strings and
+///   backreferences match case-insensitively, by
+///   ECMA-262 Canonicalize — Unicode simple case folding
+///   with `u` / `v` (so `k` matches U+212A KELVIN SIGN
+///   and `\\p{Lu}` matches `a`), the legacy uppercase
+///   reading without (so neither of those matches).
+///   With `i` and `u` / `v`, `\\w` and `\\b` also count
+///   code points that fold to a word character (U+212A,
+///   U+017F) as word characters, as ECMA-262 provides.
+/// - `m` (multiline): `^` and `$` also match after /
+///   before a line terminator (`\\n`, `\\r`, U+2028,
+///   U+2029), not only at the ends of the text.
+/// - `s` (dotAll): `.` matches any character, line
+///   terminators included; without it `.` excludes
+///   exactly the four line terminators above.
 /// - `u` (unicode mode): `\\u{...}` code-point escapes,
 ///   surrogate-pair escapes read as one code point,
 ///   identity escapes restricted to syntax characters,
@@ -82,8 +101,8 @@
 ///
 /// Not yet implemented on the way to full ECMA-262
 /// compatibility (a pattern using them is an error, not a
-/// silent mis-match): the `d`, `g`, `i`, `m`, `s` and
-/// `y` flags, and the Unicode properties of strings
+/// silent mis-match): the `d`, `g` and `y` flags, and
+/// the Unicode properties of strings
 /// (`\\p{RGI_Emoji}`, `\\p{Basic_Emoji}` and kin, which
 /// only `v` mode admits). `regex_search_with_flags`
 /// (and flagless `regex_search`) returns `Err`
@@ -115,19 +134,21 @@
 /// somewhere, `Ok(false)` when it does not, `Err(msg)`
 /// when the pattern is invalid or uses unsupported syntax.
 pub fn regex_search(pattern : String, text : String) -> Result[Bool, String] {
-  regex_search_mode(pattern, 0, text)
+  regex_search_mode(pattern, RegexFlags::none(), text)
 }
 
 ///|
 /// Search `text` for `pattern` under ECMA-262 `flags`
-/// (unanchored, like `regex_search`). The `u` (unicode)
-/// and `v` (unicodeSets) flags are implemented; `v`
-/// adds character-class set operations (`&&`, `--`,
-/// nested classes, `\\q{...}` string literals). The
-/// `d`, `g`, `i`, `m`, `s` and `y` flags are not yet
-/// implemented and are an `Err` naming the flag, as are
-/// a repeated flag, an unknown flag, and `u` together
-/// with `v` (ECMA-262 forbids the combination).
+/// (unanchored, like `regex_search`). Implemented:
+/// `i` (ignoreCase, by ECMA-262 Canonicalize), `m`
+/// (multiline `^` / `$`), `s` (dotAll), `u` (unicode)
+/// and `v` (unicodeSets; adds character-class set
+/// operations `&&`, `--`, nested classes and
+/// `\\q{...}` string literals). The `d`, `g` and `y`
+/// flags are not yet implemented and are an `Err`
+/// naming the flag, as are a repeated flag, an unknown
+/// flag, and `u` together with `v` (ECMA-262 forbids
+/// the combination).
 ///
 /// ```moonbit nocheck
 /// @moonmark.regex_search_with_flags("[[a-z]--[aeiou]]", "v", "b")
@@ -142,23 +163,22 @@ pub fn regex_search_with_flags(
 ) -> Result[Bool, String] {
   match parse_regex_flags(flags) {
     Err(msg) => Err(msg)
-    Ok(mode) => regex_search_mode(pattern, mode, text)
+    Ok(parsed) => regex_search_mode(pattern, parsed, text)
   }
 }
 
 ///|
-/// The flagless / `u` / `v` search shared by
-/// `regex_search` and `regex_search_with_flags`; `mode`
-/// is 0 (no flags), 1 (`u`) or 2 (`v`).
+/// The search shared by `regex_search` and
+/// `regex_search_with_flags`.
 fn regex_search_mode(
   pattern : String,
-  mode : Int32,
+  flags : RegexFlags,
   text : String,
 ) -> Result[Bool, String] {
-  match parse_regex(pattern, mode) {
+  match parse_regex(pattern, flags) {
     Err(msg) => Err(msg)
     Ok((root, group_count)) => {
-      let matcher = RegexMatcher::new(text)
+      let matcher = RegexMatcher::new(text, flags)
       let chars = text.to_array()
       let mut start = 0
       while start <= chars.length() {
@@ -184,7 +204,7 @@ fn regex_search_mode(
 /// syntax (parses without error). The text argument is
 /// ignored; use `regex_search` to actually match.
 pub fn regex_is_valid(pattern : String) -> Bool {
-  match parse_regex(pattern, 0) {
+  match parse_regex(pattern, RegexFlags::none()) {
     Ok(_) => true
     Err(_) => false
   }
@@ -197,8 +217,8 @@ pub fn regex_is_valid(pattern : String) -> Bool {
 pub fn regex_is_valid_with_flags(pattern : String, flags : String) -> Bool {
   match parse_regex_flags(flags) {
     Err(_) => false
-    Ok(mode) =>
-      match parse_regex(pattern, mode) {
+    Ok(parsed) =>
+      match parse_regex(pattern, parsed) {
         Ok(_) => true
         Err(_) => false
       }
@@ -206,13 +226,31 @@ pub fn regex_is_valid_with_flags(pattern : String, flags : String) -> Bool {
 }
 
 ///|
-/// Read an ECMA-262 flag string into the parser mode:
-/// 0 when neither `u` nor `v` is present, 1 for `u`, 2
-/// for `v`. A repeated or unknown flag, `u` with `v`,
-/// and the not-yet-implemented `d` / `g` / `i` / `m` /
-/// `s` / `y` flags are errors naming the flag.
-fn parse_regex_flags(flags : String) -> Result[Int32, String] {
+/// The implemented ECMA-262 flags: `mode` is 0 (neither
+/// `u` nor `v`), 1 (`u`, unicode mode) or 2 (`v`,
+/// unicodeSets mode); the Bools are `i`, `m` and `s`.
+priv struct RegexFlags {
+  mode : Int32
+  ignore_case : Bool
+  multiline : Bool
+  dot_all : Bool
+}
+
+///|
+/// No flags: the flagless form JSON Schema uses.
+fn RegexFlags::none() -> RegexFlags {
+  RegexFlags::{ mode: 0, ignore_case: false, multiline: false, dot_all: false, }
+}
+
+///|
+/// Read an ECMA-262 flag string. A repeated or unknown
+/// flag, `u` with `v`, and the not-yet-implemented
+/// `d` / `g` / `y` flags are errors naming the flag.
+fn parse_regex_flags(flags : String) -> Result[RegexFlags, String] {
   let mut mode = 0
+  let mut ignore_case = false
+  let mut multiline = false
+  let mut dot_all = false
   let seen = []
   for c in flags.to_array() {
     let mut duplicate = false
@@ -238,14 +276,17 @@ fn parse_regex_flags(flags : String) -> Result[Int32, String] {
         } else {
           mode = 2
         }
-      'd' | 'g' | 'i' | 'm' | 's' | 'y' =>
+      'i' => ignore_case = true
+      'm' => multiline = true
+      's' => dot_all = true
+      'd' | 'g' | 'y' =>
         return Err(
           "regex flag \"" + c.to_string() + "\" is not yet implemented",
         )
       _ => return Err("unknown regex flag \"" + c.to_string() + "\"")
     }
   }
-  Ok(mode)
+  Ok(RegexFlags::{ mode, ignore_case, multiline, dot_all, })
 }
 
 // ---------------------------------------------------------------------
@@ -410,6 +451,9 @@ priv struct RegexParser {
   // 0 = no flags (legacy / Annex B readings), 1 = `u`
   // (unicode mode), 2 = `v` (unicodeSets mode).
   mode : Int32
+  // The `i` flag: `v`-mode class string set operations
+  // read `\q{...}` strings case-insensitively.
+  ignore_case : Bool
   // Nesting depth of `v`-mode classes, bounded so a
   // pattern of nothing but `[[[[...` errors instead of
   // overflowing the stack.
@@ -440,12 +484,13 @@ priv struct RegexParser {
 }
 
 ///|
-fn RegexParser::new(pattern : String, mode : Int32) -> RegexParser {
+fn RegexParser::new(pattern : String, flags : RegexFlags) -> RegexParser {
   let chars = pattern.to_array()
   RegexParser::{
-    total_groups: count_capturing_groups(chars, mode),
+    total_groups: count_capturing_groups(chars, flags.mode),
     chars,
-    mode,
+    mode: flags.mode,
+    ignore_case: flags.ignore_case,
     class_depth: 0,
     last_escape_braced: false,
     pos: 0,
@@ -580,9 +625,9 @@ fn RegexParser::parse_octal_escape(self : RegexParser) -> Char {
 /// a group the pattern does not define is an error.
 fn parse_regex(
   pattern : String,
-  mode : Int32,
+  flags : RegexFlags,
 ) -> Result[(RegexNode, Int32), String] {
-  let parser = RegexParser::new(pattern, mode)
+  let parser = RegexParser::new(pattern, flags)
   try {
     let node = parser.parse_alt()
     if !parser.eof() {
@@ -1178,7 +1223,7 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Int32? raise {
 fn RegexParser::parse_class_set(self : RegexParser) -> RegexNode raise {
   let expr = self.parse_v_class_expr()
   let strings = []
-  for str in class_expr_strings(expr) {
+  for str in class_expr_strings(expr, self.ignore_case) {
     if str.length() != 1 {
       push_unique_string(strings, str)
     }
@@ -1624,7 +1669,7 @@ fn RegexParser::parse_escape(
     }
     'D' => {
       self.pos += 1
-      RegexNode::Class(true, [ClassItem::Kind('d')])
+      RegexNode::Class(false, [ClassItem::Kind('D')])
     }
     'w' => {
       self.pos += 1
@@ -1632,7 +1677,7 @@ fn RegexParser::parse_escape(
     }
     'W' => {
       self.pos += 1
-      RegexNode::Class(true, [ClassItem::Kind('w')])
+      RegexNode::Class(false, [ClassItem::Kind('W')])
     }
     's' => {
       self.pos += 1
@@ -1640,7 +1685,7 @@ fn RegexParser::parse_escape(
     }
     'S' => {
       self.pos += 1
-      RegexNode::Class(true, [ClassItem::Kind('s')])
+      RegexNode::Class(false, [ClassItem::Kind('S')])
     }
     'b' => {
       self.pos += 1
@@ -1725,9 +1770,12 @@ fn RegexParser::parse_escape(
         RegexNode::Literal('k'.to_int())
       }
     'p' | 'P' => {
+      // \P{...} is a complement item, not a negated
+      // class: under `i`, [\P{Lu}] matches `A` (some
+      // variant is not Lu) while [^\p{Lu}] does not.
       let negated = e == 'P'
       let name = self.parse_property_spec()
-      RegexNode::Class(negated, [ClassItem::Prop(name, false)])
+      RegexNode::Class(false, [ClassItem::Prop(name, negated)])
     }
     _ => {
       self.pos += 1
@@ -1942,11 +1990,27 @@ fn RegexParser::hex_value(_self : RegexParser, c : Char) -> Int32? {
 priv struct RegexMatcher {
   text : Array[Char]
   mut steps : Int32
+  flags : RegexFlags
 }
 
 ///|
-fn RegexMatcher::new(text : String) -> RegexMatcher {
-  RegexMatcher::{ text: text.to_array(), steps: 0, }
+fn RegexMatcher::new(text : String, flags : RegexFlags) -> RegexMatcher {
+  RegexMatcher::{ text: text.to_array(), steps: 0, flags, }
+}
+
+///|
+/// True when code points `a` and `b` are the same
+/// character for matching: identical, or — under the
+/// `i` flag — in the same ECMA-262 Canonicalize
+/// equivalence class (simple case folding in unicode
+/// mode, the legacy uppercase reading without).
+fn RegexMatcher::chars_equal(self : RegexMatcher, a : Int32, b : Int32) -> Bool {
+  a == b ||
+  (
+    self.flags.ignore_case &&
+    case_representative(a, self.flags.mode > 0) ==
+    case_representative(b, self.flags.mode > 0)
+  )
 }
 
 ///|
@@ -1974,22 +2038,22 @@ fn RegexMatcher::match_node(
   match node {
     RegexNode::Empty => [state]
     RegexNode::Literal(code) =>
-      if pos < self.text.length() && self.text[pos].to_int() == code {
+      if pos < self.text.length() &&
+        self.chars_equal(self.text[pos].to_int(), code) {
         [state.at(pos + 1)]
       } else {
         []
       }
     RegexNode::Any =>
       if pos < self.text.length() &&
-        self.text[pos] != '\n' &&
-        self.text[pos] != '\r' {
+        (self.flags.dot_all || !is_line_terminator(self.text[pos])) {
         [state.at(pos + 1)]
       } else {
         []
       }
     RegexNode::Class(negated, items) =>
       if pos < self.text.length() &&
-        class_matches(items, self.text[pos]) != negated {
+        class_matches(items, self.text[pos], self.flags) != negated {
         [state.at(pos + 1)]
       } else {
         []
@@ -2001,7 +2065,8 @@ fn RegexMatcher::match_node(
       // position is returned, so a shorter string stays
       // available when a longer one leads nowhere.
       let out = []
-      if pos < self.text.length() && class_expr_matches(expr, self.text[pos]) {
+      if pos < self.text.length() &&
+        class_expr_matches(expr, self.text[pos], self.flags) {
         push_unique_state(out, state.at(pos + 1))
       }
       for str in strings {
@@ -2010,7 +2075,7 @@ fn RegexMatcher::match_node(
           let mut ok = true
           let mut i = 0
           while ok && i < len {
-            if self.text[pos + i].to_int() != str[i] {
+            if !self.chars_equal(self.text[pos + i].to_int(), str[i]) {
               ok = false
             }
             i += 1
@@ -2022,10 +2087,22 @@ fn RegexMatcher::match_node(
       }
       out
     }
-    RegexNode::Start => if pos == 0 { [state] } else { [] }
-    RegexNode::End => if pos == self.text.length() { [state] } else { [] }
+    RegexNode::Start =>
+      if pos == 0 ||
+        (self.flags.multiline && is_line_terminator(self.text[pos - 1])) {
+        [state]
+      } else {
+        []
+      }
+    RegexNode::End =>
+      if pos == self.text.length() ||
+        (self.flags.multiline && is_line_terminator(self.text[pos])) {
+        [state]
+      } else {
+        []
+      }
     RegexNode::WordBoundary(want) =>
-      if is_word_boundary(self.text, pos) == want {
+      if is_word_boundary(self.text, pos, self.flags) == want {
         [state]
       } else {
         []
@@ -2071,7 +2148,8 @@ fn RegexMatcher::match_node(
     RegexNode::Backref(index) =>
       // A group that did not participate on this path
       // matches the empty string (ECMA-262); otherwise the
-      // captured text must repeat here exactly.
+      // captured text must repeat here (case-insensitively
+      // under the `i` flag).
       if index < state.caps.length() {
         match state.caps[index] {
           None => [state]
@@ -2080,7 +2158,10 @@ fn RegexMatcher::match_node(
             let mut ok = pos + len <= self.text.length()
             let mut i = 0
             while ok && i < len {
-              if self.text[pos + i] != self.text[cap_start + i] {
+              if !self.chars_equal(
+                  self.text[pos + i].to_int(),
+                  self.text[cap_start + i].to_int(),
+                ) {
                 ok = false
               }
               i += 1
@@ -2221,17 +2302,139 @@ fn RegexMatcher::match_repeat(
 }
 
 ///|
+/// The representative of `cp`'s ECMA-262 Canonicalize
+/// equivalence class under the `i` flag: simple case
+/// folding when `unicode` (the `u` / `v` modes), the
+/// legacy uppercase reading without. Two code points
+/// match case-insensitively exactly when their
+/// representatives are equal. Tables in `case_fold.mbt`.
+fn case_representative(cp : Int32, unicode : Bool) -> Int32 {
+  let pairs = if unicode { unicode_fold_pairs } else { legacy_case_pairs }
+  let mut lo = 0
+  let mut hi = pairs.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (entry, rep) = pairs[mid]
+    if cp < entry {
+      hi = mid
+    } else if cp > entry {
+      lo = mid + 1
+    } else {
+      return rep
+    }
+  }
+  cp
+}
+
+///|
+/// Every code point in `cp`'s Canonicalize equivalence
+/// class (itself included): the characters a class item
+/// must be tested against under the `i` flag, since a
+/// class matches `c` exactly when some case variant of
+/// `c` is in the class's raw set.
+fn case_variants(cp : Int32, unicode : Bool) -> Array[Int32] {
+  let rep = case_representative(cp, unicode)
+  let members = if unicode { unicode_fold_members } else { legacy_case_members }
+  // Binary-search the (representative, member) table for
+  // the run of entries with this representative.
+  let mut lo = 0
+  let mut hi = members.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if members[mid].0 < rep {
+      lo = mid + 1
+    } else {
+      hi = mid
+    }
+  }
+  let out = []
+  let mut i = lo
+  while i < members.length() && members[i].0 == rep {
+    out.push(members[i].1)
+    i += 1
+  }
+  if out.length() == 0 {
+    [cp]
+  } else {
+    out
+  }
+}
+
+///|
+/// A line terminator for `.`, `^` / `$` under `m`, and
+/// `\s`: LF, CR, U+2028, U+2029 (ECMA-262
+/// LineTerminator).
+fn is_line_terminator(c : Char) -> Bool {
+  c == '\n' || c == '\r' || c == '\u{2028}' || c == '\u{2029}'
+}
+
+///|
 /// True when `c` is a character-class item match: a single
 /// char, a range, or a kind (`d` digit, `w` word char, `s`
 /// whitespace). An uppercase kind matches the complement.
-fn class_item_matches(item : ClassItem, c : Char) -> Bool {
+/// Under the `i` flag the item is tested against every
+/// case variant of `c` (see `case_variants`), which is
+/// ECMA-262's Canonicalize-then-test reading — including
+/// for `\p{...}` (so `\p{Lu}` matches `a` under `iu`,
+/// while `[^\p{Lu}]` does not) and for the complemented
+/// kinds (so `[\W]` does not match U+212A under `iu`,
+/// every variant of it being a word character there).
+fn class_item_matches(item : ClassItem, c : Char, flags : RegexFlags) -> Bool {
+  if !flags.ignore_case {
+    return class_item_matches_raw(item, c, flags)
+  }
+  // In `v` mode a complement item (`\P{...}`, `\D`,
+  // `\W`, `\S`) is the complement of the case-closed
+  // positive set, so it matches exactly when no variant
+  // matches the positive form: `[\P{Lu}]` does not
+  // match `A` under `iv`, though it does under `iu`
+  // (where the complement is taken before closing).
+  let positive = match item {
+    ClassItem::Kind('D') => Some(ClassItem::Kind('d'))
+    ClassItem::Kind('W') => Some(ClassItem::Kind('w'))
+    ClassItem::Kind('S') => Some(ClassItem::Kind('s'))
+    ClassItem::Prop(name, true) => Some(ClassItem::Prop(name, false))
+    _ => None
+  }
+  match positive {
+    Some(pos) if flags.mode == 2 => {
+      for variant in case_variants(c.to_int(), true) {
+        match variant.to_char() {
+          Some(v) => if class_item_matches_raw(pos, v, flags) { return false }
+          None => ()
+        }
+      }
+      true
+    }
+    _ => {
+      for variant in case_variants(c.to_int(), flags.mode > 0) {
+        match variant.to_char() {
+          Some(v) => if class_item_matches_raw(item, v, flags) { return true }
+          None => ()
+        }
+      }
+      false
+    }
+  }
+}
+
+///|
+/// `class_item_matches` without the `i` flag's variant
+/// expansion; `flags` still decides the `\w` set, which
+/// under `i` with `u` / `v` also holds the code points
+/// that fold to a word character (U+212A, U+017F).
+fn class_item_matches_raw(
+  item : ClassItem,
+  c : Char,
+  flags : RegexFlags,
+) -> Bool {
   match item {
     ClassItem::Single(x) => c.to_int() == x
     ClassItem::Range(lo, hi) => c.to_int() >= lo && c.to_int() <= hi
     ClassItem::Kind('d') => is_digit(c)
     ClassItem::Kind('D') => !is_digit(c)
-    ClassItem::Kind('w') => is_word_char(c)
-    ClassItem::Kind('W') => !is_word_char(c)
+    ClassItem::Kind('w') => is_word_char(c, flags)
+    ClassItem::Kind('W') => !is_word_char(c, flags)
     ClassItem::Kind('s') => is_regex_space(c)
     ClassItem::Kind('S') => !is_regex_space(c)
     ClassItem::Kind(_) => false
@@ -2242,9 +2445,13 @@ fn class_item_matches(item : ClassItem, c : Char) -> Bool {
 
 ///|
 /// True when any item of the class matches `c`.
-fn class_matches(items : Array[ClassItem], c : Char) -> Bool {
+fn class_matches(
+  items : Array[ClassItem],
+  c : Char,
+  flags : RegexFlags,
+) -> Bool {
   for item in items {
-    if class_item_matches(item, c) {
+    if class_item_matches(item, c, flags) {
       return true
     }
   }
@@ -2254,12 +2461,12 @@ fn class_matches(items : Array[ClassItem], c : Char) -> Bool {
 ///|
 /// True when character `c` is in the character set of a
 /// `v`-mode class expression.
-fn class_expr_matches(expr : ClassExpr, c : Char) -> Bool {
+fn class_expr_matches(expr : ClassExpr, c : Char, flags : RegexFlags) -> Bool {
   match expr {
-    ClassExpr::Leaf(items, _) => class_matches(items, c)
+    ClassExpr::Leaf(items, _) => class_matches(items, c, flags)
     ClassExpr::Union(parts) => {
       for part in parts {
-        if class_expr_matches(part, c) {
+        if class_expr_matches(part, c, flags) {
           return true
         }
       }
@@ -2267,24 +2474,24 @@ fn class_expr_matches(expr : ClassExpr, c : Char) -> Bool {
     }
     ClassExpr::Inter(parts) => {
       for part in parts {
-        if !class_expr_matches(part, c) {
+        if !class_expr_matches(part, c, flags) {
           return false
         }
       }
       true
     }
     ClassExpr::Diff(left, rights) => {
-      if !class_expr_matches(left, c) {
+      if !class_expr_matches(left, c, flags) {
         return false
       }
       for right in rights {
-        if class_expr_matches(right, c) {
+        if class_expr_matches(right, c, flags) {
           return false
         }
       }
       true
     }
-    ClassExpr::Neg(inner) => !class_expr_matches(inner, c)
+    ClassExpr::Neg(inner) => !class_expr_matches(inner, c, flags)
   }
 }
 
@@ -2293,16 +2500,22 @@ fn class_expr_matches(expr : ClassExpr, c : Char) -> Bool {
 /// carries, after set operations: union collects,
 /// intersection keeps the strings every operand
 /// contains, subtraction drops the strings a right
-/// operand contains. A negated expression carries none
-/// (its parser rejects strings of length other than
-/// one, and single characters live in the items).
-fn class_expr_strings(expr : ClassExpr) -> Array[Array[Int32]] {
+/// operand contains. Under the `i` flag containment is
+/// case-insensitive, so `[[\\q{Ab}]&&[\\q{aB}]]`
+/// keeps its string and `[[\\q{Ab}]--[\\q{aB}]]`
+/// drops it. A negated expression carries none (its
+/// parser rejects strings of length other than one, and
+/// single characters live in the items).
+fn class_expr_strings(
+  expr : ClassExpr,
+  ignore_case : Bool,
+) -> Array[Array[Int32]] {
   match expr {
     ClassExpr::Leaf(_, strings) => strings
     ClassExpr::Union(parts) => {
       let out = []
       for part in parts {
-        for str in class_expr_strings(part) {
+        for str in class_expr_strings(part, ignore_case) {
           push_unique_string(out, str)
         }
       }
@@ -2311,10 +2524,10 @@ fn class_expr_strings(expr : ClassExpr) -> Array[Array[Int32]] {
     ClassExpr::Inter(parts) => {
       let out = []
       for part in parts {
-        for str in class_expr_strings(part) {
+        for str in class_expr_strings(part, ignore_case) {
           let mut everywhere = true
           for other in parts {
-            if !class_expr_contains_string(other, str) {
+            if !class_expr_contains_string(other, str, ignore_case) {
               everywhere = false
             }
           }
@@ -2327,10 +2540,10 @@ fn class_expr_strings(expr : ClassExpr) -> Array[Array[Int32]] {
     }
     ClassExpr::Diff(left, rights) => {
       let out = []
-      for str in class_expr_strings(left) {
+      for str in class_expr_strings(left, ignore_case) {
         let mut removed = false
         for right in rights {
-          if class_expr_contains_string(right, str) {
+          if class_expr_contains_string(right, str, ignore_case) {
             removed = true
           }
         }
@@ -2349,20 +2562,34 @@ fn class_expr_strings(expr : ClassExpr) -> Array[Array[Int32]] {
 /// contains `str` as a member: a single character is a
 /// member when it is in the character set, any other
 /// string when it is one of the expression's `\\q{...}`
-/// strings after set operations.
-fn class_expr_contains_string(expr : ClassExpr, str : Array[Int32]) -> Bool {
+/// strings after set operations (case-insensitively
+/// under the `i` flag; `v` mode folds by simple case
+/// folding).
+fn class_expr_contains_string(
+  expr : ClassExpr,
+  str : Array[Int32],
+  ignore_case : Bool,
+) -> Bool {
   if str.length() == 1 {
     // A code point no `Char` can hold (a lone surrogate
     // from a `\\q{\\uD83D}`) is in no character set
     // this engine matches against scalar text, but it
     // can still be a `\\q{...}` member by identity.
     match str[0].to_char() {
-      Some(c) => if class_expr_matches(expr, c) { return true }
+      Some(c) =>
+        if class_expr_matches(expr, c, RegexFlags::{
+            mode: 2,
+            ignore_case,
+            multiline: false,
+            dot_all: false,
+          }) {
+          return true
+        }
       None => ()
     }
   }
-  for candidate in class_expr_strings(expr) {
-    if code_points_equal(candidate, str) {
+  for candidate in class_expr_strings(expr, ignore_case) {
+    if code_points_equal(candidate, str, ignore_case) {
       return true
     }
   }
@@ -2370,14 +2597,23 @@ fn class_expr_contains_string(expr : ClassExpr, str : Array[Int32]) -> Bool {
 }
 
 ///|
-/// True when two code-point arrays are the same string.
-fn code_points_equal(a : Array[Int32], b : Array[Int32]) -> Bool {
+/// True when two code-point arrays are the same string
+/// (case-insensitively, by simple case folding, when
+/// `ignore_case` — only `v`-mode `\\q{...}` strings
+/// compare this way).
+fn code_points_equal(
+  a : Array[Int32],
+  b : Array[Int32],
+  ignore_case : Bool,
+) -> Bool {
   if a.length() != b.length() {
     return false
   }
   let mut i = 0
   while i < a.length() {
-    if a[i] != b[i] {
+    if a[i] != b[i] &&
+      !(ignore_case &&
+      case_representative(a[i], true) == case_representative(b[i], true)) {
       return false
     }
     i += 1
@@ -2389,7 +2625,7 @@ fn code_points_equal(a : Array[Int32], b : Array[Int32]) -> Bool {
 /// Push `str` onto `arr` unless it is already there.
 fn push_unique_string(arr : Array[Array[Int32]], str : Array[Int32]) -> Unit {
   for existing in arr {
-    if code_points_equal(existing, str) {
+    if code_points_equal(existing, str, false) {
       return
     }
   }
@@ -2398,28 +2634,42 @@ fn push_unique_string(arr : Array[Array[Int32]], str : Array[Int32]) -> Unit {
 
 ///|
 /// A word character for `\b` / `\w`: ASCII letter, digit
-/// or underscore.
-fn is_word_char(c : Char) -> Bool {
-  is_alnum(c) || c == '_'
+/// or underscore — plus, under the `i` flag with `u` /
+/// `v`, any code point that folds to one (U+212A KELVIN
+/// SIGN folds to `k`, U+017F to `s`), as ECMA-262's
+/// WordCharacters provides.
+fn is_word_char(c : Char, flags : RegexFlags) -> Bool {
+  if is_alnum(c) || c == '_' {
+    return true
+  }
+  if flags.ignore_case && flags.mode > 0 {
+    match case_representative(c.to_int(), true).to_char() {
+      Some(rep) => is_alnum(rep) || rep == '_'
+      None => false
+    }
+  } else {
+    false
+  }
 }
 
 ///|
-/// Whitespace for `\s`: space, tab, LF, CR, VT, FF.
+/// Whitespace for `\s`: the Unicode White_Space set
+/// plus U+FEFF, as ECMA-262 provides (so U+00A0 and
+/// U+2028 match, not only ASCII whitespace).
 fn is_regex_space(c : Char) -> Bool {
-  c == ' ' ||
-  c == '\t' ||
-  c == '\n' ||
-  c == '\r' ||
-  c == '\u{B}' ||
-  c == '\u{C}'
+  c == '\u{FEFF}' || in_unicode_ranges(white_space_ranges, c.to_int())
 }
 
 ///|
 /// True when there is a word boundary at `pos` in `text`
 /// (one side is a word character and the other is not).
-fn is_word_boundary(text : Array[Char], pos : Int32) -> Bool {
-  let before = pos > 0 && is_word_char(text[pos - 1])
-  let after = pos < text.length() && is_word_char(text[pos])
+fn is_word_boundary(
+  text : Array[Char],
+  pos : Int32,
+  flags : RegexFlags,
+) -> Bool {
+  let before = pos > 0 && is_word_char(text[pos - 1], flags)
+  let after = pos < text.length() && is_word_char(text[pos], flags)
   before != after
 }
 

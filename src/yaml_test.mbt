@@ -5,7 +5,7 @@
 /// core-schema scalar resolution, and errors with line/column
 /// positions. Flow collections, block scalars, anchors/aliases,
 /// tags, directives and multi-document streams are covered by
-/// the later parts (round132/136/142/143/144 test files).
+/// the later parts (yaml_suite_01/136/142/143/144 test files).
 ///
 /// Run `moon test` to execute.
 fn yaml_is_err(s : String) -> Bool {

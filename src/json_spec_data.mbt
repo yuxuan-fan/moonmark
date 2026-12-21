@@ -10,7 +10,7 @@
 /// implementation-defined): 287 are embedded here
 /// (95 must-parse + 171 must-fail + 21 impl-defined);
 /// 2 are covered programmatically (the 100000-unclosed-`[`
-/// case in `round141_test.mbt`, the 500-nested-arrays case
+/// case in `json_testsuite_extra_test.mbt`, the 500-nested-arrays case
 /// in `json_impl_wbtest.mbt`); the remaining 29 cannot be
 /// embedded as MoonBit strings (24 invalid UTF-8, 1 too
 /// large at 250001 bytes, 3 whose verbatim bytes could not
@@ -1418,7 +1418,7 @@ pub fn json_spec_cases() -> Array[JsonCase] {
     // 100000 `[`; n_structure_open_array_object, 250001
     // bytes); 1 is gone upstream (n_structure_null-byte-
     // outside-string, 404 on master in round 35). The 17
-    // are recorded by name only in `round40_test.mbt`,
+    // are recorded by name only in `json_testsuite_extra_test.mbt`,
     // not embedded and not counted as pass/fail — the same
     // treatment as the 13 non-UTF-8 i_* cases. New totals:
     // 95 must-parse + 171 must-fail + 21 impl-defined =

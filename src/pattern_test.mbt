@@ -1,5 +1,5 @@
 ///|
-/// Round-17 tests: the regex engine (`pattern.mbt`) that
+/// Tests: the regex engine (`pattern.mbt`) that
 /// backs JSON Schema `pattern` / `patternProperties`.
 /// Black-box tests through `@moonmark.regex_search`.
 /// Run `moon test` to execute.
@@ -312,6 +312,6 @@ test "pattern: malformed named groups are errors" {
   assert_true(pat_err("(?<a b>a)"))
   assert_true(pat_err("(?<abc"))
   // Lookaround is supported since round 153 (see
-  // round153_test.mbt); a duplicate group name is an error.
+  // schema_id_regex_test.mbt); a duplicate group name is an error.
   assert_true(pat_err("(?<a>x)(?<a>y)"))
 }

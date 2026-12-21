@@ -277,7 +277,7 @@
 </tr>
 <tr>
 <td><code>regex_search_with_flags(pattern, flags, text) -&gt; Result[Bool, String]</code></td>
-<td>带标志的正则搜索；已实现 <code>u</code> 与 <code>v</code>（unicodeSets，含字符类集合运算与 <code>\q{...}</code> 字符串字面量）</td>
+<td>带标志的正则搜索；已实现 <code>i</code>（Canonicalize 大小写不敏感）/<code>m</code>（多行锚点）/<code>s</code>（dotAll）/<code>u</code>/<code>v</code>（unicodeSets，含字符类集合运算与 <code>\q{...}</code> 字符串字面量）</td>
 </tr>
 <tr>
 <td><code>regex_is_valid(pattern)</code> / <code>regex_is_valid_with_flags(pattern, flags)</code></td>
@@ -285,7 +285,7 @@
 </tr>
 </tbody>
 </table>
-<p>正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 <code>\p{...}</code>（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 <code>sc=</code>/<code>scx=</code>）。<code>d</code>/<code>g</code>/<code>i</code>/<code>m</code>/<code>s</code>/<code>y</code> 标志与 Unicode 字符串属性尚未实现，使用时报错并点名。</p>
+<p>正则已支持命名组、反向引用、lookahead/lookbehind 与 Unicode 属性转义 <code>\p{...}</code>（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 <code>sc=</code>/<code>scx=</code>）。<code>d</code>/<code>g</code>/<code>y</code> 标志与 Unicode 字符串属性尚未实现，使用时报错并点名。</p>
 <h2 id="版本与规格">版本与规格</h2>
 <table>
 <thead>
