@@ -173,3 +173,86 @@ pub fn utf8_bytes_to_string(bytes : Array[Int32]) -> Result[String, String] {
   }
   Ok(String::from_array(chars))
 }
+
+///|
+/// The value of a hex digit character, or -1.
+fn hex_digit_value(c : Char) -> Int32 {
+  if c >= '0' && c <= '9' {
+    c.to_int() - '0'.to_int()
+  } else if c >= 'A' && c <= 'F' {
+    c.to_int() - 'A'.to_int() + 10
+  } else if c >= 'a' && c <= 'f' {
+    c.to_int() - 'a'.to_int() + 10
+  } else {
+    -1
+  }
+}
+
+///|
+/// Decode quoted-printable (RFC 2045 section 6.7) into
+/// bytes, for the JSON Schema `contentEncoding` keyword.
+/// `=XX` is a hex byte, `=` at end of line is a soft line
+/// break, and literal text passes through (non-ASCII
+/// characters as their UTF-8 bytes). A bare `=` not
+/// followed by two hex digits or a line break, and
+/// literal control characters other than tab / CR / LF,
+/// are errors.
+///
+/// ```moonbit nocheck
+/// @moonmark.quoted_printable_decode("a=20b")
+/// // Ok([97, 32, 98])
+/// @moonmark.quoted_printable_decode("a=b")
+/// // Err(...)
+/// ```
+pub fn quoted_printable_decode(s : String) -> Result[Array[Int32], String] {
+  let chars = s.to_array()
+  let bytes = []
+  let mut i = 0
+  while i < chars.length() {
+    let c = chars[i]
+    if c == '=' {
+      if i + 1 < chars.length() && chars[i + 1] == '\n' {
+        i += 2 // soft line break
+      } else if i + 2 < chars.length() &&
+        chars[i + 1] == '\r' &&
+        chars[i + 2] == '\n' {
+        i += 3 // soft line break, CRLF form
+      } else if i + 2 < chars.length() {
+        let hi = hex_digit_value(chars[i + 1])
+        let lo = hex_digit_value(chars[i + 2])
+        if hi < 0 || lo < 0 {
+          return Err("quoted-printable '=' must be followed by two hex digits")
+        }
+        bytes.push(hi * 16 + lo)
+        i += 3
+      } else {
+        return Err("quoted-printable ends with a bare '='")
+      }
+    } else {
+      let cp = c.to_int()
+      if cp < 0x80 {
+        if cp < 0x20 && c != '\t' && c != '\r' && c != '\n' {
+          return Err("quoted-printable literal control character")
+        }
+        if cp == 0x7F {
+          return Err("quoted-printable literal control character")
+        }
+        bytes.push(cp)
+      } else if cp < 0x800 {
+        bytes.push(0xC0 + cp / 64)
+        bytes.push(0x80 + cp % 64)
+      } else if cp < 0x10000 {
+        bytes.push(0xE0 + cp / 4096)
+        bytes.push(0x80 + cp / 64 % 64)
+        bytes.push(0x80 + cp % 64)
+      } else {
+        bytes.push(0xF0 + cp / 262144)
+        bytes.push(0x80 + cp / 4096 % 64)
+        bytes.push(0x80 + cp / 64 % 64)
+        bytes.push(0x80 + cp % 64)
+      }
+      i += 1
+    }
+  }
+  Ok(bytes)
+}

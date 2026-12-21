@@ -69,13 +69,13 @@ test "round155 pattern: binary properties" {
 ///|
 test "round155 pattern: scripts" {
   assert_true(prop_ok("^\\p{sc=Han}+$", "中文"))
-  assert_true(prop_ok("^\\p{Han}$", "中"))
-  assert_true(prop_ok("^\\p{Hiragana}$", "あ"))
-  assert_true(prop_ok("^\\p{Katakana}$", "ア"))
-  assert_true(prop_ok("^\\p{Greek}$", "Ω"))
-  assert_true(prop_ok("^\\p{Cyrillic}$", "Ж"))
-  assert_true(prop_ok("^\\p{Arabic}$", "ع"))
-  assert_true(prop_ok("^\\p{Hangul}$", "한"))
+  assert_true(prop_ok("^\\p{sc=Han}$", "中"))
+  assert_true(prop_ok("^\\p{sc=Hiragana}$", "あ"))
+  assert_true(prop_ok("^\\p{sc=Katakana}$", "ア"))
+  assert_true(prop_ok("^\\p{sc=Greek}$", "Ω"))
+  assert_true(prop_ok("^\\p{sc=Cyrillic}$", "Ж"))
+  assert_true(prop_ok("^\\p{sc=Arabic}$", "ع"))
+  assert_true(prop_ok("^\\p{sc=Hangul}$", "한"))
   assert_true(!prop_ok("^\\p{sc=Latin}$", "中"))
   assert_true(prop_ok("^\\p{sc=Latin}$", "é"))
 }

@@ -63,14 +63,19 @@
 /// deeper than `SchemaOptions::max_ref_depth` (default
 /// 32) are reported as a circular `$ref`.
 ///
-/// `contentEncoding: "base64"` asserts the string is valid
-/// base64; other encodings carry no assertion this
-/// validator can check. `contentMediaType:
-/// "application/json"` asserts the (decoded) content
-/// parses as JSON, and `contentSchema` then validates that
-/// content; other media types cannot be checked, and
-/// `contentSchema` without `contentMediaType:
-/// "application/json"` is ignored.
+/// `contentEncoding` asserts the string is valid in the
+/// named encoding for the RFC 2045 values this validator
+/// decodes (`base64`, `quoted-printable`; `7bit` / `8bit`
+/// / `binary` are the identity); other encodings carry no
+/// assertion. `contentMediaType` asserts the (decoded)
+/// content parses as the named type for JSON
+/// (`application/json`, any `+json` suffix type), YAML
+/// (`application/yaml`, `text/yaml`, `+yaml`), and TOML
+/// (`application/toml`) — parameters such as
+/// `; charset=utf-8` are ignored — and `contentSchema`
+/// then validates the parsed content; other media types
+/// cannot be checked, and `contentSchema` without a
+/// checkable `contentMediaType` is ignored.
 ///
 /// Annotation keywords, ignored when present (as draft
 /// 2020-12 provides — they carry no assertion):
@@ -351,6 +356,131 @@ pub fn toml_schema_validate_text_with_options(
           )
       }
   }
+}
+
+///|
+/// Decode a string instance per its `contentEncoding`
+/// (RFC 2045 section 6.1 values): base64 and
+/// quoted-printable are decoded and must be valid UTF-8
+/// afterwards; 7bit / 8bit / binary are the identity.
+/// Any other encoding yields `Ok(None)`: no assertion
+/// this validator can check, and the caller skips the
+/// media-type checks instead of running them on encoded
+/// bytes.
+fn content_decode(s : String, encoding : String) -> Result[String?, String] {
+  match encoding {
+    "7bit" | "8bit" | "binary" => Ok(Some(s))
+    "base64" =>
+      match base64_decode(s) {
+        Ok(bytes) =>
+          match utf8_bytes_to_string(bytes) {
+            Ok(text) => Ok(Some(text))
+            Err(msg) =>
+              Err("content is not valid UTF-8 after base64 decoding: " + msg)
+          }
+        Err(msg) => Err("content is not valid base64: " + msg)
+      }
+    "quoted-printable" =>
+      match quoted_printable_decode(s) {
+        Ok(bytes) =>
+          match utf8_bytes_to_string(bytes) {
+            Ok(text) => Ok(Some(text))
+            Err(msg) =>
+              Err(
+                "content is not valid UTF-8 after " +
+                "quoted-printable decoding: " +
+                msg,
+              )
+          }
+        Err(msg) => Err("content is not valid quoted-printable: " + msg)
+      }
+    _ => Ok(None)
+  }
+}
+
+///|
+/// The essence of a media type: lowercased, parameters
+/// (`; charset=...`) stripped, surrounding space trimmed.
+fn media_type_essence(media_type : String) -> String {
+  let out = StringBuilder()
+  for c in media_type.to_array() {
+    if c == ';' {
+      break
+    }
+    if c == ' ' || c == '\t' {
+      continue
+    }
+    if c >= 'A' && c <= 'Z' {
+      out.write_char(int_to_char(c.to_int() + 32))
+    } else {
+      out.write_char(c)
+    }
+  }
+  out.to_string()
+}
+
+///|
+/// True when the essence ends with the structured-syntax
+/// suffix (`+json`, `+yaml`).
+fn media_type_has_suffix(essence : String, suffix : String) -> Bool {
+  let chars = essence.to_array()
+  let tail = suffix.to_array()
+  if chars.length() <= tail.length() {
+    return false
+  }
+  let offset = chars.length() - tail.length()
+  for i in 0..<tail.length() {
+    if chars[offset + i] != tail[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Parse decoded content per its `contentMediaType`, for
+/// the media types this validator can check: JSON
+/// (`application/json` and any `+json` suffix type),
+/// YAML (`application/yaml`, `text/yaml`,
+/// `application/x-yaml`, `+yaml`), and TOML
+/// (`application/toml`). Parameters such as
+/// `; charset=utf-8` are ignored. Returns `None` for
+/// other media types (no assertion), `Some(Err(label))`
+/// when the content does not parse, and `Some(Ok(value))`
+/// with the parsed content for `contentSchema`. TOML
+/// date/time values become strings, as in the config
+/// converter.
+fn content_parse(
+  text : String,
+  media_type : String,
+) -> Result[JsonValue, String]? {
+  let essence = media_type_essence(media_type)
+  if essence == "application/json" || media_type_has_suffix(essence, "+json") {
+    return match json_parse(text) {
+      Ok(value) => Some(Ok(value))
+      Err(_) => Some(Err("JSON"))
+    }
+  }
+  if essence == "application/yaml" ||
+    essence == "text/yaml" ||
+    essence == "application/x-yaml" ||
+    media_type_has_suffix(essence, "+yaml") {
+    return match yaml_parse(text) {
+      Ok(value) => Some(Ok(value))
+      Err(_) => Some(Err("YAML"))
+    }
+  }
+  if essence == "application/toml" {
+    return match toml_parse(text) {
+      Ok(table) =>
+        match json_parse(toml_table_to_json(table)) {
+          Ok(value) => Some(Ok(value))
+          Err(_) => Some(Err("TOML"))
+        }
+      Err(_) => Some(Err("TOML"))
+    }
+  }
+  None
 }
 
 ///|
@@ -1878,8 +2008,10 @@ fn schema_validate_ctx(
           // contentEncoding / contentMediaType /
           // contentSchema: only string instances reach here.
           // `content` is the text the media-type checks run
-          // on: the raw string, or the base64-decoded text
-          // when `contentEncoding` is "base64". `None`
+          // on: the raw string, or the decoded text when
+          // `contentEncoding` names an encoding this
+          // validator decodes (base64, quoted-printable;
+          // 7bit / 8bit / binary are the identity). `None`
           // means the content could not be decoded (the
           // error is already reported) or the encoding is
           // one this validator cannot decode — in both
@@ -1887,26 +2019,14 @@ fn schema_validate_ctx(
           // than run on the wrong bytes.
           let mut content : String? = Some(s)
           match schema_field(schema, "contentEncoding") {
-            Some(JsonValue::String("base64")) =>
-              match base64_decode(s) {
-                Ok(bytes) =>
-                  match utf8_bytes_to_string(bytes) {
-                    Ok(text) => content = Some(text)
-                    Err(msg) => {
-                      errors.push(
-                        path +
-                        ": content is not valid UTF-8 after base64 decoding: " +
-                        msg,
-                      )
-                      content = None
-                    }
-                  }
+            Some(JsonValue::String(encoding)) =>
+              match content_decode(s, encoding) {
+                Ok(decoded) => content = decoded
                 Err(msg) => {
-                  errors.push(path + ": content is not valid base64: " + msg)
+                  errors.push(path + ": " + msg)
                   content = None
                 }
               }
-            Some(JsonValue::String(_)) => content = None
             Some(_) => {
               errors.push(
                 path + ": schema \"contentEncoding\" must be a string",
@@ -1916,16 +2036,23 @@ fn schema_validate_ctx(
             None => ()
           }
           match schema_field(schema, "contentMediaType") {
-            Some(JsonValue::String("application/json")) =>
+            Some(JsonValue::String(media_type)) =>
               match content {
                 Some(text) =>
-                  match json_parse(text) {
-                    Err(_) =>
+                  match content_parse(text, media_type) {
+                    // Media types this validator cannot
+                    // parse carry no assertion.
+                    None => ()
+                    Some(Err(label)) =>
                       errors.push(
                         path +
-                        ": content is not valid JSON (contentMediaType is \"application/json\")",
+                        ": content is not valid " +
+                        label +
+                        " (contentMediaType is \"" +
+                        media_type +
+                        "\")",
                       )
-                    Ok(decoded) =>
+                    Some(Ok(decoded)) =>
                       match schema_field(schema, "contentSchema") {
                         Some(sub) => {
                           let trial = []
@@ -1943,7 +2070,6 @@ fn schema_validate_ctx(
                   }
                 None => ()
               }
-            Some(JsonValue::String(_)) => ()
             Some(_) =>
               errors.push(
                 path + ": schema \"contentMediaType\" must be a string",

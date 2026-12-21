@@ -16,7 +16,7 @@
 
 - **✓ CommonMark 0.31.2 · 655/655**
 - **✓ GFM 对照 cmark-gfm · 57/59**
-- v<span id="version-badge">0.32.0</span>
+- v<span id="version-badge">0.33.0</span>
 - 表格 / 删除线 / 任务列表 / 脚注
 - 定义列表 / 上标 / 下标 / 数学公式
 - TOML · JSON · YAML · JSON Schema
@@ -31,7 +31,7 @@
 
   CommonMark 0.31.2 官方示例 · 100% 通过
 
-- **4652**
+- **4668**
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 

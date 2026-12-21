@@ -1566,53 +1566,72 @@ fn resolve_unicode_property(spec : String) -> String? {
   if key != "" {
     return None
   }
-  // Bare form: a general category, a binary property,
-  // or a script, in that order (ECMA-262 tries binary
-  // properties and general categories first; the names
-  // moonmark supports do not collide).
+  // Bare form: a general category or a binary property.
+  // ECMA-262 does not accept a bare script name
+  // (`\p{Han}` is invalid; write `\p{sc=Han}`), so
+  // scripts resolve only through `sc=` / `scx=`.
   match general_category_code(value) {
     Some(code) => return Some(code)
     None => ()
   }
+  // Every ECMA-262 binary property, by canonical name
+  // and by its PropertyAliases short name.
   match value {
     "alphabetic" | "alpha" => Some("Alphabetic")
-    "uppercase" => Some("Uppercase")
-    "lowercase" => Some("Lowercase")
-    "whitespace" => Some("White_Space")
+    "uppercase" | "upper" => Some("Uppercase")
+    "lowercase" | "lower" => Some("Lowercase")
+    "whitespace" | "wspace" => Some("White_Space")
     "asciihexdigit" | "ahex" => Some("ASCII_Hex_Digit")
-    "hexdigit" => Some("Hex_Digit")
+    "hexdigit" | "hex" => Some("Hex_Digit")
     "emoji" => Some("Emoji")
     "math" => Some("Math")
     "ascii" => Some("ASCII")
     "any" => Some("Any")
     "assigned" => Some("Assigned")
+    "bidicontrol" | "bidic" => Some("Bidi_Control")
+    "bidimirrored" | "bidim" => Some("Bidi_Mirrored")
+    "cased" => Some("Cased")
+    "caseignorable" | "ci" => Some("Case_Ignorable")
+    "changeswhenlowercased" | "cwl" => Some("Changes_When_Lowercased")
+    "changeswhenuppercased" | "cwu" => Some("Changes_When_Uppercased")
+    "changeswhentitlecased" | "cwt" => Some("Changes_When_Titlecased")
+    "changeswhencasefolded" | "cwcf" => Some("Changes_When_Casefolded")
+    "changeswhencasemapped" | "cwcm" => Some("Changes_When_Casemapped")
+    "changeswhennfkccasefolded" | "cwkcf" =>
+      Some("Changes_When_NFKC_Casefolded")
     "dash" => Some("Dash")
-    "defaultignorablecodepoint" => Some("Default_Ignorable_Code_Point")
-    "deprecated" => Some("Deprecated")
-    "diacritic" => Some("Diacritic")
-    "emojicomponent" => Some("Emoji_Component")
-    "emojimodifier" => Some("Emoji_Modifier")
-    "emojimodifierbase" => Some("Emoji_Modifier_Base")
-    "emojipresentation" => Some("Emoji_Presentation")
-    "extendedpictographic" => Some("Extended_Pictographic")
-    "extender" => Some("Extender")
-    "idsbinaryoperator" => Some("IDS_Binary_Operator")
-    "idstrinaryoperator" => Some("IDS_Trinary_Operator")
-    "ideographic" => Some("Ideographic")
-    "joincontrol" => Some("Join_Control")
-    "logicalorderexception" => Some("Logical_Order_Exception")
-    "noncharactercodepoint" => Some("Noncharacter_Code_Point")
-    "patternsyntax" => Some("Pattern_Syntax")
-    "patternwhitespace" => Some("Pattern_White_Space")
-    "quotationmark" => Some("Quotation_Mark")
+    "defaultignorablecodepoint" | "di" => Some("Default_Ignorable_Code_Point")
+    "deprecated" | "dep" => Some("Deprecated")
+    "diacritic" | "dia" => Some("Diacritic")
+    "emojicomponent" | "ecomp" => Some("Emoji_Component")
+    "emojimodifier" | "emod" => Some("Emoji_Modifier")
+    "emojimodifierbase" | "ebase" => Some("Emoji_Modifier_Base")
+    "emojipresentation" | "epres" => Some("Emoji_Presentation")
+    "extendedpictographic" | "extpict" => Some("Extended_Pictographic")
+    "extender" | "ext" => Some("Extender")
+    "graphemebase" | "grbase" => Some("Grapheme_Base")
+    "graphemeextend" | "grext" => Some("Grapheme_Extend")
+    "idstart" | "ids" => Some("ID_Start")
+    "idcontinue" | "idc" => Some("ID_Continue")
+    "xidstart" | "xids" => Some("XID_Start")
+    "xidcontinue" | "xidc" => Some("XID_Continue")
+    "idsbinaryoperator" | "idsb" => Some("IDS_Binary_Operator")
+    "idstrinaryoperator" | "idst" => Some("IDS_Trinary_Operator")
+    "ideographic" | "ideo" => Some("Ideographic")
+    "joincontrol" | "joinc" => Some("Join_Control")
+    "logicalorderexception" | "loe" => Some("Logical_Order_Exception")
+    "noncharactercodepoint" | "nchar" => Some("Noncharacter_Code_Point")
+    "patternsyntax" | "patsyn" => Some("Pattern_Syntax")
+    "patternwhitespace" | "patws" => Some("Pattern_White_Space")
+    "quotationmark" | "qmark" => Some("Quotation_Mark")
     "radical" => Some("Radical")
-    "regionalindicator" => Some("Regional_Indicator")
-    "sentenceterminal" => Some("Sentence_Terminal")
-    "softdotted" => Some("Soft_Dotted")
-    "terminalpunctuation" => Some("Terminal_Punctuation")
-    "unifiedideograph" => Some("Unified_Ideograph")
-    "variationselector" => Some("Variation_Selector")
-    _ => script_property_name(value)
+    "regionalindicator" | "ri" => Some("Regional_Indicator")
+    "sentenceterminal" | "sterm" => Some("Sentence_Terminal")
+    "softdotted" | "sd" => Some("Soft_Dotted")
+    "terminalpunctuation" | "term" => Some("Terminal_Punctuation")
+    "unifiedideograph" | "uideo" => Some("Unified_Ideograph")
+    "variationselector" | "vs" => Some("Variation_Selector")
+    _ => None
   }
 }
 
@@ -1664,52 +1683,82 @@ fn general_category_code(value : String) -> String? {
 }
 
 ///|
-/// The canonical name for a normalized script name
-/// moonmark supports, or `None`.
-fn script_property_name(value : String) -> String? {
-  match value {
-    "latin" => Some("Script:Latin")
-    "greek" => Some("Script:Greek")
-    "cyrillic" => Some("Script:Cyrillic")
-    "armenian" => Some("Script:Armenian")
-    "hebrew" => Some("Script:Hebrew")
-    "arabic" => Some("Script:Arabic")
-    "devanagari" => Some("Script:Devanagari")
-    "thai" => Some("Script:Thai")
-    "tibetan" => Some("Script:Tibetan")
-    "mongolian" => Some("Script:Mongolian")
-    "ethiopic" => Some("Script:Ethiopic")
-    "georgian" => Some("Script:Georgian")
-    "hangul" => Some("Script:Hangul")
-    "han" => Some("Script:Han")
-    "hiragana" => Some("Script:Hiragana")
-    "katakana" => Some("Script:Katakana")
-    "bopomofo" => Some("Script:Bopomofo")
-    "common" => Some("Script:Common")
-    "inherited" => Some("Script:Inherited")
-    // Four-letter script codes (ISO 15924), as ECMA-262
-    // accepts alongside the long names.
-    "latn" => Some("Script:Latin")
-    "grek" => Some("Script:Greek")
-    "cyrl" => Some("Script:Cyrillic")
-    "armn" => Some("Script:Armenian")
-    "hebr" => Some("Script:Hebrew")
-    "arab" => Some("Script:Arabic")
-    "deva" => Some("Script:Devanagari")
-    "tibt" => Some("Script:Tibetan")
-    "mong" => Some("Script:Mongolian")
-    "ethi" => Some("Script:Ethiopic")
-    "geor" => Some("Script:Georgian")
-    "hang" => Some("Script:Hangul")
-    "hani" => Some("Script:Han")
-    "hira" => Some("Script:Hiragana")
-    "kana" => Some("Script:Katakana")
-    "bopo" => Some("Script:Bopomofo")
-    "zyyy" => Some("Script:Common")
-    "zinh" => Some("Script:Inherited")
-    "qaai" => Some("Script:Inherited")
-    _ => None
+/// The script index for a normalized script name or
+/// four-letter code, or `None`. Every Unicode script
+/// value is supported; the name table is generated
+/// (see `unicode_script_names`).
+fn script_index(value : String) -> Int32? {
+  let mut lo = 0
+  let mut hi = unicode_script_names.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (name, index) = unicode_script_names[mid]
+    let cmp = compare_strings_lex(value, name)
+    if cmp < 0 {
+      hi = mid
+    } else if cmp > 0 {
+      lo = mid + 1
+    } else {
+      return Some(index)
+    }
   }
+  None
+}
+
+///|
+/// The canonical name for a normalized script name or
+/// code (`"Script:<index>"`), or `None`.
+fn script_property_name(value : String) -> String? {
+  match script_index(value) {
+    Some(index) => Some("Script:" + index.to_string())
+    None => None
+  }
+}
+
+///|
+/// The script index of a code point, from the merged
+/// interval table (the Script values partition the
+/// whole code space, so this always finds one).
+fn unicode_script_of(cp : Int32) -> Int32 {
+  let mut lo = 0
+  let mut hi = unicode_script_intervals.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (s, e, index) = unicode_script_intervals[mid]
+    if cp < s {
+      hi = mid
+    } else if cp > e {
+      lo = mid + 1
+    } else {
+      return index
+    }
+  }
+  -1
+}
+
+///|
+/// True when `cp` is in script `index`'s slice of a
+/// grouped range table (see `unicode_scriptx_*`).
+fn in_scriptx_ranges(
+  ranges : Array[(Int32, Int32)],
+  offsets : Array[Int32],
+  index : Int32,
+  cp : Int32,
+) -> Bool {
+  let mut lo = offsets[index]
+  let mut hi = offsets[index + 1]
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (s, e) = ranges[mid]
+    if cp < s {
+      hi = mid
+    } else if cp > e {
+      lo = mid + 1
+    } else {
+      return true
+    }
+  }
+  false
 }
 
 ///|
@@ -1752,6 +1801,80 @@ fn in_unicode_ranges(ranges : Array[(Int32, Int32)], cp : Int32) -> Bool {
 }
 
 ///|
+/// The Changes_When_* mask for a code point (bit 0
+/// Lowercased, 1 Uppercased, 2 Titlecased, 3 Casefolded,
+/// 4 NFKC_Casefolded), or 0 when it changes under none.
+fn changes_when_mask(cp : Int32) -> Int32 {
+  let mut lo = 0
+  let mut hi = changes_when_mask_ranges.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (s, e, mask) = changes_when_mask_ranges[mid]
+    if cp < s {
+      hi = mid
+    } else if cp > e {
+      lo = mid + 1
+    } else {
+      return mask
+    }
+  }
+  0
+}
+
+///|
+/// Grapheme_Extend: Mn + Me plus the stored additions.
+fn grapheme_extend_matches(cp : Int32) -> Bool {
+  let cat = unicode_category(cp)
+  cat == "Mn" ||
+  cat == "Me" ||
+  in_unicode_ranges(grapheme_extend_extra_ranges, cp)
+}
+
+///|
+/// ID_Start: letters + Nl, plus the stored additions,
+/// minus the stored exclusions.
+fn id_start_matches(cp : Int32) -> Bool {
+  if in_unicode_ranges(id_start_excluded_ranges, cp) {
+    return false
+  }
+  let cat = unicode_category(cp)
+  cat == "Lu" ||
+  cat == "Ll" ||
+  cat == "Lt" ||
+  cat == "Lm" ||
+  cat == "Lo" ||
+  cat == "Nl" ||
+  in_unicode_ranges(id_start_extra_ranges, cp)
+}
+
+///|
+/// ID_Continue: ID_Start + Mn + Mc + Nd + Pc plus the
+/// stored additions.
+fn id_continue_matches(cp : Int32) -> Bool {
+  if id_start_matches(cp) {
+    return true
+  }
+  let cat = unicode_category(cp)
+  cat == "Mn" ||
+  cat == "Mc" ||
+  cat == "Nd" ||
+  cat == "Pc" ||
+  in_unicode_ranges(id_continue_extra_ranges, cp)
+}
+
+///|
+/// The script index encoded after the `Script:` /
+/// `ScriptX:` prefix of a canonical property name.
+fn parse_script_index(name : String, prefix_len : Int32) -> Int32 {
+  let chars = name.to_array()
+  let mut index = 0
+  for i in prefix_len..<chars.length() {
+    index = index * 10 + (chars[i].to_int() - '0'.to_int())
+  }
+  index
+}
+
+///|
 /// True when character `c` has the canonical Unicode
 /// property `name` (see `resolve_unicode_property`).
 fn unicode_property_matches(name : String, c : Char) -> Bool {
@@ -1781,6 +1904,52 @@ fn unicode_property_matches(name : String, c : Char) -> Bool {
     "Emoji" => in_unicode_ranges(emoji_ranges, cp)
     "Math" => in_unicode_ranges(math_ranges, cp)
     "Assigned" => unicode_category(cp) != "Cn"
+    "Bidi_Control" => in_unicode_ranges(bidi_control_ranges, cp)
+    "Bidi_Mirrored" => in_unicode_ranges(bidi_mirrored_ranges, cp)
+    "Cased" => {
+      let cat = unicode_category(cp)
+      cat == "Lu" ||
+      cat == "Ll" ||
+      cat == "Lt" ||
+      in_unicode_ranges(cased_extra_ranges, cp)
+    }
+    "Case_Ignorable" => {
+      let cat = unicode_category(cp)
+      cat == "Mn" ||
+      cat == "Me" ||
+      cat == "Cf" ||
+      cat == "Lm" ||
+      cat == "Sk" ||
+      in_unicode_ranges(case_ignorable_extra_ranges, cp)
+    }
+    "Changes_When_Lowercased" => changes_when_mask(cp) % 2 == 1
+    "Changes_When_Uppercased" => changes_when_mask(cp) / 2 % 2 == 1
+    "Changes_When_Titlecased" => changes_when_mask(cp) / 4 % 2 == 1
+    "Changes_When_Casefolded" => changes_when_mask(cp) / 8 % 2 == 1
+    "Changes_When_Casemapped" => changes_when_mask(cp) % 16 != 0
+    "Changes_When_NFKC_Casefolded" => changes_when_mask(cp) / 16 % 2 == 1
+    "Grapheme_Extend" => grapheme_extend_matches(cp)
+    "Grapheme_Base" => {
+      // Assigned, minus the format/control/surrogate/
+      // private-use and line/paragraph-separator
+      // categories, minus Grapheme_Extend.
+      let cat = unicode_category(cp)
+      cat != "Cn" &&
+      cat != "Cc" &&
+      cat != "Cf" &&
+      cat != "Cs" &&
+      cat != "Co" &&
+      cat != "Zl" &&
+      cat != "Zp" &&
+      !grapheme_extend_matches(cp)
+    }
+    "ID_Start" => id_start_matches(cp)
+    "ID_Continue" => id_continue_matches(cp)
+    "XID_Start" =>
+      id_start_matches(cp) && !in_unicode_ranges(xid_start_excluded_ranges, cp)
+    "XID_Continue" =>
+      id_continue_matches(cp) &&
+      !in_unicode_ranges(xid_continue_excluded_ranges, cp)
     "Dash" => in_unicode_ranges(dash_ranges, cp)
     "Default_Ignorable_Code_Point" =>
       in_unicode_ranges(default_ignorable_code_point_ranges, cp)
@@ -1811,44 +1980,25 @@ fn unicode_property_matches(name : String, c : Char) -> Bool {
     "Terminal_Punctuation" => in_unicode_ranges(terminal_punctuation_ranges, cp)
     "Unified_Ideograph" => in_unicode_ranges(unified_ideograph_ranges, cp)
     "Variation_Selector" => in_unicode_ranges(variation_selector_ranges, cp)
-    "Script:Latin" => in_unicode_ranges(script_latin_ranges, cp)
-    "Script:Greek" => in_unicode_ranges(script_greek_ranges, cp)
-    "Script:Cyrillic" => in_unicode_ranges(script_cyrillic_ranges, cp)
-    "Script:Armenian" => in_unicode_ranges(script_armenian_ranges, cp)
-    "Script:Hebrew" => in_unicode_ranges(script_hebrew_ranges, cp)
-    "Script:Arabic" => in_unicode_ranges(script_arabic_ranges, cp)
-    "Script:Devanagari" => in_unicode_ranges(script_devanagari_ranges, cp)
-    "Script:Thai" => in_unicode_ranges(script_thai_ranges, cp)
-    "Script:Tibetan" => in_unicode_ranges(script_tibetan_ranges, cp)
-    "Script:Mongolian" => in_unicode_ranges(script_mongolian_ranges, cp)
-    "Script:Ethiopic" => in_unicode_ranges(script_ethiopic_ranges, cp)
-    "Script:Georgian" => in_unicode_ranges(script_georgian_ranges, cp)
-    "Script:Hangul" => in_unicode_ranges(script_hangul_ranges, cp)
-    "Script:Han" => in_unicode_ranges(script_han_ranges, cp)
-    "Script:Hiragana" => in_unicode_ranges(script_hiragana_ranges, cp)
-    "Script:Katakana" => in_unicode_ranges(script_katakana_ranges, cp)
-    "Script:Bopomofo" => in_unicode_ranges(script_bopomofo_ranges, cp)
-    "Script:Common" => in_unicode_ranges(script_common_ranges, cp)
-    "Script:Inherited" => in_unicode_ranges(script_inherited_ranges, cp)
-    "ScriptX:Latin" => in_unicode_ranges(scriptx_latin_ranges, cp)
-    "ScriptX:Greek" => in_unicode_ranges(scriptx_greek_ranges, cp)
-    "ScriptX:Cyrillic" => in_unicode_ranges(scriptx_cyrillic_ranges, cp)
-    "ScriptX:Armenian" => in_unicode_ranges(scriptx_armenian_ranges, cp)
-    "ScriptX:Hebrew" => in_unicode_ranges(scriptx_hebrew_ranges, cp)
-    "ScriptX:Arabic" => in_unicode_ranges(scriptx_arabic_ranges, cp)
-    "ScriptX:Devanagari" => in_unicode_ranges(scriptx_devanagari_ranges, cp)
-    "ScriptX:Thai" => in_unicode_ranges(scriptx_thai_ranges, cp)
-    "ScriptX:Tibetan" => in_unicode_ranges(scriptx_tibetan_ranges, cp)
-    "ScriptX:Mongolian" => in_unicode_ranges(scriptx_mongolian_ranges, cp)
-    "ScriptX:Ethiopic" => in_unicode_ranges(scriptx_ethiopic_ranges, cp)
-    "ScriptX:Georgian" => in_unicode_ranges(scriptx_georgian_ranges, cp)
-    "ScriptX:Hangul" => in_unicode_ranges(scriptx_hangul_ranges, cp)
-    "ScriptX:Han" => in_unicode_ranges(scriptx_han_ranges, cp)
-    "ScriptX:Hiragana" => in_unicode_ranges(scriptx_hiragana_ranges, cp)
-    "ScriptX:Katakana" => in_unicode_ranges(scriptx_katakana_ranges, cp)
-    "ScriptX:Bopomofo" => in_unicode_ranges(scriptx_bopomofo_ranges, cp)
-    "ScriptX:Common" => in_unicode_ranges(scriptx_common_ranges, cp)
-    "ScriptX:Inherited" => in_unicode_ranges(scriptx_inherited_ranges, cp)
+    _ if name.length() > 7 && name[0:7].to_owned() == "Script:" => {
+      let index = parse_script_index(name, 7)
+      unicode_script_of(cp) == index
+    }
+    _ if name.length() > 8 && name[0:8].to_owned() == "ScriptX:" => {
+      // scx = (sc - excluded) + extra; for Inherited and
+      // Common the excluded part is the larger one.
+      let index = parse_script_index(name, 8)
+      in_scriptx_ranges(
+        unicode_scriptx_extra_ranges, unicode_scriptx_extra_offsets, index, cp,
+      ) ||
+      (
+        unicode_script_of(cp) == index &&
+        !in_scriptx_ranges(
+          unicode_scriptx_excluded_ranges, unicode_scriptx_excluded_offsets, index,
+          cp,
+        )
+      )
+    }
     // Otherwise the name is a general-category code:
     // a one-letter code matches the whole major class.
     _ => {

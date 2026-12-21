@@ -120,13 +120,18 @@ const tables = [
 ];
 
 // Further ECMA-262 binary properties whose tables stay
-// small. The large derived sets (ID_Start / ID_Continue /
-// XID_*, Grapheme_*, the Changes_When_* family, Cased,
-// Case_Ignorable, Alphabetic-sized tables) are not stored;
-// `Assigned` needs no table (it is "category is not Cn").
+// small. The large derived sets are stored as small
+// deltas against the category table below (ID_Start /
+// ID_Continue / XID_*, Grapheme_Extend, Cased,
+// Case_Ignorable) or as one shared mask table (the
+// Changes_When_* family); `Assigned` and `Grapheme_Base`
+// need no table (they are derived from the category
+// table in pattern.mbt).
 // Names here are the canonical property names; the table
 // name is the lowercased name plus `_ranges`.
 const binaryProperties = [
+  "Bidi_Control",
+  "Bidi_Mirrored",
   "Dash",
   "Default_Ignorable_Code_Point",
   "Deprecated",
@@ -161,23 +166,358 @@ for (const prop of binaryProperties) {
   ]);
 }
 
+// Derived binary properties as deltas against the
+// general-category table (plus, for ID_Continue and the
+// XID pair, against ID_Start / ID_Continue themselves).
+// Each delta is verified exact against the full set
+// before it is emitted.
+const catSet = (c) => catSets[categories.indexOf(c)];
+function deltaTables(name, full, base) {
+  const add = minus(full, base);
+  const remove = minus(base, full);
+  // Reconstruct and compare, so a wrong base fails the
+  // generation instead of shipping a wrong table.
+  const rebuilt = minus(union(base, add), remove);
+  if (
+    rebuilt.size !== full.size ||
+    [...full].some((cp) => !rebuilt.has(cp))
+  ) {
+    throw new Error(`delta reconstruction failed for ${name}`);
+  }
+  if (add.size > 0) tables.push([`${name}_extra_ranges`, rangesOf(add)]);
+  if (remove.size > 0) {
+    tables.push([`${name}_excluded_ranges`, rangesOf(remove)]);
+  }
+}
+const idStart = propertySet("ID_Start");
+const idContinue = propertySet("ID_Continue");
+deltaTables("id_start", idStart, union(letters, catSet("Nl")));
+deltaTables(
+  "id_continue",
+  idContinue,
+  union(idStart, catSet("Mn"), catSet("Mc"), catSet("Nd"), catSet("Pc")),
+);
+deltaTables("xid_start", propertySet("XID_Start"), idStart);
+deltaTables("xid_continue", propertySet("XID_Continue"), idContinue);
+deltaTables(
+  "cased",
+  propertySet("Cased"),
+  union(catSet("Lu"), catSet("Ll"), catSet("Lt")),
+);
+deltaTables(
+  "case_ignorable",
+  propertySet("Case_Ignorable"),
+  union(catSet("Mn"), catSet("Me"), catSet("Cf"), catSet("Lm"), catSet("Sk")),
+);
+deltaTables(
+  "grapheme_extend",
+  propertySet("Grapheme_Extend"),
+  union(catSet("Mn"), catSet("Me")),
+);
+
+// The Changes_When_* family shares one mask table:
+// bit 0 Lowercased, 1 Uppercased, 2 Titlecased,
+// 3 Casefolded, 4 NFKC_Casefolded. Casemapped is
+// "any of bits 0-3", verified here.
+const changesSets = [
+  "Changes_When_Lowercased",
+  "Changes_When_Uppercased",
+  "Changes_When_Titlecased",
+  "Changes_When_Casefolded",
+  "Changes_When_NFKC_Casefolded",
+].map(propertySet);
+{
+  const casemapped = propertySet("Changes_When_Casemapped");
+  const union4 = union(...changesSets.slice(0, 4));
+  if (
+    casemapped.size !== union4.size ||
+    [...casemapped].some((cp) => !union4.has(cp))
+  ) {
+    throw new Error("Changes_When_Casemapped is not the union of bits 0-3");
+  }
+}
+const changesMaskRanges = [];
+{
+  let start = -1;
+  let prevMask = 0;
+  for (let cp = 0; cp <= MAX + 1; cp++) {
+    let mask = 0;
+    if (cp <= MAX) {
+      changesSets.forEach((set, i) => {
+        if (set.has(cp)) mask |= 1 << i;
+      });
+    }
+    if (mask !== prevMask) {
+      if (prevMask !== 0) changesMaskRanges.push([start, cp - 1, prevMask]);
+      start = cp;
+      prevMask = mask;
+    }
+  }
+}
+
+// Every Unicode script value ECMA-262 accepts (long
+// name and four-letter code), in PropertyValueAliases
+// order. Generation verifies that the Script values
+// partition the whole code space exactly, so a missing
+// script fails the build instead of shipping silently.
 const scripts = [
-  "Latin", "Greek", "Cyrillic", "Armenian", "Hebrew", "Arabic",
-  "Devanagari", "Thai", "Tibetan", "Mongolian", "Ethiopic",
-  "Georgian", "Hangul", "Han", "Hiragana", "Katakana",
-  "Bopomofo", "Common", "Inherited",
+  ["Adlm", "Adlam"],
+  ["Aghb", "Caucasian_Albanian"],
+  ["Ahom", "Ahom"],
+  ["Arab", "Arabic"],
+  ["Armi", "Imperial_Aramaic"],
+  ["Armn", "Armenian"],
+  ["Avst", "Avestan"],
+  ["Bali", "Balinese"],
+  ["Bamu", "Bamum"],
+  ["Bass", "Bassa_Vah"],
+  ["Batk", "Batak"],
+  ["Beng", "Bengali"],
+  ["Bhks", "Bhaiksuki"],
+  ["Bopo", "Bopomofo"],
+  ["Brah", "Brahmi"],
+  ["Brai", "Braille"],
+  ["Bugi", "Buginese"],
+  ["Buhd", "Buhid"],
+  ["Cakm", "Chakma"],
+  ["Cans", "Canadian_Aboriginal"],
+  ["Cari", "Carian"],
+  ["Cham", "Cham"],
+  ["Cher", "Cherokee"],
+  ["Chrs", "Chorasmian"],
+  ["Copt", "Coptic"],
+  ["Cpmn", "Cypro_Minoan"],
+  ["Cprt", "Cypriot"],
+  ["Cyrl", "Cyrillic"],
+  ["Deva", "Devanagari"],
+  ["Diak", "Dives_Akuru"],
+  ["Dogr", "Dogra"],
+  ["Dsrt", "Deseret"],
+  ["Dupl", "Duployan"],
+  ["Egyp", "Egyptian_Hieroglyphs"],
+  ["Elba", "Elbasan"],
+  ["Elym", "Elymaic"],
+  ["Ethi", "Ethiopic"],
+  ["Geor", "Georgian"],
+  ["Glag", "Glagolitic"],
+  ["Gong", "Gunjala_Gondi"],
+  ["Gonm", "Masaram_Gondi"],
+  ["Goth", "Gothic"],
+  ["Gran", "Grantha"],
+  ["Grek", "Greek"],
+  ["Gujr", "Gujarati"],
+  ["Guru", "Gurmukhi"],
+  ["Hang", "Hangul"],
+  ["Hani", "Han"],
+  ["Hano", "Hanunoo"],
+  ["Hatr", "Hatran"],
+  ["Hebr", "Hebrew"],
+  ["Hira", "Hiragana"],
+  ["Hluw", "Anatolian_Hieroglyphs"],
+  ["Hmng", "Pahawh_Hmong"],
+  ["Hmnp", "Nyiakeng_Puachue_Hmong"],
+  ["Hung", "Old_Hungarian"],
+  ["Ital", "Old_Italic"],
+  ["Java", "Javanese"],
+  ["Kali", "Kayah_Li"],
+  ["Kana", "Katakana"],
+  ["Kawi", "Kawi"],
+  ["Khar", "Kharoshthi"],
+  ["Khmr", "Khmer"],
+  ["Khoj", "Khojki"],
+  ["Kits", "Khitan_Small_Script"],
+  ["Knda", "Kannada"],
+  ["Kthi", "Kaithi"],
+  ["Lana", "Tai_Tham"],
+  ["Laoo", "Lao"],
+  ["Latn", "Latin"],
+  ["Lepc", "Lepcha"],
+  ["Limb", "Limbu"],
+  ["Lina", "Linear_A"],
+  ["Linb", "Linear_B"],
+  ["Lisu", "Lisu"],
+  ["Lyci", "Lycian"],
+  ["Lydi", "Lydian"],
+  ["Mahj", "Mahajani"],
+  ["Maka", "Makasar"],
+  ["Mand", "Mandaic"],
+  ["Mani", "Manichaean"],
+  ["Marc", "Marchen"],
+  ["Medf", "Medefaidrin"],
+  ["Mend", "Mende_Kikakui"],
+  ["Merc", "Meroitic_Cursive"],
+  ["Mero", "Meroitic_Hieroglyphs"],
+  ["Mlym", "Malayalam"],
+  ["Modi", "Modi"],
+  ["Mong", "Mongolian"],
+  ["Mroo", "Mro"],
+  ["Mtei", "Meetei_Mayek"],
+  ["Mult", "Multani"],
+  ["Mymr", "Myanmar"],
+  ["Nagm", "Nag_Mundari"],
+  ["Nand", "Nandinagari"],
+  ["Narb", "Old_North_Arabian"],
+  ["Nbat", "Nabataean"],
+  ["Newa", "Newa"],
+  ["Nkoo", "Nko"],
+  ["Nshu", "Nushu"],
+  ["Ogam", "Ogham"],
+  ["Olck", "Ol_Chiki"],
+  ["Orkh", "Old_Turkic"],
+  ["Orya", "Oriya"],
+  ["Osge", "Osage"],
+  ["Osma", "Osmanya"],
+  ["Ougr", "Old_Uyghur"],
+  ["Palm", "Palmyrene"],
+  ["Pauc", "Pau_Cin_Hau"],
+  ["Perm", "Old_Permic"],
+  ["Phag", "Phags_Pa"],
+  ["Phli", "Inscriptional_Pahlavi"],
+  ["Phlp", "Psalter_Pahlavi"],
+  ["Phnx", "Phoenician"],
+  ["Plrd", "Miao"],
+  ["Prti", "Inscriptional_Parthian"],
+  ["Rjng", "Rejang"],
+  ["Rohg", "Hanifi_Rohingya"],
+  ["Runr", "Runic"],
+  ["Samr", "Samaritan"],
+  ["Sarb", "Old_South_Arabian"],
+  ["Saur", "Saurashtra"],
+  ["Sgnw", "SignWriting"],
+  ["Shaw", "Shavian"],
+  ["Shrd", "Sharada"],
+  ["Sidd", "Siddham"],
+  ["Sind", "Khudawadi"],
+  ["Sinh", "Sinhala"],
+  ["Sogd", "Sogdian"],
+  ["Sogo", "Old_Sogdian"],
+  ["Sora", "Sora_Sompeng"],
+  ["Soyo", "Soyombo"],
+  ["Sund", "Sundanese"],
+  ["Sylo", "Syloti_Nagri"],
+  ["Syrc", "Syriac"],
+  ["Tagb", "Tagbanwa"],
+  ["Takr", "Takri"],
+  ["Tale", "Tai_Le"],
+  ["Talu", "New_Tai_Lue"],
+  ["Taml", "Tamil"],
+  ["Tang", "Tangut"],
+  ["Tavt", "Tai_Viet"],
+  ["Telu", "Telugu"],
+  ["Tfng", "Tifinagh"],
+  ["Tglg", "Tagalog"],
+  ["Thaa", "Thaana"],
+  ["Thai", "Thai"],
+  ["Tibt", "Tibetan"],
+  ["Tirh", "Tirhuta"],
+  ["Tnsa", "Tangsa"],
+  ["Toto", "Toto"],
+  ["Ugar", "Ugaritic"],
+  ["Vaii", "Vai"],
+  ["Vith", "Vithkuqi"],
+  ["Wara", "Warang_Citi"],
+  ["Wcho", "Wancho"],
+  ["Xpeo", "Old_Persian"],
+  ["Xsux", "Cuneiform"],
+  ["Yezi", "Yezidi"],
+  ["Yiii", "Yi"],
+  ["Zanb", "Zanabazar_Square"],
+  ["Zinh", "Inherited"],
+  ["Zyyy", "Common"],
+  ["Zzzz", "Unknown"],
+  ["Gara", "Garay"],
+  ["Gukh", "Gurung_Khema"],
+  ["Krai", "Kirat_Rai"],
+  ["Onao", "Ol_Onal"],
+  ["Sunu", "Sunuwar"],
+  ["Todr", "Todhri"],
+  ["Tutg", "Tulu_Tigalari"],
+  ["Berf", "Beria_Erfe"],
+  ["Sidt", "Sidetic"],
+  ["Tols", "Tolong_Siki"],
+  ["Tayo", "Tai_Yo"]
 ];
-for (const script of scripts) {
-  tables.push([
-    `script_${script.toLowerCase()}_ranges`,
-    rangesOf(propertySet(`sc=${script}`)),
-  ]);
-  // Script_Extensions (`scx=`): characters used with the
-  // script beyond those whose Script value it is.
-  tables.push([
-    `scriptx_${script.toLowerCase()}_ranges`,
-    rangesOf(propertySet(`scx=${script}`)),
-  ]);
+const scriptSets = scripts.map(([, name]) => propertySet(`sc=${name}`));
+const scriptxSets = scripts.map(([, name]) =>
+  propertySet(`scx=${name}`),
+);
+{
+  const cover = new Int16Array(MAX + 1);
+  for (const set of scriptSets) {
+    for (const cp of set) cover[cp] += 1;
+  }
+  for (let cp = 0; cp <= MAX; cp++) {
+    if (cover[cp] !== 1) {
+      throw new Error(
+        `script partition broken at U+${cp.toString(16)}: ${cover[cp]}`,
+      );
+    }
+  }
+  // Script_Extensions is a superset of Script for real
+  // scripts, but a subset for Inherited / Common (their
+  // characters used with specific scripts list those
+  // scripts instead), so both deltas are stored and the
+  // reconstruction is verified below.
+}
+// Merged intervals of constant script index.
+const scriptIntervals = [];
+{
+  const indexOf = new Int32Array(MAX + 1);
+  scriptSets.forEach((set, i) => {
+    for (const cp of set) indexOf[cp] = i;
+  });
+  let start = 0;
+  for (let cp = 1; cp <= MAX + 1; cp++) {
+    if (cp > MAX || indexOf[cp] !== indexOf[start]) {
+      scriptIntervals.push([start, cp - 1, indexOf[start]]);
+      start = cp;
+    }
+  }
+}
+// Script_Extensions as deltas against Script, grouped
+// by script index with offsets tables for binary
+// search: scx = (sc - excluded) + extra.
+const scriptxExtra = [];
+const scriptxExtraOffsets = [0];
+const scriptxExcluded = [];
+const scriptxExcludedOffsets = [0];
+scripts.forEach(([, name], i) => {
+  const extra = minus(scriptxSets[i], scriptSets[i]);
+  const excluded = minus(scriptSets[i], scriptxSets[i]);
+  const rebuilt = union(minus(scriptSets[i], excluded), extra);
+  if (
+    rebuilt.size !== scriptxSets[i].size ||
+    [...scriptxSets[i]].some((cp) => !rebuilt.has(cp))
+  ) {
+    throw new Error(`scx reconstruction failed for ${name}`);
+  }
+  for (const [s, e] of rangesOf(extra)) scriptxExtra.push([s, e]);
+  scriptxExtraOffsets.push(scriptxExtra.length);
+  for (const [s, e] of rangesOf(excluded)) {
+    scriptxExcluded.push([s, e]);
+  }
+  scriptxExcludedOffsets.push(scriptxExcluded.length);
+});
+// Normalized (lowercase, no `_`/`-`/space) script names
+// and codes, sorted for binary search. Qaai is the
+// PropertyValueAliases alias for Inherited.
+const scriptNames = [];
+scripts.forEach(([code, name], i) => {
+  const norm = (v) => v.toLowerCase().replace(/[_\- ]/g, "");
+  scriptNames.push([norm(name), i]);
+  scriptNames.push([norm(code), i]);
+});
+scriptNames.push(["qaai", scripts.findIndex(([, n]) => n === "Inherited")]);
+scriptNames.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+// A script whose name equals its code (Ahom) appears
+// once; a name shared by two scripts is a build error.
+for (let i = scriptNames.length - 1; i > 0; i--) {
+  if (scriptNames[i][0] === scriptNames[i - 1][0]) {
+    if (scriptNames[i][1] !== scriptNames[i - 1][1]) {
+      throw new Error(`duplicate script name ${scriptNames[i][0]}`);
+    }
+    scriptNames.splice(i, 1);
+  }
 }
 
 const out = [];
@@ -208,4 +548,75 @@ for (const [name, ranges] of tables) {
   }
   out.push("]");
 }
+out.push("");
+out.push("///|");
+out.push("/// Changes_When_* mask table (see");
+out.push("/// scripts/gen_unicode_props.mjs): bit 0");
+out.push("/// Lowercased, 1 Uppercased, 2 Titlecased,");
+out.push("/// 3 Casefolded, 4 NFKC_Casefolded.");
+out.push(
+  "let changes_when_mask_ranges : Array[(Int32, Int32, Int32)] = [",
+);
+for (const [s, e, m] of changesMaskRanges) {
+  out.push(`  (${s}, ${e}, ${m}),`);
+}
+out.push("]");
+out.push("");
+out.push("///|");
+out.push("/// Script intervals: merged ranges of constant");
+out.push("/// script index (see `unicode_script_names`).");
+out.push(
+  "let unicode_script_intervals : Array[(Int32, Int32, Int32)] = [",
+);
+for (const [s, e, i] of scriptIntervals) {
+  out.push(`  (${s}, ${e}, ${i}),`);
+}
+out.push("]");
+out.push("");
+out.push("///|");
+out.push("/// Script_Extensions deltas against Script,");
+out.push("/// grouped by script index; script i owns");
+out.push("/// entries offsets[i] ..< offsets[i + 1].");
+out.push("/// scx = (sc - excluded) + extra.");
+out.push(
+  "let unicode_scriptx_extra_ranges : Array[(Int32, Int32)] = [",
+);
+for (const [s, e] of scriptxExtra) {
+  out.push(`  (${s}, ${e}),`);
+}
+out.push("]");
+out.push("");
+out.push("///|");
+out.push("let unicode_scriptx_extra_offsets : Array[Int32] = [");
+for (const o of scriptxExtraOffsets) {
+  out.push(`  ${o},`);
+}
+out.push("]");
+out.push("");
+out.push("///|");
+out.push(
+  "let unicode_scriptx_excluded_ranges : Array[(Int32, Int32)] = [",
+);
+for (const [s, e] of scriptxExcluded) {
+  out.push(`  (${s}, ${e}),`);
+}
+out.push("]");
+out.push("");
+out.push("///|");
+out.push("let unicode_scriptx_excluded_offsets : Array[Int32] = [");
+for (const o of scriptxExcludedOffsets) {
+  out.push(`  ${o},`);
+}
+out.push("]");
+out.push("");
+out.push("///|");
+out.push("/// Normalized script names and four-letter");
+out.push("/// codes mapped to script index, sorted.");
+out.push(
+  "let unicode_script_names : Array[(String, Int32)] = [",
+);
+for (const [name, i] of scriptNames) {
+  out.push(`  ("${name}", ${i}),`);
+}
+out.push("]");
 console.log(out.join("\n"));
