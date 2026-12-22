@@ -38,7 +38,7 @@
 </ul>
 </aside>
 <h1 id="api-概览">API 概览</h1>
-<p>moonmark 的主包是 <code>yuxuan-fan/moonmark/src</code>，在 MoonBit 里以 <code>@moonmark</code> 引用。下面是常用入口；完整清单见 <code>src/</code> 各模块的公开函数与 <code>pkg.generated.mbti</code>。用法示例见<a href="guide.html">使用指南</a>。</p>
+<p>moonmark 的主包是 <code>yuxuan-fan/moonmark/src</code>，在 MoonBit 里以 <code>@moonmark</code> 引用；它重新导出全部子包的公开类型与函数。也可以只导入子包（拆分尚未随注册表版本发布，当前 0.35.0 请仍用主包）：<code>src/core</code>（Markdown 与文档工具）、<code>src/config</code>（JSON/TOML/YAML 与 JSON Schema）、<code>src/regex</code>（正则引擎）、<code>src/site</code>（文档站生成）。下面是常用入口（以主包名为准，子包里同名）；完整清单见各子包的 <code>pkg.generated.mbti</code>。用法示例见<a href="guide.html">使用指南</a>。</p>
 <h2 id="渲染">渲染</h2>
 <table>
 <thead>

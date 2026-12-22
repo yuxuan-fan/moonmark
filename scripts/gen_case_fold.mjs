@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generate src/case_fold.mbt: case-equivalence tables for
+// Generate src/regex/case_fold.mbt: case-equivalence tables for
 // the regex engine's `i` flag (see `pattern.mbt`).
 //
 // Two equivalences, both from ECMA-262 `Canonicalize`:
@@ -26,7 +26,7 @@
 // Copyright © 1991-2026 Unicode, Inc.; Unicode License
 // v3. See THIRD_PARTY_NOTICES.md.
 //
-// Usage: node scripts/gen_case_fold.mjs > src/case_fold.mbt
+// Usage: node scripts/gen_case_fold.mjs > src/regex/case_fold.mbt
 // Requires a Node runtime whose Unicode version is 17.0
 // (process.versions.unicode); the script refuses to run
 // otherwise, so the tables cannot silently drift.

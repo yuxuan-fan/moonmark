@@ -18,6 +18,20 @@ moon add yuxuan-fan/moonmark
 在 `moon.pkg` 里导入主包 `yuxuan-fan/moonmark/src`，即可用
 `@moonmark.render(...)` 等 API。
 
+也可以只导入需要的子包（子包拆分尚未随注册表版本发布，
+当前 0.35.0 请仍用主包；拆分细节见 CHANGELOG 的
+Unreleased 一节）：
+
+| 子包 | 内容 |
+| --- | --- |
+| `yuxuan-fan/moonmark/src/core` | Markdown 解析/渲染、GFM、AST、linter、目录、diff、HTML→Markdown 等 |
+| `yuxuan-fan/moonmark/src/config` | JSON / TOML / YAML 解析与互转、JSON Schema 校验 |
+| `yuxuan-fan/moonmark/src/regex` | ECMA-262 正则引擎 |
+| `yuxuan-fan/moonmark/src/site` | 文档站生成与校验（建在 core + config 之上） |
+
+主包 `src` 重新导出全部子包的公开类型与函数，旧代码
+无需改动。示例见 `examples/subpackages/`。
+
 JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
 附类型声明）：
 
@@ -267,7 +281,12 @@ cmark、pulldown-cmark 等没有在这台机器上跑过。
 ## 项目结构
 
 ```
-src/          主包：解析器、渲染器与工具
+src/          主包：重新导出全部子包 + CLI 逻辑与黑盒测试
+src/core/     Markdown 解析/渲染与文档工具
+src/config/   JSON / TOML / YAML、互转、JSON Schema
+src/regex/    ECMA-262 正则引擎与 Unicode 数据表
+src/site/     文档站生成与校验
+src/internal/ 子包共享的底层助手（非稳定 API）
 cmd/moonmark/ CLI 入口（cmd/main/ 为旧入口）
 cmd/bench/    性能基准
 demo/         浏览器演示页（wasm-gc 构建 + JS 回退）
@@ -293,32 +312,32 @@ MIT 许可仅覆盖自有代码，**不替代、也不重新授权**这些资料
 它们仍遵循各自的原始许可，完整署名与许可文本见
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
 
-- **CommonMark 规范示例**（`src/spec_data.mbt`，655 例）：Copyright (C)
+- **CommonMark 规范示例**（`src/core/spec_data.mbt`，655 例）：Copyright (C)
   2014-16 John MacFarlane，Creative Commons Attribution-ShareAlike 4.0
   International（CC BY-SA 4.0，
   https://creativecommons.org/licenses/by-sa/4.0/）
 - **GitHub Flavored Markdown / cmark-gfm 示例**
-  （`src/gfm_spec_data.mbt`，59 例）：`test/spec.txt` 24 例为
+  （`src/core/gfm_spec_data.mbt`，59 例）：`test/spec.txt` 24 例为
   GitHub, Inc.（基于 John MacFarlane 的 CommonMark 规范），
   CC BY-SA 4.0；`test/extensions.txt` 29 例为
   Copyright (c) 2016 Yuki Izumi，CC BY-SA 4.0；
   `test/regression.txt` 6 例为 Copyright (c) 2014 John MacFarlane，
   BSD 2-Clause License
-- **toml-test**（`src/toml_spec_data.mbt`、`src/toml_spec_data_11.mbt`）：
+- **toml-test**（`src/config/toml_spec_data.mbt`、`src/config/toml_spec_data_11.mbt`）：
   Copyright (c) 2018 TOML authors，MIT License
-- **JSONTestSuite**（`src/json_spec_data.mbt`）：Copyright (c) 2016
+- **JSONTestSuite**（`src/config/json_spec_data.mbt`）：Copyright (c) 2016
   Nicolas Seriot，MIT License
-- **yaml-test-suite**（逐轮测试文件 `src/round*_test.mbt`，共 343 例，
+- **yaml-test-suite**（逐轮测试文件 `src/yaml_suite_*_test.mbt`，共 343 例，
   文件清单见 THIRD_PARTY_NOTICES.md）：Copyright (c) 2016-2020
   Ingy döt Net，MIT License
-- **WHATWG HTML 命名字符引用**（`src/entities.mbt`，2,125 个分号结尾
+- **WHATWG HTML 命名字符引用**（`src/core/entities.mbt`，2,125 个分号结尾
   名称）：Copyright © WHATWG (Apple, Google, Mozilla, Microsoft)，
   HTML Standard 为 Creative Commons Attribution 4.0 International
   （CC BY 4.0，https://creativecommons.org/licenses/by/4.0/），并入
   源码的部分为 BSD 3-Clause License
 - **Unicode Character Database**（Unicode 17.0）：通用类别 P 与 S
-  （`src/punct.mbt`，334 个码点范围），以及正则 `\p{...}` 用的
-  通用类别区间、派生属性与文字系统范围（`src/unicode_props.mbt`，
+  （`src/core/punct.mbt`，334 个码点范围），以及正则 `\p{...}` 用的
+  通用类别区间、派生属性与文字系统范围（`src/regex/unicode_props.mbt`，
   由 `scripts/gen_unicode_props.mjs` 生成）：Copyright © 1991-2026
   Unicode, Inc.，Unicode License v3
   （https://www.unicode.org/license.txt），见

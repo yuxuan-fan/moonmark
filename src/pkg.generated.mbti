@@ -2,19 +2,22 @@
 package "yuxuan-fan/moonmark/src"
 
 import {
-  "moonbitlang/core/debug",
+  "yuxuan-fan/moonmark/src/config",
+  "yuxuan-fan/moonmark/src/core",
+  "yuxuan-fan/moonmark/src/regex",
+  "yuxuan-fan/moonmark/src/site",
 }
 
 // Values
-pub fn analyze_document(String) -> DocAnalysis
+pub fn analyze_document(String) -> @core.DocAnalysis
 
-pub fn analyze_document_with_options(String, Options) -> DocAnalysis
+pub fn analyze_document_with_options(String, @core.Options) -> @core.DocAnalysis
 
-pub fn analyze_report(DocAnalysis) -> String
+pub fn analyze_report(@core.DocAnalysis) -> String
 
-pub fn analyze_report_json(DocAnalysis) -> String
+pub fn analyze_report_json(@core.DocAnalysis) -> String
 
-pub fn apply_gfm_inline(Array[Inline], Options, Array[String]) -> Array[Inline]
+pub fn apply_gfm_inline(Array[@core.Inline], @core.Options, Array[String]) -> Array[@core.Inline]
 
 pub fn ascii_lower(Array[Char]) -> Array[Char]
 
@@ -26,15 +29,15 @@ pub fn bench_html_to_markdown_ms(String, Int32) -> Double
 
 pub fn bench_json_parse_ms(String, Int32) -> Double
 
-pub fn bench_json_serialize_ms(JsonValue, Int32) -> Double
+pub fn bench_json_serialize_ms(@config.JsonValue, Int32) -> Double
 
-pub fn bench_parse_ms(String, Options, Int32) -> Double
+pub fn bench_parse_ms(String, @core.Options, Int32) -> Double
 
-pub fn bench_render_ms(String, Options, Int32) -> Double
+pub fn bench_render_ms(String, @core.Options, Int32) -> Double
 
-pub fn bench_toml_parse_ms(String, TomlVersion, Int32) -> Double
+pub fn bench_toml_parse_ms(String, @config.TomlVersion, Int32) -> Double
 
-pub fn bench_toml_serialize_ms(Map[String, TomlValue], Int32) -> Double
+pub fn bench_toml_serialize_ms(Map[String, @config.TomlValue], Int32) -> Double
 
 pub fn chars_equal(Array[Char], Array[Char]) -> Bool
 
@@ -42,7 +45,7 @@ pub fn chars_start_with_at(Array[Char], Int32, String) -> Bool
 
 pub fn chars_to_string(Array[Char]) -> String
 
-pub fn check_links_with_statuses(String, Map[String, Int32]) -> Array[LintIssue]
+pub fn check_links_with_statuses(String, Map[String, Int32]) -> Array[@core.LintIssue]
 
 pub fn cli_expand_verbs(Array[String]) -> Array[String]
 
@@ -50,49 +53,49 @@ pub fn cli_run(Array[String]) -> Int32
 
 pub fn cli_usage() -> String
 
-pub fn collect_http_links(String) -> Array[LinkCheck]
+pub fn collect_http_links(String) -> Array[@core.LinkCheck]
 
-pub fn commonmark_options() -> Options
+pub fn commonmark_options() -> @core.Options
 
-pub fn config_convert(String, String, String) -> Result[(ConfigFormat, String), String]
+pub fn config_convert(String, String, String) -> Result[(@config.ConfigFormat, String), String]
 
-pub fn config_format_of_name(String) -> ConfigFormat?
+pub fn config_format_of_name(String) -> @config.ConfigFormat?
 
-pub fn config_parse(String, ConfigFormat) -> Result[JsonValue, String]
+pub fn config_parse(String, @config.ConfigFormat) -> Result[@config.JsonValue, String]
 
-pub fn config_serialize(JsonValue, ConfigFormat) -> Result[String, String]
+pub fn config_serialize(@config.JsonValue, @config.ConfigFormat) -> Result[String, String]
 
-pub fn config_validate(String, String, String?) -> Result[(ConfigFormat, Array[String]), String]
+pub fn config_validate(String, String, String?) -> Result[(@config.ConfigFormat, Array[String]), String]
 
 pub fn count_leading_spaces(Array[Char]) -> Int32
 
-pub fn debug_ast(String, Options) -> String
+pub fn debug_ast(String, @core.Options) -> String
 
 pub fn decode_entities(String) -> String
 
-pub fn detect_config_format(String) -> ConfigFormat
+pub fn detect_config_format(String) -> @config.ConfigFormat
 
-pub fn diff_block_lists(Array[Block], Array[Block]) -> Array[DiffEntry]
+pub fn diff_block_lists(Array[@core.Block], Array[@core.Block]) -> Array[@core.DiffEntry]
 
-pub fn diff_counts(Array[DiffEntry]) -> (Int32, Int32, Int32, Int32)
+pub fn diff_counts(Array[@core.DiffEntry]) -> (Int32, Int32, Int32, Int32)
 
-pub fn diff_documents(String, String) -> Array[DiffEntry]
+pub fn diff_documents(String, String) -> Array[@core.DiffEntry]
 
-pub fn diff_documents_with_options(String, String, Options) -> Array[DiffEntry]
+pub fn diff_documents_with_options(String, String, @core.Options) -> Array[@core.DiffEntry]
 
 pub fn diff_html(String, String) -> String
 
-pub fn diff_html_with_options(String, String, Options) -> String
+pub fn diff_html_with_options(String, String, @core.Options) -> String
 
 pub fn diff_report(String, String) -> String
 
-pub fn diff_report_with_options(String, String, Options) -> String
+pub fn diff_report_with_options(String, String, @core.Options) -> String
 
-pub fn doc_page_title(DocPage) -> String
+pub fn doc_page_title(@site.DocPage) -> String
 
-pub fn doc_search_index_json(Array[DocPage], DocSiteConfig) -> String
+pub fn doc_search_index_json(Array[@site.DocPage], @site.DocSiteConfig) -> String
 
-pub fn doc_site_config(String, String) -> DocSiteConfig
+pub fn doc_site_config(String, String) -> @site.DocSiteConfig
 
 pub fn editor_state_json(String) -> String
 
@@ -104,7 +107,7 @@ pub fn escape_text_str(String) -> String
 
 pub fn escape_url(String) -> String
 
-pub fn extra_options() -> Options
+pub fn extra_options() -> @core.Options
 
 pub fn extract_footnotes(String) -> (String, Map[String, String])
 
@@ -116,11 +119,11 @@ pub fn find_ignore_case(Array[Char], String, Int32) -> Int32?
 
 pub fn format_value_is_valid(String, String) -> Bool
 
-pub fn generate_doc_site(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
+pub fn generate_doc_site(Array[@site.DocPage], @site.DocSiteConfig) -> Array[(String, String)]
 
-pub fn generate_doc_site_with_validation(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
+pub fn generate_doc_site_with_validation(Array[@site.DocPage], @site.DocSiteConfig) -> Array[(String, String)]
 
-pub fn gfm_options() -> Options
+pub fn gfm_options() -> @core.Options
 
 pub fn gfm_spec_cases() -> Array[(String, String, String)]
 
@@ -164,29 +167,29 @@ pub fn is_space(Char) -> Bool
 
 pub fn is_unicode_ws(Char) -> Bool
 
-pub fn json_equal(JsonValue, JsonValue) -> Bool
+pub fn json_equal(@config.JsonValue, @config.JsonValue) -> Bool
 
-pub fn json_parse(String) -> Result[JsonValue, String]
+pub fn json_parse(String) -> Result[@config.JsonValue, String]
 
-pub fn json_schema_is_valid(JsonValue, JsonValue) -> Bool
+pub fn json_schema_is_valid(@config.JsonValue, @config.JsonValue) -> Bool
 
-pub fn json_schema_is_valid_with_options(JsonValue, JsonValue, SchemaOptions) -> Bool
+pub fn json_schema_is_valid_with_options(@config.JsonValue, @config.JsonValue, @config.SchemaOptions) -> Bool
 
-pub fn json_schema_validate(JsonValue, JsonValue) -> Array[String]
+pub fn json_schema_validate(@config.JsonValue, @config.JsonValue) -> Array[String]
 
 pub fn json_schema_validate_text(String, String) -> Result[Array[String], String]
 
-pub fn json_schema_validate_text_with_options(String, String, SchemaOptions) -> Result[Array[String], String]
+pub fn json_schema_validate_text_with_options(String, String, @config.SchemaOptions) -> Result[Array[String], String]
 
-pub fn json_schema_validate_with_options(JsonValue, JsonValue, SchemaOptions) -> Array[String]
+pub fn json_schema_validate_with_options(@config.JsonValue, @config.JsonValue, @config.SchemaOptions) -> Array[String]
 
-pub fn json_serialize(JsonValue) -> String
+pub fn json_serialize(@config.JsonValue) -> String
 
-pub fn json_serialize_pretty(JsonValue) -> String
+pub fn json_serialize_pretty(@config.JsonValue) -> String
 
-pub fn json_spec_cases() -> Array[JsonCase]
+pub fn json_spec_cases() -> Array[@config.JsonCase]
 
-pub fn json_to_toml(JsonValue) -> Result[Map[String, TomlValue], String]
+pub fn json_to_toml(@config.JsonValue) -> Result[Map[String, @config.TomlValue], String]
 
 pub fn json_to_toml_text(String) -> Result[String, String]
 
@@ -194,39 +197,39 @@ pub fn link_check_report(String, Map[String, Int32]) -> String
 
 pub fn link_status_label(Int32) -> String
 
-pub fn lint(String) -> Array[LintIssue]
+pub fn lint(String) -> Array[@core.LintIssue]
 
 pub fn lint_report(String) -> String
 
-pub fn lint_report_with_options(String, Options) -> String
+pub fn lint_report_with_options(String, @core.Options) -> String
 
-pub fn lint_with_options(String, Options) -> Array[LintIssue]
+pub fn lint_with_options(String, @core.Options) -> Array[@core.LintIssue]
 
 pub fn lookup_entity(String) -> String?
 
-pub fn math_options() -> Options
+pub fn math_options() -> @core.Options
 
 pub fn normalize_label(Array[Char]) -> Array[Char]
 
-pub fn parse(String) -> (Array[Block], Map[String, LinkRef])
+pub fn parse(String) -> (Array[@core.Block], Map[String, @core.LinkRef])
 
-pub fn parse_blocks(Array[Array[Char]], Int32, Int32, Map[String, LinkRef], Array[Bool]?) -> (Array[Block], Bool)
+pub fn parse_blocks(Array[Array[Char]], Int32, Int32, Map[String, @core.LinkRef], Array[Bool]?) -> (Array[@core.Block], Bool)
 
-pub fn parse_blocks_with_options(Array[Array[Char]], Int32, Int32, Map[String, LinkRef], Array[Bool]?, Options) -> (Array[Block], Bool)
+pub fn parse_blocks_with_options(Array[Array[Char]], Int32, Int32, Map[String, @core.LinkRef], Array[Bool]?, @core.Options) -> (Array[@core.Block], Bool)
 
-pub fn parse_document(String) -> (Array[Block], Map[String, LinkRef])
+pub fn parse_document(String) -> (Array[@core.Block], Map[String, @core.LinkRef])
 
-pub fn parse_document_with_options(String, Options) -> (Array[Block], Map[String, LinkRef])
+pub fn parse_document_with_options(String, @core.Options) -> (Array[@core.Block], Map[String, @core.LinkRef])
 
-pub fn parse_html(String) -> Array[Block]
+pub fn parse_html(String) -> Array[@core.Block]
 
 pub fn parse_html_tag(Array[Char], Int32) -> Int32?
 
-pub fn parse_inline(Array[Char], Map[String, LinkRef]) -> Array[Inline]
+pub fn parse_inline(Array[Char], Map[String, @core.LinkRef]) -> Array[@core.Inline]
 
-pub fn parse_inline_text(String) -> Array[Inline]
+pub fn parse_inline_text(String) -> Array[@core.Inline]
 
-pub fn parse_inline_with_options(Array[Char], Map[String, LinkRef], Options, Array[String]) -> Array[Inline]
+pub fn parse_inline_with_options(Array[Char], Map[String, @core.LinkRef], @core.Options, Array[String]) -> Array[@core.Inline]
 
 pub fn parse_link_destination(Array[Char], Int32) -> (String, Int32)?
 
@@ -234,23 +237,23 @@ pub fn parse_link_label(Array[Char], Int32) -> (Array[Char], Int32)?
 
 pub fn parse_link_title(Array[Char], Int32) -> (String, Int32)?
 
-pub fn parse_site_manifest(String) -> Result[SiteManifest, String]
+pub fn parse_site_manifest(String) -> Result[@site.SiteManifest, String]
 
 pub fn parse_task_marker(Array[Char]) -> (Bool, Array[Char])?
 
-pub fn parse_with_options(String, Options) -> (Array[Block], Map[String, LinkRef])
+pub fn parse_with_options(String, @core.Options) -> (Array[@core.Block], Map[String, @core.LinkRef])
 
 pub fn push_chars(Array[Char], Array[Char]) -> Unit
 
 pub fn quoted_printable_decode(String) -> Result[Array[Int32], String]
 
-pub fn regex_exec(String, String, String, Int32) -> Result[RegexExec, String]
+pub fn regex_exec(String, String, String, Int32) -> Result[@regex.RegexExec, String]
 
 pub fn regex_is_valid(String) -> Bool
 
 pub fn regex_is_valid_with_flags(String, String) -> Bool
 
-pub fn regex_match_all(String, String, String) -> Result[Array[RegexMatch], String]
+pub fn regex_match_all(String, String, String) -> Result[Array[@regex.RegexMatch], String]
 
 pub fn regex_search(String, String) -> Result[Bool, String]
 
@@ -258,57 +261,57 @@ pub fn regex_search_with_flags(String, String, String) -> Result[Bool, String]
 
 pub fn render(String) -> String
 
-pub fn render_ast(Array[Block], Map[String, LinkRef]) -> String
+pub fn render_ast(Array[@core.Block], Map[String, @core.LinkRef]) -> String
 
 pub fn render_chat(String) -> String
 
-pub fn render_document(Array[Block], Map[String, LinkRef]) -> String
+pub fn render_document(Array[@core.Block], Map[String, @core.LinkRef]) -> String
 
-pub fn render_document_sanitized(Array[Block], Map[String, LinkRef], Options, Map[String, String]) -> String
+pub fn render_document_sanitized(Array[@core.Block], Map[String, @core.LinkRef], @core.Options, Map[String, String]) -> String
 
-pub fn render_document_stats(Array[Block], Map[String, LinkRef]) -> (String, Stats)
+pub fn render_document_stats(Array[@core.Block], Map[String, @core.LinkRef]) -> (String, @core.Stats)
 
-pub fn render_document_stats_with_options(Array[Block], Map[String, LinkRef], Options, Map[String, String]) -> (String, Stats)
+pub fn render_document_stats_with_options(Array[@core.Block], Map[String, @core.LinkRef], @core.Options, Map[String, String]) -> (String, @core.Stats)
 
-pub fn render_document_with_options(Array[Block], Map[String, LinkRef], Options, Map[String, String]) -> String
+pub fn render_document_with_options(Array[@core.Block], Map[String, @core.LinkRef], @core.Options, Map[String, String]) -> String
 
 pub fn render_gfm(String) -> String
 
-pub fn render_inline_html(Array[Inline]) -> String
+pub fn render_inline_html(Array[@core.Inline]) -> String
 
-pub fn render_inline_nodes(Array[Inline], Map[String, LinkRef]) -> String
+pub fn render_inline_nodes(Array[@core.Inline], Map[String, @core.LinkRef]) -> String
 
-pub fn render_markdown(Array[Block]) -> String
+pub fn render_markdown(Array[@core.Block]) -> String
 
 pub fn render_math(String) -> String
 
 pub fn render_page(String, String) -> String
 
-pub fn render_page_with_options(String, String, Options) -> String
+pub fn render_page_with_options(String, String, @core.Options) -> String
 
-pub fn render_search_index_json(Array[TocEntry]) -> String
+pub fn render_search_index_json(Array[@core.TocEntry]) -> String
 
-pub fn render_site(Array[SitePage]) -> Array[(String, String)]
+pub fn render_site(Array[@core.SitePage]) -> Array[(String, String)]
 
-pub fn render_site_with_options(Array[SitePage], Options) -> Array[(String, String)]
+pub fn render_site_with_options(Array[@core.SitePage], @core.Options) -> Array[(String, String)]
 
-pub fn render_slides(String, Options) -> Array[String]
+pub fn render_slides(String, @core.Options) -> Array[String]
 
-pub fn render_toc(Array[TocEntry]) -> String
+pub fn render_toc(Array[@core.TocEntry]) -> String
 
-pub fn render_toc_markdown(Array[TocEntry]) -> String
+pub fn render_toc_markdown(Array[@core.TocEntry]) -> String
 
-pub fn render_with_options(String, Options) -> String
+pub fn render_with_options(String, @core.Options) -> String
 
-pub fn render_with_options_and_stats(String, Options) -> (String, Stats)
+pub fn render_with_options_and_stats(String, @core.Options) -> (String, @core.Stats)
 
-pub fn render_with_stats(String) -> (String, Stats)
+pub fn render_with_stats(String) -> (String, @core.Stats)
 
-pub fn search_index(String) -> Array[TocEntry]
+pub fn search_index(String) -> Array[@core.TocEntry]
 
-pub fn site_validation_report_json(SiteValidationReport) -> String
+pub fn site_validation_report_json(@site.SiteValidationReport) -> String
 
-pub fn site_validation_report_md(SiteValidationReport) -> String
+pub fn site_validation_report_md(@site.SiteValidationReport) -> String
 
 pub fn skip_spaces(Array[Char], Int32) -> Int32
 
@@ -316,7 +319,7 @@ pub fn skip_ws_no_blank(Array[Char], Int32) -> Int32?
 
 pub fn slugify(String) -> String
 
-pub fn sort_doc_pages(Array[DocPage]) -> Array[DocPage]
+pub fn sort_doc_pages(Array[@site.DocPage]) -> Array[@site.DocPage]
 
 pub fn spec_cases() -> Array[(String, String)]
 
@@ -326,53 +329,53 @@ pub fn split_lines(String) -> Array[Array[Char]]
 
 pub fn starts_with_ignore_case(Array[Char], String) -> Bool
 
-pub fn stream_feed(Stream, String) -> String
+pub fn stream_feed(@core.Stream, String) -> String
 
-pub fn stream_finish(Stream) -> String
+pub fn stream_finish(@core.Stream) -> String
 
-pub fn stream_new(Options) -> Stream
+pub fn stream_new(@core.Options) -> @core.Stream
 
-pub fn stream_new_gfm() -> Stream
+pub fn stream_new_gfm() -> @core.Stream
 
-pub fn stream_pending(Stream) -> String
+pub fn stream_pending(@core.Stream) -> String
 
 pub fn sub_chars(Array[Char], Int32, Int32) -> Array[Char]
 
-pub fn table_of_contents(String) -> Array[TocEntry]
+pub fn table_of_contents(String) -> Array[@core.TocEntry]
 
 pub fn to_latex(String) -> String
 
-pub fn to_latex_with_options(String, Options) -> String
+pub fn to_latex_with_options(String, @core.Options) -> String
 
 pub fn to_plain_text(String) -> String
 
-pub fn to_plain_text_with_options(String, Options) -> String
+pub fn to_plain_text_with_options(String, @core.Options) -> String
 
-pub fn toml_parse(String) -> Result[Map[String, TomlValue], String]
+pub fn toml_parse(String) -> Result[Map[String, @config.TomlValue], String]
 
-pub fn toml_parse_11(String) -> Result[Map[String, TomlValue], String]
+pub fn toml_parse_11(String) -> Result[Map[String, @config.TomlValue], String]
 
-pub fn toml_parse_version(String, TomlVersion) -> Result[Map[String, TomlValue], String]
+pub fn toml_parse_version(String, @config.TomlVersion) -> Result[Map[String, @config.TomlValue], String]
 
-pub fn toml_schema_validate_text(String, String, TomlVersion) -> Result[Array[String], String]
+pub fn toml_schema_validate_text(String, String, @config.TomlVersion) -> Result[Array[String], String]
 
-pub fn toml_schema_validate_text_with_options(String, String, TomlVersion, SchemaOptions) -> Result[Array[String], String]
+pub fn toml_schema_validate_text_with_options(String, String, @config.TomlVersion, @config.SchemaOptions) -> Result[Array[String], String]
 
-pub fn toml_serialize(Map[String, TomlValue]) -> String
+pub fn toml_serialize(Map[String, @config.TomlValue]) -> String
 
-pub fn toml_serialize_value(TomlValue) -> String
+pub fn toml_serialize_value(@config.TomlValue) -> String
 
-pub fn toml_spec_cases() -> Array[TomlCase]
+pub fn toml_spec_cases() -> Array[@config.TomlCase]
 
-pub fn toml_spec_cases_11() -> Array[TomlCase]
+pub fn toml_spec_cases_11() -> Array[@config.TomlCase]
 
-pub fn toml_table_to_json(Map[String, TomlValue]) -> String
+pub fn toml_table_to_json(Map[String, @config.TomlValue]) -> String
 
-pub fn toml_to_json(TomlValue) -> String
+pub fn toml_to_json(@config.TomlValue) -> String
 
-pub fn toml_to_json_text(String, TomlVersion) -> Result[String, String]
+pub fn toml_to_json_text(String, @config.TomlVersion) -> Result[String, String]
 
-pub fn toml_value_to_json(TomlValue) -> Result[JsonValue, String]
+pub fn toml_value_to_json(@config.TomlValue) -> Result[@config.JsonValue, String]
 
 pub fn trim_chars(Array[Char]) -> Array[Char]
 
@@ -380,11 +383,11 @@ pub fn trim_end_chars(Array[Char]) -> Array[Char]
 
 pub fn trim_start_chars(Array[Char]) -> Array[Char]
 
-pub fn try_definition_list(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
+pub fn try_definition_list(Array[Array[Char]], Int32, Int32) -> (@core.Block, Int32)?
 
-pub fn try_math_block(Array[Array[Char]], Int32, Int32, Int32) -> (Block, Int32)?
+pub fn try_math_block(Array[Array[Char]], Int32, Int32, Int32) -> (@core.Block, Int32)?
 
-pub fn try_table(Array[Array[Char]], Int32, Int32) -> (Block, Int32)?
+pub fn try_table(Array[Array[Char]], Int32, Int32) -> (@core.Block, Int32)?
 
 pub fn unescape_string(String) -> String
 
@@ -392,288 +395,93 @@ pub fn unicode_lowercase(Char) -> Char
 
 pub fn utf8_bytes_to_string(Array[Int32]) -> Result[String, String]
 
-pub fn validate_doc_site(Array[DocPage], DocSiteConfig) -> SiteValidationReport
+pub fn validate_doc_site(Array[@site.DocPage], @site.DocSiteConfig) -> @site.SiteValidationReport
 
 pub fn version() -> String
 
-pub fn with_definition_lists(Options) -> Options
+pub fn with_definition_lists(@core.Options) -> @core.Options
 
-pub fn with_highlight(Options) -> Options
+pub fn with_highlight(@core.Options) -> @core.Options
 
-pub fn with_math(Options) -> Options
+pub fn with_math(@core.Options) -> @core.Options
 
-pub fn with_subscript(Options) -> Options
+pub fn with_subscript(@core.Options) -> @core.Options
 
-pub fn with_superscript(Options) -> Options
+pub fn with_superscript(@core.Options) -> @core.Options
 
 pub fn word_diff_html(String, String) -> String
 
 pub fn word_diff_text(String, String) -> String
 
-pub fn yaml_parse(String) -> Result[JsonValue, String]
+pub fn yaml_parse(String) -> Result[@config.JsonValue, String]
 
-pub fn yaml_parse_all(String) -> Result[Array[JsonValue], String]
+pub fn yaml_parse_all(String) -> Result[Array[@config.JsonValue], String]
 
-pub fn yaml_serialize(JsonValue) -> String
+pub fn yaml_serialize(@config.JsonValue) -> String
 
-pub fn yaml_to_json(JsonValue) -> String
+pub fn yaml_to_json(@config.JsonValue) -> String
 
 // Errors
 
 // Types and methods
-pub enum Block {
-  Heading(Int32, Array[Char])
-  Paragraph(Array[Char])
-  CodeBlock(Array[Char], String)
-  HtmlBlock(Array[Char])
-  ThematicBreak
-  BlockQuote(Array[Block])
-  List(Bool, Int32, Array[Array[Block]], Bool)
-  Table(Array[Array[Char]], Array[Int32], Array[Array[Array[Char]]])
-  DefinitionList(Array[Array[Char]], Array[Array[Char]])
-  MathBlock(Array[Char])
-}
-
-pub(all) struct BrokenLink {
-  url : String
-  line : Int32
-  reason : String
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) enum ConfigFormat {
-  Json
-  Toml
-  Yaml
-}
-pub fn ConfigFormat::name(Self) -> String
-
-pub(all) struct DiffEntry {
-  kind : DiffKind
-  text : String
-  tag : String
-}
-
-pub enum DiffKind {
-  Added
-  Removed
-  Unchanged
-  Changed
-}
-
-pub(all) struct DocAnalysis {
-  words : Int32
-  chars : Int32
-  reading_minutes : Int32
-  headings : Int32
-  h1 : Int32
-  h2 : Int32
-  h3 : Int32
-  h4 : Int32
-  h5 : Int32
-  h6 : Int32
-  paragraphs : Int32
-  links : Int32
-  images : Int32
-  code_blocks : Int32
-  tables : Int32
-  list_items : Int32
-  blocks : Int32
-  issues : Array[String]
-}
-
-pub(all) struct DocPage {
-  slug : String
-  section : String
-  order : Int32
-  markdown : String
-}
-
-pub(all) struct DocSiteConfig {
-  title : String
-  base_url : String
-  gfm : Bool
-  highlight : Bool
-  definition_lists : Bool
-  subscript : Bool
-  superscript : Bool
-}
-
-pub enum Inline {
-  Text(Array[Char])
-  Code(Array[Char])
-  Emph(Array[Inline])
-  Strong(Array[Inline])
-  Link(Array[Inline], String, String)
-  Image(Array[Inline], String, String)
-  HardBreak
-  SoftBreak
-  Html(Array[Char])
-  Removed
-  Strikethrough(Array[Inline])
-  FootnoteRef(String)
-  Subscript(Array[Inline])
-  Superscript(Array[Inline])
-  MathInline(Array[Char])
-  MathDisplay(Array[Char])
-}
-
-pub(all) struct JsonCase {
-  name : String
-  input : String
-  kind : String
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) enum JsonValue {
-  Null
-  Bool(Bool)
-  Int(Int64)
-  Float(Double)
-  String(String)
-  Array(Array[JsonValue])
-  Object(Map[String, JsonValue])
-}
-
-pub(all) struct LinkCheck {
-  url : String
-  line : Int32
-}
-
-pub struct LinkRef {
-  dest : String
-  title : String
-}
-
-pub(all) struct LintIssue {
-  line : Int32
-  rule : String
-  message : String
-}
-
-pub(all) struct Options {
-  gfm : Bool
-  tables : Bool
-  strikethrough : Bool
-  task_lists : Bool
-  autolinks : Bool
-  footnotes : Bool
-  tagfilter : Bool
-  highlight : Bool
-  definition_lists : Bool
-  subscript : Bool
-  superscript : Bool
-  math : Bool
-}
-
-pub struct RegexExec {
-  match_ : RegexMatch?
-  last_index : Int32
-}
-
-pub struct RegexMatch {
-  text : String
-  index : Int32
-  end_index : Int32
-  groups : Array[String?]
-  named_groups : Map[String, String?]
-  indices : Array[(Int32, Int32)?]?
-  named_indices : Map[String, (Int32, Int32)?]?
-}
-
-pub(all) struct SchemaOptions {
-  assert_format : Bool
-  max_ref_depth : Int32
-  registry : SchemaRegistry
-}
-pub fn SchemaOptions::default() -> Self
-
-pub struct SchemaRegistry {
-  schemas : Map[String, JsonValue]
-}
-pub fn SchemaRegistry::new() -> Self
-pub fn SchemaRegistry::register(Self, String, String) -> Result[Unit, String]
-pub fn SchemaRegistry::register_value(Self, String, JsonValue) -> Unit
-
-pub(all) struct SiteManifest {
-  title : String
-  pages : Array[DocPage]
-  config : DocSiteConfig
-}
-
-pub(all) struct SitePage {
-  slug : String
-  title : String
-  markdown : String
-}
-
-pub(all) struct SitePageReport {
-  slug : String
-  title : String
-  words : Int32
-  reading_minutes : Int32
-  headings : Int32
-  lint_issues : Array[LintIssue]
-  broken_links : Array[BrokenLink]
-  external_links : Array[String]
-  heading_issues : Array[String]
-}
-
-pub(all) struct SiteValidationReport {
-  pages : Array[SitePageReport]
-  total_pages : Int32
-  total_words : Int32
-  total_lint_issues : Int32
-  total_broken_links : Int32
-  total_external_links : Int32
-  ok : Bool
-}
-
-pub(all) struct Stats {
-  mut blocks : Int32
-  mut headings : Int32
-  mut links : Int32
-  mut images : Int32
-  mut code_blocks : Int32
-  mut list_items : Int32
-  mut tables : Int32
-}
-
-pub(all) struct Stream {
-  mut pending : String
-  opts : Options
-}
-
-pub(all) struct TocEntry {
-  level : Int32
-  text : String
-  anchor : String
-}
-
-pub(all) struct TomlCase {
-  name : String
-  input : String
-  expected : String
-  valid : Bool
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) enum TomlValue {
-  String(String)
-  Integer(Int64)
-  Float(Double)
-  Boolean(Bool)
-  Datetime(String)
-  Array(Array[TomlValue])
-  Table(Map[String, TomlValue])
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) enum TomlVersion {
-  V10
-  V11
-}
 
 // Type aliases
+pub using @core {type Block}
+
+pub using @site {type BrokenLink}
+
+pub using @config {type ConfigFormat}
+
+pub using @core {type DiffEntry}
+
+pub using @core {type DiffKind}
+
+pub using @core {type DocAnalysis}
+
+pub using @site {type DocPage}
+
+pub using @site {type DocSiteConfig}
+
+pub using @core {type Inline}
+
+pub using @config {type JsonCase}
+
+pub using @config {type JsonValue}
+
+pub using @core {type LinkCheck}
+
+pub using @core {type LinkRef}
+
+pub using @core {type LintIssue}
+
+pub using @core {type Options}
+
+pub using @regex {type RegexExec}
+
+pub using @regex {type RegexMatch}
+
+pub using @config {type SchemaOptions}
+
+pub using @config {type SchemaRegistry}
+
+pub using @site {type SiteManifest}
+
+pub using @core {type SitePage}
+
+pub using @site {type SitePageReport}
+
+pub using @site {type SiteValidationReport}
+
+pub using @core {type Stats}
+
+pub using @core {type Stream}
+
+pub using @core {type TocEntry}
+
+pub using @config {type TomlCase}
+
+pub using @config {type TomlValue}
+
+pub using @config {type TomlVersion}
 
 // Traits

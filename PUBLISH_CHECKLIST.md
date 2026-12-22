@@ -9,7 +9,7 @@
 - 版本号各处一致（`scripts/check_readme.py` 守卫前六处，
   其余靠本清单核对）：
   - `moon.mod` 的 `version`
-  - `src/moonmark.mbt` 的 `version()`
+  - `src/core/moonmark.mbt` 的 `version()`
   - README.md / README.mbt.md 的「当前版本」
   - CHANGELOG 顶部版本小节
   - 本文件首行的「当前版本」

@@ -1,9 +1,14 @@
 import {
-  "moonbitlang/core/bench",
-  "moonbitlang/core/json",
-  "moonbitlang/core/string",
+  "yuxuan-fan/moonmark/src/config",
+  "yuxuan-fan/moonmark/src/core",
+  "yuxuan-fan/moonmark/src/internal",
+  "yuxuan-fan/moonmark/src/regex",
+  "yuxuan-fan/moonmark/src/site",
 }
 
 import {
+  "moonbitlang/core/bench",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
   "yuxuan-fan/moonmark/src" @moonmark,
 } for "test"

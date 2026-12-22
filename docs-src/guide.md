@@ -26,6 +26,51 @@ import {
 
 下文的 `@moonmark.` 即指这个包。
 
+### 只导入需要的子包
+
+库内部按功能拆成子包，也可以只导入其中一个
+（子包拆分尚未随注册表版本发布，当前 0.35.0 请仍用
+主包；以下写法适用于拆分后的版本）：
+
+| 子包 | 内容 | 依赖 |
+| --- | --- | --- |
+| `yuxuan-fan/moonmark/src/core` | Markdown 解析/渲染、GFM、AST、linter、目录、diff、HTML→Markdown | 无（仅内部助手） |
+| `yuxuan-fan/moonmark/src/config` | JSON / TOML / YAML、互转、JSON Schema | regex（Schema 的 `pattern` 检查） |
+| `yuxuan-fan/moonmark/src/regex` | ECMA-262 正则引擎 | 无（仅内部助手） |
+| `yuxuan-fan/moonmark/src/site` | 文档站生成与校验 | core + config |
+
+```moonbit
+// moon.pkg: "yuxuan-fan/moonmark/src/core" @core
+@core.render("# Hello")
+```
+
+主包 `yuxuan-fan/moonmark/src` 重新导出全部子包的
+公开类型与函数，旧代码无需改动；唯一差别是枚举
+构造器要带类型名写，如 `@moonmark.Block::Paragraph(_)`
+（不能再写裸的 `@moonmark.Paragraph(_)`）。可运行
+示例见仓库 `examples/subpackages/`。
+
+体积上要如实说明：MoonBit 的 JS 链接器本来就会
+消除未用函数，所以只调 `render` 时导入主包与只导入
+core 的产物差不多大。实测（JS release 构建，
+`sh scripts/measure_bundles.sh` 可复现；每行是一个
+只调用该领域代表入口的小程序）：
+
+| 探针 | 原始 | gzip |
+| --- | ---: | ---: |
+| core（GFM 渲染 + 分析 + lint） | 876 KB | 91 KB |
+| config（TOML/YAML 解析 + Schema 校验） | 4,743 KB | 374 KB |
+| regex（`\p{...}` 搜索） | 3,905 KB | 267 KB |
+| site（生成文档站） | 901 KB | 96 KB |
+| 主包只调 `render` | 814 KB | 83 KB |
+| 主包四领域各调一个入口 | 5,085 KB | 404 KB |
+
+config 与 regex 体积大主要来自 Unicode 数据表
+（属性、文字系统、大小写折叠、emoji 序列）。
+子包拆分的主要收益是依赖边界清楚、只用 Markdown
+时不必把配置与正则的 API 和数据表纳入自己的
+依赖图；最终产物大小仍取决于实际调用了什么。
+
 JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
 附类型声明）：
 

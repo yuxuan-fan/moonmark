@@ -1,0 +1,8 @@
+import {
+  "yuxuan-fan/moonmark/src/config",
+  "yuxuan-fan/moonmark/src/core",
+  "yuxuan-fan/moonmark/src/regex",
+  "yuxuan-fan/moonmark/src/site",
+}
+
+pkgtype(kind: "executable")

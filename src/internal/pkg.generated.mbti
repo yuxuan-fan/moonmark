@@ -1,0 +1,63 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "yuxuan-fan/moonmark/src/internal"
+
+// Values
+pub fn ascii_lower(Array[Char]) -> Array[Char]
+
+pub fn chars_equal(Array[Char], Array[Char]) -> Bool
+
+pub fn chars_start_with_at(Array[Char], Int32, String) -> Bool
+
+pub fn chars_to_string(Array[Char]) -> String
+
+pub fn compare_strings_lex(String, String) -> Int32
+
+pub fn count_leading_spaces(Array[Char]) -> Int32
+
+pub fn hex2(Int32) -> String
+
+pub fn int_to_char(Int32) -> Char
+
+pub fn is_alnum(Char) -> Bool
+
+pub fn is_alpha(Char) -> Bool
+
+pub fn is_ascii_punct(Char) -> Bool
+
+pub fn is_blank_char(Char) -> Bool
+
+pub fn is_blank_line(Array[Char]) -> Bool
+
+pub fn is_digit(Char) -> Bool
+
+pub fn is_space(Char) -> Bool
+
+pub fn is_unicode_ws(Char) -> Bool
+
+pub fn json_escape(String) -> String
+
+pub fn normalize_label(Array[Char]) -> Array[Char]
+
+pub fn push_chars(Array[Char], Array[Char]) -> Unit
+
+pub fn split_lines(String) -> Array[Array[Char]]
+
+pub fn starts_with_ignore_case(Array[Char], String) -> Bool
+
+pub fn sub_chars(Array[Char], Int32, Int32) -> Array[Char]
+
+pub fn trim_chars(Array[Char]) -> Array[Char]
+
+pub fn trim_end_chars(Array[Char]) -> Array[Char]
+
+pub fn trim_start_chars(Array[Char]) -> Array[Char]
+
+pub fn unicode_lowercase(Char) -> Char
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

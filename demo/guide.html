@@ -26,7 +26,11 @@
 <ul>
 <li><a href="#使用指南">使用指南</a>
 <ul>
-<li><a href="#安装">安装</a></li>
+<li><a href="#安装">安装</a>
+<ul>
+<li><a href="#只导入需要的子包">只导入需要的子包</a></li>
+</ul>
+</li>
 <li><a href="#渲染-markdown">渲染 Markdown</a></li>
 <li><a href="#html-转回-markdown">HTML 转回 Markdown</a></li>
 <li><a href="#命令行">命令行</a></li>
@@ -48,6 +52,100 @@
 }
 </code></pre>
 <p>下文的 <code>@moonmark.</code> 即指这个包。</p>
+<h3 id="只导入需要的子包">只导入需要的子包</h3>
+<p>库内部按功能拆成子包，也可以只导入其中一个
+（子包拆分尚未随注册表版本发布，当前 0.35.0 请仍用
+主包；以下写法适用于拆分后的版本）：</p>
+<table>
+<thead>
+<tr>
+<th>子包</th>
+<th>内容</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>yuxuan-fan/moonmark/src/core</code></td>
+<td>Markdown 解析/渲染、GFM、AST、linter、目录、diff、HTML→Markdown</td>
+<td>无（仅内部助手）</td>
+</tr>
+<tr>
+<td><code>yuxuan-fan/moonmark/src/config</code></td>
+<td>JSON / TOML / YAML、互转、JSON Schema</td>
+<td>regex（Schema 的 <code>pattern</code> 检查）</td>
+</tr>
+<tr>
+<td><code>yuxuan-fan/moonmark/src/regex</code></td>
+<td>ECMA-262 正则引擎</td>
+<td>无（仅内部助手）</td>
+</tr>
+<tr>
+<td><code>yuxuan-fan/moonmark/src/site</code></td>
+<td>文档站生成与校验</td>
+<td>core + config</td>
+</tr>
+</tbody>
+</table>
+<pre><code class="language-moonbit"><span class="tok-c">// moon.pkg: "yuxuan-fan/moonmark/src/core" @core</span>
+@core.render(<span class="tok-s">"# Hello"</span>)
+</code></pre>
+<p>主包 <code>yuxuan-fan/moonmark/src</code> 重新导出全部子包的
+公开类型与函数，旧代码无需改动；唯一差别是枚举
+构造器要带类型名写，如 <code>@moonmark.Block::Paragraph(_)</code>
+（不能再写裸的 <code>@moonmark.Paragraph(_)</code>）。可运行
+示例见仓库 <code>examples/subpackages/</code>。</p>
+<p>体积上要如实说明：MoonBit 的 JS 链接器本来就会
+消除未用函数，所以只调 <code>render</code> 时导入主包与只导入
+core 的产物差不多大。实测（JS release 构建，
+<code>sh scripts/measure_bundles.sh</code> 可复现；每行是一个
+只调用该领域代表入口的小程序）：</p>
+<table>
+<thead>
+<tr>
+<th>探针</th>
+<th align="right">原始</th>
+<th align="right">gzip</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>core（GFM 渲染 + 分析 + lint）</td>
+<td align="right">876 KB</td>
+<td align="right">91 KB</td>
+</tr>
+<tr>
+<td>config（TOML/YAML 解析 + Schema 校验）</td>
+<td align="right">4,743 KB</td>
+<td align="right">374 KB</td>
+</tr>
+<tr>
+<td>regex（<code>\p{...}</code> 搜索）</td>
+<td align="right">3,905 KB</td>
+<td align="right">267 KB</td>
+</tr>
+<tr>
+<td>site（生成文档站）</td>
+<td align="right">901 KB</td>
+<td align="right">96 KB</td>
+</tr>
+<tr>
+<td>主包只调 <code>render</code></td>
+<td align="right">814 KB</td>
+<td align="right">83 KB</td>
+</tr>
+<tr>
+<td>主包四领域各调一个入口</td>
+<td align="right">5,085 KB</td>
+<td align="right">404 KB</td>
+</tr>
+</tbody>
+</table>
+<p>config 与 regex 体积大主要来自 Unicode 数据表
+（属性、文字系统、大小写折叠、emoji 序列）。
+子包拆分的主要收益是依赖边界清楚、只用 Markdown
+时不必把配置与正则的 API 和数据表纳入自己的
+依赖图；最终产物大小仍取决于实际调用了什么。</p>
 <p>JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
 附类型声明）：</p>
 <pre><code class="language-sh">npm install moonmark

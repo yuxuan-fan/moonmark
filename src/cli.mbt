@@ -248,7 +248,13 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     return exit_code
   }
   if show_version {
-    println("moonmark " + version() + " (CommonMark " + spec_version() + ")")
+    println(
+      "moonmark " +
+      @core.version() +
+      " (CommonMark " +
+      @core.spec_version() +
+      ")",
+    )
     return exit_code
   }
   match bad_flag {
@@ -272,7 +278,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     // cannot be passed in). Same generators as bench_test.mbt.
     let md = mb_markdown()
     let toml_doc = mb_toml()
-    let md_ms = bench_render_ms(md, commonmark_options(), 10)
+    let md_ms = @core.bench_render_ms(md, @core.commonmark_options(), 10)
     println(
       "bench-mb: CommonMark render of " +
       md.length().to_string() +
@@ -282,7 +288,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       (md_ms / 10.0).to_string() +
       " ms each)",
     )
-    let v10_ms = bench_toml_parse_ms(toml_doc, TomlVersion::V10, 10)
+    let v10_ms = @config.bench_toml_parse_ms(toml_doc, TomlVersion::V10, 10)
     println(
       "bench-mb: TOML v1.0 parse of " +
       toml_doc.length().to_string() +
@@ -292,7 +298,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       (v10_ms / 10.0).to_string() +
       " ms each)",
     )
-    let v11_ms = bench_toml_parse_ms(toml_doc, TomlVersion::V11, 10)
+    let v11_ms = @config.bench_toml_parse_ms(toml_doc, TomlVersion::V11, 10)
     println(
       "bench-mb: TOML v1.1 parse of " +
       toml_doc.length().to_string() +
@@ -302,9 +308,9 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       (v11_ms / 10.0).to_string() +
       " ms each)",
     )
-    match toml_parse_11(toml_doc) {
+    match @config.toml_parse_11(toml_doc) {
       Ok(table) => {
-        let ser_ms = bench_toml_serialize_ms(table, 10)
+        let ser_ms = @config.bench_toml_serialize_ms(table, 10)
         println(
           "bench-mb: TOML serialise of " +
           toml_doc.length().to_string() +
@@ -321,7 +327,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       }
     }
     let json_doc = mb_json()
-    let json_ms = bench_json_parse_ms(json_doc, 10)
+    let json_ms = @config.bench_json_parse_ms(json_doc, 10)
     println(
       "bench-mb: JSON parse of " +
       json_doc.length().to_string() +
@@ -331,9 +337,9 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       (json_ms / 10.0).to_string() +
       " ms each)",
     )
-    match json_parse(json_doc) {
+    match @config.json_parse(json_doc) {
       Ok(v) => {
-        let json_ser_ms = bench_json_serialize_ms(v, 10)
+        let json_ser_ms = @config.bench_json_serialize_ms(v, 10)
         println(
           "bench-mb: JSON serialise of " +
           json_doc.length().to_string() +
@@ -352,26 +358,26 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     return exit_code
   }
   let mut opts = if extra {
-    extra_options()
+    @core.extra_options()
   } else if gfm {
-    gfm_options()
+    @core.gfm_options()
   } else {
-    commonmark_options()
+    @core.commonmark_options()
   }
   if deflist {
-    opts = with_definition_lists(opts)
+    opts = @core.with_definition_lists(opts)
   }
   if subscript {
-    opts = with_subscript(opts)
+    opts = @core.with_subscript(opts)
   }
   if superscript {
-    opts = with_superscript(opts)
+    opts = @core.with_superscript(opts)
   }
   if math {
-    opts = with_math(opts)
+    opts = @core.with_math(opts)
   }
   if highlight {
-    opts = with_highlight(opts)
+    opts = @core.with_highlight(opts)
   }
   if diff_mode {
     if inputs.length() != 2 {
@@ -379,7 +385,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
-    println(diff_report_with_options(inputs[0], inputs[1], opts))
+    println(@core.diff_report_with_options(inputs[0], inputs[1], opts))
     return exit_code
   }
   if schema_check || toml_schema_check {
@@ -431,7 +437,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     if toml_schema_check {
       let version = if toml11 { TomlVersion::V11 } else { TomlVersion::V10 }
       match
-        toml_schema_validate_text_with_options(
+        @config.toml_schema_validate_text_with_options(
           inputs[1],
           inputs[0],
           version,
@@ -445,7 +451,11 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       }
     } else {
       match
-        json_schema_validate_text_with_options(inputs[1], inputs[0], options) {
+        @config.json_schema_validate_text_with_options(
+          inputs[1],
+          inputs[0],
+          options,
+        ) {
         Ok(errors) => exit_code = print_schema_result(errors)
         Err(msg) => {
           println("error: " + msg)
@@ -468,7 +478,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
-    println(html_to_markdown(md))
+    println(@core.html_to_markdown(md))
     return exit_code
   }
   match convert_spec {
@@ -489,7 +499,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
         Some((f, t)) => (f, t)
         None => ("auto", spec)
       }
-      if config_format_of_name(to) is None {
+      if @config.config_format_of_name(to) is None {
         println(
           "error: unknown target format '" +
           to +
@@ -497,7 +507,8 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
         )
         return 2
       }
-      if from.to_lower() != "auto" && config_format_of_name(from) is None {
+      if from.to_lower() != "auto" &&
+        @config.config_format_of_name(from) is None {
         println(
           "error: unknown source format '" +
           from +
@@ -505,7 +516,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
         )
         return 2
       }
-      match config_convert(md, from, to) {
+      match @config.config_convert(md, from, to) {
         Ok((_, text)) => println(text)
         Err(msg) => {
           println("error: " + msg)
@@ -526,7 +537,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       return 2
     }
     let schema = if inputs.length() == 2 { Some(inputs[1]) } else { None }
-    match config_validate(inputs[0], "auto", schema) {
+    match @config.config_validate(inputs[0], "auto", schema) {
       Ok((format, errors)) =>
         if errors.length() == 0 {
           println("valid (" + format.name() + ")")
@@ -550,7 +561,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
-    match json_to_toml_text(md) {
+    match @config.json_to_toml_text(md) {
       // `toml_serialize` already ends with a newline;
       // `println` adds one more, which TOML ignores.
       Ok(toml) => println(toml)
@@ -568,7 +579,7 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       return 2
     }
     let version = if toml11 { TomlVersion::V11 } else { TomlVersion::V10 }
-    match toml_to_json_text(md, version) {
+    match @config.toml_to_json_text(md, version) {
       Ok(json) => println(json)
       Err(msg) => {
         println("error: " + msg)
@@ -585,9 +596,9 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     }
     let version = if toml11 { TomlVersion::V11 } else { TomlVersion::V10 }
     if toml_bench {
-      let ms = bench_toml_parse_ms(md, version, 100)
-      match toml_parse_version(md, version) {
-        Ok(table) => println(toml_table_to_json(table))
+      let ms = @config.bench_toml_parse_ms(md, version, 100)
+      match @config.toml_parse_version(md, version) {
+        Ok(table) => println(@config.toml_table_to_json(table))
         Err(msg) => {
           println("error: " + msg)
           exit_code = 1
@@ -602,10 +613,10 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       )
       return exit_code
     }
-    match toml_parse_version(md, version) {
+    match @config.toml_parse_version(md, version) {
       Ok(table) =>
         if toml_serialize_bench {
-          let ms = bench_toml_serialize_ms(table, 100)
+          let ms = @config.bench_toml_serialize_ms(table, 100)
           println(
             "bench: 100 TOML serialisations took " +
             ms.to_string() +
@@ -616,9 +627,9 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
         } else if toml_serialize_mode {
           // `toml_serialize` already ends with a newline;
           // `println` adds one more, which TOML ignores.
-          println(toml_serialize(table))
+          println(@config.toml_serialize(table))
         } else {
-          println(toml_table_to_json(table))
+          println(@config.toml_table_to_json(table))
         }
       Err(msg) => {
         println("error: " + msg)
@@ -634,9 +645,9 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       return 2
     }
     if json_bench {
-      let ms = bench_json_parse_ms(md, 100)
-      match json_parse(md) {
-        Ok(v) => println(json_serialize(v))
+      let ms = @config.bench_json_parse_ms(md, 100)
+      match @config.json_parse(md) {
+        Ok(v) => println(@config.json_serialize(v))
         Err(msg) => {
           println("error: " + msg)
           exit_code = 1
@@ -651,8 +662,8 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       )
       return exit_code
     }
-    match json_parse(md) {
-      Ok(v) => println(json_serialize(v))
+    match @config.json_parse(md) {
+      Ok(v) => println(@config.json_serialize(v))
       Err(msg) => {
         println("error: " + msg)
         exit_code = 1
@@ -666,8 +677,8 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
       println("Run 'moonmark --help' for the full verb/flag list.")
       return 2
     }
-    match yaml_parse(md) {
-      Ok(v) => println(yaml_to_json(v))
+    match @config.yaml_parse(md) {
+      Ok(v) => println(@config.yaml_to_json(v))
       Err(msg) => {
         println("error: " + msg)
         exit_code = 1
@@ -676,24 +687,26 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     return exit_code
   }
   if latex_only {
-    println(to_latex_with_options(md, opts))
+    println(@core.to_latex_with_options(md, opts))
     return exit_code
   }
   if text_only {
-    println(to_plain_text_with_options(md, opts))
+    println(@core.to_plain_text_with_options(md, opts))
     return exit_code
   }
   if analyze_only {
-    println(analyze_report(analyze_document_with_options(md, opts)))
+    println(@core.analyze_report(@core.analyze_document_with_options(md, opts)))
     return exit_code
   }
   if analyze_json_only {
-    println(analyze_report_json(analyze_document_with_options(md, opts)))
+    println(
+      @core.analyze_report_json(@core.analyze_document_with_options(md, opts)),
+    )
     return exit_code
   }
   if lint_only {
-    println(lint_report_with_options(md, opts))
-    if lint_with_options(md, opts).length() > 0 {
+    println(@core.lint_report_with_options(md, opts))
+    if @core.lint_with_options(md, opts).length() > 0 {
       exit_code = 1
     }
     return exit_code
@@ -701,20 +714,20 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
   if links_only {
     // The report already ends with a newline; println adds one
     // more, which the --check-links wrapper skips as an empty line.
-    println(http_links_report(md))
+    println(@core.http_links_report(md))
     return exit_code
   }
   if toc_only {
-    println(render_toc_markdown(table_of_contents(md)))
+    println(@core.render_toc_markdown(@core.table_of_contents(md)))
     return exit_code
   }
   if search_index_only {
-    println(render_search_index_json(search_index(md)))
+    println(@core.render_search_index_json(@core.search_index(md)))
     return exit_code
   }
   if bench {
-    let ms = bench_render_ms(md, opts, 100)
-    let (html, _) = render_with_options_and_stats(md, opts)
+    let ms = @core.bench_render_ms(md, opts, 100)
+    let (html, _) = @core.render_with_options_and_stats(md, opts)
     println(html)
     println(
       "bench: 100 renders took " +
@@ -726,10 +739,10 @@ pub fn cli_run(argv : Array[String]) -> Int32 {
     return exit_code
   }
   if page {
-    println(render_page_with_options(md, "", opts))
+    println(@core.render_page_with_options(md, "", opts))
     return exit_code
   }
-  let (html, stats) = render_with_options_and_stats(md, opts)
+  let (html, stats) = @core.render_with_options_and_stats(md, opts)
   println(html)
   if show_stats {
     println(
@@ -843,7 +856,9 @@ fn print_schema_result(errors : Array[String]) -> Int32 {
 /// prefix first).
 fn cli_after_prefix(arg : String, prefix : String) -> String {
   let chars = arg.to_array()
-  chars_to_string(sub_chars(chars, prefix.to_array().length(), chars.length()))
+  @internal.chars_to_string(
+    @internal.sub_chars(chars, prefix.to_array().length(), chars.length()),
+  )
 }
 
 ///|
@@ -877,8 +892,10 @@ fn split_first_eq(text : String) -> (String, String)? {
     if chars[i] == '=' {
       return Some(
         (
-          chars_to_string(sub_chars(chars, 0, i)),
-          chars_to_string(sub_chars(chars, i + 1, chars.length())),
+          @internal.chars_to_string(@internal.sub_chars(chars, 0, i)),
+          @internal.chars_to_string(
+            @internal.sub_chars(chars, i + 1, chars.length()),
+          ),
         ),
       )
     }
@@ -897,8 +914,10 @@ fn split_first_colon(s : String) -> (String, String)? {
     if chars[i] == ':' {
       return Some(
         (
-          chars_to_string(sub_chars(chars, 0, i)),
-          chars_to_string(sub_chars(chars, i + 1, chars.length())),
+          @internal.chars_to_string(@internal.sub_chars(chars, 0, i)),
+          @internal.chars_to_string(
+            @internal.sub_chars(chars, i + 1, chars.length()),
+          ),
         ),
       )
     }
@@ -936,9 +955,9 @@ fn join_inputs(inputs : Array[String]) -> String {
 ///|
 pub fn cli_usage() -> String {
   "moonmark " +
-  version() +
+  @core.version() +
   " — CommonMark " +
-  spec_version() +
+  @core.spec_version() +
   " parser and HTML renderer\n" +
   "\n" +
   "Usage:\n" +

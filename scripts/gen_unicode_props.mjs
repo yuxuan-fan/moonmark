@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generate src/unicode_props.mbt: Unicode general-category
+// Generate src/regex/unicode_props.mbt: Unicode general-category
 // intervals plus the extra range tables the regex engine's
 // \p{...} support needs (derived Alphabetic / Uppercase /
 // Lowercase additions, White_Space, hex-digit sets, Emoji,
@@ -10,7 +10,7 @@
 // tables are Unicode data: Copyright © 1991-2026 Unicode,
 // Inc.; Unicode License v3. See THIRD_PARTY_NOTICES.md.
 //
-// Usage: node scripts/gen_unicode_props.mjs > src/unicode_props.mbt
+// Usage: node scripts/gen_unicode_props.mjs > src/regex/unicode_props.mbt
 // Requires a Node runtime whose Unicode version is 17.0
 // (process.versions.unicode); the script refuses to run
 // otherwise, so the tables cannot silently drift.

@@ -1,0 +1,167 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "yuxuan-fan/moonmark/src/config"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn base64_decode(String) -> Result[Array[Int32], String]
+
+pub fn base64_is_valid(String) -> Bool
+
+pub fn bench_json_parse_ms(String, Int32) -> Double
+
+pub fn bench_json_serialize_ms(JsonValue, Int32) -> Double
+
+pub fn bench_toml_parse_ms(String, TomlVersion, Int32) -> Double
+
+pub fn bench_toml_serialize_ms(Map[String, TomlValue], Int32) -> Double
+
+pub fn config_convert(String, String, String) -> Result[(ConfigFormat, String), String]
+
+pub fn config_format_of_name(String) -> ConfigFormat?
+
+pub fn config_parse(String, ConfigFormat) -> Result[JsonValue, String]
+
+pub fn config_serialize(JsonValue, ConfigFormat) -> Result[String, String]
+
+pub fn config_validate(String, String, String?) -> Result[(ConfigFormat, Array[String]), String]
+
+pub fn detect_config_format(String) -> ConfigFormat
+
+pub fn format_value_is_valid(String, String) -> Bool
+
+pub fn json_equal(JsonValue, JsonValue) -> Bool
+
+pub fn json_parse(String) -> Result[JsonValue, String]
+
+pub fn json_schema_is_valid(JsonValue, JsonValue) -> Bool
+
+pub fn json_schema_is_valid_with_options(JsonValue, JsonValue, SchemaOptions) -> Bool
+
+pub fn json_schema_validate(JsonValue, JsonValue) -> Array[String]
+
+pub fn json_schema_validate_text(String, String) -> Result[Array[String], String]
+
+pub fn json_schema_validate_text_with_options(String, String, SchemaOptions) -> Result[Array[String], String]
+
+pub fn json_schema_validate_with_options(JsonValue, JsonValue, SchemaOptions) -> Array[String]
+
+pub fn json_serialize(JsonValue) -> String
+
+pub fn json_serialize_pretty(JsonValue) -> String
+
+pub fn json_spec_cases() -> Array[JsonCase]
+
+pub fn json_to_toml(JsonValue) -> Result[Map[String, TomlValue], String]
+
+pub fn json_to_toml_text(String) -> Result[String, String]
+
+pub fn quoted_printable_decode(String) -> Result[Array[Int32], String]
+
+pub fn toml_parse(String) -> Result[Map[String, TomlValue], String]
+
+pub fn toml_parse_11(String) -> Result[Map[String, TomlValue], String]
+
+pub fn toml_parse_version(String, TomlVersion) -> Result[Map[String, TomlValue], String]
+
+pub fn toml_schema_validate_text(String, String, TomlVersion) -> Result[Array[String], String]
+
+pub fn toml_schema_validate_text_with_options(String, String, TomlVersion, SchemaOptions) -> Result[Array[String], String]
+
+pub fn toml_serialize(Map[String, TomlValue]) -> String
+
+pub fn toml_serialize_value(TomlValue) -> String
+
+pub fn toml_spec_cases() -> Array[TomlCase]
+
+pub fn toml_spec_cases_11() -> Array[TomlCase]
+
+pub fn toml_table_to_json(Map[String, TomlValue]) -> String
+
+pub fn toml_to_json(TomlValue) -> String
+
+pub fn toml_to_json_text(String, TomlVersion) -> Result[String, String]
+
+pub fn toml_value_to_json(TomlValue) -> Result[JsonValue, String]
+
+pub fn utf8_bytes_to_string(Array[Int32]) -> Result[String, String]
+
+pub fn yaml_parse(String) -> Result[JsonValue, String]
+
+pub fn yaml_parse_all(String) -> Result[Array[JsonValue], String]
+
+pub fn yaml_serialize(JsonValue) -> String
+
+pub fn yaml_to_json(JsonValue) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ConfigFormat {
+  Json
+  Toml
+  Yaml
+}
+pub fn ConfigFormat::name(Self) -> String
+
+pub(all) struct JsonCase {
+  name : String
+  input : String
+  kind : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum JsonValue {
+  Null
+  Bool(Bool)
+  Int(Int64)
+  Float(Double)
+  String(String)
+  Array(Array[JsonValue])
+  Object(Map[String, JsonValue])
+}
+
+pub(all) struct SchemaOptions {
+  assert_format : Bool
+  max_ref_depth : Int32
+  registry : SchemaRegistry
+}
+pub fn SchemaOptions::default() -> Self
+
+pub struct SchemaRegistry {
+  schemas : Map[String, JsonValue]
+}
+pub fn SchemaRegistry::new() -> Self
+pub fn SchemaRegistry::register(Self, String, String) -> Result[Unit, String]
+pub fn SchemaRegistry::register_value(Self, String, JsonValue) -> Unit
+
+pub(all) struct TomlCase {
+  name : String
+  input : String
+  expected : String
+  valid : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TomlValue {
+  String(String)
+  Integer(Int64)
+  Float(Double)
+  Boolean(Bool)
+  Datetime(String)
+  Array(Array[TomlValue])
+  Table(Map[String, TomlValue])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TomlVersion {
+  V10
+  V11
+}
+
+// Type aliases
+
+// Traits

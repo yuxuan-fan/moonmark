@@ -1,0 +1,85 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "yuxuan-fan/moonmark/src/site"
+
+import {
+  "yuxuan-fan/moonmark/src/core",
+}
+
+// Values
+pub fn doc_page_title(DocPage) -> String
+
+pub fn doc_search_index_json(Array[DocPage], DocSiteConfig) -> String
+
+pub fn doc_site_config(String, String) -> DocSiteConfig
+
+pub fn generate_doc_site(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
+
+pub fn generate_doc_site_with_validation(Array[DocPage], DocSiteConfig) -> Array[(String, String)]
+
+pub fn parse_site_manifest(String) -> Result[SiteManifest, String]
+
+pub fn site_validation_report_json(SiteValidationReport) -> String
+
+pub fn site_validation_report_md(SiteValidationReport) -> String
+
+pub fn sort_doc_pages(Array[DocPage]) -> Array[DocPage]
+
+pub fn validate_doc_site(Array[DocPage], DocSiteConfig) -> SiteValidationReport
+
+// Errors
+
+// Types and methods
+pub(all) struct BrokenLink {
+  url : String
+  line : Int32
+  reason : String
+}
+
+pub(all) struct DocPage {
+  slug : String
+  section : String
+  order : Int32
+  markdown : String
+}
+
+pub(all) struct DocSiteConfig {
+  title : String
+  base_url : String
+  gfm : Bool
+  highlight : Bool
+  definition_lists : Bool
+  subscript : Bool
+  superscript : Bool
+}
+
+pub(all) struct SiteManifest {
+  title : String
+  pages : Array[DocPage]
+  config : DocSiteConfig
+}
+
+pub(all) struct SitePageReport {
+  slug : String
+  title : String
+  words : Int32
+  reading_minutes : Int32
+  headings : Int32
+  lint_issues : Array[@core.LintIssue]
+  broken_links : Array[BrokenLink]
+  external_links : Array[String]
+  heading_issues : Array[String]
+}
+
+pub(all) struct SiteValidationReport {
+  pages : Array[SitePageReport]
+  total_pages : Int32
+  total_words : Int32
+  total_lint_issues : Int32
+  total_broken_links : Int32
+  total_external_links : Int32
+  ok : Bool
+}
+
+// Type aliases
+
+// Traits

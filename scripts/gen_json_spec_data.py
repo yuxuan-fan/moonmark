@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate moonmark/src/json_spec_data.mbt from nst/JSONTestSuite.
+"""Regenerate moonmark/src/config/json_spec_data.mbt from nst/JSONTestSuite.
 
 Reads the `test_parsing` files from a local copy of
 nst/JSONTestSuite (plain JSON data files, one per case)
@@ -132,7 +132,7 @@ def main() -> None:
     lines.append("  ]")
     lines.append("}")
     lines.append("")
-    (ROOT / "src" / "json_spec_data.mbt").write_text(
+    (ROOT / "src" / "config" / "json_spec_data.mbt").write_text(
         "\n".join(lines), encoding="utf-8"
     )
     print(f"cases: {len(cases)} (skipped UTF-8: {len(skipped)})")

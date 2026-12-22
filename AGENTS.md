@@ -3,7 +3,10 @@
 moonmark is a CommonMark Markdown parser + HTML renderer in
 MoonBit, with GFM extensions, TOML/JSON/YAML parsers, a JSON
 Schema validator and related tools. Main package: `src/`
-(import `yuxuan-fan/moonmark/src`).
+(import `yuxuan-fan/moonmark/src`), a facade re-exporting
+the subpackages `src/core`, `src/config`, `src/regex`,
+`src/site` (shared helpers in `src/internal`); the CLI
+logic and blackbox tests live in `src/` itself.
 
 - Verify before committing: `moon check --deny-warn`,
   `moon test`, `python3 scripts/check_readme.py --verify-tests`.

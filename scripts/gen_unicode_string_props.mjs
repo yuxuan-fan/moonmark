@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generate src/unicode_string_props.mbt: the Unicode
+// Generate src/regex/unicode_string_props.mbt: the Unicode
 // properties of strings behind the regex engine's
 // v-mode \p{...} escapes (Basic_Emoji,
 // Emoji_Keycap_Sequence, RGI_Emoji_Modifier_Sequence,
@@ -16,7 +16,7 @@
 // Usage:
 //   node scripts/gen_unicode_string_props.mjs \
 //     emoji-sequences.txt emoji-zwj-sequences.txt \
-//     > src/unicode_string_props.mbt
+//     > src/regex/unicode_string_props.mbt
 // Requires a Node runtime whose Unicode version is
 // 17.0 (process.versions.unicode); every emitted
 // sequence is verified against that runtime's own
@@ -295,7 +295,7 @@ const zwjPacked = [];
 // case-insensitively when each code point is replaced
 // by a case variant. pattern.mbt canonicalizes a
 // candidate string by simple-case-fold representative
-// (see src/case_fold.mbt) before table lookup, which
+// (see src/regex/case_fold.mbt) before table lookup, which
 // is exact only if every code point occurring in
 // these sequences is its own representative; assert
 // that here so a Unicode update that breaks it fails
@@ -307,7 +307,7 @@ const zwjPacked = [];
 const foldRep = new Map();
 {
   const caseFold = readFileSync(
-    new URL("../src/case_fold.mbt", import.meta.url),
+    new URL("../src/regex/case_fold.mbt", import.meta.url),
     "utf8",
   );
   const table = caseFold.match(

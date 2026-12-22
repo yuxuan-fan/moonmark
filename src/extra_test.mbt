@@ -148,9 +148,9 @@ test "definition list AST" {
     deflist_opts(),
   )
   assert_eq(blocks.length(), 1)
-  assert_true(blocks[0] is @moonmark.DefinitionList(_, _))
+  assert_true(blocks[0] is @moonmark.Block::DefinitionList(_, _))
   let (plain_blocks, _) = @moonmark.parse("Term\n:   Definition\n")
-  assert_true(plain_blocks[0] is @moonmark.Paragraph(_))
+  assert_true(plain_blocks[0] is @moonmark.Block::Paragraph(_))
 }
 
 ///|

@@ -260,11 +260,11 @@ test "math diff sees formula blocks" {
 test "math ast nodes are public" {
   let (blocks, _) = @moonmark.parse_with_options("$$x$$\n", math_opts())
   assert_eq(blocks.length(), 1)
-  assert_true(blocks[0] is @moonmark.MathBlock(_))
+  assert_true(blocks[0] is @moonmark.Block::MathBlock(_))
   let (blocks2, _) = @moonmark.parse_with_options("$x$\n", math_opts())
   assert_eq(blocks2.length(), 1)
-  assert_true(blocks2[0] is @moonmark.Paragraph(_))
+  assert_true(blocks2[0] is @moonmark.Block::Paragraph(_))
   let inlines = @moonmark.parse_inline_text("$x$")
   // Without options, parse_inline_text is CommonMark: no math.
-  assert_true(inlines[0] is @moonmark.Text(_))
+  assert_true(inlines[0] is @moonmark.Inline::Text(_))
 }

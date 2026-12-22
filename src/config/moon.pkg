@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/bench",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+  "yuxuan-fan/moonmark/src/internal",
+  "yuxuan-fan/moonmark/src/regex",
+}
