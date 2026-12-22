@@ -29,7 +29,7 @@
 
   CommonMark 0.31.2 官方示例 · 100% 通过
 
-- **4700**
+- **4708**
 
   moon test 全部通过（含 TOML、JSONTestSuite、yaml-test-suite 343 例）
 
