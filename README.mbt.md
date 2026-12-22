@@ -35,11 +35,10 @@ sh scripts/build_native.sh   # 产物 dist/moonmark（Windows 为 .exe）
 ./dist/moonmark render --gfm "# Hello *world*"
 ```
 
-预编译二进制：CI 在每次推送到 main 时为 Linux / macOS / Windows
-各构建一份并上传为 GitHub Actions artifact（仓库 Actions 页对应
-运行的 Artifacts 区，保留 30 天），附 LICENSE 与
-THIRD_PARTY_NOTICES.md。GitHub Release 尚未发布，发布后预编译包
-也会放在 Releases 页。
+预编译二进制：Linux / macOS / Windows 三平台单文件包在
+[GitHub Releases](https://github.com/yuxuan-fan/moonmark/releases)
+下载（附 SHA256SUMS.txt 校验和与许可文件）；CI 也在每次推送到
+main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）。
 
 ## 合规对照
 

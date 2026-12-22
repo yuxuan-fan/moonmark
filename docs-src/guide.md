@@ -95,7 +95,7 @@ moonmark help                             # 全部动词与标志
 
 不安装也能跑：`moon run cmd/moonmark -- render "# Hi"`（旧入口 `moon run cmd/main -- ...` 同样可用）。注册表安装（0.32.0 起）：`moon install yuxuan-fan/moonmark/cmd/moonmark`。
 
-也可以构建原生二进制（单文件，不依赖 MoonBit 运行时）：克隆后运行 `sh scripts/build_native.sh`，产物在 `dist/moonmark`（Windows 为 `dist/moonmark.exe`）。预编译二进制由 CI 在推送到 main 时为 Linux / macOS / Windows 各构建一份并上传为 GitHub Actions artifact（保留 30 天）；GitHub Release 尚未发布。
+也可以构建原生二进制（单文件，不依赖 MoonBit 运行时）：克隆后运行 `sh scripts/build_native.sh`，产物在 `dist/moonmark`（Windows 为 `dist/moonmark.exe`）。预编译二进制（Linux / macOS / Windows）在 [GitHub Releases](https://github.com/yuxuan-fan/moonmark/releases) 下载；CI 也在推送到 main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）。
 
 ## 在线演示
 
