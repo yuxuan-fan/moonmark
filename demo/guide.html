@@ -35,6 +35,8 @@
 <li><a href="#html-转回-markdown">HTML 转回 Markdown</a></li>
 <li><a href="#命令行">命令行</a></li>
 <li><a href="#在线演示">在线演示</a></li>
+<li><a href="#vs-code-扩展">VS Code 扩展</a></li>
+<li><a href="#webassembly-组件（component-model）">WebAssembly 组件（Component Model）</a></li>
 <li><a href="#生成文档站">生成文档站</a></li>
 </ul>
 </li>
@@ -211,6 +213,56 @@ moonmark help                             # 全部动词与标志
 <p>也可以构建原生二进制（单文件，不依赖 MoonBit 运行时）：克隆后运行 <code>sh scripts/build_native.sh</code>，产物在 <code>dist/moonmark</code>（Windows 为 <code>dist/moonmark.exe</code>）。预编译二进制（Linux / macOS / Windows）在 <a href="https://github.com/yuxuan-fan/moonmark/releases">GitHub Releases</a> 下载；CI 也在推送到 main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）。</p>
 <h2 id="在线演示">在线演示</h2>
 <p><a href="https://yuxuan-fan.github.io/moonmark/">演示页</a>可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。浏览器引擎优先用 MoonBit 编译的 WebAssembly（wasm-gc），不支持时自动回退 JavaScript 构建，页脚会标明当前引擎。性能数字见<a href="https://yuxuan-fan.github.io/moonmark/benchmarks.html">性能基准页</a>。</p>
+<h2 id="vs-code-扩展">VS Code 扩展</h2>
+<p>仓库 <code>vscode/</code> 目录里有一个 VS Code 扩展，引擎是 npm 包的同一份
+JS 构建，全部本地运行：</p>
+<ul>
+<li><strong>预览</strong>：<code>moonmark: Open Preview to the Side</code>
+（<code>Ctrl+Shift+Alt+V</code> / <code>Cmd+Shift+Alt+V</code>），GFM 表格、删除线、
+任务列表、脚注与代码高亮，跟随编辑器主题，随输入更新；
+GFM / 高亮 / 扩展语法 / 数学公式可在设置里逐项开关
+（<code>moonmark.preview.*</code>）。</li>
+<li><strong>lint 诊断</strong>：空链接、标题跳级等问题随输入进 Problems 面板，
+与命令行 <code>moonmark lint</code> 同一 linter；<code>moonmark.lint.enabled</code>
+可关。</li>
+<li><strong>插入目录 / 字数统计</strong>：<code>moonmark: Insert Table of Contents</code>
+在光标处插入带链接的标题目录，<code>moonmark: Word Count</code> 报字数、
+字符数与预计阅读时长。</li>
+</ul>
+<p>扩展尚未上架 Marketplace，先用 <code>.vsix</code> 本地安装（打包零依赖，
+不需要 vsce）：</p>
+<pre><code class="language-sh">cd vscode
+node build.mjs --vsix
+code --install-extension moonmark-0.35.0.vsix
+</code></pre>
+<h2 id="webassembly-组件（component-model）">WebAssembly 组件（Component Model）</h2>
+<p>moonmark 也可以打包成 WebAssembly 组件，供任何支持 Component
+Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
+不需要宿主有 MoonBit 或 WASI 运行时。接口用 WIT 定义在
+<code>wit/moonmark.wit</code>（包 <code>moonmark:markdown@0.35.0</code>）：</p>
+<ul>
+<li><code>render(markdown) -&gt; string</code>：CommonMark 渲染为 HTML</li>
+<li><code>render-gfm(markdown) -&gt; string</code>：GFM 扩展开启的渲染</li>
+<li><code>lint(markdown) -&gt; list&lt;lint-issue&gt;</code>：结构化 lint 问题
+（<code>line</code> / <code>rule</code> / <code>message</code>），空列表表示无问题</li>
+<li><code>version() -&gt; string</code>：库版本号</li>
+</ul>
+<p>组件没有任何 import（不读文件、不看时钟、不联网），宿主可以
+零权限运行；只编译 <code>src/core</code> 子包。构建需要 MoonBit 工具链
+与 <code>wasm-tools</code>：</p>
+<pre><code class="language-sh">sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm
+sh scripts/test_component.sh    # wasmtime 宿主实测
+
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.35.0(&quot;# Hello *world*&quot;)' \
+  dist/moonmark.component.wasm
+</code></pre>
+<p>原理：MoonBit 本身没有组件目标，走官方路径——wit-bindgen 的
+MoonBit 后端从 WIT 生成 canonical ABI 绑定（在 <code>component/gen/</code>，
+已入库，普通构建不需要 wit-bindgen；改 WIT 后跑
+<code>sh scripts/build_component.sh --regen</code>），<code>moon build --target wasm</code>
+编译线性内存 core 模块（浏览器演示用的 wasm-gc 目标不能包装成
+组件），再由 <code>wasm-tools component new</code> 包装成组件并校验。
+JavaScript 宿主用法与许可说明见仓库 <code>component/README.md</code>。</p>
 <h2 id="生成文档站">生成文档站</h2>
 <p><code>generate_doc_site</code> 把一组 Markdown 页面变成带导航、搜索、站点地图的静态站；本页和 <a href="api.html">API 概览</a>就是用它生成的，源文件在仓库的 <code>docs-src/</code>，构建步骤在 <code>scripts/build_docs_pages.sh</code>，<code>demo/build.sh</code> 会一起跑：</p>
 <pre><code class="language-sh">sh scripts/moonmark-docs.sh docs-src /tmp/my-docs &quot;moonmark 文档&quot;

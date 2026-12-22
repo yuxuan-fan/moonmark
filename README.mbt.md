@@ -225,6 +225,29 @@ code --install-extension moonmark-0.35.0.vsix
 
 细节与设置项见 [vscode/README.md](vscode/README.md)。
 
+### WebAssembly 组件（Component Model）
+
+moonmark 也可以打包成 WebAssembly 组件：接口用 WIT 定义
+（`wit/moonmark.wit`，包 `moonmark:markdown@0.35.0`），导出
+`render` / `render-gfm` / `lint` / `version` 四个函数，
+`lint` 返回结构化问题列表（行号、规则、消息）。组件没有任何
+import，不需要文件系统、时钟或网络，任何支持 Component Model
+的宿主都能以零权限运行；只编译 `src/core` 子包，产物
+174,250 字节（gzip 约 67 KB）。
+
+```sh
+sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm（需 wasm-tools）
+sh scripts/test_component.sh    # wasmtime 宿主实测四个导出函数
+
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.35.0("# Hello *world*")' \
+  dist/moonmark.component.wasm
+```
+
+JavaScript 宿主可用 jco 转译后直接 `import`（带类型声明）。
+构建原理（wit-bindgen 生成绑定 + `wasm-tools component new`
+包装线性内存 core 模块；浏览器演示用的 wasm-gc 目标不能包装
+成组件）与各宿主用法见 [component/README.md](component/README.md)。
+
 ## 命令行工具
 
 动词子命令与标志两种写法等价。退出码：0 成功，
@@ -317,6 +340,8 @@ docs/         GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh�
 examples/     可运行示例（博客、文档站、聊天、幻灯片）
 scripts/      脚本（check_readme.py 等）
 vscode/       VS Code 扩展（预览 + lint 诊断，.vsix 本地安装）
+wit/          WebAssembly 组件的 WIT 接口定义
+component/    组件绑定（wit-bindgen 生成）与说明
 ```
 
 逐轮更新历史见 [CHANGELOG.md](CHANGELOG.md)。

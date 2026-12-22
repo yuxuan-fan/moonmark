@@ -1,5 +1,33 @@
 ## Unreleased
 
+- WebAssembly 组件（Component Model，测试总数不变，4713）：
+  新增 WIT 接口 `wit/moonmark.wit`（包
+  `moonmark:markdown@0.35.0`，world `moonmark`，无 import），
+  导出 `render` / `render-gfm` / `lint` / `version` 四个函数，
+  `lint` 返回结构化 `lint-issue` 列表（行号、规则、消息）。
+  MoonBit 本身没有组件目标，走官方路径：wit-bindgen 0.64.1 的
+  MoonBit 后端生成 canonical ABI 绑定入库 `component/gen/`
+  （手写部分只有转调 `src/core` 的 `stub.mbt` 与两个
+  `moon.pkg` 的手调项，`--regen` 幂等回贴，生成块排序避免
+  wit-bindgen 的 hash 顺序噪声），`moon build --target wasm`
+  编译线性内存 core 模块（浏览器演示的 wasm-gc 目标不能包装
+  成组件），`wasm-tools` 1.264.0 以 utf16 编码 embed 并
+  `component new` 包装，构建脚本
+  `scripts/build_component.sh` 随附 `wasm-tools validate` 与
+  `component targets` 世界一致性校验，产物
+  `dist/moonmark.component.wasm` 174,250 字节（gzip 约
+  67 KB，只含 `src/core` 子包），LICENSE /
+  THIRD_PARTY_NOTICES.md 与 `.license` sidecar 一并输出
+  （wit-bindgen 生成绑定的三重许可署名见
+  THIRD_PARTY_NOTICES.md 第 9 节）。宿主实测：
+  `scripts/test_component.sh` 在 wasmtime 52.0.0 下断言四个
+  导出函数的确切输出（含结构化 lint、中文/emoji、GFM 表格与
+  任务列表），jco 1.44.0 转译后在 node 下 `import` 调用
+  同样通过（`renderer.render` / `renderGfm` / `lint` /
+  `version`，带类型声明）。README、使用指南与
+  `component/README.md` 同步说明构建与各宿主用法。尚未发布到
+  任何组件注册表，产物需本地构建。
+
 - VS Code 扩展（`vscode/`，测试总数不变，4713）：Markdown 预览
   webview（GFM + 代码高亮默认开，扩展语法/数学公式可开，跟随
   VS Code 主题，本地图片与外链处理，CSP 限制脚本）、lint 诊断

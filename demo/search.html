@@ -25,7 +25,7 @@
 <p><input id="q" type="search" placeholder="输入关键词搜索文档…" style="width:100%;padding:10px;font-size:16px" autofocus></p>
 <ul id="results"></ul>
 <script>
-var INDEX = [{"slug":"guide","title":"使用指南","headings":["使用指南","安装","只导入需要的子包","渲染 Markdown","HTML 转回 Markdown","命令行","在线演示","生成文档站"],"text":"使用指南 moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一个工具箱：GFM 扩展、HTML → Markdown 逆向转换、linter、目录、文档站生成器、TOML / JSON / YAML 解析都在同一个库里。本页讲怎么用；函数清单见 API 概览 (api.md)。 安装 需要 MoonBit 工具链，然后在你的项目里添加依赖： mo…"},{"slug":"api","title":"API 概览","headings":["API 概览","渲染","解析与 AST","HTML → Markdown","文档工具","TOML / JSON / YAML","校验与正则","版本与规格"],"text":"API 概览 moonmark 的主包是 yuxuan-fan/moonmark/src，在 MoonBit 里以 @moonmark 引用；它重新导出全部子包的公开类型与函数。也可以只导入子包（拆分尚未随注册表版本发布，当前 0.35.0 请仍用主包）：src/core（Markdown 与文档工具）、src/config（JSON/TOML/YAML 与 JSON Schema）、src/re…"}];
+var INDEX = [{"slug":"guide","title":"使用指南","headings":["使用指南","安装","只导入需要的子包","渲染 Markdown","HTML 转回 Markdown","命令行","在线演示","VS Code 扩展","WebAssembly 组件（Component Model）","生成文档站"],"text":"使用指南 moonmark 是用 MoonBit 写的 CommonMark 解析器 + HTML 渲染器，也是一个工具箱：GFM 扩展、HTML → Markdown 逆向转换、linter、目录、文档站生成器、TOML / JSON / YAML 解析都在同一个库里。本页讲怎么用；函数清单见 API 概览 (api.md)。 安装 需要 MoonBit 工具链，然后在你的项目里添加依赖： mo…"},{"slug":"api","title":"API 概览","headings":["API 概览","渲染","解析与 AST","HTML → Markdown","文档工具","TOML / JSON / YAML","校验与正则","版本与规格"],"text":"API 概览 moonmark 的主包是 yuxuan-fan/moonmark/src，在 MoonBit 里以 @moonmark 引用；它重新导出全部子包的公开类型与函数。也可以只导入子包（拆分尚未随注册表版本发布，当前 0.35.0 请仍用主包）：src/core（Markdown 与文档工具）、src/config（JSON/TOML/YAML 与 JSON Schema）、src/re…"}];
 var q = document.getElementById('q');
 var out = document.getElementById('results');
 function render() {

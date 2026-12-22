@@ -1,0 +1,24 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "yuxuan-fan/moonmark/component/gen/interface/moonmark/markdown/renderer"
+
+// Values
+pub fn lint(String) -> Array[LintIssue]
+
+pub fn render(String) -> String
+
+pub fn render_gfm(String) -> String
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+pub(all) struct LintIssue {
+  line : UInt32
+  rule : String
+  message : String
+}
+
+// Type aliases
+
+// Traits

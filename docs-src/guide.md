@@ -194,6 +194,39 @@ node build.mjs --vsix
 code --install-extension moonmark-0.35.0.vsix
 ```
 
+## WebAssembly 组件（Component Model）
+
+moonmark 也可以打包成 WebAssembly 组件，供任何支持 Component
+Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
+不需要宿主有 MoonBit 或 WASI 运行时。接口用 WIT 定义在
+`wit/moonmark.wit`（包 `moonmark:markdown@0.35.0`）：
+
+- `render(markdown) -> string`：CommonMark 渲染为 HTML
+- `render-gfm(markdown) -> string`：GFM 扩展开启的渲染
+- `lint(markdown) -> list<lint-issue>`：结构化 lint 问题
+  （`line` / `rule` / `message`），空列表表示无问题
+- `version() -> string`：库版本号
+
+组件没有任何 import（不读文件、不看时钟、不联网），宿主可以
+零权限运行；只编译 `src/core` 子包。构建需要 MoonBit 工具链
+与 `wasm-tools`：
+
+```sh
+sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm
+sh scripts/test_component.sh    # wasmtime 宿主实测
+
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.35.0("# Hello *world*")' \
+  dist/moonmark.component.wasm
+```
+
+原理：MoonBit 本身没有组件目标，走官方路径——wit-bindgen 的
+MoonBit 后端从 WIT 生成 canonical ABI 绑定（在 `component/gen/`，
+已入库，普通构建不需要 wit-bindgen；改 WIT 后跑
+`sh scripts/build_component.sh --regen`），`moon build --target wasm`
+编译线性内存 core 模块（浏览器演示用的 wasm-gc 目标不能包装成
+组件），再由 `wasm-tools component new` 包装成组件并校验。
+JavaScript 宿主用法与许可说明见仓库 `component/README.md`。
+
 ## 生成文档站
 
 `generate_doc_site` 把一组 Markdown 页面变成带导航、搜索、站点地图的静态站；本页和 [API 概览](api.md)就是用它生成的，源文件在仓库的 `docs-src/`，构建步骤在 `scripts/build_docs_pages.sh`，`demo/build.sh` 会一起跑：

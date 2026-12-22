@@ -1,0 +1,46 @@
+/// moonmark as a WebAssembly component.
+///
+/// The interface is deliberately small: the same four entry
+/// points every other moonmark surface exposes (library, CLI,
+/// npm package, VS Code extension). `lint` returns structured
+/// issues rather than the CLI's text report, so hosts can map
+/// them onto their own diagnostics UI.
+///
+/// Build the component with `sh scripts/build_component.sh`;
+/// see `component/README.md` for the toolchain and host usage.
+package moonmark:markdown@0.35.0;
+
+interface renderer {
+    /// One linter finding: the 1-based line, the rule id and a
+    /// human-readable message. Mirrors the library's
+    /// `LintIssue` type.
+    record lint-issue {
+        line: u32,
+        rule: string,
+        message: string,
+    }
+
+    /// Render Markdown to HTML (CommonMark 0.31.2).
+    render: func(markdown: string) -> string;
+
+    /// Render Markdown to HTML with the GFM extensions on
+    /// (tables, strikethrough, task lists, autolinks,
+    /// footnotes, tagfilter).
+    render-gfm: func(markdown: string) -> string;
+
+    /// Lint Markdown (GFM extensions on, so table and
+    /// footnote rules are checked). Issues come back in
+    /// document order; an empty list means a clean document.
+    lint: func(markdown: string) -> list<lint-issue>;
+
+    /// The moonmark library version, e.g. "0.35.0". Matches
+    /// the version in this package name.
+    version: func() -> string;
+}
+
+/// The component world: a pure export, no imports. The
+/// component needs no host capabilities (no WASI, no clock,
+/// no filesystem), so any component-model host can run it.
+world moonmark {
+    export renderer;
+}
