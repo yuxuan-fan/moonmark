@@ -85,7 +85,7 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 | `regex_match_all(pattern, flags, text) -> Result[Array[RegexMatch], String]` | ECMA-262 matchAll：全部匹配依次返回（须带 `g`，可叠加 `y`；空匹配后前进一个字符） |
 | `regex_is_valid(pattern)` / `regex_is_valid_with_flags(pattern, flags)` | 模式是否合法（后者按标志判断） |
 
-正则已支持命名组（不相交分支中可重名，ES2025，如 `(?<a>x)|(?<a>y)`；`named_groups` / `named_indices` 每名一条，报实际参与的那组，均未参与时为 `None`）、反向引用（`\k<name>` 重名时读实际参与的那组，均未参与时匹配空串）、lookahead/lookbehind 与 Unicode 属性转义 `\p{...}`（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 `sc=`/`scx=`）。Unicode 字符串属性（如 `\p{RGI_Emoji}`）尚未实现，使用时报错并点名。
+正则已支持命名组（不相交分支中可重名，ES2025，如 `(?<a>x)|(?<a>y)`；`named_groups` / `named_indices` 每名一条，报实际参与的那组，均未参与时为 `None`）、反向引用（`\k<name>` 重名时读实际参与的那组，均未参与时匹配空串）、lookahead/lookbehind 与 Unicode 属性转义 `\p{...}`（全部通用类别、ECMA-262 全部二元属性、全部 175 个文字系统 `sc=`/`scx=`）。Unicode 字符串属性仅 `v` 模式可用：`\p{Basic_Emoji}`、`\p{Emoji_Keycap_Sequence}`、`\p{RGI_Emoji_Modifier_Sequence}`、`\p{RGI_Emoji_Flag_Sequence}`、`\p{RGI_Emoji_Tag_Sequence}`、`\p{RGI_Emoji_ZWJ_Sequence}` 与并集 `\p{RGI_Emoji}`（Unicode 17.0 共 3953 条序列），类内参与 `&&`/`--` 集合运算、类外作原子，最长优先并可回溯；无 `v` 或 `\P{...}` 形式报错并点名。
 
 ## 版本与规格
 

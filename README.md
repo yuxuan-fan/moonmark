@@ -52,7 +52,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171** |
 | YAML 1.2（yaml-test-suite） | 343 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
-| `moon test` | **4708 个测试全部通过** |
+| `moon test` | **4713 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 比对方式与记账，如实说明：
@@ -127,8 +127,14 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
     `g` 的 `last_index` 迭代与失败重置、`y` 粘性锚定，
     偏好顺序（分支顺序、贪婪/惰性、重复内捕获清除）与
     参考引擎差分核对一致；索引为字符（码位）单位
-  - 尚未实现：Unicode 字符串属性（如 `\p{RGI_Emoji}`），
-    使用时报错并点名
+  - Unicode 字符串属性（仅 `v` 模式）：`\p{Basic_Emoji}`、
+    `\p{Emoji_Keycap_Sequence}`、`\p{RGI_Emoji_Modifier_Sequence}`、
+    `\p{RGI_Emoji_Flag_Sequence}`、`\p{RGI_Emoji_Tag_Sequence}`、
+    `\p{RGI_Emoji_ZWJ_Sequence}` 与其并集 `\p{RGI_Emoji}`
+    （Unicode 17.0 共 3953 条序列）；类内可参与 `&&`/`--`
+    集合运算（按字符串集合成员运算），类外可作原子，
+    最长序列优先并可回溯到较短成员；无 `v` 标志或
+    `\P{...}` 形式使用时报错并点名
 
 ## 真实应用
 
