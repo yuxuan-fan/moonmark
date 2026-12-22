@@ -58,7 +58,12 @@
 ///   `\\p{sc=Hani}`; `\\p{scx=...}` reads
 ///   Script_Extensions). Property names match loosely
 ///   (case, `_`, `-` and spaces ignored), as Unicode
-///   prescribes.
+///   prescribes. The Unicode properties of strings
+///   (`\\p{Basic_Emoji}`, `\\p{RGI_Emoji}` and kin)
+///   are `v`-mode only, by exact name, inside a class
+///   or standing alone as an atom; `\\P{...}` of a
+///   string property is an error, as ECMA-262
+///   provides (see the `v` flag below).
 ///
 /// Flags (`regex_search_with_flags` /
 /// `regex_is_valid_with_flags` / `regex_exec` /
@@ -100,8 +105,22 @@
 ///   literals `\\q{ab|cd}` inside classes (an alternative
 ///   may be empty or a single character; a class matching
 ///   strings matches any of them, and set operations
-///   apply to the strings as set members). A negated
-///   class may not contain a string whose length is not
+///   apply to the strings as set members), and the
+///   Unicode properties of strings — `Basic_Emoji`,
+///   `Emoji_Keycap_Sequence`,
+///   `RGI_Emoji_Modifier_Sequence`,
+///   `RGI_Emoji_Flag_Sequence`,
+///   `RGI_Emoji_Tag_Sequence`,
+///   `RGI_Emoji_ZWJ_Sequence` and their union
+///   `RGI_Emoji` — inside classes (where set
+///   operations apply to their sequences as set
+///   members, so `[\\p{RGI_Emoji}&&\\p{Basic_Emoji}]`
+///   keeps only the basic emoji and
+///   `[[\\p{RGI_Emoji}]--[\\p{RGI_Emoji_Flag_Sequence}]]`
+///   drops the flags) and as standalone atoms. A class
+///   matching strings tries the longest member first
+///   and backtracks to shorter ones. A negated class
+///   may not contain a string whose length is not
 ///   one, as ECMA-262 provides. Reserved punctuators
 ///   `( ) [ ] { } / - \\ |` must be escaped inside a
 ///   `v`-mode class (and inside `\\q{...}`), as must
@@ -118,13 +137,11 @@
 ///   `last_index` (`regex_search_with_flags`, which has
 ///   no `last_index`, anchors at 0).
 ///
-/// Not yet implemented on the way to full ECMA-262
-/// compatibility (a pattern using it is an error, not a
-/// silent mis-match): the Unicode properties of strings
-/// (`\\p{RGI_Emoji}`, `\\p{Basic_Emoji}` and kin, which
-/// only `v` mode admits). The entry points return `Err`
-/// for that, and for malformed patterns (an unclosed
-/// `(` or `[`, a trailing `\\`, an invalid `{n,m}`).
+/// The entry points return `Err` for malformed
+/// patterns (an unclosed `(` or `[`, a trailing `\\`,
+/// an invalid `{n,m}`) and for a property of strings
+/// used without the `v` flag or under `\\P{...}`,
+/// naming the property.
 ///
 /// Matching is by backtracking, but each node returns the
 /// SET of all possible match states (end position plus the
@@ -656,60 +673,28 @@ fn RegexMatcher::exec_node(
       } else {
         None
       }
-    RegexNode::ClassSet(expr, strings) => {
-      // `\\q{...}` strings are tried longest first (the
-      // class is a set; ECMA-262 reads the longest string
-      // member that lets the rest match), then the single
-      // character in the set expression.
-      let ordered = []
-      for str in strings {
-        ordered.push(str)
-      }
-      let mut i = 0
-      while i < ordered.length() {
-        let mut j = i + 1
-        while j < ordered.length() {
-          if ordered[j].length() > ordered[i].length() {
-            let tmp = ordered[i]
-            ordered[i] = ordered[j]
-            ordered[j] = tmp
-          }
-          j += 1
-        }
-        i += 1
-      }
+    RegexNode::ClassSet(expr) => {
+      // A class matching strings is a set: ECMA-262
+      // reads the longest string member that lets the
+      // rest match, backtracking to shorter members
+      // (the empty string last). At a given position
+      // each length names one candidate string, so
+      // trying lengths longest-first is the whole
+      // preference order.
       let mut result : MatchState? = None
-      let mut k = 0
-      while result is None && k < ordered.length() {
-        let str = ordered[k]
-        let len = str.length()
-        if len > 0 && pos + len <= self.text.length() {
-          let mut ok = true
-          let mut t = 0
-          while ok && t < len {
-            if !self.chars_equal(self.text[pos + t].to_int(), str[t]) {
-              ok = false
-            }
-            t += 1
-          }
-          if ok {
-            result = cont(state.at(pos + len))
-          }
-        }
-        k += 1
+      let mut len = class_expr_max_len(expr)
+      if len > self.text.length() - pos {
+        len = self.text.length() - pos
       }
-      if result is None &&
-        pos < self.text.length() &&
-        class_expr_matches(expr, self.text[pos], self.flags) {
-        result = cont(state.at(pos + 1))
-      }
-      if result is None {
-        // The empty string member, if the class has one.
-        for str in strings {
-          if str.length() == 0 {
-            result = cont(state)
-          }
+      while result is None && len >= 0 {
+        self.steps += 1
+        if self.over_budget() {
+          return None
         }
+        if class_expr_contains(expr, self.text, pos, len, self.flags) {
+          result = cont(state.at(pos + len))
+        }
+        len -= 1
       }
       result
     }
@@ -1021,12 +1006,14 @@ priv enum RegexNode {
   Literal(Int32)
   Any
   Class(Bool, Array[ClassItem])
-  // A `v`-mode character class: the set expression, plus
-  // the strings of length other than one it matches
-  // (from `\\q{...}`; single-character strings are in
-  // the expression's items). Each string is a code-point
-  // array; the empty string matches the empty string.
-  ClassSet(ClassExpr, Array[Array[Int32]])
+  // A `v`-mode character class (or a standalone
+  // property of strings): the set expression. The
+  // class matches a string exactly when the
+  // expression's set contains it (see
+  // `class_expr_contains`), so `\\q{...}` strings and
+  // property-of-strings sequences need no separate
+  // enumeration here.
+  ClassSet(ClassExpr)
   Start
   End
   WordBoundary(Bool)
@@ -1057,17 +1044,18 @@ priv enum RegexNode {
 
 ///|
 /// A `v`-mode character-class set expression. A `Leaf`
-/// is a union of class items plus the `\\q{...}`
-/// strings it carries (every alternative, single
-/// characters included — those are also `Single` items);
-/// `Union` joins nested classes and items at one level,
-/// `Inter` is `&&`, `Diff` is `--` (the left operand
-/// minus each right operand in turn), and `Neg` is a
-/// leading `^`. The character set and the string set of
-/// an expression are read off it by `class_expr_matches`
-/// and `class_expr_strings`.
+/// is a union of class items, the `\\q{...}` strings
+/// it carries (every alternative, single characters
+/// included) and any
+/// properties of strings (`\\p{RGI_Emoji}` and kin, by
+/// canonical name); `Union` joins nested classes and
+/// items at one level, `Inter` is `&&`, `Diff` is `--`
+/// (the left operand minus each right operand in
+/// turn), and `Neg` is a leading `^`. Whether a string
+/// is in an expression's set is read off it by
+/// `class_expr_contains`.
 priv enum ClassExpr {
-  Leaf(Array[ClassItem], Array[Array[Int32]])
+  Leaf(Array[ClassItem], Array[Array[Int32]], Array[String])
   Union(Array[ClassExpr])
   Inter(Array[ClassExpr])
   Diff(ClassExpr, Array[ClassExpr])
@@ -1156,9 +1144,6 @@ priv struct RegexParser {
   // 0 = no flags (legacy / Annex B readings), 1 = `u`
   // (unicode mode), 2 = `v` (unicodeSets mode).
   mode : Int32
-  // The `i` flag: `v`-mode class string set operations
-  // read `\q{...}` strings case-insensitively.
-  ignore_case : Bool
   // Nesting depth of `v`-mode classes, bounded so a
   // pattern of nothing but `[[[[...` errors instead of
   // overflowing the stack.
@@ -1219,7 +1204,6 @@ fn RegexParser::new(pattern : String, flags : RegexFlags) -> RegexParser {
     has_named_groups,
     chars,
     mode: flags.mode,
-    ignore_case: flags.ignore_case,
     class_depth: 0,
     last_escape_braced: false,
     pos: 0,
@@ -2021,7 +2005,10 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Int32? raise {
         self.fail("\\q is only valid in a v-mode character class in pattern")
       'p' | 'P' => {
         self.last_prop_negated = e == 'P'
-        self.last_prop = self.parse_property_spec()
+        // A property of strings errors here: this parser
+        // runs only without the `v` flag (see
+        // `parse_property_spec`).
+        self.last_prop = self.parse_property_spec(self.last_prop_negated)
         self.last_kind = 'p'
         None
       }
@@ -2037,18 +2024,10 @@ fn RegexParser::parse_class_atom(self : RegexParser) -> Int32? raise {
 }
 
 ///|
-/// Parse a `v`-mode character class starting at `[` into
-/// a `ClassSet` node: the set expression plus the
-/// strings of length other than one it matches.
+/// Parse a `v`-mode character class starting at `[`
+/// into a `ClassSet` node holding its set expression.
 fn RegexParser::parse_class_set(self : RegexParser) -> RegexNode raise {
-  let expr = self.parse_v_class_expr()
-  let strings = []
-  for str in class_expr_strings(expr, self.ignore_case) {
-    if str.length() != 1 {
-      push_unique_string(strings, str)
-    }
-  }
-  RegexNode::ClassSet(expr, strings)
+  RegexNode::ClassSet(self.parse_v_class_expr())
 }
 
 ///|
@@ -2089,12 +2068,18 @@ fn RegexParser::parse_v_class_expr(self : RegexParser) -> ClassExpr raise {
 /// True when a `v`-mode class expression may contain a
 /// string of length other than one (the ECMA-262
 /// `MayContainStrings` reading): a leaf with such a
-/// `\\q{...}` alternative, a union when any part may, an
+/// `\\q{...}` alternative or a property of strings, a
+/// union when any part may, an
 /// intersection only when every operand may, a
 /// subtraction when its left operand may.
 fn class_expr_may_contain_strings(expr : ClassExpr) -> Bool {
   match expr {
-    ClassExpr::Leaf(_, strings) => {
+    ClassExpr::Leaf(_, strings, props) => {
+      // Every property of strings holds a sequence of
+      // length other than one.
+      if props.length() > 0 {
+        return true
+      }
       for str in strings {
         if str.length() != 1 {
           return true
@@ -2201,7 +2186,7 @@ fn RegexParser::parse_v_class_body(self : RegexParser) -> ClassExpr raise {
     }
     _ =>
       match parts.length() {
-        0 => ClassExpr::Leaf([], [])
+        0 => ClassExpr::Leaf([], [], [])
         1 => parts[0]
         _ => ClassExpr::Union(parts)
       }
@@ -2230,7 +2215,7 @@ fn RegexParser::parse_v_union_element(
             if a > b {
               self.fail("invalid character class range in pattern")
             }
-            (ClassExpr::Leaf([ClassItem::Range(a, b)], []), true)
+            (ClassExpr::Leaf([ClassItem::Range(a, b)], [], []), true)
           }
           None =>
             self.fail(
@@ -2278,27 +2263,30 @@ fn RegexParser::parse_v_operand_char(
       match e {
         'd' | 'w' | 's' | 'D' | 'W' | 'S' => {
           self.pos += 1
-          (ClassExpr::Leaf([ClassItem::Kind(e)], []), None)
+          (ClassExpr::Leaf([ClassItem::Kind(e)], [], []), None)
         }
         'p' | 'P' => {
           let negated = e == 'P'
-          let name = self.parse_property_spec()
-          (ClassExpr::Leaf([ClassItem::Prop(name, negated)], []), None)
+          let name = self.parse_property_spec(negated)
+          match string_property_name(name) {
+            Some(prop) => (ClassExpr::Leaf([], [], [prop]), None)
+            None =>
+              (ClassExpr::Leaf([ClassItem::Prop(name, negated)], [], []), None)
+          }
         }
         'q' => {
+          // Single-character alternatives stay strings,
+          // not class items: under the `i` flag a
+          // `\\q{a}` matches only `a`, where a plain
+          // `[a]` matches `A` too (see
+          // `code_points_match_at`).
           let strings = self.parse_q_strings()
-          let items = []
-          for str in strings {
-            if str.length() == 1 {
-              items.push(ClassItem::Single(str[0]))
-            }
-          }
-          (ClassExpr::Leaf(items, strings), None)
+          (ClassExpr::Leaf([], strings, []), None)
         }
         'b' => {
           // Inside a class, \b is a backspace.
           self.pos += 1
-          (ClassExpr::Leaf([ClassItem::Single(8)], []), Some(8))
+          (ClassExpr::Leaf([ClassItem::Single(8)], [], []), Some(8))
         }
         '0' | '1' | '2' | '3' | '4' | '5' | '6' | '7' | '8' | '9' =>
           if e == '0' &&
@@ -2307,7 +2295,7 @@ fn RegexParser::parse_v_operand_char(
               !is_digit(self.chars[self.pos + 1])
             ) {
             self.pos += 1
-            (ClassExpr::Leaf([ClassItem::Single(0)], []), Some(0))
+            (ClassExpr::Leaf([ClassItem::Single(0)], [], []), Some(0))
           } else {
             self.fail("invalid decimal escape in character class in pattern")
           }
@@ -2316,7 +2304,7 @@ fn RegexParser::parse_v_operand_char(
           let code = self.maybe_combine_surrogate(
             self.escape_codepoint(e, true),
           )
-          (ClassExpr::Leaf([ClassItem::Single(code)], []), Some(code))
+          (ClassExpr::Leaf([ClassItem::Single(code)], [], []), Some(code))
         }
       }
     }
@@ -2340,7 +2328,10 @@ fn RegexParser::parse_v_operand_char(
         )
       }
       self.pos += 1
-      (ClassExpr::Leaf([ClassItem::Single(c.to_int())], []), Some(c.to_int()))
+      (
+        ClassExpr::Leaf([ClassItem::Single(c.to_int())], [], []),
+        Some(c.to_int()),
+      )
     }
   }
 }
@@ -2600,9 +2591,14 @@ fn RegexParser::parse_escape(
       // \P{...} is a complement item, not a negated
       // class: under `i`, [\P{Lu}] matches `A` (some
       // variant is not Lu) while [^\p{Lu}] does not.
+      // A property of strings stands alone as an atom
+      // in `v` mode, matching any of its sequences.
       let negated = e == 'P'
-      let name = self.parse_property_spec()
-      RegexNode::Class(false, [ClassItem::Prop(name, negated)])
+      let name = self.parse_property_spec(negated)
+      match string_property_name(name) {
+        Some(prop) => RegexNode::ClassSet(ClassExpr::Leaf([], [], [prop]))
+        None => RegexNode::Class(false, [ClassItem::Prop(name, negated)])
+      }
     }
     _ => {
       self.pos += 1
@@ -2885,32 +2881,28 @@ fn RegexMatcher::match_node(
       } else {
         []
       }
-    RegexNode::ClassSet(expr, strings) => {
-      // A `v`-mode class matches one character in its
-      // character set, or any of its `\\q{...}` strings
-      // (the empty string included). Every reachable end
-      // position is returned, so a shorter string stays
-      // available when a longer one leads nowhere.
+    RegexNode::ClassSet(expr) => {
+      // A `v`-mode class matches any string in its set
+      // (one character, a `\\q{...}` string, a property
+      // of strings sequence, the empty string). Every
+      // reachable end position is returned, so a
+      // shorter string stays available when a longer
+      // one leads nowhere.
       let out = []
-      if pos < self.text.length() &&
-        class_expr_matches(expr, self.text[pos], self.flags) {
-        push_unique_state(out, state.at(pos + 1))
+      let mut max_len = class_expr_max_len(expr)
+      if max_len > self.text.length() - pos {
+        max_len = self.text.length() - pos
       }
-      for str in strings {
-        let len = str.length()
-        if pos + len <= self.text.length() {
-          let mut ok = true
-          let mut i = 0
-          while ok && i < len {
-            if !self.chars_equal(self.text[pos + i].to_int(), str[i]) {
-              ok = false
-            }
-            i += 1
-          }
-          if ok {
-            push_unique_state(out, state.at(pos + len))
-          }
+      let mut len = 0
+      while len <= max_len {
+        self.steps += 1
+        if self.over_budget() {
+          return []
         }
+        if class_expr_contains(expr, self.text, pos, len, self.flags) {
+          push_unique_state(out, state.at(pos + len))
+        }
+        len += 1
       }
       out
     }
@@ -3145,6 +3137,29 @@ fn case_representative(cp : Int32, unicode : Bool) -> Int32 {
 }
 
 ///|
+/// The ECMA-262 Canonicalize value of `cp` in unicode
+/// mode: its simple case folding target (`A` -> `a`,
+/// U+24C2 -> U+24DC), itself when it does not fold.
+/// Table in `case_fold.mbt`.
+fn unicode_canonicalize(cp : Int32) -> Int32 {
+  let ranges = unicode_fold_canonical_ranges
+  let mut lo = 0
+  let mut hi = ranges.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    let (first, last, delta) = ranges[mid]
+    if cp < first {
+      hi = mid
+    } else if cp > last {
+      lo = mid + 1
+    } else {
+      return cp + delta
+    }
+  }
+  cp
+}
+
+///|
 /// Every code point in `cp`'s Canonicalize equivalence
 /// class (itself included): the characters a class item
 /// must be tested against under the `i` flag, since a
@@ -3277,14 +3292,50 @@ fn class_matches(
 }
 
 ///|
-/// True when character `c` is in the character set of a
-/// `v`-mode class expression.
-fn class_expr_matches(expr : ClassExpr, c : Char, flags : RegexFlags) -> Bool {
+/// True when the string `text[pos ..< pos + len]` is a
+/// member of the set a `v`-mode class expression
+/// denotes. This is the set semantics ECMA-262 gives
+/// the operators, read directly as membership: a leaf
+/// holds its single characters, its `\q{...}` strings
+/// and its properties-of-strings sequences; union,
+/// intersection and subtraction combine membership;
+/// negation holds exactly the single characters its
+/// operand does not (the parser has already rejected
+/// a negated class that may contain a string of
+/// length other than one, so no longer string is ever
+/// a member through negation). Under the `i` flag
+/// membership is case-insensitive throughout, as the
+/// set operations then act on case-closed sets:
+/// `[[A]--[a]]` matches nothing under `iv`, and
+/// `[\p{Basic_Emoji}]` matches U+24DC U+FE0F.
+fn class_expr_contains(
+  expr : ClassExpr,
+  text : Array[Char],
+  pos : Int32,
+  len : Int32,
+  flags : RegexFlags,
+) -> Bool {
   match expr {
-    ClassExpr::Leaf(items, _) => class_matches(items, c, flags)
+    ClassExpr::Leaf(items, strings, props) => {
+      if len == 1 && class_matches(items, text[pos], flags) {
+        return true
+      }
+      for str in strings {
+        if str.length() == len &&
+          code_points_match_at(text, pos, str, flags.ignore_case) {
+          return true
+        }
+      }
+      for prop in props {
+        if string_property_matches(prop, text, pos, len, flags.ignore_case) {
+          return true
+        }
+      }
+      false
+    }
     ClassExpr::Union(parts) => {
       for part in parts {
-        if class_expr_matches(part, c, flags) {
+        if class_expr_contains(part, text, pos, len, flags) {
           return true
         }
       }
@@ -3292,149 +3343,107 @@ fn class_expr_matches(expr : ClassExpr, c : Char, flags : RegexFlags) -> Bool {
     }
     ClassExpr::Inter(parts) => {
       for part in parts {
-        if !class_expr_matches(part, c, flags) {
+        if !class_expr_contains(part, text, pos, len, flags) {
           return false
         }
       }
       true
     }
     ClassExpr::Diff(left, rights) => {
-      if !class_expr_matches(left, c, flags) {
+      if !class_expr_contains(left, text, pos, len, flags) {
         return false
       }
       for right in rights {
-        if class_expr_matches(right, c, flags) {
+        if class_expr_contains(right, text, pos, len, flags) {
           return false
         }
       }
       true
     }
-    ClassExpr::Neg(inner) => !class_expr_matches(inner, c, flags)
+    ClassExpr::Neg(inner) =>
+      len == 1 && !class_expr_contains(inner, text, pos, len, flags)
   }
 }
 
 ///|
-/// The `\\q{...}` strings a `v`-mode class expression
-/// carries, after set operations: union collects,
-/// intersection keeps the strings every operand
-/// contains, subtraction drops the strings a right
-/// operand contains. Under the `i` flag containment is
-/// case-insensitive, so `[[\\q{Ab}]&&[\\q{aB}]]`
-/// keeps its string and `[[\\q{Ab}]--[\\q{aB}]]`
-/// drops it. A negated expression carries none (its
-/// parser rejects strings of length other than one, and
-/// single characters live in the items).
-fn class_expr_strings(
-  expr : ClassExpr,
-  ignore_case : Bool,
-) -> Array[Array[Int32]] {
+/// The longest string a `v`-mode class expression can
+/// match: a leaf's longest `\q{...}` alternative or
+/// property-of-strings sequence (one for plain class
+/// items), a union's longest part, an intersection's
+/// shortest operand bound, a subtraction's left bound,
+/// one for a negation.
+fn class_expr_max_len(expr : ClassExpr) -> Int32 {
   match expr {
-    ClassExpr::Leaf(_, strings) => strings
-    ClassExpr::Union(parts) => {
-      let out = []
-      for part in parts {
-        for str in class_expr_strings(part, ignore_case) {
-          push_unique_string(out, str)
+    ClassExpr::Leaf(items, strings, props) => {
+      let mut max_len = if items.length() > 0 { 1 } else { 0 }
+      for str in strings {
+        if str.length() > max_len {
+          max_len = str.length()
         }
       }
-      out
+      for prop in props {
+        let prop_len = string_property_max_len(prop)
+        if prop_len > max_len {
+          max_len = prop_len
+        }
+      }
+      max_len
+    }
+    ClassExpr::Union(parts) => {
+      let mut max_len = 0
+      for part in parts {
+        let part_len = class_expr_max_len(part)
+        if part_len > max_len {
+          max_len = part_len
+        }
+      }
+      max_len
     }
     ClassExpr::Inter(parts) => {
-      let out = []
+      let mut max_len = -1
       for part in parts {
-        for str in class_expr_strings(part, ignore_case) {
-          let mut everywhere = true
-          for other in parts {
-            if !class_expr_contains_string(other, str, ignore_case) {
-              everywhere = false
-            }
-          }
-          if everywhere {
-            push_unique_string(out, str)
-          }
+        let part_len = class_expr_max_len(part)
+        if max_len < 0 || part_len < max_len {
+          max_len = part_len
         }
       }
-      out
-    }
-    ClassExpr::Diff(left, rights) => {
-      let out = []
-      for str in class_expr_strings(left, ignore_case) {
-        let mut removed = false
-        for right in rights {
-          if class_expr_contains_string(right, str, ignore_case) {
-            removed = true
-          }
-        }
-        if !removed {
-          push_unique_string(out, str)
-        }
+      if max_len < 0 {
+        0
+      } else {
+        max_len
       }
-      out
     }
-    ClassExpr::Neg(_) => []
+    ClassExpr::Diff(left, _) => class_expr_max_len(left)
+    ClassExpr::Neg(_) => 1
   }
 }
 
 ///|
-/// True when the set a `v`-mode class expression denotes
-/// contains `str` as a member: a single character is a
-/// member when it is in the character set, any other
-/// string when it is one of the expression's `\\q{...}`
-/// strings after set operations (case-insensitively
-/// under the `i` flag; `v` mode folds by simple case
-/// folding).
-fn class_expr_contains_string(
-  expr : ClassExpr,
+/// True when `text[pos ..< pos + str.length()]` equals
+/// the code-point array `str`, case-insensitively by
+/// simple case folding when `ignore_case` (only
+/// `v`-mode `\q{...}` strings compare this way). A
+/// single-character string is the exception ECMA-262
+/// provides: it is stored canonicalized and compared
+/// against the raw input code point, so `[\q{A}]`
+/// under `iv` matches `a` but not `A`, and
+/// `[\q{ab|a}]b` under `iv` matches `ab` (through
+/// the shorter string) but not `AB`.
+fn code_points_match_at(
+  text : Array[Char],
+  pos : Int32,
   str : Array[Int32],
   ignore_case : Bool,
 ) -> Bool {
-  if str.length() == 1 {
-    // A code point no `Char` can hold (a lone surrogate
-    // from a `\\q{\\uD83D}`) is in no character set
-    // this engine matches against scalar text, but it
-    // can still be a `\\q{...}` member by identity.
-    match str[0].to_char() {
-      Some(c) =>
-        if class_expr_matches(expr, c, RegexFlags::{
-            mode: 2,
-            ignore_case,
-            multiline: false,
-            dot_all: false,
-            has_indices: false,
-            global: false,
-            sticky: false,
-          }) {
-          return true
-        }
-      None => ()
-    }
-  }
-  for candidate in class_expr_strings(expr, ignore_case) {
-    if code_points_equal(candidate, str, ignore_case) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-/// True when two code-point arrays are the same string
-/// (case-insensitively, by simple case folding, when
-/// `ignore_case` — only `v`-mode `\\q{...}` strings
-/// compare this way).
-fn code_points_equal(
-  a : Array[Int32],
-  b : Array[Int32],
-  ignore_case : Bool,
-) -> Bool {
-  if a.length() != b.length() {
-    return false
+  if ignore_case && str.length() == 1 {
+    return text[pos].to_int() == unicode_canonicalize(str[0])
   }
   let mut i = 0
-  while i < a.length() {
-    if a[i] != b[i] &&
+  while i < str.length() {
+    let cp = text[pos + i].to_int()
+    if cp != str[i] &&
       !(ignore_case &&
-      case_representative(a[i], true) == case_representative(b[i], true)) {
+      case_representative(cp, true) == case_representative(str[i], true)) {
       return false
     }
     i += 1
@@ -3443,14 +3452,188 @@ fn code_points_equal(
 }
 
 ///|
-/// Push `str` onto `arr` unless it is already there.
-fn push_unique_string(arr : Array[Array[Int32]], str : Array[Int32]) -> Unit {
-  for existing in arr {
-    if code_points_equal(existing, str, false) {
-      return
+/// The longest sequence of a Unicode property of
+/// strings (Unicode 17.0; see
+/// `unicode_string_props.mbt`).
+fn string_property_max_len(name : String) -> Int32 {
+  match name {
+    "Basic_Emoji" => 2
+    "Emoji_Keycap_Sequence" => 3
+    "RGI_Emoji_Modifier_Sequence" => 2
+    "RGI_Emoji_Flag_Sequence" => 2
+    "RGI_Emoji_Tag_Sequence" => 7
+    // RGI_Emoji_ZWJ_Sequence and RGI_Emoji.
+    _ => 10
+  }
+}
+
+///|
+/// True when `text[pos ..< pos + len]` is a sequence
+/// of the Unicode property of strings `name`. Under
+/// the `i` flag the candidate is canonicalized by
+/// simple-case-fold representative first; the
+/// generator asserts every code point in the tables
+/// is its own representative, which makes that exact
+/// (U+24DC U+FE0F canonicalizes to the Basic_Emoji
+/// sequence U+24C2 U+FE0F).
+fn string_property_matches(
+  name : String,
+  text : Array[Char],
+  pos : Int32,
+  len : Int32,
+  ignore_case : Bool,
+) -> Bool {
+  let cps = []
+  let mut i = 0
+  while i < len {
+    let cp = text[pos + i].to_int()
+    cps.push(if ignore_case { case_representative(cp, true) } else { cp })
+    i += 1
+  }
+  string_property_matches_cps(name, cps)
+}
+
+///|
+/// `string_property_matches` on a code-point array
+/// already canonicalized for the `i` flag. Tables in
+/// `unicode_string_props.mbt`.
+fn string_property_matches_cps(name : String, cps : Array[Int32]) -> Bool {
+  match name {
+    "Basic_Emoji" =>
+      (
+        cps.length() == 1 &&
+        in_unicode_ranges(basic_emoji_single_ranges, cps[0])
+      ) ||
+      (
+        cps.length() == 2 &&
+        cps[1] == 0xFE0F &&
+        in_unicode_ranges(basic_emoji_vs_base_ranges, cps[0])
+      )
+    "Emoji_Keycap_Sequence" =>
+      cps.length() == 3 &&
+      (
+        cps[0] == '#'.to_int() ||
+        cps[0] == '*'.to_int() ||
+        (cps[0] >= '0'.to_int() && cps[0] <= '9'.to_int())
+      ) &&
+      cps[1] == 0xFE0F &&
+      cps[2] == 0x20E3
+    "RGI_Emoji_Modifier_Sequence" =>
+      cps.length() == 2 &&
+      in_unicode_ranges(rgi_emoji_modifier_base_ranges, cps[0]) &&
+      cps[1] >= 0x1F3FB &&
+      cps[1] <= 0x1F3FF
+    "RGI_Emoji_Flag_Sequence" =>
+      cps.length() == 2 &&
+      cps[0] >= 0x1F1E6 &&
+      cps[0] <= 0x1F1FF &&
+      cps[1] >= 0x1F1E6 &&
+      cps[1] <= 0x1F1FF &&
+      (rgi_emoji_flag_second_masks[cps[0] - 0x1F1E6] >> (cps[1] - 0x1F1E6)) % 2 ==
+      1
+    "RGI_Emoji_Tag_Sequence" => {
+      if cps.length() != 7 {
+        return false
+      }
+      for seq in rgi_emoji_tag_sequences {
+        let mut same = true
+        let mut i = 0
+        while same && i < 7 {
+          if seq[i] != cps[i] {
+            same = false
+          }
+          i += 1
+        }
+        if same {
+          return true
+        }
+      }
+      false
+    }
+    "RGI_Emoji_ZWJ_Sequence" => zwj_sequence_matches(cps)
+    // RGI_Emoji: the union of the six above.
+    _ =>
+      string_property_matches_cps("Basic_Emoji", cps) ||
+      string_property_matches_cps("Emoji_Keycap_Sequence", cps) ||
+      string_property_matches_cps("RGI_Emoji_Modifier_Sequence", cps) ||
+      string_property_matches_cps("RGI_Emoji_Flag_Sequence", cps) ||
+      string_property_matches_cps("RGI_Emoji_Tag_Sequence", cps) ||
+      string_property_matches_cps("RGI_Emoji_ZWJ_Sequence", cps)
+  }
+}
+
+///|
+/// True when `cps` is an RGI_Emoji_ZWJ_Sequence: binary
+/// search the group index by first code point, then
+/// decode that group's prefix-compressed entries (see
+/// `unicode_string_props.mbt`; the value stream is
+/// packed three 9-bit values per integer) until the
+/// candidate is found or passed in sorted order.
+fn zwj_sequence_matches(cps : Array[Int32]) -> Bool {
+  if cps.length() < 3 {
+    return false
+  }
+  let index = rgi_emoji_zwj_first_index
+  let mut lo = 0
+  let mut hi = index.length()
+  while lo < hi {
+    let mid = (lo + hi) / 2
+    if index[mid].0 < cps[0] {
+      lo = mid + 1
+    } else {
+      hi = mid
     }
   }
-  arr.push(str)
+  if lo >= index.length() || index[lo].0 != cps[0] {
+    return false
+  }
+  let data = rgi_emoji_zwj_sequence_data
+  // Group offsets count values in the packed stream.
+  let group_end = if lo + 1 < index.length() {
+    index[lo + 1].1
+  } else {
+    rgi_emoji_zwj_value_count
+  }
+  fn value_at(offset : Int32) -> Int32 {
+    (data[offset / 3] >> (9 * (offset % 3))) % 512
+  }
+  let current = []
+  let mut offset = index[lo].1
+  while offset < group_end {
+    let header = value_at(offset)
+    offset += 1
+    let prefix = header / 16
+    let total = header % 16
+    while current.length() > prefix {
+      ignore(current.pop())
+    }
+    while current.length() < total {
+      current.push(rgi_emoji_zwj_suffix_cps[value_at(offset) - 176])
+      offset += 1
+    }
+    // Compare in sorted order: equal is a match,
+    // greater means the candidate is not in the table.
+    let mut cmp = 0
+    let mut i = 0
+    while cmp == 0 && i < total && i < cps.length() {
+      if current[i] < cps[i] {
+        cmp = -1
+      } else if current[i] > cps[i] {
+        cmp = 1
+      }
+      i += 1
+    }
+    if cmp == 0 {
+      if total == cps.length() {
+        return true
+      }
+      cmp = if total < cps.length() { -1 } else { 1 }
+    }
+    if cmp > 0 {
+      return false
+    }
+  }
+  false
 }
 
 ///|
@@ -3533,10 +3716,17 @@ fn state_sets_equal(a : Array[MatchState], b : Array[MatchState]) -> Bool {
 /// canonical property name the matcher understands: a
 /// general-category code (`"L"`, `"Lu"`, ...), a binary
 /// property name (`"Alphabetic"`, ...), `"ASCII"`,
-/// `"Any"`, or `"Script:<name>"`. An unsupported or
-/// malformed specification is an error naming it, never
-/// a silent mis-match.
-fn RegexParser::parse_property_spec(self : RegexParser) -> String raise {
+/// `"Any"`, `"Script:<index>"`, or — for a Unicode
+/// property of strings in `v` mode —
+/// `"Strings:<name>"` (see `string_property_name`).
+/// A property of strings under `\P{...}`, or without
+/// the `v` flag, is an error naming it, as ECMA-262
+/// provides; so is an unsupported or malformed
+/// specification, never a silent mis-match.
+fn RegexParser::parse_property_spec(
+  self : RegexParser,
+  negated : Bool,
+) -> String raise {
   // Consume the 'p' / 'P'.
   self.pos += 1
   if self.peek() != Some('{') {
@@ -3552,37 +3742,58 @@ fn RegexParser::parse_property_spec(self : RegexParser) -> String raise {
   }
   let spec = chars_to_string(sub_chars(self.chars, start, self.pos))
   self.pos += 1 // consume '}'
+  if is_property_of_strings(spec) {
+    if negated {
+      self.fail(
+        "unicode property of strings \"\\P{" +
+        spec +
+        "}\" is not valid in pattern",
+      )
+    }
+    if self.mode != 2 {
+      self.fail(
+        "unicode property of strings \"\\p{" +
+        spec +
+        "}\" is only valid with the v flag in pattern",
+      )
+    }
+    return "Strings:" + spec
+  }
   match resolve_unicode_property(spec) {
     Some(name) => name
     None =>
-      if is_property_of_strings(spec) {
-        self.fail(
-          "unicode property of strings \"\\p{" +
-          spec +
-          "}\" is not yet implemented in pattern",
-        )
-      } else {
-        self.fail(
-          "unsupported unicode property \"\\p{" + spec + "}\" in pattern",
-        )
-      }
+      self.fail("unsupported unicode property \"\\p{" + spec + "}\" in pattern")
   }
 }
 
 ///|
-/// Whether `spec` names a Unicode property of strings
-/// (`RGI_Emoji` and kin), which only `v` mode admits
-/// and this engine does not implement yet.
+/// Whether `spec` names a Unicode property of strings.
+/// ECMA-262 admits exactly these seven names, spelled
+/// exactly — unlike the binary properties, no loose
+/// matching and no aliases — and only in `v` mode.
 fn is_property_of_strings(spec : String) -> Bool {
-  match normalize_property_name(spec) {
-    "basicemoji"
-    | "emojikeycapsequence"
-    | "rgiemoji"
-    | "rgiemojimodifiersequence"
-    | "rgiemojiflagsequence"
-    | "rgiemojitagsequence"
-    | "rgiemojizwjsequence" => true
+  match spec {
+    "Basic_Emoji"
+    | "Emoji_Keycap_Sequence"
+    | "RGI_Emoji"
+    | "RGI_Emoji_Modifier_Sequence"
+    | "RGI_Emoji_Flag_Sequence"
+    | "RGI_Emoji_Tag_Sequence"
+    | "RGI_Emoji_ZWJ_Sequence" => true
     _ => false
+  }
+}
+
+///|
+/// The property-of-strings name encoded in a canonical
+/// property name from `parse_property_spec`
+/// (`"Strings:<name>"`), or `None` for an ordinary
+/// single-character property.
+fn string_property_name(name : String) -> String? {
+  if name.length() > 8 && name[0:8].to_owned() == "Strings:" {
+    Some(name[8:].to_owned())
+  } else {
+    None
   }
 }
 

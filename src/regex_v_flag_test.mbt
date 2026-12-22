@@ -9,10 +9,9 @@
 /// set algebra, `v`-mode reserved punctuators, and the
 /// unicode-mode restrictions both flags share.
 /// Expectations cross-checked against a reference
-/// ECMA-262 engine. The `d`/`g`/`y` flags and the
-/// Unicode properties of strings are not yet
-/// implemented and error by name (`i`/`m`/`s` are
-/// covered in `regex_flags_test.mbt`).
+/// ECMA-262 engine (`i`/`m`/`s` are covered in
+/// `regex_flags_test.mbt`, the Unicode properties of
+/// strings in `regex_string_props_test.mbt`).
 
 ///|
 fn regex_v_flag_v(pattern : String, text : String) -> Bool {
@@ -258,9 +257,17 @@ test "regex_v_flag regex v: unicode-mode restrictions outside classes" {
   assert_true(regex_v_flag_err("*a", "v"))
   assert_true(regex_v_flag_err("]", "v"))
   assert_true(regex_v_flag_err("}", "v"))
-  // Properties of strings are not yet implemented.
-  assert_true(regex_v_flag_err("[\\p{RGI_Emoji}]", "v"))
-  assert_true(regex_v_flag_err("[\\p{Basic_Emoji}]", "v"))
+  // Properties of strings work in `v` mode, inside a
+  // class and standing alone; without `v`, and under
+  // `\\P{...}`, they error by name.
+  assert_true(regex_v_flag_v("^[\\p{RGI_Emoji}]$", "🇺🇸"))
+  assert_true(regex_v_flag_v("^[\\p{Basic_Emoji}]$", "❤️"))
+  assert_true(regex_v_flag_v("^\\p{RGI_Emoji}$", "🇺🇸"))
+  assert_true(regex_v_flag_err("[\\p{RGI_Emoji}]", "u"))
+  assert_true(regex_v_flag_err("[\\p{RGI_Emoji}]", ""))
+  assert_true(regex_v_flag_err("\\p{RGI_Emoji}", "u"))
+  assert_true(regex_v_flag_err("[\\P{RGI_Emoji}]", "v"))
+  assert_true(regex_v_flag_err("\\P{RGI_Emoji}", "v"))
 }
 
 ///|
