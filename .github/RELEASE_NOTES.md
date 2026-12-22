@@ -9,8 +9,8 @@ YAML 1.2 解析与互转、JSON Schema 校验和 ECMA-262 正则引擎。
 合规与安全对照页（CommonMark 655 例与主流解析器同机实测）、
 英文 README，npm 包新增 `renderChat` 安全渲染入口。
 VS Code 扩展附 `moonmark-0.36.1.vsix`、WebAssembly 组件附
-`moonmark.component.wasm`。二进制、库版本与 mooncakes / npm
-发布版均为 0.36.1。
+`moonmark.component.wasm`。二进制、库版本与 mooncakes 发布版均为 0.36.1
+（npm 版随后跟上）。
 
 ### 下载
 
