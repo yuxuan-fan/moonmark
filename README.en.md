@@ -9,6 +9,33 @@ Use it as a library, a CLI, or try it in the browser. Version v0.36.1.
 - Comparison (measured): https://yuxuan-fan.github.io/moonmark/compare.html
 - Guide / API: https://yuxuan-fan.github.io/moonmark/guide.html
 
+## GitHub Action: check Markdown in CI
+
+Listed on the [GitHub Marketplace](https://github.com/marketplace/actions/moonmark-markdown-check).
+Lint, broken relative links, and heading jumps — copy the full workflow:
+
+```yaml
+name: markdown check
+on: [push, pull_request]
+jobs:
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yuxuan-fan/moonmark@v0.36.1
+        with:
+          paths: docs README.md   # space-separated files/dirs, default "."
+          fail-on: any            # any | lint | links | headings | never
+```
+
+Failure output (job exits 1, problems annotated on the file):
+
+```text
+::warning file=docs/bad.md::line 3 [heading-jump] Heading jumps from H1 to H3 (skips H2)
+::error file=docs/bad.md::broken link nope.md
+moonmark: checked 1 file(s), lint=1 links=1 headings=1
+```
+
 ## Install
 
 ```sh

@@ -36,6 +36,10 @@
   ul.tight li { margin:4px 0; }
   footer { color:var(--muted); font-size:.88rem; margin-top:8px; }
   footer a { color:var(--accent); }
+  .picks { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-top:12px; }
+  .pick { background:var(--surface-muted); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+  .pick b { display:block; margin-bottom:2px; }
+  .pick span { color:var(--muted); font-size:.9rem; }
 </style>
 </head>
 <body>
@@ -52,6 +56,17 @@
       <a href="./index.html">首页</a><a href="./guide.html">指南</a><a href="./benchmarks.html">性能基准</a><a href="https://github.com/yuxuan-fan/moonmark">GitHub</a>
     </nav>
   </header>
+
+  <section class="card">
+    <h2>选型结论</h2>
+    <p class="note">先说结论，再看表格。2026-12-22 同机实测，复现脚本：<a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs">scripts/compare.mjs</a>。</p>
+    <div class="picks">
+      <div class="pick"><b>合规 / 安全 → moonmark</b><span>655/655、GFM 五项齐、renderChat 安全入口</span></div>
+      <div class="pick"><b>体积最小 → marked</b><span>gzip 19 KB，代价是合规与脚注</span></div>
+      <div class="pick"><b>极致速度 → pulldown-cmark</b><span>100 KB 渲染 4.9 ms，Rust wasm</span></div>
+    </div>
+    <p class="note" style="margin-top:12px">速度的绝对量级：100 KB 文档（约一部中篇小说）渲染 25–31 ms，多数场景无感；只有高频批量渲染时差距才重要。</p>
+  </section>
 
   <section class="card">
     <h2>CommonMark 合规与 GFM 功能</h2>
@@ -101,7 +116,7 @@
   </section>
 
   <footer>
-    方法与复现：仓库 <code>scripts/compare.mjs</code>（文件头有安装与运行说明），2026-12-22 实测；pulldown-cmark 为第三方 npm wasm 包 0.1.8，其接口不暴露解析选项，GFM 探针结果受此限制。发现数字对不上欢迎在
+    方法与复现：仓库 <a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs"><code>scripts/compare.mjs</code></a>（文件头有安装与运行说明），2026-12-22 实测；pulldown-cmark 为第三方 npm wasm 包 0.1.8，其接口不暴露解析选项，GFM 探针结果受此限制。发现数字对不上欢迎在
     <a href="https://github.com/yuxuan-fan/moonmark/issues">仓库开 issue</a>。
   </footer>
 </div>

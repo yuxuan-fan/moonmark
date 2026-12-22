@@ -9,6 +9,36 @@
 - 配置转换：https://yuxuan-fan.github.io/moonmark/config.html ·
   工具集：https://yuxuan-fan.github.io/moonmark/tools.html
 
+## GitHub Action：CI 里查 Markdown
+
+已上架 [GitHub Marketplace](https://github.com/marketplace/actions/moonmark-markdown-check)。
+查 lint、相对链接断链、标题跳级，完整 workflow 直接复制：
+
+```yaml
+name: markdown check
+on: [push, pull_request]
+jobs:
+  markdown:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: yuxuan-fan/moonmark@v0.36.1
+        with:
+          paths: docs README.md   # 空格分隔的文件或目录，默认 "."
+          fail-on: any            # any | lint | links | headings | never，默认 any
+```
+
+失败时长这样（job 退出码 1，问题标注在对应文件行上）：
+
+```text
+::warning file=docs/bad.md::line 3 [heading-jump] Heading jumps from H1 to H3 (skips H2)
+::error file=docs/bad.md::broken link nope.md
+moonmark: checked 1 file(s), lint=1 links=1 headings=1
+```
+
+MCP server（render_chat/lint/toc/html_to_markdown/config_convert）见
+`mcp/README.md`。
+
 ## 安装
 
 ```sh
@@ -65,11 +95,6 @@ sh scripts/build_native.sh   # 产物 dist/moonmark（Windows 为 .exe）
 [GitHub Releases](https://github.com/yuxuan-fan/moonmark/releases)
 下载（附 SHA256SUMS.txt 校验和与许可文件）；CI 也在每次推送到
 main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）。
-
-## GitHub Action 与 MCP
-
-CI 里查 Markdown（lint、断链、标题跳级）：`uses: yuxuan-fan/moonmark@v0.36.1`，见 `action/README.md`。
-MCP server（render_chat/lint/toc/html_to_markdown/config_convert）见 `mcp/README.md`。
 
 ## 合规对照
 
