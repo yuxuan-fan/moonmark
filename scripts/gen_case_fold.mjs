@@ -136,6 +136,36 @@ for (const members of foldClasses.values()) {
   }
 }
 
+// The Canonicalize value itself (the simple case
+// folding target, e.g. A -> a, U+24C2 -> U+24DC),
+// which is not always the class representative: a
+// single-character \\q{...} string in a v-mode class
+// is stored canonicalized and compared against the
+// raw input code point, so ^[\\q{A}]$ under `iv`
+// matches `a` but not `A`. That reading also exposes
+// the target to measurement: for each code point in a
+// fold class, exactly one class member matches
+// ^[\\q{<cp>}]$ under `iv`, the same one for every
+// member of the class. Verify both facts here.
+const foldCanonical = new Map();
+for (const members of foldClasses.values()) {
+  let target = null;
+  for (const cp of members) {
+    const re = new RegExp(`^[\\q{\\u{${cp.toString(16)}}}]$`, "iv");
+    const hits = members.filter((m) => re.test(String.fromCodePoint(m)));
+    if (hits.length !== 1) {
+      throw new Error(`canonical target not unique for ${cp}: ${hits}`);
+    }
+    if (target === null) target = hits[0];
+    if (hits[0] !== target) {
+      throw new Error(`canonical target differs within class of ${cp}`);
+    }
+  }
+  for (const cp of members) {
+    if (cp !== target) foldCanonical.set(cp, target);
+  }
+}
+
 // ---- Legacy Canonicalize equivalence classes ----
 
 const legacyCanonical = (cp) => {
@@ -214,7 +244,14 @@ process.stdout.write(`///|
 /// code point. \`unicode_fold_members\` lists every
 /// class member as (representative, member), sorted by
 /// representative, for enumerating a code point's case
-/// variants. \`legacy_case_pairs\` /
+/// variants. \`unicode_fold_canonical_ranges\` maps a
+/// code point to its Canonicalize value (simple case
+/// folding target) where that differs from the code
+/// point itself, as (first, last, delta) ranges of
+/// constant target-minus-code-point; a
+/// single-character \\q{...} string under \`iv\`
+/// matches exactly that value.
+/// \`legacy_case_pairs\` /
 /// \`legacy_case_members\` are the same for the legacy
 /// (non-unicode) Canonicalize equivalence
 /// (${legacyCount} code points), whose representative is the
@@ -224,6 +261,20 @@ process.stdout.write(`///|
 ${emitPairs("unicode_fold_pairs", foldClasses, true)}
 ///|
 ${emitPairs("unicode_fold_members", foldClasses, false)}
+///|
+let unicode_fold_canonical_ranges : Array[(Int32, Int32, Int32)] = [
+${(() => {
+  const ranges = [];
+  for (const [cp, target] of [...foldCanonical.entries()].sort((a, b) => a[0] - b[0])) {
+    const delta = target - cp;
+    const last = ranges[ranges.length - 1];
+    if (last && cp === last[1] + 1 && delta === last[2]) last[1] = cp;
+    else ranges.push([cp, cp, delta]);
+  }
+  return ranges.map(([a, b, d]) => `  (${a}, ${b}, ${d}),`).join("\n");
+})()}
+]
+
 ///|
 ${emitPairs("legacy_case_pairs", legacyClasses, true)}
 ///|
