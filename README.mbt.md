@@ -1,7 +1,7 @@
 # moonmark 🌙
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.34.0。
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.35.0。
 
 - 在线编辑器：https://yuxuan-fan.github.io/moonmark/
 - 使用指南：https://yuxuan-fan.github.io/moonmark/guide.html
@@ -211,19 +211,19 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 
 ## 性能
 
-实测（2026-12-21，native release，中位值；完整表格与测量方法见
+实测（2026-12-22，native release，中位值；完整表格与测量方法见
 [性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)）：
 
 | 操作 | 100 KB 文档 | 1 MB 文档 |
 | --- | --- | --- |
-| 解析（CommonMark） | 1.58 ms（65.0 MB/s） | 17.6 ms（59.7 MB/s） |
-| 渲染（CommonMark） | 2.55 ms（40.2 MB/s） | 26.9 ms（39.0 MB/s） |
-| 渲染（GFM，全部扩展） | 3.25 ms（31.6 MB/s） | 34.7 ms（30.2 MB/s） |
-| HTML → Markdown | 3.82 ms（26.8 MB/s） | 44.1 ms（23.8 MB/s） |
+| 解析（CommonMark） | 1.57 ms（65.4 MB/s） | 16.6 ms（63.0 MB/s） |
+| 渲染（CommonMark） | 2.55 ms（40.2 MB/s） | 26.8 ms（39.1 MB/s） |
+| 渲染（GFM，全部扩展） | 3.23 ms（31.7 MB/s） | 35.4 ms（29.6 MB/s） |
+| HTML → Markdown | 3.79 ms（27.1 MB/s） | 41.6 ms（25.2 MB/s） |
 
 浏览器引擎（node，同一份 100 KB 文档）：WebAssembly 构建
-（wasm-gc）渲染约 4.23 ms，JavaScript 回退构建约 9.33 ms，
-wasm 约快 2.2 倍；体积上 wasm 1,186,458 字节（gzip 388,541），
+（wasm-gc）渲染约 4.57 ms，JavaScript 回退构建约 9.45 ms，
+wasm 约快 2.1 倍；体积上 wasm 1,186,458 字节（gzip 388,429），
 JS 2,469,393 字节（gzip 335,343）——原始体积约减半，gzip 后
 wasm 略大。数字随机器而变，量级一般不变；
 复现：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——

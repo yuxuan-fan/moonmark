@@ -1153,6 +1153,6 @@ test "boundary_regression_08 tools: slides split on thematic breaks" {
 
 ///|
 test "boundary_regression_08 tools: version and spec version are pinned" {
-  assert_eq(@moonmark.version(), "0.34.0")
+  assert_eq(@moonmark.version(), "0.35.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }

@@ -91,7 +91,7 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 
 | 函数 | 说明 |
 | --- | --- |
-| `version() -> String` | 库版本，如 `"0.34.0"` |
+| `version() -> String` | 库版本，如 `"0.35.0"` |
 | `spec_version() -> String` | 目标 CommonMark 规格，如 `"0.31.2"` |
 
 合规数字（实测，详见仓库 README）：

@@ -140,8 +140,8 @@
         <h1>moonmark <small>性能基准</small></h1>
         <p class="sub">本机实测的性能数字，不是宣称值：同一份文档、同一份代码，在 native release、WebAssembly（wasm-gc，浏览器主引擎）与 JavaScript 回退构建下各跑若干次取中位。数字随机器而变，复现方法见下。</p>
         <div class="badges">
-          <span class="badge">测量日期 2026-12-21</span>
-          <span class="badge neutral">v0.34.0</span>
+          <span class="badge">测量日期 2026-12-22</span>
+          <span class="badge neutral">v0.35.0</span>
           <span class="badge neutral">native release + wasm-gc + JS 回退</span>
         </div>
       </div>
@@ -153,7 +153,7 @@
   </header>
 
   <section class="showcase" aria-label="关键数字">
-    <div class="card"><div class="num">2.55 ms</div><div class="label">native release 渲染 100 KB 文档（中位，102,509 字节）</div></div><div class="card"><div class="num">26.9 ms</div><div class="label">native release 渲染 1 MB 文档（中位，1,048,647 字节，39.0 MB/s）</div></div><div class="card"><div class="num">4.23 ms</div><div class="label">WebAssembly 构建（node）渲染同一份 100 KB 文档（中位）</div></div><div class="card"><div class="num">9.33 ms</div><div class="label">JavaScript 回退构建（node）渲染同一份 100 KB 文档（中位）</div></div>
+    <div class="card"><div class="num">2.55 ms</div><div class="label">native release 渲染 100 KB 文档（中位，102,509 字节）</div></div><div class="card"><div class="num">26.8 ms</div><div class="label">native release 渲染 1 MB 文档（中位，1,048,647 字节，39.1 MB/s）</div></div><div class="card"><div class="num">4.57 ms</div><div class="label">WebAssembly 构建（node）渲染同一份 100 KB 文档（中位）</div></div><div class="card"><div class="num">9.45 ms</div><div class="label">JavaScript 回退构建（node）渲染同一份 100 KB 文档（中位）</div></div>
   </section>
 
   <section class="tools" aria-label="native release 实测">
@@ -161,22 +161,22 @@
     <table class="perf-table">
       <thead><tr><th>文档</th><th>大小</th><th>操作</th><th>中位耗时</th><th>最小 – 最大</th><th>样本数</th><th>吞吐</th></tr></thead>
       <tbody>
-<tr><td>1 KB</td><td>1,201 字节</td><td>解析（CommonMark，仅解析）</td><td><b>0.016 ms</b></td><td>0.013 – 0.026 ms</td><td>21 次 × 每批 200 次</td><td>76.4 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.023 ms</b></td><td>0.022 – 0.024 ms</td><td>21 次 × 每批 200 次</td><td>52.7 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.029 ms</b></td><td>0.028 – 0.041 ms</td><td>21 次 × 每批 200 次</td><td>42.1 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>HTML → Markdown</td><td><b>0.033 ms</b></td><td>0.033 – 0.034 ms</td><td>21 次 × 每批 200 次</td><td>35.9 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>解析（CommonMark，仅解析）</td><td><b>0.149 ms</b></td><td>0.147 – 0.164 ms</td><td>21 次 × 每批 50 次</td><td>69.1 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.245 ms</b></td><td>0.240 – 0.450 ms</td><td>21 次 × 每批 50 次</td><td>42.1 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.308 ms</b></td><td>0.305 – 0.312 ms</td><td>21 次 × 每批 50 次</td><td>33.6 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>HTML → Markdown</td><td><b>0.366 ms</b></td><td>0.360 – 0.380 ms</td><td>21 次 × 每批 50 次</td><td>28.2 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>解析（CommonMark，仅解析）</td><td><b>1.58 ms</b></td><td>1.56 – 1.61 ms</td><td>11 次 × 每批 5 次</td><td>65.0 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>2.55 ms</b></td><td>2.54 – 2.60 ms</td><td>11 次 × 每批 5 次</td><td>40.2 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（GFM，全部扩展）</td><td><b>3.25 ms</b></td><td>3.22 – 3.35 ms</td><td>11 次 × 每批 5 次</td><td>31.6 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>HTML → Markdown</td><td><b>3.82 ms</b></td><td>3.78 – 3.98 ms</td><td>11 次 × 每批 5 次</td><td>26.8 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>解析（CommonMark，仅解析）</td><td><b>17.6 ms</b></td><td>17.0 – 18.8 ms</td><td>7 次 × 每批 1 次</td><td>59.7 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>26.9 ms</b></td><td>26.4 – 28.8 ms</td><td>7 次 × 每批 1 次</td><td>39.0 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（GFM，全部扩展）</td><td><b>34.7 ms</b></td><td>34.3 – 37.7 ms</td><td>7 次 × 每批 1 次</td><td>30.2 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>HTML → Markdown</td><td><b>44.1 ms</b></td><td>41.9 – 47.6 ms</td><td>7 次 × 每批 1 次</td><td>23.8 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>解析（CommonMark，仅解析）</td><td><b>0.013 ms</b></td><td>0.013 – 0.015 ms</td><td>21 次 × 每批 200 次</td><td>90.4 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.023 ms</b></td><td>0.022 – 0.023 ms</td><td>21 次 × 每批 200 次</td><td>52.8 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.029 ms</b></td><td>0.029 – 0.030 ms</td><td>21 次 × 每批 200 次</td><td>41.4 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>HTML → Markdown</td><td><b>0.033 ms</b></td><td>0.033 – 0.034 ms</td><td>21 次 × 每批 200 次</td><td>36.3 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>解析（CommonMark，仅解析）</td><td><b>0.150 ms</b></td><td>0.148 – 0.188 ms</td><td>21 次 × 每批 50 次</td><td>69.0 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.245 ms</b></td><td>0.241 – 0.437 ms</td><td>21 次 × 每批 50 次</td><td>42.1 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.308 ms</b></td><td>0.305 – 0.410 ms</td><td>21 次 × 每批 50 次</td><td>33.5 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>HTML → Markdown</td><td><b>0.358 ms</b></td><td>0.349 – 0.536 ms</td><td>21 次 × 每批 50 次</td><td>28.9 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>解析（CommonMark，仅解析）</td><td><b>1.57 ms</b></td><td>1.54 – 1.84 ms</td><td>11 次 × 每批 5 次</td><td>65.4 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>2.55 ms</b></td><td>2.51 – 2.72 ms</td><td>11 次 × 每批 5 次</td><td>40.2 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（GFM，全部扩展）</td><td><b>3.23 ms</b></td><td>3.20 – 9.80 ms</td><td>11 次 × 每批 5 次</td><td>31.7 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>HTML → Markdown</td><td><b>3.79 ms</b></td><td>3.75 – 3.82 ms</td><td>11 次 × 每批 5 次</td><td>27.1 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>解析（CommonMark，仅解析）</td><td><b>16.6 ms</b></td><td>16.5 – 16.8 ms</td><td>7 次 × 每批 1 次</td><td>63.0 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>26.8 ms</b></td><td>26.5 – 26.9 ms</td><td>7 次 × 每批 1 次</td><td>39.1 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（GFM，全部扩展）</td><td><b>35.4 ms</b></td><td>33.7 – 36.9 ms</td><td>7 次 × 每批 1 次</td><td>29.6 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>HTML → Markdown</td><td><b>41.6 ms</b></td><td>39.7 – 44.1 ms</td><td>7 次 × 每批 1 次</td><td>25.2 MB/s</td></tr>
       </tbody>
     </table>
     <p class="hint" style="margin:8px 0 0">吞吐 = 文档字节数 ÷ 中位耗时（MB 按 10⁶ 字节计）。GFM 打开全部扩展（表格、删除线、任务列表、自动链接、脚注、tagfilter），比纯 CommonMark 慢约 25%（2026-12-18 性能轮优化后；优化前慢约 5 倍，原因是自动链接检查对每个字符位置都复制剩余文本，见 CHANGELOG 第 151 轮）。</p>
@@ -187,18 +187,18 @@
     <table class="perf-table">
       <thead><tr><th>文档</th><th>大小</th><th>操作</th><th>中位耗时</th><th>最小 – 最大</th><th>样本数</th><th>吞吐</th></tr></thead>
       <tbody>
-<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.035 ms</b></td><td>0.033 – 0.050 ms</td><td>21 次 × 每批 200 次</td><td>33.9 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.039 ms</b></td><td>0.038 – 0.042 ms</td><td>21 次 × 每批 200 次</td><td>30.9 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>HTML → Markdown</td><td><b>0.051 ms</b></td><td>0.049 – 0.063 ms</td><td>21 次 × 每批 200 次</td><td>23.6 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.337 ms</b></td><td>0.322 – 0.457 ms</td><td>21 次 × 每批 50 次</td><td>30.6 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.402 ms</b></td><td>0.387 – 0.628 ms</td><td>21 次 × 每批 50 次</td><td>25.7 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>HTML → Markdown</td><td><b>0.505 ms</b></td><td>0.494 – 0.795 ms</td><td>21 次 × 每批 50 次</td><td>20.4 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>4.23 ms</b></td><td>3.97 – 4.34 ms</td><td>11 次 × 每批 5 次</td><td>24.2 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（GFM，全部扩展）</td><td><b>5.38 ms</b></td><td>5.07 – 11.3 ms</td><td>11 次 × 每批 5 次</td><td>19.1 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>HTML → Markdown</td><td><b>5.75 ms</b></td><td>5.53 – 7.43 ms</td><td>11 次 × 每批 5 次</td><td>17.8 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>59.2 ms</b></td><td>45.7 – 121.7 ms</td><td>7 次 × 每批 1 次</td><td>17.7 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（GFM，全部扩展）</td><td><b>56.0 ms</b></td><td>54.5 – 71.0 ms</td><td>7 次 × 每批 1 次</td><td>18.7 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>HTML → Markdown</td><td><b>75.7 ms</b></td><td>69.4 – 82.6 ms</td><td>7 次 × 每批 1 次</td><td>13.8 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.037 ms</b></td><td>0.033 – 0.153 ms</td><td>21 次 × 每批 200 次</td><td>32.7 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.040 ms</b></td><td>0.039 – 0.048 ms</td><td>21 次 × 每批 200 次</td><td>29.7 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>HTML → Markdown</td><td><b>0.056 ms</b></td><td>0.049 – 0.126 ms</td><td>21 次 × 每批 200 次</td><td>21.5 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.342 ms</b></td><td>0.331 – 0.380 ms</td><td>21 次 × 每批 50 次</td><td>30.2 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.403 ms</b></td><td>0.392 – 0.517 ms</td><td>21 次 × 每批 50 次</td><td>25.6 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>HTML → Markdown</td><td><b>0.539 ms</b></td><td>0.493 – 1.04 ms</td><td>21 次 × 每批 50 次</td><td>19.1 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>4.57 ms</b></td><td>4.05 – 12.9 ms</td><td>11 次 × 每批 5 次</td><td>22.4 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（GFM，全部扩展）</td><td><b>5.09 ms</b></td><td>4.82 – 12.1 ms</td><td>11 次 × 每批 5 次</td><td>20.1 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>HTML → Markdown</td><td><b>5.66 ms</b></td><td>5.44 – 5.91 ms</td><td>11 次 × 每批 5 次</td><td>18.1 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>49.6 ms</b></td><td>45.7 – 87.5 ms</td><td>7 次 × 每批 1 次</td><td>21.2 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（GFM，全部扩展）</td><td><b>56.0 ms</b></td><td>54.4 – 59.3 ms</td><td>7 次 × 每批 1 次</td><td>18.7 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>HTML → Markdown</td><td><b>70.4 ms</b></td><td>65.5 – 74.9 ms</td><td>7 次 × 每批 1 次</td><td>14.9 MB/s</td></tr>
       </tbody>
     </table>
     <p class="hint" style="margin:8px 0 0">演示页优先加载这份 <code>moonmark.wasm</code>（wasm-gc + JS String Builtins）；浏览器不支持时自动回退到下面的 JavaScript 构建，页脚会标明当前引擎。浏览器里跑同一份构建，耗时与 node 接近但受浏览器与机器影响。解析（仅解析）没有出现在浏览器引擎的表里：演示包没有导出只解析不渲染的入口。</p>
@@ -209,18 +209,18 @@
     <table class="perf-table">
       <thead><tr><th>文档</th><th>大小</th><th>操作</th><th>中位耗时</th><th>最小 – 最大</th><th>样本数</th><th>吞吐</th></tr></thead>
       <tbody>
-<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.073 ms</b></td><td>0.069 – 0.317 ms</td><td>21 次 × 每批 200 次</td><td>16.4 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.088 ms</b></td><td>0.085 – 0.096 ms</td><td>21 次 × 每批 200 次</td><td>13.7 MB/s</td></tr>
-<tr><td>1 KB</td><td>1,201 字节</td><td>HTML → Markdown</td><td><b>0.078 ms</b></td><td>0.071 – 0.244 ms</td><td>21 次 × 每批 200 次</td><td>15.3 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.821 ms</b></td><td>0.788 – 1.70 ms</td><td>21 次 × 每批 50 次</td><td>12.6 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（GFM，全部扩展）</td><td><b>1.05 ms</b></td><td>0.958 – 2.31 ms</td><td>21 次 × 每批 50 次</td><td>9.9 MB/s</td></tr>
-<tr><td>10 KB</td><td>10,329 字节</td><td>HTML → Markdown</td><td><b>0.823 ms</b></td><td>0.791 – 0.985 ms</td><td>21 次 × 每批 50 次</td><td>12.6 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>9.33 ms</b></td><td>8.68 – 16.1 ms</td><td>11 次 × 每批 5 次</td><td>11.0 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（GFM，全部扩展）</td><td><b>10.8 ms</b></td><td>10.2 – 13.2 ms</td><td>11 次 × 每批 5 次</td><td>9.5 MB/s</td></tr>
-<tr><td>100 KB</td><td>102,509 字节</td><td>HTML → Markdown</td><td><b>9.07 ms</b></td><td>8.69 – 9.83 ms</td><td>11 次 × 每批 5 次</td><td>11.3 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>102.4 ms</b></td><td>92.4 – 159.7 ms</td><td>7 次 × 每批 1 次</td><td>10.2 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（GFM，全部扩展）</td><td><b>144.4 ms</b></td><td>121.2 – 161.7 ms</td><td>7 次 × 每批 1 次</td><td>7.3 MB/s</td></tr>
-<tr><td>1 MB</td><td>1,048,647 字节</td><td>HTML → Markdown</td><td><b>143.8 ms</b></td><td>111.3 – 198.3 ms</td><td>7 次 × 每批 1 次</td><td>7.3 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.082 ms</b></td><td>0.069 – 0.298 ms</td><td>21 次 × 每批 200 次</td><td>14.7 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>渲染（GFM，全部扩展）</td><td><b>0.085 ms</b></td><td>0.084 – 0.097 ms</td><td>21 次 × 每批 200 次</td><td>14.1 MB/s</td></tr>
+<tr><td>1 KB</td><td>1,201 字节</td><td>HTML → Markdown</td><td><b>0.099 ms</b></td><td>0.072 – 0.217 ms</td><td>21 次 × 每批 200 次</td><td>12.2 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>0.841 ms</b></td><td>0.813 – 1.42 ms</td><td>21 次 × 每批 50 次</td><td>12.3 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>渲染（GFM，全部扩展）</td><td><b>1.01 ms</b></td><td>0.976 – 1.46 ms</td><td>21 次 × 每批 50 次</td><td>10.2 MB/s</td></tr>
+<tr><td>10 KB</td><td>10,329 字节</td><td>HTML → Markdown</td><td><b>0.779 ms</b></td><td>0.770 – 1.36 ms</td><td>21 次 × 每批 50 次</td><td>13.3 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>9.45 ms</b></td><td>8.46 – 22.6 ms</td><td>11 次 × 每批 5 次</td><td>10.9 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>渲染（GFM，全部扩展）</td><td><b>11.0 ms</b></td><td>10.5 – 12.6 ms</td><td>11 次 × 每批 5 次</td><td>9.3 MB/s</td></tr>
+<tr><td>100 KB</td><td>102,509 字节</td><td>HTML → Markdown</td><td><b>8.98 ms</b></td><td>8.69 – 12.2 ms</td><td>11 次 × 每批 5 次</td><td>11.4 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（CommonMark，解析 + 渲染）</td><td><b>122.0 ms</b></td><td>93.7 – 165.0 ms</td><td>7 次 × 每批 1 次</td><td>8.6 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>渲染（GFM，全部扩展）</td><td><b>139.7 ms</b></td><td>120.9 – 152.2 ms</td><td>7 次 × 每批 1 次</td><td>7.5 MB/s</td></tr>
+<tr><td>1 MB</td><td>1,048,647 字节</td><td>HTML → Markdown</td><td><b>105.5 ms</b></td><td>103.7 – 128.8 ms</td><td>7 次 × 每批 1 次</td><td>9.9 MB/s</td></tr>
       </tbody>
     </table>
     <p class="hint" style="margin:8px 0 0">回退构建是 <code>moon build --target js</code> 产出的 JavaScript，与 wasm 构建同一份 MoonBit 源码、输出逐字相同，只是更慢。</p>
@@ -244,13 +244,13 @@ node scripts/benchmarks_js.mjs <docs-dir></code></pre>
     <pre>数字为多次运行的中位数，附最小 – 最大区间；不同机器上重测数字会变，量级一般不变。
 moon：moon 0.1.20261207
 node：v24
-测量日期：2026-12-21</pre>
+测量日期：2026-12-22</pre>
     <h2>没有的对照</h2>
     <p>本页没有 cmark、pulldown-cmark 或任何其他实现的数字：它们没有在这台机器上跑过，不写没测过的数字。如需对照，在同一台机器、同一份文档上实测后再加。</p>
   </section>
 
   <footer>
-    <p>moonmark v0.34.0 · 性能基准 · 测量日期 2026-12-21 · <a href="./index.html">演示页</a> · <a href="https://github.com/yuxuan-fan/moonmark">GitHub</a></p>
+    <p>moonmark v0.35.0 · 性能基准 · 测量日期 2026-12-22 · <a href="./index.html">演示页</a> · <a href="https://github.com/yuxuan-fan/moonmark">GitHub</a></p>
     <p>复现：<code>python3 scripts/benchmarks.py</code>（仓库根目录）</p>
   </footer>
 </div>

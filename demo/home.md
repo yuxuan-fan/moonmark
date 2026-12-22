@@ -14,7 +14,7 @@
 
 <!-- section:badges -->
 
-- v<span id="version-badge">0.34.0</span>
+- v<span id="version-badge">0.35.0</span>
 - 表格 / 删除线 / 任务列表 / 脚注
 - 定义列表 / 上标 / 下标 / 数学公式
 - TOML · JSON · YAML · JSON Schema
@@ -35,7 +35,7 @@
 
 - **2.55 ms**
 
-  native release 渲染 100 KB 文档（40.2 MB/s，2026-12-21 实测）
+  native release 渲染 100 KB 文档（40.2 MB/s，2026-12-22 实测）
 
 - **59/59**
 

@@ -1,12 +1,12 @@
-## moonmark v0.34.0 — 预编译 CLI 二进制
+## moonmark v0.35.0 — 预编译 CLI 二进制
 
 MoonBit 写的 CommonMark Markdown 解析器 + HTML 渲染器，附 TOML / JSON /
 YAML 1.2 解析与互转、JSON Schema 校验和 ECMA-262 正则引擎。
 
-> 说明：本 Release 的二进制由当前 main 快照构建，包含 mooncakes
-> 0.34.0 发布之后合入的改动（正则全部八个标志、浏览器 wasm-gc
-> 引擎、原生二进制构建）；库版本仍为 0.34.0，mooncakes 上最新
-> 发布版也是 0.34.0。
+本版新增：ECMA-262 正则全部八个标志（`d`/`g`/`i`/`m`/`s`/`u`/`v`/`y`，
+含 `regex_exec` / `regex_match_all`）、浏览器演示 wasm-gc 引擎优先
+（JavaScript 回退）、原生二进制 CLI。二进制、库版本与 mooncakes
+发布版均为 0.35.0。
 
 ### 下载
 
