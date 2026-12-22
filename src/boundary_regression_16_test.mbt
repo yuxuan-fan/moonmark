@@ -713,7 +713,7 @@ test "boundary_regression_16 convert: json empty object to toml is empty" {
 
 ///|
 test "boundary_regression_16 tools: version and spec version are pinned" {
-  assert_eq(@moonmark.version(), "0.35.0")
+  assert_eq(@moonmark.version(), "0.36.0")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }
 

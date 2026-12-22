@@ -27,6 +27,6 @@ declare pub fn render_gfm(markdown : String) -> String
 declare pub fn lint(markdown : String) -> Array[LintIssue]
 
 ///|
-/// The moonmark library version, e.g. "0.35.0". Matches
+/// The moonmark library version, e.g. "0.36.0". Matches
 /// the version in this package name.
 declare pub fn version() -> String

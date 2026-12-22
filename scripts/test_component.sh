@@ -46,22 +46,22 @@ check() {
 
 iface="moonmark:markdown/renderer"
 check "version" \
-  "$iface.version@0.35.0()" \
-  '"0.35.0"'
+  "$iface.version@0.36.0()" \
+  '"0.36.0"'
 check "render (CommonMark)" \
-  "$iface.render@0.35.0(\"# Hello *world*\")" \
+  "$iface.render@0.36.0(\"# Hello *world*\")" \
   '"<h1>Hello <em>world</em></h1>\n"'
 check "render-gfm (strikethrough + autolink)" \
-  "$iface.render-gfm@0.35.0(\"~~gone~~ and www.example.com\")" \
+  "$iface.render-gfm@0.36.0(\"~~gone~~ and www.example.com\")" \
   '"<p><del>gone</del> and <a href=\"http://www.example.com\">www.example.com</a></p>\n"'
 check "render-gfm (table + task list + non-ASCII)" \
-  "$iface.render-gfm@0.35.0(\"# 中文标题 🎉\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n- [x] done\")" \
+  "$iface.render-gfm@0.36.0(\"# 中文标题 🎉\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n- [x] done\")" \
   '"<h1>中文标题 🎉</h1>\n<table>\n<thead>\n<tr>\n<th>a</th>\n<th>b</th>\n</tr>\n</thead>\n<tbody>\n<tr>\n<td>1</td>\n<td>2</td>\n</tr>\n</tbody>\n</table>\n<ul>\n<li><input type=\"checkbox\" checked=\"\" disabled=\"\" /> done</li>\n</ul>\n"'
 check "lint (structured issues)" \
-  "$iface.lint@0.35.0(\"# Hi\n\n### Jump\n\n[empty]()\")" \
+  "$iface.lint@0.36.0(\"# Hi\n\n### Jump\n\n[empty]()\")" \
   '[{line: 3, rule: "heading-jump", message: "Heading jumps from H1 to H3 (skips H2)"}, {line: 5, rule: "empty-link", message: "Link \"empty\" has an empty destination"}]'
 check "lint (clean document)" \
-  "$iface.lint@0.35.0(\"# Clean\n\ntext\")" \
+  "$iface.lint@0.36.0(\"# Clean\n\ntext\")" \
   '[]'
 
 if [ "$failures" -ne 0 ]; then

@@ -14,7 +14,7 @@
 
 <!-- section:badges -->
 
-- v<span id="version-badge">0.35.0</span>
+- v<span id="version-badge">0.36.0</span>
 - 表格 / 删除线 / 任务列表 / 脚注
 - 定义列表 / 上标 / 下标 / 数学公式
 - TOML · JSON · YAML · JSON Schema

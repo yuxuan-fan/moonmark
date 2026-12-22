@@ -1,8 +1,8 @@
-## Unreleased
+## 0.36.0 — 2026-12-22
 
 - WebAssembly 组件（Component Model，测试总数不变，4713）：
   新增 WIT 接口 `wit/moonmark.wit`（包
-  `moonmark:markdown@0.35.0`，world `moonmark`，无 import），
+  `moonmark:markdown@0.36.0`，world `moonmark`，无 import），
   导出 `render` / `render-gfm` / `lint` / `version` 四个函数，
   `lint` 返回结构化 `lint-issue` 列表（行号、规则、消息）。
   MoonBit 本身没有组件目标，走官方路径：wit-bindgen 0.64.1 的
@@ -38,14 +38,14 @@
   引擎为 npm 包同一份 JS 构建，打包时由 `vscode/build.mjs`
   拷入（连同 LICENSE 与 THIRD_PARTY_NOTICES.md），不进仓库；
   同一脚本零依赖打出标准布局的 `.vsix`（无需 vsce），实测
-  `moonmark-0.35.0.vsix` 283,397 字节、9 个条目，解包校验与
+  `moonmark-0.36.0.vsix` 283,397 字节、9 个条目，解包校验与
   vscode 桩冒烟测试（激活、预览渲染、诊断、目录/字数/lint
   命令，`vscode/test/smoke.mjs`）均通过。尚未上架 Marketplace，
   README 与使用指南注明 `.vsix` 本地安装方式。
 
 - 数据表打包压缩（测试总数不变，4713）：Unicode 属性/文字系统/大小写折叠/emoji 序列（`src/regex/unicode_props.mbt`、`case_fold.mbt`、`unicode_string_props.mbt`）与 HTML 实体/标点范围（`src/core/entities.mbt`、`punct.mbt`）共 67 张表，从元组数组字面量改为打包字符串存储、加载时解码一次成原数组（变量名与类型不变，`pattern.mbt` 等调用方未改）：区间表存「与上一区间间隔 + 长度」、成对表存一阶 delta（代表元表存与上一代表元的差、按组排列的 Script_Extensions 增量表存带符号 delta）、整数存 zigzag delta、实体名与脚本名存共享前缀（front-coding，实体值保留原始字符），整数统一走 92 符号字母表上的分层 varint 编码（`scripts/packed_table.mjs` 为编码端，三个 `gen_*.mjs` 生成器改发打包格式且重新生成与提交文件逐字一致；`src/internal/packed.mbt` 为解码端）。动机是 JS 后端把每个元组条目发成一次带长混淆名的构造调用，数据表成了产物大头。实测（同机同法，打包前 → 后）：JS release 探针（`sh scripts/measure_bundles.sh`）regex 3,905,153 → 425,013 字节（gzip 267,010 → 57,274）、config 4,742,824 → 1,258,673（gzip 374,239 → 162,975）、core 875,559 → 480,081（gzip 90,765 → 68,103）、site 900,744 → 505,268（gzip 96,052 → 73,405）、主包只调 `render` 814,307 → 418,829（gzip 83,223 → 60,582）、主包四领域各调一入口 5,084,844 → 1,195,855（gzip 403,787 → 172,399）；浏览器 demo 包（`sh demo/build.sh`，JS 为 debug 构建）`moonmark.js` 2,595,324 → 2,083,814 字节（gzip 346,509 → 264,321）、`moonmark.wasm`（wasm-gc release）1,232,229 → 530,084 字节（gzip 403,165 → 199,826，gzip 后也首次小于 JS 包）；npm 包随之更新（mjs 2,600,675 → 2,089,280 字节，gzip 346,765 → 264,661）。代价如实记录：加载时多一次解码，node 实测 demo JS 包 import 初始化约慢 15 ms 量级（debug 构建，约 2.3 万条表项）。正确性：67 张表打包后逐条解码与原字面量表完全一致（脚本核对），MoonBit 解码端以临时白盒校验和测试对全部表项核对一致（核对后删除），另以 22,566 例对参考 ECMA-262 引擎做差分（全部二元属性/通用类别/抽样文字系统 sc 与 scx 在区间边界与随机码位、大小写不敏感匹配、字符串属性，临时测试文件核对后已删除），实体表与 WHATWG 列表 2,125 条逐条一致；`moon test` 4713/4713、`moon check --deny-warn` 与 `scripts/check_readme.py --verify-tests` 均通过。README 性能一节与使用指南探针表同步新数字。
 
-- 子包拆分（测试总数不变，4713）：单包 `src/` 按功能拆为子包——`src/core`（Markdown 解析/渲染、GFM、AST、linter、目录、diff、HTML→Markdown 等文档工具）、`src/config`（JSON/TOML/YAML 解析与互转、JSON Schema 校验、base64）、`src/regex`（ECMA-262 正则引擎与 Unicode 数据表）、`src/site`（文档站生成与校验，依赖 core + config；config 依赖 regex 做 Schema `pattern` 检查），共享底层助手（字符/行处理、`split_lines`、JSON 转义等）下沉 `src/internal`（非稳定 API）。主包 `yuxuan-fan/moonmark/src` 保留为兼容门面：`src/reexport.mbt` 以 `pub using` 重新导出全部 29 个公开类型、逐个转发 206 个公开函数，CLI 逻辑与黑盒测试仍在主包，demo/cmd/examples 未改导入即全部通过 `moon check --deny-warn` 与 4713 个测试；唯一源码级差别是枚举构造器须带类型名（如 `@moonmark.Block::Paragraph(_)`，裸的 `@moonmark.Paragraph(_)` 不再可用，仓库内 5 处测试已改）。新增可运行示例 `examples/subpackages/` 分别直引四个子包。JS 体积实测（release 构建，`sh scripts/measure_bundles.sh` 可复现）：core 探针（GFM 渲染+分析+lint）876 KB（gzip 91 KB）、config 4,743 KB（374 KB）、regex 3,905 KB（267 KB）、site 901 KB（96 KB）、主包只调 `render` 814 KB（83 KB）、主包四领域各调一入口 5,085 KB（404 KB）——MoonBit JS 链接器本就消除未用函数，只调 `render` 时主包与 core 产物相近，拆分收益在依赖边界而非产物大小，使用指南已如实记录。README/指南/API 概览/项目结构与第三方署名中的文件路径同步到新位置；子包导入须等下一注册表版本，文档已注明当前 0.35.0 仍用主包。
+- 子包拆分（测试总数不变，4713）：单包 `src/` 按功能拆为子包——`src/core`（Markdown 解析/渲染、GFM、AST、linter、目录、diff、HTML→Markdown 等文档工具）、`src/config`（JSON/TOML/YAML 解析与互转、JSON Schema 校验、base64）、`src/regex`（ECMA-262 正则引擎与 Unicode 数据表）、`src/site`（文档站生成与校验，依赖 core + config；config 依赖 regex 做 Schema `pattern` 检查），共享底层助手（字符/行处理、`split_lines`、JSON 转义等）下沉 `src/internal`（非稳定 API）。主包 `yuxuan-fan/moonmark/src` 保留为兼容门面：`src/reexport.mbt` 以 `pub using` 重新导出全部 29 个公开类型、逐个转发 206 个公开函数，CLI 逻辑与黑盒测试仍在主包，demo/cmd/examples 未改导入即全部通过 `moon check --deny-warn` 与 4713 个测试；唯一源码级差别是枚举构造器须带类型名（如 `@moonmark.Block::Paragraph(_)`，裸的 `@moonmark.Paragraph(_)` 不再可用，仓库内 5 处测试已改）。新增可运行示例 `examples/subpackages/` 分别直引四个子包。JS 体积实测（release 构建，`sh scripts/measure_bundles.sh` 可复现）：core 探针（GFM 渲染+分析+lint）876 KB（gzip 91 KB）、config 4,743 KB（374 KB）、regex 3,905 KB（267 KB）、site 901 KB（96 KB）、主包只调 `render` 814 KB（83 KB）、主包四领域各调一入口 5,085 KB（404 KB）——MoonBit JS 链接器本就消除未用函数，只调 `render` 时主包与 core 产物相近，拆分收益在依赖边界而非产物大小，使用指南已如实记录。README/指南/API 概览/项目结构与第三方署名中的文件路径同步到新位置；子包导入随本版注册表发布0.36.0 起子包随注册表版本发布。
 
 ## 0.35.0 — 2026-12-22
 

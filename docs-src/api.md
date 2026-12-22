@@ -6,7 +6,7 @@ order: 1
 
 # API 概览
 
-moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark` 引用；它重新导出全部子包的公开类型与函数。也可以只导入子包（拆分尚未随注册表版本发布，当前 0.35.0 请仍用主包）：`src/core`（Markdown 与文档工具）、`src/config`（JSON/TOML/YAML 与 JSON Schema）、`src/regex`（正则引擎）、`src/site`（文档站生成）。下面是常用入口（以主包名为准，子包里同名）；完整清单见各子包的 `pkg.generated.mbti`。用法示例见[使用指南](guide.md)。
+moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark` 引用；它重新导出全部子包的公开类型与函数。也可以只导入子包（0.36.0 起随注册表版本发布）：`src/core`（Markdown 与文档工具）、`src/config`（JSON/TOML/YAML 与 JSON Schema）、`src/regex`（正则引擎）、`src/site`（文档站生成）。下面是常用入口（以主包名为准，子包里同名）；完整清单见各子包的 `pkg.generated.mbti`。用法示例见[使用指南](guide.md)。
 
 ## 渲染
 
@@ -91,7 +91,7 @@ moonmark 的主包是 `yuxuan-fan/moonmark/src`，在 MoonBit 里以 `@moonmark`
 
 | 函数 | 说明 |
 | --- | --- |
-| `version() -> String` | 库版本，如 `"0.35.0"` |
+| `version() -> String` | 库版本，如 `"0.36.0"` |
 | `spec_version() -> String` | 目标 CommonMark 规格，如 `"0.31.2"` |
 
 合规数字（实测，详见仓库 README）：

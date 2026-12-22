@@ -29,7 +29,7 @@ import {
 ### 只导入需要的子包
 
 库内部按功能拆成子包，也可以只导入其中一个
-（子包拆分尚未随注册表版本发布，当前 0.35.0 请仍用
+（0.36.0 起子包随注册表版本发布，也可继续用
 主包；以下写法适用于拆分后的版本）：
 
 | 子包 | 内容 | 依赖 |
@@ -191,7 +191,7 @@ JS 构建，全部本地运行：
 ```sh
 cd vscode
 node build.mjs --vsix
-code --install-extension moonmark-0.35.0.vsix
+code --install-extension moonmark-0.36.0.vsix
 ```
 
 ## WebAssembly 组件（Component Model）
@@ -199,7 +199,7 @@ code --install-extension moonmark-0.35.0.vsix
 moonmark 也可以打包成 WebAssembly 组件，供任何支持 Component
 Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 不需要宿主有 MoonBit 或 WASI 运行时。接口用 WIT 定义在
-`wit/moonmark.wit`（包 `moonmark:markdown@0.35.0`）：
+`wit/moonmark.wit`（包 `moonmark:markdown@0.36.0`）：
 
 - `render(markdown) -> string`：CommonMark 渲染为 HTML
 - `render-gfm(markdown) -> string`：GFM 扩展开启的渲染
@@ -215,7 +215,7 @@ Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm
 sh scripts/test_component.sh    # wasmtime 宿主实测
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.35.0("# Hello *world*")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.0("# Hello *world*")' \
   dist/moonmark.component.wasm
 ```
 

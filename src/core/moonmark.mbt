@@ -101,7 +101,7 @@ pub fn bench_parse_ms(input : String, opts : Options, count : Int32) -> Double {
 ///|
 /// Library version.
 pub fn version() -> String {
-  "0.35.0"
+  "0.36.0"
 }
 
 ///|
