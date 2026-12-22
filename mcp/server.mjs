@@ -17,7 +17,7 @@ function call(name,a={}){ switch(name){
 const rl=createInterface({input:process.stdin});
 rl.on("line",line=>{ if(!line.trim())return; let req; try{req=JSON.parse(line)}catch{return}
  const send=o=>process.stdout.write(JSON.stringify(o)+"\n");
- if(req.method==="initialize") send({jsonrpc:"2.0",id:req.id,result:{protocolVersion:req.params?.protocolVersion||"2024-11-05",capabilities:{tools:{}},serverInfo:{name:"moonmark",version:"0.36.0"}}});
+ if(req.method==="initialize") send({jsonrpc:"2.0",id:req.id,result:{protocolVersion:req.params?.protocolVersion||"2024-11-05",capabilities:{tools:{}},serverInfo:{name:"moonmark",version:"0.36.1"}}});
  else if(req.method==="tools/list") send({jsonrpc:"2.0",id:req.id,result:{tools}});
  else if(req.method==="tools/call"){ try{ const text=call(req.params.name,req.params.arguments);
    send({jsonrpc:"2.0",id:req.id,result:{content:[{type:"text",text}]}}); }

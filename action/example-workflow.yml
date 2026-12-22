@@ -5,5 +5,5 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: yuxuan-fan/moonmark@v0.36.0
+      - uses: yuxuan-fan/moonmark@v0.36.1
         with: { paths: "docs README.md" }

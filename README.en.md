@@ -3,7 +3,7 @@
 [中文](README.md) · **English**
 
 A **CommonMark Markdown parser + HTML renderer written in MoonBit**.
-Use it as a library, a CLI, or try it in the browser. Version v0.36.0.
+Use it as a library, a CLI, or try it in the browser. Version v0.36.1.
 
 - Online editor: https://yuxuan-fan.github.io/moonmark/
 - Comparison (measured): https://yuxuan-fan.github.io/moonmark/compare.html

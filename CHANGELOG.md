@@ -1,4 +1,4 @@
-## Unreleased
+## 0.36.1 — 2026-12-22
 
 - GitHub Action（lint/断链/标题检查）、MCP server、英文 README。
 

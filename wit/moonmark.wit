@@ -8,7 +8,7 @@
 ///
 /// Build the component with `sh scripts/build_component.sh`;
 /// see `component/README.md` for the toolchain and host usage.
-package moonmark:markdown@0.36.0;
+package moonmark:markdown@0.36.1;
 
 interface renderer {
     /// One linter finding: the 1-based line, the rule id and a
@@ -33,7 +33,7 @@ interface renderer {
     /// document order; an empty list means a clean document.
     lint: func(markdown: string) -> list<lint-issue>;
 
-    /// The moonmark library version, e.g. "0.36.0". Matches
+    /// The moonmark library version, e.g. "0.36.1". Matches
     /// the version in this package name.
     version: func() -> string;
 }

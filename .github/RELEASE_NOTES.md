@@ -1,13 +1,16 @@
-## moonmark v0.36.0 — 预编译 CLI 二进制
+## moonmark v0.36.1 — GitHub Action, MCP server, English README
 
 MoonBit 写的 CommonMark Markdown 解析器 + HTML 渲染器，附 TOML / JSON /
 YAML 1.2 解析与互转、JSON Schema 校验和 ECMA-262 正则引擎。
 
-本版新增：库拆为 core / config / regex / site 子包（主包兼容门面
-不变）、Unicode/实体数据表打包压缩（浏览器 wasm 530 KB）、
-VS Code 扩展（预览 + lint，附 `moonmark-0.36.0.vsix`）、
-WebAssembly 组件（WIT 接口，附 `moonmark.component.wasm`）。
-二进制、库版本与 mooncakes / npm 发布版均为 0.36.0。
+本版新增：GitHub Action（`uses: yuxuan-fan/moonmark@v0.36.1`，
+在 CI 里查 Markdown lint、相对断链、标题跳级）、MCP server
+（安全渲染、HTML 转 Markdown、lint、目录、配置转换五工具）、
+合规与安全对照页（CommonMark 655 例与主流解析器同机实测）、
+英文 README，npm 包新增 `renderChat` 安全渲染入口。
+VS Code 扩展附 `moonmark-0.36.1.vsix`、WebAssembly 组件附
+`moonmark.component.wasm`。二进制、库版本与 mooncakes / npm
+发布版均为 0.36.1。
 
 ### 下载
 

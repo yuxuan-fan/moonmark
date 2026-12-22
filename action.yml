@@ -17,3 +17,6 @@ runs:
       run: node "$GITHUB_ACTION_PATH/action/check.mjs" ${{ inputs.paths }}
       env:
         MOONMARK_FAIL_ON: ${{ inputs.fail-on }}
+branding:
+  icon: "check-circle"
+  color: "purple"

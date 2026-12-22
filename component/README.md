@@ -13,14 +13,14 @@ capabilities granted.
 ## Interface
 
 Defined in [`wit/moonmark.wit`](../wit/moonmark.wit)
-(package `moonmark:markdown@0.36.0`, world `moonmark`):
+(package `moonmark:markdown@0.36.1`, world `moonmark`):
 
 | Function | Signature | Notes |
 | --- | --- | --- |
 | `render` | `func(markdown: string) -> string` | CommonMark 0.31.2 → HTML |
 | `render-gfm` | `func(markdown: string) -> string` | GFM extensions on (tables, strikethrough, task lists, autolinks, footnotes, tagfilter) |
 | `lint` | `func(markdown: string) -> list<lint-issue>` | Structured issues (`line: u32`, `rule: string`, `message: string`), document order; empty list = clean |
-| `version` | `func() -> string` | Library version, e.g. `"0.36.0"` |
+| `version` | `func() -> string` | Library version, e.g. `"0.36.1"` |
 
 Only the `src/core` subpackage is compiled in — the config,
 regex and site subpackages are not part of the component.
@@ -34,7 +34,7 @@ Prerequisites: the MoonBit toolchain (`moon`) and
 
 ```sh
 sh scripts/build_component.sh
-# -> dist/moonmark.component.wasm (174,250 bytes at 0.36.0,
+# -> dist/moonmark.component.wasm (174,250 bytes at 0.36.1,
 #    gzip ≈ 67 KB), plus LICENSE / THIRD_PARTY_NOTICES.md and a
 #    moonmark.component.wasm.license sidecar
 sh scripts/test_component.sh   # host test under wasmtime
@@ -71,11 +71,11 @@ wasm-tools 1.264.0, wasmtime 52.0.0 and jco 1.44.0.
 ### wasmtime (CLI)
 
 ```sh
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.0("# Hello *world*")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.1("# Hello *world*")' \
   dist/moonmark.component.wasm
 # "<h1>Hello <em>world</em></h1>\n"
 
-wasmtime run --invoke 'moonmark:markdown/renderer.lint@0.36.0("# Hi\n\n### Jump")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.lint@0.36.1("# Hi\n\n### Jump")' \
   dist/moonmark.component.wasm
 # [{line: 3, rule: "heading-jump", message: "Heading jumps from H1 to H3 (skips H2)"}]
 ```
@@ -96,7 +96,7 @@ npx @bytecodealliance/jco transpile dist/moonmark.component.wasm \
 ```js
 import { renderer } from "./moonmark-component/moonmark.js";
 
-renderer.version();                    // "0.36.0"
+renderer.version();                    // "0.36.1"
 renderer.render("# Hello *world*");    // "<h1>Hello <em>world</em></h1>\n"
 renderer.renderGfm("~~gone~~");        // "<p><del>gone</del></p>\n"
 renderer.lint("# Hi\n\n### Jump");     // [{ line: 3, rule: "heading-jump", message: "…" }]
@@ -107,7 +107,7 @@ renderer.lint("# Hi\n\n### Jump");     // [{ line: 3, rule: "heading-jump", mess
 Any component-model host works the same way: load
 `moonmark.component.wasm`, instantiate the `moonmark` world
 (it imports nothing), and call the exported
-`moonmark:markdown/renderer@0.36.0` interface. Generate host
+`moonmark:markdown/renderer@0.36.1` interface. Generate host
 bindings from `wit/moonmark.wit` with your host language's
 usual tooling (e.g. `wasmtime`'s `bindgen!` in Rust).
 

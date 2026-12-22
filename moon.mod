@@ -3,7 +3,7 @@
 
 name = "yuxuan-fan/moonmark"
 
-version = "0.36.0"
+version = "0.36.1"
 
 readme = "README.mbt.md"
 

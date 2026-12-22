@@ -1,7 +1,7 @@
 # moonmark 🌙
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.0。[English](README.en.md)
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.1。[English](README.en.md)
 
 - 在线编辑器：https://yuxuan-fan.github.io/moonmark/
 - 使用指南：https://yuxuan-fan.github.io/moonmark/guide.html
@@ -68,7 +68,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 
 ## GitHub Action 与 MCP
 
-CI 里查 Markdown（lint、断链、标题跳级）：`uses: yuxuan-fan/moonmark@v0.36.0`，见 `action/README.md`。
+CI 里查 Markdown（lint、断链、标题跳级）：`uses: yuxuan-fan/moonmark@v0.36.1`，见 `action/README.md`。
 MCP server（render_chat/lint/toc/html_to_markdown/config_convert）见 `mcp/README.md`。
 
 ## 合规对照
@@ -224,8 +224,8 @@ Problems 面板，与命令行 `moonmark lint` 同一 linter），外加插入
 
 ```sh
 cd vscode
-node build.mjs --vsix   # 打包 moonmark-0.36.0.vsix（零依赖，无需 vsce）
-code --install-extension moonmark-0.36.0.vsix
+node build.mjs --vsix   # 打包 moonmark-0.36.1.vsix（零依赖，无需 vsce）
+code --install-extension moonmark-0.36.1.vsix
 ```
 
 细节与设置项见 [vscode/README.md](vscode/README.md)。
@@ -233,7 +233,7 @@ code --install-extension moonmark-0.36.0.vsix
 ### WebAssembly 组件（Component Model）
 
 moonmark 也可以打包成 WebAssembly 组件：接口用 WIT 定义
-（`wit/moonmark.wit`，包 `moonmark:markdown@0.36.0`），导出
+（`wit/moonmark.wit`，包 `moonmark:markdown@0.36.1`），导出
 `render` / `render-gfm` / `lint` / `version` 四个函数，
 `lint` 返回结构化问题列表（行号、规则、消息）。组件没有任何
 import，不需要文件系统、时钟或网络，任何支持 Component Model
@@ -244,7 +244,7 @@ import，不需要文件系统、时钟或网络，任何支持 Component Model
 sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm（需 wasm-tools）
 sh scripts/test_component.sh    # wasmtime 宿主实测四个导出函数
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.0("# Hello *world*")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.1("# Hello *world*")' \
   dist/moonmark.component.wasm
 ```
 

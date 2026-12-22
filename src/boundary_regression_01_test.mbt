@@ -141,7 +141,7 @@ test "boundary_regression_01 extra options deflist and superscript" {
 
 ///|
 test "boundary_regression_01 version and spec version" {
-  assert_eq(@moonmark.version(), "0.36.0")
+  assert_eq(@moonmark.version(), "0.36.1")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }
 
