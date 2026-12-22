@@ -1,0 +1,1 @@
+{"name":"moonmark-mcp","version":"0.36.0","type":"module","bin":{"moonmark-mcp":"./server.mjs"},"license":"MIT","description":"MCP server for moonmark: safe Markdown rendering, lint, TOC, HTML-to-Markdown, config conversion"}

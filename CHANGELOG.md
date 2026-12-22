@@ -1,5 +1,7 @@
 ## Unreleased
 
+- GitHub Action（lint/断链/标题检查）、MCP server、英文 README。
+
 - 合规与安全对照页 `compare.html`：与 markdown-it 15.2.0、
   marked 18.4.2、commonmark.js 0.31.2、pulldown-cmark
   （npm wasm 包 0.1.8）同机实测 CommonMark 655 例逐字节

@@ -1,0 +1,19 @@
+name: moonmark markdown check
+description: Lint Markdown, check relative links and heading structure with moonmark
+inputs:
+  paths:
+    description: Space-separated files or directories to check
+    default: "."
+  fail-on:
+    description: "What fails the job: any, lint, links, headings, never"
+    default: "any"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+    - shell: bash
+      run: node "$GITHUB_ACTION_PATH/action/check.mjs" ${{ inputs.paths }}
+      env:
+        MOONMARK_FAIL_ON: ${{ inputs.fail-on }}

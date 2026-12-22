@@ -1,0 +1,48 @@
+# moonmark 🌙
+
+[中文](README.md) · **English**
+
+A **CommonMark Markdown parser + HTML renderer written in MoonBit**.
+Use it as a library, a CLI, or try it in the browser. Version v0.36.0.
+
+- Online editor: https://yuxuan-fan.github.io/moonmark/
+- Comparison (measured): https://yuxuan-fan.github.io/moonmark/compare.html
+- Guide / API: https://yuxuan-fan.github.io/moonmark/guide.html
+
+## Install
+
+```sh
+moon add yuxuan-fan/moonmark     # MoonBit (subpackages: src/core, src/config, src/regex, src/site)
+npm install moonmark             # JavaScript / TypeScript, ESM + CJS, zero dependencies
+moon install yuxuan-fan/moonmark/cmd/moonmark   # CLI
+```
+
+Prebuilt binaries for Linux / macOS / Windows are on
+[GitHub Releases](https://github.com/yuxuan-fan/moonmark/releases).
+
+## Conformance (measured, reproducible with `moon test`)
+
+| Suite | Result |
+| --- | --- |
+| CommonMark 0.31.2 | **655 / 655** |
+| GFM | **59 / 59** (upstream-style normalization) |
+| TOML 1.0 / 1.1 | valid 208/208, 218/218; invalid 489/489, 487/487 |
+| JSONTestSuite | must-parse 95/95, must-reject 171/171 |
+| yaml-test-suite | 343 embedded cases, all passing |
+| Tests | **4713 passing** |
+
+## Features
+
+- CommonMark + GFM (tables, strikethrough, task lists, autolinks,
+  footnotes), definition lists, super/subscript, math
+- Safe rendering for untrusted input (`renderChat`), HTML → Markdown,
+  AST API, linter, TOC, streaming, highlighting, diff, LaTeX/text export
+- TOML / JSON / YAML parsing and conversion, JSON Schema validation,
+  ECMA-262 regex engine (all eight flags)
+- Doc-site generator, online editor, VS Code extension, WIT component
+- GitHub Action (`action.yml`: lint + broken links + heading checks)
+  and MCP server (`mcp/`: render_chat, lint, toc, html_to_markdown,
+  config_convert)
+
+MIT licensed. Third-party material is credited in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

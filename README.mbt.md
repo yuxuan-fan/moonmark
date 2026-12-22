@@ -1,7 +1,7 @@
 # moonmark 🌙
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.0。
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.0。[English](README.en.md)
 
 - 在线编辑器：https://yuxuan-fan.github.io/moonmark/
 - 使用指南：https://yuxuan-fan.github.io/moonmark/guide.html
@@ -65,6 +65,11 @@ sh scripts/build_native.sh   # 产物 dist/moonmark（Windows 为 .exe）
 [GitHub Releases](https://github.com/yuxuan-fan/moonmark/releases)
 下载（附 SHA256SUMS.txt 校验和与许可文件）；CI 也在每次推送到
 main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）。
+
+## GitHub Action 与 MCP
+
+CI 里查 Markdown（lint、断链、标题跳级）：`uses: yuxuan-fan/moonmark@v0.36.0`，见 `action/README.md`。
+MCP server（render_chat/lint/toc/html_to_markdown/config_convert）见 `mcp/README.md`。
 
 ## 合规对照
 
