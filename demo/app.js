@@ -669,28 +669,38 @@ function openMarkdownFile(file) {
   });
 }
 
-function loadSample(name) {
+let undoSnapshot = null;
+let undoTimer = null;
+function isDirty() {
+  const cur = samples[currentSample];
+  return input.value.trim() !== "" && input.value !== cur;
+}
+function loadSample(name, skipConfirm) {
+  if (name === "HTML \u2192 Markdown") {
+    window.location.href = "./tools.html#tool-html2md";
+    return;
+  }
+  if (!skipConfirm && name !== currentSample && isDirty()) {
+    if (!window.confirm("当前内容会被示例「" + name + "」覆盖，确定切换吗？切换后仍可撤销。")) return;
+  }
+  undoSnapshot = { text: input.value, sample: currentSample };
   currentSample = name;
   document.querySelectorAll("#samples button").forEach((b) =>
     b.classList.toggle("active", b.dataset.sample === name),
   );
-  // The HTML → Markdown sample is a direction switch, not a
-  // document: it loads HTML into the HTML → Markdown section
-  // and runs the conversion there, in one click.
-  if (name === "HTML → Markdown") {
-    // The converter lives on the tools page now.
-    window.location.href = "./tools.html#tool-html2md";
-    return;
-  }
   input.value = samples[name];
-  // Everything renders by default; loading a sample resets the
-  // render settings (gear menu) to all-on so the sample shows
-  // as intended.
   gfmToggle.checked = true;
   highlightToggle.checked = true;
   extraToggle.checked = true;
   mathToggle.checked = true;
   render();
+  const bar = $("undo-bar");
+  if (bar && undoSnapshot.text !== input.value) {
+    $("undo-text").textContent = "已切换到示例「" + name + "」";
+    bar.classList.add("show");
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(() => bar.classList.remove("show"), 12000);
+  }
 }
 
 function exportHtml() {
@@ -775,6 +785,46 @@ document.addEventListener("keydown", (ev) => {
 });
 $("export-menu").addEventListener("click", (ev) => {
   if (ev.target.closest("button")) $("export-menu").open = false;
+});
+
+
+// UX: undo sample switch, install tabs, copy buttons.
+$("undo-sample")?.addEventListener("click", () => {
+  if (!undoSnapshot) return;
+  input.value = undoSnapshot.text;
+  currentSample = undoSnapshot.sample;
+  document.querySelectorAll("#samples button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.sample === currentSample),
+  );
+  undoSnapshot = null;
+  $("undo-bar").classList.remove("show");
+  render();
+});
+input.addEventListener("input", () => {
+  if (currentSample && input.value !== samples[currentSample]) {
+    document.querySelectorAll("#samples button").forEach((b) =>
+      b.classList.remove("active"),
+    );
+  }
+});
+document.querySelectorAll(".install-tabs [role=tab]").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".install-tabs [role=tab]").forEach((t) =>
+      t.setAttribute("aria-selected", String(t === tab)),
+    );
+    document.querySelectorAll(".install-panel").forEach((panel) => {
+      panel.hidden = panel.id !== tab.getAttribute("aria-controls");
+    });
+  });
+});
+document.querySelectorAll(".copy-cmd").forEach((btn) => {
+  btn.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(btn.dataset.copy);
+      btn.textContent = "已复制 \u2713";
+    } catch (e) { btn.textContent = "复制失败"; }
+    setTimeout(() => { btn.textContent = "复制"; }, 1500);
+  });
 });
 
 // Sync the theme button label with the theme applied before paint.

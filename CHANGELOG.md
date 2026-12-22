@@ -1,3 +1,9 @@
+## Unreleased
+
+- 首页 UX：编辑器上移至首屏并加「试试编辑器」CTA；安装改为
+  MoonBit / JavaScript / CLI 三页签快速开始（命令 + 一行示例 +
+  复制按钮）；示例切换覆盖已编辑内容前先确认，切换后可撤销恢复。
+
 ## 0.36.1 — 2026-12-22
 
 - GitHub Action（lint/断链/标题检查）、MCP server、英文 README。
