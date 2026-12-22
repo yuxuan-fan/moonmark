@@ -10,14 +10,15 @@ const cjs = require("./moonmark.cjs");
 const TABLE = "| a | b |\n|---|---|\n| 1 | 2 |\n";
 
 for (const [label, m] of [["esm", esm], ["cjs", cjs]]) {
-  // 40 functions x (camelCase + snake_case + raw), minus duplicates
+  // 41 functions x (camelCase + snake_case + raw), minus duplicates
   // where camelCase == snake_case.
-  assert.equal(Object.keys(m).length, 112, `${label}: export count`);
+  assert.equal(Object.keys(m).length, 115, `${label}: export count`);
   for (const fn of Object.values(m)) assert.equal(typeof fn, "function");
 
   assert.equal(m.render("# Hello *world*"), "<h1>Hello <em>world</em></h1>\n", label);
   assert.equal(m.render_gfm(TABLE).includes("<table>"), true, label);
   assert.equal(m.renderGfm("~~gone~~").includes("<del>gone</del>"), true, label);
+  assert.equal(m.renderChat("<script>alert(1)</script> **hi**").includes("<script>"), false, label);
   assert.equal(m.moonmark_render_gfm, m.renderGfm, `${label}: aliases are identical`);
   assert.equal(m.renderOptions("# Hi", true, false, false, false), "<h1>Hi</h1>\n", label);
 

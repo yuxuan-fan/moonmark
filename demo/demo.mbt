@@ -26,6 +26,15 @@ pub fn render_html_gfm(md : String) -> String {
 }
 
 ///|
+/// Render a chat message safely: GFM on, raw HTML escaped,
+/// dangerous link schemes dropped. The untrusted-input entry
+/// point (see `render_chat` in the core package).
+#export_name("moonmark_render_chat")
+pub fn render_html_chat(md : String) -> String {
+  @lib.render_chat(md)
+}
+
+///|
 /// Render Markdown and return document statistics as a JSON string.
 /// Shape: { "html", "blocks", "headings", "links", "images",
 ///          "code_blocks", "list_items", "tables", "chars", "ms",

@@ -15,6 +15,10 @@ export declare function moonmark_render(md: string): string;
 export declare function renderGfm(md: string): string;
 export declare function render_gfm(md: string): string;
 export declare function moonmark_render_gfm(md: string): string;
+/** Safe chat rendering: GFM on, raw HTML escaped, dangerous link schemes dropped. Use for untrusted input. */
+export declare function renderChat(md: string): string;
+export declare function render_chat(md: string): string;
+export declare function moonmark_render_chat(md: string): string;
 
 /** CommonMark render with syntax highlighting for fenced code blocks. */
 export declare function renderHl(md: string): string;

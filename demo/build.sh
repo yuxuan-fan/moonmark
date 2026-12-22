@@ -77,6 +77,8 @@ cp LICENSE THIRD_PARTY_NOTICES.md docs/
 # 性能基准页由 scripts/benchmarks.py 生成；文件不存在时跳过
 # （首次生成前 build.sh 仍可正常跑）。
 if [ -f demo/benchmarks.html ]; then cp demo/benchmarks.html docs/; fi
+# 合规与安全对照页（手写静态页，数字由 scripts/compare.mjs 实测）
+cp demo/compare.html docs/
 # 文档站（指南 + API 概览）由 moonmark 自己生成，源在 docs-src/，
 # 步骤见 scripts/build_docs_pages.sh；只同步 guide.html 与
 # api.html，不覆盖演示页 index.html 与 benchmarks.html。

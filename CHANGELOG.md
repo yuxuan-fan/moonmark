@@ -1,3 +1,15 @@
+## Unreleased
+
+- 合规与安全对照页 `compare.html`：与 markdown-it 15.2.0、
+  marked 18.4.2、commonmark.js 0.31.2、pulldown-cmark
+  （npm wasm 包 0.1.8）同机实测 CommonMark 655 例逐字节
+  通过率（moonmark 655、commonmark.js 654、markdown-it
+  html:true 560、pulldown-cmark 555、marked 492）、GFM
+  五项探针、XSS 四项探针、入口体积与 100 KB 渲染速度
+  中位数，方法与短板（体积、速度）一并写明；复现脚本
+  `scripts/compare.mjs`。npm 包新增 `renderChat` 安全渲染
+  入口（41 个函数），与 MoonBit API 的 `render_chat` 对齐。
+
 ## 0.36.0 — 2026-12-22
 
 - WebAssembly 组件（Component Model，测试总数不变，4713）：

@@ -306,8 +306,11 @@ JS 2,083,814 字节（gzip 264,321，debug 构建）——wasm 原始
 3,905 KB → 425 KB（gzip 267 KB → 57 KB），主包四领域
 5,085 KB → 1,196 KB（gzip 404 KB → 172 KB），复现：
 `sh scripts/measure_bundles.sh`。数字随机器而变，量级一般不变；
-复现：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——
-cmark、pulldown-cmark 等没有在这台机器上跑过。
+复现：`python3 scripts/benchmarks.py`。与其他实现
+（markdown-it、marked、commonmark.js、pulldown-cmark）的合规、
+安全、体积与速度对照见
+[合规与安全对照页](https://yuxuan-fan.github.io/moonmark/compare.html)，
+复现：`node scripts/compare.mjs`（文件头有说明）。
 
 ## HTML → Markdown 往返说明
 

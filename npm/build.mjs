@@ -31,6 +31,7 @@ const root = join(here, "..");
 const NAMES = {
   moonmark_render: ["render", "render"],
   moonmark_render_gfm: ["renderGfm", "render_gfm"],
+  moonmark_render_chat: ["renderChat", "render_chat"],
   moonmark_stats: ["stats", "stats"],
   moonmark_stats_gfm: ["statsGfm", "stats_gfm"],
   moonmark_render_hl: ["renderHl", "render_hl"],
