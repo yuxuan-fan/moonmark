@@ -1,0 +1,5 @@
+# Copied in by build.mjs from ../npm and the repo root; not committed.
+lib/moonmark.cjs
+LICENSE.txt
+THIRD_PARTY_NOTICES.md
+*.vsix

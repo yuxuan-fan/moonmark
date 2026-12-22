@@ -209,6 +209,22 @@ YAML / TOML / JSON，自动识别输入格式，任意互转并格式化输出�
 YAML 锚点、标签、注释不保留；`null` 没有 TOML 写法，转换报错并指出
 键路径；`.inf` / `.nan` 没有 JSON 写法，报错而不是悄悄变成 `null`。
 
+### VS Code 扩展
+
+`vscode/` 里有一个 VS Code 扩展：Markdown 预览（GFM + 代码高亮，
+跟随编辑器主题，随输入更新）、lint 诊断（空链接、标题跳级等进
+Problems 面板，与命令行 `moonmark lint` 同一 linter），外加插入
+目录与字数统计命令。引擎就是 npm 包的同一份 JS 构建，本地运行、
+不联网。**尚未上架 Marketplace**，先用 `.vsix` 本地安装：
+
+```sh
+cd vscode
+node build.mjs --vsix   # 打包 moonmark-0.35.0.vsix（零依赖，无需 vsce）
+code --install-extension moonmark-0.35.0.vsix
+```
+
+细节与设置项见 [vscode/README.md](vscode/README.md)。
+
 ## 命令行工具
 
 动词子命令与标志两种写法等价。退出码：0 成功，
@@ -300,6 +316,7 @@ docs-src/     文档站 Markdown 源（由 moonmark 自己生成）
 docs/         GitHub Pages 发布副本（与 demo/ 同步，见 demo/build.sh）
 examples/     可运行示例（博客、文档站、聊天、幻灯片）
 scripts/      脚本（check_readme.py 等）
+vscode/       VS Code 扩展（预览 + lint 诊断，.vsix 本地安装）
 ```
 
 逐轮更新历史见 [CHANGELOG.md](CHANGELOG.md)。

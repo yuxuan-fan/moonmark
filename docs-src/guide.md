@@ -168,6 +168,32 @@ moonmark help                             # 全部动词与标志
 
 [演示页](https://yuxuan-fan.github.io/moonmark/)可以在浏览器里实时渲染：左边写 Markdown，右边看结果，还能看 AST 视图、跑 linter、生成目录、对比文档差异、试用 TOML / JSON / YAML 解析与 HTML → Markdown。浏览器引擎优先用 MoonBit 编译的 WebAssembly（wasm-gc），不支持时自动回退 JavaScript 构建，页脚会标明当前引擎。性能数字见[性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)。
 
+## VS Code 扩展
+
+仓库 `vscode/` 目录里有一个 VS Code 扩展，引擎是 npm 包的同一份
+JS 构建，全部本地运行：
+
+- **预览**：`moonmark: Open Preview to the Side`
+  （`Ctrl+Shift+Alt+V` / `Cmd+Shift+Alt+V`），GFM 表格、删除线、
+  任务列表、脚注与代码高亮，跟随编辑器主题，随输入更新；
+  GFM / 高亮 / 扩展语法 / 数学公式可在设置里逐项开关
+  （`moonmark.preview.*`）。
+- **lint 诊断**：空链接、标题跳级等问题随输入进 Problems 面板，
+  与命令行 `moonmark lint` 同一 linter；`moonmark.lint.enabled`
+  可关。
+- **插入目录 / 字数统计**：`moonmark: Insert Table of Contents`
+  在光标处插入带链接的标题目录，`moonmark: Word Count` 报字数、
+  字符数与预计阅读时长。
+
+扩展尚未上架 Marketplace，先用 `.vsix` 本地安装（打包零依赖，
+不需要 vsce）：
+
+```sh
+cd vscode
+node build.mjs --vsix
+code --install-extension moonmark-0.35.0.vsix
+```
+
 ## 生成文档站
 
 `generate_doc_site` 把一组 Markdown 页面变成带导航、搜索、站点地图的静态站；本页和 [API 概览](api.md)就是用它生成的，源文件在仓库的 `docs-src/`，构建步骤在 `scripts/build_docs_pages.sh`，`demo/build.sh` 会一起跑：
