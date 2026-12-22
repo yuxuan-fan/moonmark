@@ -26,6 +26,18 @@ import {
 
 下文的 `@moonmark.` 即指这个包。
 
+JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
+附类型声明）：
+
+```sh
+npm install moonmark
+```
+
+```js
+import { render } from "moonmark";
+render("# Hello *world*");
+```
+
 也可以直接克隆仓库跑测试与演示：
 
 ```sh

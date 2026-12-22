@@ -48,6 +48,13 @@
 }
 </code></pre>
 <p>下文的 <code>@moonmark.</code> 即指这个包。</p>
+<p>JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
+附类型声明）：</p>
+<pre><code class="language-sh">npm install moonmark
+</code></pre>
+<pre><code class="language-js"><span class="tok-k">import</span> { render } from <span class="tok-s">"moonmark"</span>;
+render(<span class="tok-s">"# Hello *world*"</span>);
+</code></pre>
 <p>也可以直接克隆仓库跑测试与演示：</p>
 <pre><code class="language-sh">git clone https://github.com/yuxuan-fan/moonmark
 cd moonmark

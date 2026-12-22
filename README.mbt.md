@@ -18,6 +18,18 @@ moon add yuxuan-fan/moonmark
 在 `moon.pkg` 里导入主包 `yuxuan-fan/moonmark/src`，即可用
 `@moonmark.render(...)` 等 API。
 
+JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
+附类型声明）：
+
+```sh
+npm install moonmark
+```
+
+```js
+import { render } from "moonmark";
+render("# Hello *world*");
+```
+
 命令行工具：
 
 ```sh
