@@ -31,6 +31,12 @@
 // (process.versions.unicode); the script refuses to run
 // otherwise, so the tables cannot silently drift.
 
+import {
+  emitPackedLet,
+  packPairs,
+  packTriples,
+} from "./packed_table.mjs";
+
 if (process.versions.unicode !== "17.0") {
   throw new Error(
     `gen_case_fold: need Unicode 17.0 runtime, got ${process.versions.unicode}`,
@@ -215,8 +221,18 @@ function emitPairs(name, classes, byMember) {
     }
   }
   rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const lines = rows.map(([a, b]) => `  (${a}, ${b}),`);
-  return `let ${name} : Array[(Int32, Int32)] = [\n${lines.join("\n")}\n]\n`;
+  // Pair tables (byMember) track the previous
+  // representative; member tables cluster around their
+  // representative (b - a is small). Both are packed
+  // strings decoded at load (scripts/packed_table.mjs).
+  return (
+    emitPackedLet(
+      name,
+      "Array[(Int32, Int32)]",
+      byMember ? "decode_packed_pairs_prev_b" : "decode_packed_pairs",
+      packPairs(rows, byMember ? "prevB" : "diffA"),
+    ) + "\n"
+  );
 }
 
 const foldCount = [...foldClasses.values()].reduce(
@@ -256,13 +272,18 @@ process.stdout.write(`///|
 /// (non-unicode) Canonicalize equivalence
 /// (${legacyCount} code points), whose representative is the
 /// canonical value itself.
+///
+/// Tables are stored as packed strings (delta/varint
+/// encoding, \`scripts/packed_table.mjs\`) and decoded
+/// at load by \`src/internal/packed.mbt\` into the same
+/// pair arrays; tuple literals made the JS bundle
+/// several times larger.
 
 ///|
 ${emitPairs("unicode_fold_pairs", foldClasses, true)}
 ///|
 ${emitPairs("unicode_fold_members", foldClasses, false)}
 ///|
-let unicode_fold_canonical_ranges : Array[(Int32, Int32, Int32)] = [
 ${(() => {
   const ranges = [];
   for (const [cp, target] of [...foldCanonical.entries()].sort((a, b) => a[0] - b[0])) {
@@ -271,9 +292,13 @@ ${(() => {
     if (last && cp === last[1] + 1 && delta === last[2]) last[1] = cp;
     else ranges.push([cp, cp, delta]);
   }
-  return ranges.map(([a, b, d]) => `  (${a}, ${b}, ${d}),`).join("\n");
+  return emitPackedLet(
+    "unicode_fold_canonical_ranges",
+    "Array[(Int32, Int32, Int32)]",
+    "decode_packed_triples",
+    packTriples(ranges),
+  );
 })()}
-]
 
 ///|
 ${emitPairs("legacy_case_pairs", legacyClasses, true)}

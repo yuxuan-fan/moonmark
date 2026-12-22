@@ -15,6 +15,16 @@
 // (process.versions.unicode); the script refuses to run
 // otherwise, so the tables cannot silently drift.
 
+import {
+  emitPackedLet,
+  packInts,
+  packNamedInts,
+  packPairs,
+  packRanges,
+  packTaggedRanges,
+  packTriples,
+} from "./packed_table.mjs";
+
 if (process.versions.unicode !== "17.0") {
   throw new Error(
     `gen_unicode_props: need Unicode 17.0 runtime, got ${process.versions.unicode}`,
@@ -541,21 +551,50 @@ out.push("/// from the Unicode Character Database");
 out.push(`/// (Unicode ${process.versions.unicode}).`);
 out.push("/// Copyright © 1991-2026 Unicode, Inc.;");
 out.push("/// Unicode License v3. See THIRD_PARTY_NOTICES.md.");
+out.push("///");
+out.push("/// Tables are stored as packed strings (delta/varint");
+out.push("/// encoding, `scripts/packed_table.mjs`) and decoded");
+out.push("/// at load by `src/internal/packed.mbt` into the same");
+out.push("/// range arrays; tuple literals made the JS bundle");
+out.push("/// several times larger.");
+out.push("");
+out.push("///|");
 out.push(
-  `let unicode_category_intervals : Array[(Int32, Int32, String)] = [`,
+  emitPackedLet(
+    "unicode_category_intervals",
+    "Array[(Int32, Int32, String)]",
+    "decode_packed_tagged_ranges",
+    packTaggedRanges(intervals, categories),
+    // Tag-name array wrapped the way `moon fmt` leaves it,
+    // so regeneration is byte-identical to the committed
+    // file.
+    (() => {
+      const items = categories.map((c) => `"${c}"`);
+      const lines = [];
+      let line = "    ";
+      for (const item of items) {
+        if (line.length + item.length + 2 > 82 && line.trim()) {
+          lines.push(line.trimEnd());
+          line = "    ";
+        }
+        line += `${item}, `;
+      }
+      lines.push(line.trimEnd());
+      return `[\n${lines.join("\n")}\n  ]`;
+    })(),
+  ),
 );
-for (const [s, e, c] of intervals) {
-  out.push(`  (${s}, ${e}, "${c}"),`);
-}
-out.push("]");
 for (const [name, ranges] of tables) {
   out.push("");
   out.push("///|");
-  out.push(`let ${name} : Array[(Int32, Int32)] = [`);
-  for (const [s, e] of ranges) {
-    out.push(`  (${s}, ${e}),`);
-  }
-  out.push("]");
+  out.push(
+    emitPackedLet(
+      name,
+      "Array[(Int32, Int32)]",
+      "decode_packed_ranges",
+      packRanges(ranges),
+    ),
+  );
 }
 out.push("");
 out.push("///|");
@@ -564,68 +603,81 @@ out.push("/// scripts/gen_unicode_props.mjs): bit 0");
 out.push("/// Lowercased, 1 Uppercased, 2 Titlecased,");
 out.push("/// 3 Casefolded, 4 NFKC_Casefolded.");
 out.push(
-  "let changes_when_mask_ranges : Array[(Int32, Int32, Int32)] = [",
+  emitPackedLet(
+    "changes_when_mask_ranges",
+    "Array[(Int32, Int32, Int32)]",
+    "decode_packed_triples",
+    packTriples(changesMaskRanges),
+  ),
 );
-for (const [s, e, m] of changesMaskRanges) {
-  out.push(`  (${s}, ${e}, ${m}),`);
-}
-out.push("]");
 out.push("");
 out.push("///|");
 out.push("/// Script intervals: merged ranges of constant");
 out.push("/// script index (see `unicode_script_names`).");
 out.push(
-  "let unicode_script_intervals : Array[(Int32, Int32, Int32)] = [",
+  emitPackedLet(
+    "unicode_script_intervals",
+    "Array[(Int32, Int32, Int32)]",
+    "decode_packed_triples",
+    packTriples(scriptIntervals),
+  ),
 );
-for (const [s, e, i] of scriptIntervals) {
-  out.push(`  (${s}, ${e}, ${i}),`);
-}
-out.push("]");
 out.push("");
 out.push("///|");
 out.push("/// Script_Extensions deltas against Script,");
 out.push("/// grouped by script index; script i owns");
 out.push("/// entries offsets[i] ..< offsets[i + 1].");
-out.push("/// scx = (sc - excluded) + extra.");
+out.push("/// scx = (sc - excluded) + extra. Grouped, so");
+out.push("/// the ranges are not globally sorted and use");
+out.push("/// the any-order pair encoding.");
 out.push(
-  "let unicode_scriptx_extra_ranges : Array[(Int32, Int32)] = [",
+  emitPackedLet(
+    "unicode_scriptx_extra_ranges",
+    "Array[(Int32, Int32)]",
+    "decode_packed_pairs_any",
+    packPairs(scriptxExtra, "any"),
+  ),
 );
-for (const [s, e] of scriptxExtra) {
-  out.push(`  (${s}, ${e}),`);
-}
-out.push("]");
-out.push("");
-out.push("///|");
-out.push("let unicode_scriptx_extra_offsets : Array[Int32] = [");
-for (const o of scriptxExtraOffsets) {
-  out.push(`  ${o},`);
-}
-out.push("]");
 out.push("");
 out.push("///|");
 out.push(
-  "let unicode_scriptx_excluded_ranges : Array[(Int32, Int32)] = [",
+  emitPackedLet(
+    "unicode_scriptx_extra_offsets",
+    "Array[Int32]",
+    "decode_packed_ints",
+    packInts(scriptxExtraOffsets),
+  ),
 );
-for (const [s, e] of scriptxExcluded) {
-  out.push(`  (${s}, ${e}),`);
-}
-out.push("]");
 out.push("");
 out.push("///|");
-out.push("let unicode_scriptx_excluded_offsets : Array[Int32] = [");
-for (const o of scriptxExcludedOffsets) {
-  out.push(`  ${o},`);
-}
-out.push("]");
+out.push(
+  emitPackedLet(
+    "unicode_scriptx_excluded_ranges",
+    "Array[(Int32, Int32)]",
+    "decode_packed_pairs_any",
+    packPairs(scriptxExcluded, "any"),
+  ),
+);
+out.push("");
+out.push("///|");
+out.push(
+  emitPackedLet(
+    "unicode_scriptx_excluded_offsets",
+    "Array[Int32]",
+    "decode_packed_ints",
+    packInts(scriptxExcludedOffsets),
+  ),
+);
 out.push("");
 out.push("///|");
 out.push("/// Normalized script names and four-letter");
 out.push("/// codes mapped to script index, sorted.");
 out.push(
-  "let unicode_script_names : Array[(String, Int32)] = [",
+  emitPackedLet(
+    "unicode_script_names",
+    "Array[(String, Int32)]",
+    "decode_packed_named_ints",
+    packNamedInts(scriptNames),
+  ),
 );
-for (const [name, i] of scriptNames) {
-  out.push(`  ("${name}", ${i}),`);
-}
-out.push("]");
 console.log(out.join("\n"));

@@ -27,6 +27,15 @@
 // asserted lossless against the input before output.
 
 import { readFileSync } from "node:fs";
+import {
+  decodePairs,
+  emitPackedLet,
+  extractPacked,
+  packIntLists,
+  packInts,
+  packPairs,
+  packRanges,
+} from "./packed_table.mjs";
 
 if (process.versions.unicode !== "17.0") {
   throw new Error(
@@ -310,12 +319,13 @@ const foldRep = new Map();
     new URL("../src/regex/case_fold.mbt", import.meta.url),
     "utf8",
   );
-  const table = caseFold.match(
-    /let unicode_fold_pairs[^=]*= \[([\s\S]*?)\n\]/,
-  );
-  if (!table) throw new Error("unicode_fold_pairs not found in case_fold.mbt");
-  for (const m of table[1].matchAll(/\((\d+), (\d+)\)/g)) {
-    foldRep.set(Number(m[1]), Number(m[2]));
+  // The table is a packed string (scripts/packed_table.mjs);
+  // decode it with the same code the generator emits from.
+  for (const [cp, rep] of decodePairs(
+    extractPacked(caseFold, "unicode_fold_pairs"),
+    "prevB",
+  )) {
+    foldRep.set(cp, rep);
   }
 }
 for (const cp of new Set(all.flatMap(({ seq }) => seq))) {
@@ -347,12 +357,28 @@ out.push("/// (emoji-sequences.txt and");
 out.push("/// emoji-zwj-sequences.txt).");
 out.push("/// Copyright © 1991-2026 Unicode, Inc.;");
 out.push("/// Unicode License v3. See THIRD_PARTY_NOTICES.md.");
+out.push("///");
+out.push("/// Tables are stored as packed strings (delta/varint");
+out.push("/// encoding, `scripts/packed_table.mjs`) and decoded");
+out.push("/// at load by `src/internal/packed.mbt` into the same");
+out.push("/// arrays; tuple literals made the JS bundle several");
+out.push("/// times larger.");
 function emitRanges(name, ranges) {
   out.push("");
   out.push("///|");
-  out.push(`let ${name} : Array[(Int32, Int32)] = [`);
-  for (const [s, e] of ranges) out.push(`  (${s}, ${e}),`);
-  out.push("]");
+  out.push(
+    emitPackedLet(
+      name,
+      "Array[(Int32, Int32)]",
+      "decode_packed_ranges",
+      packRanges(ranges),
+    ),
+  );
+}
+function emitInts(name, values) {
+  out.push(
+    emitPackedLet(name, "Array[Int32]", "decode_packed_ints", packInts(values)),
+  );
 }
 emitRanges("basic_emoji_single_ranges", rangesOf(basicSingles));
 emitRanges("basic_emoji_vs_base_ranges", rangesOf(basicVsBases));
@@ -362,16 +388,17 @@ out.push("///|");
 out.push("/// Flag sequences: entry i is a 26-bit mask of");
 out.push("/// the second regional-indicator letters that");
 out.push("/// follow first letter i (0 = U+1F1E6).");
-out.push("let rgi_emoji_flag_second_masks : Array[Int32] = [");
-out.push("  " + flagMasks.join(", ") + ",");
-out.push("]");
+emitInts("rgi_emoji_flag_second_masks", flagMasks);
 out.push("");
 out.push("///|");
-out.push("let rgi_emoji_tag_sequences : Array[Array[Int32]] = [");
-for (const seq of byType.RGI_Emoji_Tag_Sequence) {
-  out.push(`  [${seq.join(", ")}],`);
-}
-out.push("]");
+out.push(
+  emitPackedLet(
+    "rgi_emoji_tag_sequences",
+    "Array[Array[Int32]]",
+    "decode_packed_int_lists",
+    packIntLists(byType.RGI_Emoji_Tag_Sequence),
+  ),
+);
 out.push("");
 out.push("///|");
 out.push("/// ZWJ sequences, sorted and prefix-compressed");
@@ -385,11 +412,7 @@ out.push("/// its index in `rgi_emoji_zwj_suffix_cps`.");
 out.push("/// Headers are below 176, so every value fits in");
 out.push("/// 9 bits and the stream is packed three values");
 out.push("/// per integer, low value first.");
-out.push("let rgi_emoji_zwj_sequence_data : Array[Int32] = [");
-for (let i = 0; i < zwjPacked.length; i += 12) {
-  out.push("  " + zwjPacked.slice(i, i + 12).join(", ") + ",");
-}
-out.push("]");
+emitInts("rgi_emoji_zwj_sequence_data", zwjPacked);
 out.push("");
 out.push("///|");
 out.push("/// Number of values in the packed ZWJ stream");
@@ -400,19 +423,20 @@ out.push("///|");
 out.push("/// The distinct code points occurring in ZWJ");
 out.push("/// sequence suffixes, sorted; a packed suffix");
 out.push("/// value v names entry v - 176 here.");
-out.push("let rgi_emoji_zwj_suffix_cps : Array[Int32] = [");
-for (let i = 0; i < zwjSuffixCps.length; i += 12) {
-  out.push("  " + zwjSuffixCps.slice(i, i + 12).join(", ") + ",");
-}
-out.push("]");
+emitInts("rgi_emoji_zwj_suffix_cps", zwjSuffixCps);
 out.push("");
 out.push("///|");
 out.push("/// ZWJ group index: (first code point, offset");
 out.push("/// into the ZWJ value stream), sorted");
 out.push("/// by first code point.");
-out.push("let rgi_emoji_zwj_first_index : Array[(Int32, Int32)] = [");
-for (const [cp, offset] of zwjIndex) out.push(`  (${cp}, ${offset}),`);
-out.push("]");
+out.push(
+  emitPackedLet(
+    "rgi_emoji_zwj_first_index",
+    "Array[(Int32, Int32)]",
+    "decode_packed_pairs_prev_b",
+    packPairs(zwjIndex, "prevB"),
+  ),
+);
 console.log(out.join("\n"));
 console.error(
   types.map((t) => `${t}: ${byType[t].length}`).join("\n") +

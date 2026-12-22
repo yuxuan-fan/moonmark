@@ -111,38 +111,48 @@ core 的产物差不多大。实测（JS release 构建，
 <tbody>
 <tr>
 <td>core（GFM 渲染 + 分析 + lint）</td>
-<td align="right">876 KB</td>
-<td align="right">91 KB</td>
+<td align="right">480 KB</td>
+<td align="right">68 KB</td>
 </tr>
 <tr>
 <td>config（TOML/YAML 解析 + Schema 校验）</td>
-<td align="right">4,743 KB</td>
-<td align="right">374 KB</td>
+<td align="right">1,259 KB</td>
+<td align="right">163 KB</td>
 </tr>
 <tr>
 <td>regex（<code>\p{...}</code> 搜索）</td>
-<td align="right">3,905 KB</td>
-<td align="right">267 KB</td>
+<td align="right">425 KB</td>
+<td align="right">57 KB</td>
 </tr>
 <tr>
 <td>site（生成文档站）</td>
-<td align="right">901 KB</td>
-<td align="right">96 KB</td>
+<td align="right">505 KB</td>
+<td align="right">73 KB</td>
 </tr>
 <tr>
 <td>主包只调 <code>render</code></td>
-<td align="right">814 KB</td>
-<td align="right">83 KB</td>
+<td align="right">419 KB</td>
+<td align="right">61 KB</td>
 </tr>
 <tr>
 <td>主包四领域各调一个入口</td>
-<td align="right">5,085 KB</td>
-<td align="right">404 KB</td>
+<td align="right">1,196 KB</td>
+<td align="right">172 KB</td>
 </tr>
 </tbody>
 </table>
-<p>config 与 regex 体积大主要来自 Unicode 数据表
-（属性、文字系统、大小写折叠、emoji 序列）。
+<p>数据表（Unicode 属性、文字系统、大小写折叠、emoji
+序列、HTML 实体、标点范围）以打包字符串存储：
+区间表存 delta、实体名存共享前缀，整数走 varint
+编码，加载时解码一次成原来的数组（编码见
+<code>scripts/packed_table.mjs</code>，解码在
+<code>src/internal/packed.mbt</code>）。打包前同一组探针是
+core 876 KB、config 4,743 KB、regex 3,905 KB、
+主包四领域 5,085 KB（gzip 分别 91 / 374 / 267 /
+404 KB）——元组数组字面量在 JS 产物里每个条目都
+是一次带长混淆名的构造调用，是体积大头。代价是
+加载时多一次解码（node 实测 demo JS 包 import
+初始化约慢 15 ms 量级，debug 构建）。
 子包拆分的主要收益是依赖边界清楚、只用 Markdown
 时不必把配置与正则的 API 和数据表纳入自己的
 依赖图；最终产物大小仍取决于实际调用了什么。</p>

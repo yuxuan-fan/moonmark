@@ -14,6 +14,26 @@ pub fn compare_strings_lex(String, String) -> Int32
 
 pub fn count_leading_spaces(Array[Char]) -> Int32
 
+pub fn decode_packed_entities(String) -> Array[(String, String)]
+
+pub fn decode_packed_int_lists(String) -> Array[Array[Int32]]
+
+pub fn decode_packed_ints(String) -> Array[Int32]
+
+pub fn decode_packed_named_ints(String) -> Array[(String, Int32)]
+
+pub fn decode_packed_pairs(String) -> Array[(Int32, Int32)]
+
+pub fn decode_packed_pairs_any(String) -> Array[(Int32, Int32)]
+
+pub fn decode_packed_pairs_prev_b(String) -> Array[(Int32, Int32)]
+
+pub fn decode_packed_ranges(String) -> Array[(Int32, Int32)]
+
+pub fn decode_packed_tagged_ranges(String, Array[String]) -> Array[(Int32, Int32, String)]
+
+pub fn decode_packed_triples(String) -> Array[(Int32, Int32, Int32)]
+
 pub fn hex2(Int32) -> String
 
 pub fn int_to_char(Int32) -> Char

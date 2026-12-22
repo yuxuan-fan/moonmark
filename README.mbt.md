@@ -258,9 +258,15 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 
 浏览器引擎（node，同一份 100 KB 文档）：WebAssembly 构建
 （wasm-gc）渲染约 4.57 ms，JavaScript 回退构建约 9.45 ms，
-wasm 约快 2.1 倍；体积上 wasm 1,186,458 字节（gzip 388,429），
-JS 2,469,393 字节（gzip 335,343）——原始体积约减半，gzip 后
-wasm 略大。数字随机器而变，量级一般不变；
+wasm 约快 2.1 倍；体积上 wasm 530,084 字节（gzip 199,826），
+JS 2,083,814 字节（gzip 264,321，debug 构建）——wasm 原始
+体积约为 JS 的四分之一，gzip 后也更小。Unicode 属性/
+大小写折叠/emoji 序列与 HTML 实体等数据表以打包字符串
+（delta/varint 编码）存储、加载时解码一次，不再以元组
+数组字面量进入产物；JS release 探针实测 regex 子包
+3,905 KB → 425 KB（gzip 267 KB → 57 KB），主包四领域
+5,085 KB → 1,196 KB（gzip 404 KB → 172 KB），复现：
+`sh scripts/measure_bundles.sh`。数字随机器而变，量级一般不变；
 复现：`python3 scripts/benchmarks.py`。本页没有其他实现的对照数字——
 cmark、pulldown-cmark 等没有在这台机器上跑过。
 

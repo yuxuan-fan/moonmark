@@ -58,15 +58,25 @@ core 的产物差不多大。实测（JS release 构建，
 
 | 探针 | 原始 | gzip |
 | --- | ---: | ---: |
-| core（GFM 渲染 + 分析 + lint） | 876 KB | 91 KB |
-| config（TOML/YAML 解析 + Schema 校验） | 4,743 KB | 374 KB |
-| regex（`\p{...}` 搜索） | 3,905 KB | 267 KB |
-| site（生成文档站） | 901 KB | 96 KB |
-| 主包只调 `render` | 814 KB | 83 KB |
-| 主包四领域各调一个入口 | 5,085 KB | 404 KB |
+| core（GFM 渲染 + 分析 + lint） | 480 KB | 68 KB |
+| config（TOML/YAML 解析 + Schema 校验） | 1,259 KB | 163 KB |
+| regex（`\p{...}` 搜索） | 425 KB | 57 KB |
+| site（生成文档站） | 505 KB | 73 KB |
+| 主包只调 `render` | 419 KB | 61 KB |
+| 主包四领域各调一个入口 | 1,196 KB | 172 KB |
 
-config 与 regex 体积大主要来自 Unicode 数据表
-（属性、文字系统、大小写折叠、emoji 序列）。
+数据表（Unicode 属性、文字系统、大小写折叠、emoji
+序列、HTML 实体、标点范围）以打包字符串存储：
+区间表存 delta、实体名存共享前缀，整数走 varint
+编码，加载时解码一次成原来的数组（编码见
+`scripts/packed_table.mjs`，解码在
+`src/internal/packed.mbt`）。打包前同一组探针是
+core 876 KB、config 4,743 KB、regex 3,905 KB、
+主包四领域 5,085 KB（gzip 分别 91 / 374 / 267 /
+404 KB）——元组数组字面量在 JS 产物里每个条目都
+是一次带长混淆名的构造调用，是体积大头。代价是
+加载时多一次解码（node 实测 demo JS 包 import
+初始化约慢 15 ms 量级，debug 构建）。
 子包拆分的主要收益是依赖边界清楚、只用 Markdown
 时不必把配置与正则的 API 和数据表纳入自己的
 依赖图；最终产物大小仍取决于实际调用了什么。

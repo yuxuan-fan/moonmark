@@ -93,15 +93,17 @@ Measured, with the test suites in the repository (`moon test`):
 | TOML v1.1 (toml-test 1.1.0) | valid **218 / 218**, invalid **487 / 487** |
 | JSON (JSONTestSuite `test_parsing`) | must-parse **95 / 95**, must-reject **171 / 171** |
 | YAML 1.2 (yaml-test-suite) | 343 verbatim embedded cases, all passing; coverage keeps expanding toward the full suite |
-| `moon test` | **4700 tests, all passing** |
+| `moon test` | **4713 tests, all passing** |
 
 ## Notes
 
 - The package ships both an ES module (`moonmark.mjs`) and a
-  CommonJS build (`moonmark.cjs`), each about 2.5 MB uncompressed
-  (about 335 KB gzipped) because the full parser, config-format
+  CommonJS build (`moonmark.cjs`), each about 2.1 MB uncompressed
+  (about 265 KB gzipped) because the full parser, config-format
   engines, JSON Schema validator and regex engine are compiled
-  into one file. There are no runtime dependencies.
+  into one file. The Unicode/entity data tables are stored as
+  packed strings and decoded once at load. There are no runtime
+  dependencies.
 - The bundles are generated from the MoonBit source; see
   `npm/build.mjs` in the repository.
 
