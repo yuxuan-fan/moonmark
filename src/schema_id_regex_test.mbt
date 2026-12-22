@@ -327,9 +327,15 @@ test "schema_id_regex regex: undefined backreferences are errors" {
   // reference to an undefined group still errors.
   assert_true(schema_id_regex_pat("^\\1$", "\u{1}"))
   assert_true(schema_id_regex_pat("^(a)\\2$", "a\u{2}"))
-  assert_true(schema_id_regex_pat_err("^\\k<nope>$"))
+  // A named reference to an undefined group errors when
+  // the pattern has named groups; with none anywhere,
+  // `\k` is a literal k in the legacy reading (Annex
+  // B), so `\k<nope>` matches those characters.
+  assert_true(schema_id_regex_pat_err("^(?<a>x)\\k<nope>$"))
+  assert_true(schema_id_regex_pat("^\\k<nope>$", "k<nope>"))
   assert_true(schema_id_regex_pat_err("^(?<a>x)(?<a>y)$"))
-  // A bare \k with no '<' is a literal k.
+  // A bare \k with no '<' is a literal k (no named
+  // groups in the pattern).
   assert_true(schema_id_regex_pat("^\\k$", "k"))
 }
 

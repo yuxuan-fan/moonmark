@@ -312,6 +312,8 @@ test "pattern: malformed named groups are errors" {
   assert_true(pat_err("(?<a b>a)"))
   assert_true(pat_err("(?<abc"))
   // Lookaround is supported since round 153 (see
-  // schema_id_regex_test.mbt); a duplicate group name is an error.
+  // schema_id_regex_test.mbt); a duplicate group name
+  // in one branch is an error (disjoint alternatives
+  // may repeat a name — see regex_dup_names_test.mbt).
   assert_true(pat_err("(?<a>x)(?<a>y)"))
 }

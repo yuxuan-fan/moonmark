@@ -21,12 +21,19 @@
 ///   or trailing `-` taken literally)
 /// - anchors `^` `$`, word boundaries `\b` `\B`
 /// - groups `(...)`, `(?:...)` and named groups
-///   `(?<name>...)`, alternation `|`
+///   `(?<name>...)`, alternation `|`; a group name may
+///   repeat in disjoint alternatives (ES2025), as in
+///   `(?<a>x)|(?<a>y)`, but two groups of one name that
+///   could both participate in a single match — in one
+///   branch, or in branches of different alternations
+///   along one path — are an error
 /// - backreferences `\1`, `\2`, ... (any number of
 ///   digits, so `\10` is group 10 when the pattern has at
 ///   least ten groups) and `\k<name>` (a reference to a
 ///   group that did not participate matches the empty
-///   string, as ECMA-262 provides)
+///   string, as ECMA-262 provides; for a repeated name
+///   it reads whichever of the groups participated, and
+///   the empty string when none did)
 /// - legacy octal escapes (ECMA-262 Annex B): a decimal
 ///   escape whose value exceeds the number of groups is
 ///   read as an octal escape (`\10` with fewer than ten
@@ -112,14 +119,11 @@
 ///   no `last_index`, anchors at 0).
 ///
 /// Not yet implemented on the way to full ECMA-262
-/// compatibility (a pattern using them is an error, not a
+/// compatibility (a pattern using it is an error, not a
 /// silent mis-match): the Unicode properties of strings
 /// (`\\p{RGI_Emoji}`, `\\p{Basic_Emoji}` and kin, which
-/// only `v` mode admits), and duplicate capture-group
-/// names in disjoint alternatives (ES2025 admits them;
-/// here a repeated name is still an error). The entry
-/// points return `Err`
-/// for those, and for malformed patterns (an unclosed
+/// only `v` mode admits). The entry points return `Err`
+/// for that, and for malformed patterns (an unclosed
 /// `(` or `[`, a trailing `\\`, an invalid `{n,m}`).
 ///
 /// Matching is by backtracking, but each node returns the
@@ -255,8 +259,10 @@ pub fn regex_is_valid_with_flags(pattern : String, flags : String) -> Bool {
 /// character counts once. `groups[i]` is capture group
 /// `i + 1` (`None` when it did not participate);
 /// `named_groups` holds the same for `(?<name>...)`
-/// groups. `indices` / `named_indices` are the `d`
-/// flag's start/end pairs — `indices[0]` is the whole
+/// groups — one entry per name, so a name repeated in
+/// disjoint alternatives reports the group that
+/// participated (`None` when none did). `indices` /
+/// `named_indices` are the `d` flag's start/end pairs — `indices[0]` is the whole
 /// match, `indices[i + 1]` group `i + 1` — and are
 /// `None` as a whole when the `d` flag is absent, as
 /// ECMA-262 provides.
@@ -436,7 +442,7 @@ fn build_regex_match(
   start : Int32,
   end_state : MatchState,
   group_count : Int32,
-  group_names : Map[String, Int32],
+  group_names : Map[String, Array[Int32]],
   has_indices : Bool,
 ) -> RegexMatch {
   fn slice(a : Int32, b : Int32) -> String {
@@ -469,9 +475,24 @@ fn build_regex_match(
   let named_groups : Map[String, String?] = Map([])
   let named_indices : Map[String, (Int32, Int32)?] = Map([])
   for name in group_names.keys() {
-    let index = group_names[name]
-    named_groups[name] = groups[index - 1]
-    named_indices[name] = indices[index]
+    // One entry per name: a name repeated in disjoint
+    // alternatives (ES2025) reports whichever of its
+    // groups participated — at most one can have — and
+    // `None` when none did, as ECMA-262's groups object
+    // holds the name with an undefined value then.
+    let mut value : String? = None
+    let mut span : (Int32, Int32)? = None
+    for index in group_names[name] {
+      match groups[index - 1] {
+        Some(_) => {
+          value = groups[index - 1]
+          span = indices[index]
+        }
+        None => ()
+      }
+    }
+    named_groups[name] = value
+    named_indices[name] = span
   }
   RegexMatch::{
     text: slice(start, end_state.pos),
@@ -489,6 +510,62 @@ fn build_regex_match(
     } else {
       None
     },
+  }
+}
+
+///|
+/// The end position of a backreference to any of
+/// `indices` at `state.pos`, or `None` when it does not
+/// match there. The reference reads the one group that
+/// participated (for a name repeated in disjoint
+/// alternatives, ES2025, at most one can have); when
+/// none participated it matches the empty string, as
+/// ECMA-262 provides. The captured text must repeat at
+/// the current position, case-insensitively under the
+/// `i` flag.
+fn RegexMatcher::backref_end(
+  self : RegexMatcher,
+  indices : Array[Int32],
+  state : MatchState,
+) -> Int32? {
+  let pos = state.pos
+  let mut span : (Int32, Int32)? = None
+  for index in indices {
+    if index < state.caps.length() {
+      match state.caps[index] {
+        Some(participated) =>
+          match span {
+            // Disjoint alternatives let at most one of
+            // the groups participate; should more than
+            // one have, the reference does not match.
+            Some(_) => return None
+            None => span = Some(participated)
+          }
+        None => ()
+      }
+    }
+  }
+  match span {
+    None => Some(pos)
+    Some((cap_start, cap_end)) => {
+      let len = cap_end - cap_start
+      let mut ok = pos + len <= self.text.length()
+      let mut i = 0
+      while ok && i < len {
+        if !self.chars_equal(
+            self.text[pos + i].to_int(),
+            self.text[cap_start + i].to_int(),
+          ) {
+          ok = false
+        }
+        i += 1
+      }
+      if ok {
+        Some(pos + len)
+      } else {
+        None
+      }
+    }
   }
 }
 
@@ -682,31 +759,14 @@ fn RegexMatcher::exec_node(
     RegexNode::Group(index, inner) =>
       self.exec_node(inner, state, fn(st) { cont(st.captured(index, pos)) })
     RegexNode::Backref(index) =>
-      if index < state.caps.length() {
-        match state.caps[index] {
-          None => cont(state)
-          Some((cap_start, cap_end)) => {
-            let len = cap_end - cap_start
-            let mut ok = pos + len <= self.text.length()
-            let mut i = 0
-            while ok && i < len {
-              if !self.chars_equal(
-                  self.text[pos + i].to_int(),
-                  self.text[cap_start + i].to_int(),
-                ) {
-                ok = false
-              }
-              i += 1
-            }
-            if ok {
-              cont(state.at(pos + len))
-            } else {
-              None
-            }
-          }
-        }
-      } else {
-        cont(state)
+      match self.backref_end([index], state) {
+        Some(end) => cont(state.at(end))
+        None => None
+      }
+    RegexNode::BackrefAny(indices) =>
+      match self.backref_end(indices, state) {
+        Some(end) => cont(state.at(end))
+        None => None
       }
     RegexNode::NamedBackref(_) => None
     RegexNode::Lookahead(positive, inner) =>
@@ -979,10 +1039,15 @@ priv enum RegexNode {
   // A backreference `\1` .. `\9` / `\k<name>`, resolved
   // to the group index it refers to.
   Backref(Int32)
+  // A `\k<name>` whose name repeats in disjoint
+  // alternatives (ES2025), resolved to every group index
+  // carrying the name: it matches the text of whichever
+  // participated, the empty string when none did.
+  BackrefAny(Array[Int32])
   // A named backreference before resolution (the group
   // may be defined later in the pattern); `parse_regex`
-  // rewrites these to `Backref`, so the matcher never
-  // sees one.
+  // rewrites these to `Backref` / `BackrefAny`, so the
+  // matcher never sees one.
   NamedBackref(String)
   // `(?=...)` / `(?!...)`: the Bool is true for positive.
   Lookahead(Bool, RegexNode)
@@ -1119,15 +1184,39 @@ priv struct RegexParser {
   // legacy octal escape depends on the total, including
   // groups defined after the escape.
   total_groups : Int32
-  // Named group name -> group index.
-  group_names : Map[String, Int32]
+  // Whether the pattern contains any named group at
+  // all, counted by the same pre-scan: without one,
+  // `\\k` is a literal `k` in the legacy reading
+  // (ECMA-262 Annex B), not a named backreference.
+  has_named_groups : Bool
+  // Named group name -> the group indices carrying it,
+  // in order of the opening parenthesis (more than one
+  // only for a name repeated in disjoint alternatives).
+  group_names : Map[String, Array[Int32]]
+  // The alternation-branch path of the point being
+  // parsed: one `(alternation id, branch index)` per
+  // enclosing `parse_alt`. Two groups of one name are
+  // disjoint exactly when their paths diverge at a
+  // common alternation (different branch indices for
+  // one id); see `parse_group`.
+  alt_path : Array[(Int32, Int32)]
+  // Next alternation id to hand out.
+  mut next_alt_id : Int32
+  // Every named group seen so far, with the branch path
+  // at its definition, for the disjointness check.
+  named_paths : Array[(String, Array[(Int32, Int32)])]
 }
 
 ///|
 fn RegexParser::new(pattern : String, flags : RegexFlags) -> RegexParser {
   let chars = pattern.to_array()
+  let (total_groups, has_named_groups) = count_capturing_groups(
+    chars,
+    flags.mode,
+  )
   RegexParser::{
-    total_groups: count_capturing_groups(chars, flags.mode),
+    total_groups,
+    has_named_groups,
     chars,
     mode: flags.mode,
     ignore_case: flags.ignore_case,
@@ -1139,6 +1228,9 @@ fn RegexParser::new(pattern : String, flags : RegexFlags) -> RegexParser {
     last_prop_negated: false,
     group_count: 0,
     group_names: Map([]),
+    alt_path: [],
+    next_alt_id: 0,
+    named_paths: [],
   }
 }
 
@@ -1162,15 +1254,16 @@ fn[T] RegexParser::fail(_self : RegexParser, msg : String) -> T raise {
 }
 
 ///|
-/// Count the capturing groups in a pattern by scanning it
-/// once: escaped characters and character-class contents
+/// Count the capturing groups in a pattern (and whether
+/// any of them is named) by scanning it once: escaped characters and character-class contents
 /// are skipped, `(?:...)` and lookaround do not capture,
 /// `(?<name>...)` does. The scan is deliberately forgiving
 /// of malformed input — the real parser reports those
 /// errors; the count only decides how decimal escapes are
 /// read, and a pattern that fails to parse never matches.
-fn count_capturing_groups(chars : Array[Char], mode : Int32) -> Int32 {
+fn count_capturing_groups(chars : Array[Char], mode : Int32) -> (Int32, Bool) {
   let mut count = 0
+  let mut has_named = false
   let mut i = 0
   let n = chars.length()
   while i < n {
@@ -1215,6 +1308,7 @@ fn count_capturing_groups(chars : Array[Char], mode : Int32) -> Int32 {
             chars[i + 3] != '=' &&
             chars[i + 3] != '!' {
             count += 1
+            has_named = true
           }
         } else {
           count += 1
@@ -1224,7 +1318,7 @@ fn count_capturing_groups(chars : Array[Char], mode : Int32) -> Int32 {
       _ => i += 1
     }
   }
-  count
+  (count, has_named)
 }
 
 ///|
@@ -1267,7 +1361,7 @@ fn parse_regex(
   pattern : String,
   flags : RegexFlags,
   keep_groups : Bool,
-) -> Result[(RegexNode, Int32, Map[String, Int32]), String] {
+) -> Result[(RegexNode, Int32, Map[String, Array[Int32]]), String] {
   let parser = RegexParser::new(pattern, flags)
   try {
     let node = parser.parse_alt()
@@ -1298,8 +1392,15 @@ fn collect_backrefs(
     RegexNode::Backref(index) => referenced.push(index)
     RegexNode::NamedBackref(name) =>
       match parser.group_names.get(name) {
-        Some(index) => referenced.push(index)
+        Some(indices) =>
+          for index in indices {
+            referenced.push(index)
+          }
         None => ()
+      }
+    RegexNode::BackrefAny(indices) =>
+      for index in indices {
+        referenced.push(index)
       }
     RegexNode::Seq(parts) | RegexNode::Alt(parts) =>
       for part in parts {
@@ -1334,7 +1435,12 @@ fn resolve_backrefs(
   match node {
     RegexNode::NamedBackref(name) =>
       match parser.group_names.get(name) {
-        Some(index) => RegexNode::Backref(index)
+        Some(indices) =>
+          if indices.length() == 1 {
+            RegexNode::Backref(indices[0])
+          } else {
+            RegexNode::BackrefAny(indices)
+          }
         None =>
           raise Failure(
             "named backreference to undefined group \"" + name + "\" in pattern",
@@ -1402,18 +1508,61 @@ fn resolve_backrefs(
 }
 
 ///|
-/// Parse `a|b|c` (each branch a sequence).
+/// Parse `a|b|c` (each branch a sequence). The branch
+/// being parsed is recorded on `alt_path` while it is
+/// parsed, so a named group defined inside knows which
+/// alternatives enclose it (the ES2025 disjointness
+/// check in `parse_group` reads it). A single-branch
+/// alternation records branch 0 the same way: groups in
+/// one sequence share that entry and never diverge at
+/// it, which is what makes a same-branch repeat an
+/// error.
 fn RegexParser::parse_alt(self : RegexParser) -> RegexNode raise {
-  let branches = [self.parse_seq()]
-  while self.peek() == Some('|') {
-    self.pos += 1
+  let alt_id = self.next_alt_id
+  self.next_alt_id += 1
+  let branches = []
+  let mut branch = 0
+  while true {
+    self.alt_path.push((alt_id, branch))
     branches.push(self.parse_seq())
+    ignore(self.alt_path.pop())
+    if self.peek() == Some('|') {
+      self.pos += 1
+      branch += 1
+    } else {
+      break
+    }
   }
   if branches.length() == 1 {
     branches[0]
   } else {
     RegexNode::Alt(branches)
   }
+}
+
+///|
+/// Whether two named-group branch paths are disjoint in
+/// the ES2025 sense: they diverge at a common enclosing
+/// alternation, taking different branches of it, so the
+/// two groups can never both participate in one match.
+/// Paths that merely nest (one group inside a branch
+/// next to the other, or one inside the other) or that
+/// pass through different alternations along one
+/// sequence — `(?:(?<a>x)|y)(?:(?<a>z)|w)`, where both
+/// could participate — do not diverge and are not
+/// disjoint.
+fn branch_paths_disjoint(
+  a : Array[(Int32, Int32)],
+  b : Array[(Int32, Int32)],
+) -> Bool {
+  for (alt_a, branch_a) in a {
+    for (alt_b, branch_b) in b {
+      if alt_a == alt_b && branch_a != branch_b {
+        return true
+      }
+    }
+  }
+  false
 }
 
 ///|
@@ -1607,7 +1756,10 @@ fn RegexParser::parse_atom(self : RegexParser) -> RegexNode raise {
 /// `(?<name>...)`, or lookaround `(?=...)` / `(?!...)` /
 /// `(?<=...)` / `(?<!...)`. Capturing groups (named
 /// included) are numbered from 1 in order of the opening
-/// parenthesis; a duplicate group name is an error.
+/// parenthesis; a group name may repeat only in
+/// disjoint alternatives (ES2025, see
+/// `branch_paths_disjoint`), any other repeat is an
+/// error.
 fn RegexParser::parse_group(self : RegexParser) -> RegexNode raise {
   // Consume '('.
   self.pos += 1
@@ -1669,14 +1821,28 @@ fn RegexParser::parse_group(self : RegexParser) -> RegexNode raise {
         }
         let name = chars_to_string(sub_chars(self.chars, name_start, self.pos))
         self.pos += 1 // consume '>'
-        match self.group_names.get(name) {
-          Some(_) =>
-            self.fail("duplicate group name \"" + name + "\" in pattern")
-          None => ()
+        // ES2025: the name may repeat only when this
+        // group is disjoint from every earlier group of
+        // the same name — separated from each by an
+        // alternation whose branches they take
+        // differently, so at most one of them can
+        // participate in a match.
+        let path = []
+        for entry in self.alt_path {
+          path.push(entry)
         }
+        for (other_name, other_path) in self.named_paths {
+          if other_name == name && !branch_paths_disjoint(path, other_path) {
+            self.fail("duplicate group name \"" + name + "\" in pattern")
+          }
+        }
+        self.named_paths.push((name, path))
         self.group_count += 1
         capture_index = self.group_count
-        self.group_names[name] = capture_index
+        match self.group_names.get(name) {
+          Some(indices) => indices.push(capture_index)
+          None => self.group_names[name] = [capture_index]
+        }
       }
       _ =>
         self.fail(
@@ -2400,7 +2566,16 @@ fn RegexParser::parse_escape(
       }
     }
     'k' =>
-      if self.pos + 1 < self.chars.length() && self.chars[self.pos + 1] == '<' {
+      if self.mode == 0 && !self.has_named_groups {
+        // No named group anywhere in the pattern: `\k`
+        // is a literal `k` in the legacy reading
+        // (ECMA-262 Annex B), so `\k<a>` matches the
+        // four characters `k<a>`; the `<...>` is parsed
+        // as ordinary atoms after this one.
+        self.pos += 1
+        RegexNode::Literal('k'.to_int())
+      } else if self.pos + 1 < self.chars.length() &&
+        self.chars[self.pos + 1] == '<' {
         // Named backreference \k<name>; the group must be
         // defined somewhere in the pattern, possibly later
         // (resolved in `parse_regex`).
@@ -2415,13 +2590,11 @@ fn RegexParser::parse_escape(
         let name = chars_to_string(sub_chars(self.chars, name_start, self.pos))
         self.pos += 1 // consume '>'
         RegexNode::NamedBackref(name)
-      } else if self.mode > 0 {
-        self.fail("invalid named backreference in pattern")
       } else {
-        // A bare \k not followed by '<' is a literal 'k'
-        // (ECMA-262 Annex B behaviour without named groups).
-        self.pos += 1
-        RegexNode::Literal('k'.to_int())
+        // In unicode mode, and in the legacy reading
+        // when the pattern has named groups, a bare
+        // `\k` not followed by `<name>` is an error.
+        self.fail("invalid named backreference in pattern")
       }
     'p' | 'P' => {
       // \P{...} is a complement item, not a negated
@@ -2800,35 +2973,14 @@ fn RegexMatcher::match_node(
       out
     }
     RegexNode::Backref(index) =>
-      // A group that did not participate on this path
-      // matches the empty string (ECMA-262); otherwise the
-      // captured text must repeat here (case-insensitively
-      // under the `i` flag).
-      if index < state.caps.length() {
-        match state.caps[index] {
-          None => [state]
-          Some((cap_start, cap_end)) => {
-            let len = cap_end - cap_start
-            let mut ok = pos + len <= self.text.length()
-            let mut i = 0
-            while ok && i < len {
-              if !self.chars_equal(
-                  self.text[pos + i].to_int(),
-                  self.text[cap_start + i].to_int(),
-                ) {
-                ok = false
-              }
-              i += 1
-            }
-            if ok {
-              [state.at(pos + len)]
-            } else {
-              []
-            }
-          }
-        }
-      } else {
-        [state]
+      match self.backref_end([index], state) {
+        Some(end) => [state.at(end)]
+        None => []
+      }
+    RegexNode::BackrefAny(indices) =>
+      match self.backref_end(indices, state) {
+        Some(end) => [state.at(end)]
+        None => []
       }
     RegexNode::NamedBackref(_) =>
       // Resolved away in `parse_regex`; never reaches here.
@@ -2892,6 +3044,17 @@ fn RegexMatcher::match_repeat(
   max : Int32,
   state : MatchState,
 ) -> Array[MatchState] {
+  // Captures of groups inside the body are cleared
+  // before each iteration after the first, as ECMA-262
+  // provides (and as the ordered matcher does): without
+  // it a backreference after the repetition would read
+  // a capture an earlier iteration made even when the
+  // last iteration took a branch that never set it —
+  // `^(?:(?<a>x)|z)+\\k<a>$` on "xzz", where the last
+  // iteration clears `a` and the reference matches
+  // empty.
+  let inner_groups = []
+  collect_group_indices(inner, inner_groups)
   let results = []
   let mut current = [state]
   let mut k = 0
@@ -2916,7 +3079,8 @@ fn RegexMatcher::match_repeat(
       if self.over_budget() {
         return []
       }
-      for e in self.match_node(inner, st) {
+      let start_state = if k == 0 { st } else { st.cleared(inner_groups) }
+      for e in self.match_node(inner, start_state) {
         push_unique_state(next, e)
       }
     }
