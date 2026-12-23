@@ -3,7 +3,7 @@
 [中文](README.md) · **English**
 
 A **CommonMark Markdown parser + HTML renderer written in MoonBit**.
-Use it as a library, a CLI, or try it in the browser. Version v0.36.1.
+Use it as a library, a CLI, or try it in the browser. Version v0.36.2.
 
 - Online editor: https://yuxuan-fan.github.io/moonmark/
 - Comparison (measured): https://yuxuan-fan.github.io/moonmark/compare.html
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: yuxuan-fan/moonmark@v0.36.1
+      - uses: yuxuan-fan/moonmark@v0.36.2
         with:
           paths: docs README.md   # space-separated files/dirs, default "."
           fail-on: any            # any | lint | links | headings | never

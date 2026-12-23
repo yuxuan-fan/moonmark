@@ -24,7 +24,7 @@ for (const [label, m] of [["esm", esm], ["cjs", cjs]]) {
 
   const stats = JSON.parse(m.stats("# Hi\n\ntext"));
   assert.equal(stats.spec_passed, 655, label);
-  assert.equal(stats.version, "0.36.1", label);
+  assert.equal(stats.version, "0.36.2", label);
 
   assert.equal(m.yamlParse("a: 1\n"), '{"a":1}', label);
   assert.match(m.yamlParse("a: ["), /^error: /, label);

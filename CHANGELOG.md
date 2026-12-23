@@ -1,4 +1,4 @@
-## Unreleased
+## 0.36.2 — 2026-12-23
 
 - 渲染性能（测试总数不变，4713）：剖析 JS 构建的热路径后做
   行为保持的分配削减——`split_lines` 改为单遍扫描加预分配
@@ -12,8 +12,7 @@
   字节，node，31 次中位数，多轮复测）：JS 构建 CommonMark
   渲染约 22.2 ms → 约 17.5 ms（约快 20%），GFM 渲染约
   28.0 ms → 约 23 ms（约快 18%），输出逐字不变。README 与对照页的
-  性能数字是 2026-12-22 同机整组实测，未单独改动，下次
-  发版整组重测时一并更新。
+  性能数字已于 2026-12-23 整组重测更新。
 
 - MCP server 注册表上架准备（测试总数不变，4713；尚未发布
   任何东西）：补官方 MCP Registry 格式的 `mcp/server.json`
@@ -29,7 +28,7 @@
   改为可读排版，新增 `mcp/test.mjs` stdio 冒烟测试
   （initialize / ping / tools/list / render_chat /
   config_convert）。发布顺序与命令写在 `mcp/README.md`，
-  等确认后再发 npm 与注册表。
+  npm 与注册表发布待账号步骤确认。
 
 - GitHub Action 检查脚本修复（测试总数不变，4713）：此前
   默认扫 `.` 会递归进 `_build/` 等构建产物与隐藏目录、

@@ -1,7 +1,7 @@
 # moonmark 🌙
 
 用 MoonBit 写的 **CommonMark Markdown 解析器 + HTML 渲染器**。可作库使用，
-自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.1。[English](README.en.md)
+自带命令行工具，也能在浏览器里直接试。当前版本 v0.36.2。[English](README.en.md)
 
 - 在线编辑器：https://yuxuan-fan.github.io/moonmark/
 - 使用指南：https://yuxuan-fan.github.io/moonmark/guide.html
@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: yuxuan-fan/moonmark@v0.36.1
+      - uses: yuxuan-fan/moonmark@v0.36.2
         with:
           paths: docs README.md   # 空格分隔的文件或目录，默认 "."
           fail-on: any            # any | lint | links | headings | never，默认 any
@@ -249,8 +249,8 @@ Problems 面板，与命令行 `moonmark lint` 同一 linter），外加插入
 
 ```sh
 cd vscode
-node build.mjs --vsix   # 打包 moonmark-0.36.1.vsix（零依赖，无需 vsce）
-code --install-extension moonmark-0.36.1.vsix
+node build.mjs --vsix   # 打包 moonmark-0.36.2.vsix（零依赖，无需 vsce）
+code --install-extension moonmark-0.36.2.vsix
 ```
 
 细节与设置项见 [vscode/README.md](vscode/README.md)。
@@ -258,7 +258,7 @@ code --install-extension moonmark-0.36.1.vsix
 ### WebAssembly 组件（Component Model）
 
 moonmark 也可以打包成 WebAssembly 组件：接口用 WIT 定义
-（`wit/moonmark.wit`，包 `moonmark:markdown@0.36.1`），导出
+（`wit/moonmark.wit`，包 `moonmark:markdown@0.36.2`），导出
 `render` / `render-gfm` / `lint` / `version` 四个函数，
 `lint` 返回结构化问题列表（行号、规则、消息）。组件没有任何
 import，不需要文件系统、时钟或网络，任何支持 Component Model
@@ -269,7 +269,7 @@ import，不需要文件系统、时钟或网络，任何支持 Component Model
 sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm（需 wasm-tools）
 sh scripts/test_component.sh    # wasmtime 宿主实测四个导出函数
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.1("# Hello *world*")' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.2("# Hello *world*")' \
   dist/moonmark.component.wasm
 ```
 
@@ -315,19 +315,19 @@ sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 
 ## 性能
 
-实测（2026-12-22，native release，中位值；完整表格与测量方法见
+实测（2026-12-23，native release，中位值；完整表格与测量方法见
 [性能基准页](https://yuxuan-fan.github.io/moonmark/benchmarks.html)）：
 
 | 操作 | 100 KB 文档 | 1 MB 文档 |
 | --- | --- | --- |
-| 解析（CommonMark） | 1.57 ms（65.4 MB/s） | 16.6 ms（63.0 MB/s） |
-| 渲染（CommonMark） | 2.55 ms（40.2 MB/s） | 26.8 ms（39.1 MB/s） |
-| 渲染（GFM，全部扩展） | 3.23 ms（31.7 MB/s） | 35.4 ms（29.6 MB/s） |
-| HTML → Markdown | 3.79 ms（27.1 MB/s） | 41.6 ms（25.2 MB/s） |
+| 解析（CommonMark） | 0.82 ms（125.4 MB/s） | 9.65 ms（108.6 MB/s） |
+| 渲染（CommonMark） | 1.71 ms（60.1 MB/s） | 22.2 ms（47.3 MB/s） |
+| 渲染（GFM，全部扩展） | 2.43 ms（42.1 MB/s） | 40.3 ms（26.0 MB/s） |
+| HTML → Markdown | 3.73 ms（27.5 MB/s） | 52.0 ms（20.2 MB/s） |
 
 浏览器引擎（node，同一份 100 KB 文档）：WebAssembly 构建
-（wasm-gc）渲染约 4.57 ms，JavaScript 回退构建约 9.45 ms，
-wasm 约快 2.1 倍；体积上 wasm 530,084 字节（gzip 199,826），
+（wasm-gc）渲染约 2.93 ms，JavaScript 回退构建约 5.73 ms，
+wasm 约快 2.0 倍；体积上 wasm 530,851 字节（gzip 202,787），
 JS 2,083,814 字节（gzip 264,321，debug 构建）——wasm 原始
 体积约为 JS 的四分之一，gzip 后也更小。Unicode 属性/
 大小写折叠/emoji 序列与 HTML 实体等数据表以打包字符串

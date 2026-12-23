@@ -38,7 +38,7 @@ pub fn lint(markdown : String) -> Array[LintIssue] {
 }
 
 ///|
-/// The moonmark library version, e.g. "0.36.1".
+/// The moonmark library version, e.g. "0.36.2".
 pub fn version() -> String {
   @core.version()
 }

@@ -1,6 +1,6 @@
 {
   "name": "moonmark-mcp",
-  "version": "0.36.1",
+  "version": "0.36.2",
   "mcpName": "io.github.yuxuan-fan/moonmark",
   "description": "MCP server for moonmark: safe Markdown rendering, lint, TOC, HTML-to-Markdown, config conversion",
   "type": "module",

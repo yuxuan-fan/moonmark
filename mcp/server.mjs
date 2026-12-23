@@ -19,7 +19,7 @@ try {
   mm = await import("../npm/moonmark.mjs");
 }
 
-const VERSION = "0.36.1";
+const VERSION = "0.36.2";
 
 const tools = [
   {

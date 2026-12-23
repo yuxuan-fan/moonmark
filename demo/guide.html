@@ -233,13 +233,13 @@ GFM / 高亮 / 扩展语法 / 数学公式可在设置里逐项开关
 不需要 vsce）：</p>
 <pre><code class="language-sh">cd vscode
 node build.mjs --vsix
-code --install-extension moonmark-0.36.1.vsix
+code --install-extension moonmark-0.36.2.vsix
 </code></pre>
 <h2 id="webassembly-组件（component-model）">WebAssembly 组件（Component Model）</h2>
 <p>moonmark 也可以打包成 WebAssembly 组件，供任何支持 Component
 Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 不需要宿主有 MoonBit 或 WASI 运行时。接口用 WIT 定义在
-<code>wit/moonmark.wit</code>（包 <code>moonmark:markdown@0.36.1</code>）：</p>
+<code>wit/moonmark.wit</code>（包 <code>moonmark:markdown@0.36.2</code>）：</p>
 <ul>
 <li><code>render(markdown) -&gt; string</code>：CommonMark 渲染为 HTML</li>
 <li><code>render-gfm(markdown) -&gt; string</code>：GFM 扩展开启的渲染</li>
@@ -253,7 +253,7 @@ Model 的宿主调用（wasmtime、jco 转译后的 JavaScript 等），
 <pre><code class="language-sh">sh scripts/build_component.sh   # 产物 dist/moonmark.component.wasm
 sh scripts/test_component.sh    # wasmtime 宿主实测
 
-wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.1(&quot;# Hello *world*&quot;)' \
+wasmtime run --invoke 'moonmark:markdown/renderer.render@0.36.2(&quot;# Hello *world*&quot;)' \
   dist/moonmark.component.wasm
 </code></pre>
 <p>原理：MoonBit 本身没有组件目标，走官方路径——wit-bindgen 的

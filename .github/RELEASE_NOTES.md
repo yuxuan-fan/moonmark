@@ -1,16 +1,17 @@
-## moonmark v0.36.1 — GitHub Action, MCP server, English README
+## moonmark v0.36.2 — 性能优化、Action 修复、MCP 注册准备
 
 MoonBit 写的 CommonMark Markdown 解析器 + HTML 渲染器，附 TOML / JSON /
 YAML 1.2 解析与互转、JSON Schema 校验和 ECMA-262 正则引擎。
 
-本版新增：GitHub Action（`uses: yuxuan-fan/moonmark@v0.36.1`，
-在 CI 里查 Markdown lint、相对断链、标题跳级）、MCP server
-（安全渲染、HTML 转 Markdown、lint、目录、配置转换五工具）、
-合规与安全对照页（CommonMark 655 例与主流解析器同机实测）、
-英文 README，npm 包新增 `renderChat` 安全渲染入口。
-VS Code 扩展附 `moonmark-0.36.1.vsix`、WebAssembly 组件附
-`moonmark.component.wasm`。二进制、库版本与 mooncakes 发布版均为 0.36.1
-（npm 版随后跟上）。
+本版：JS 构建渲染性能约快 20%（100 KB 文档 CommonMark 约
+22.2 ms → 约 17.5 ms，GFM 约 28.0 ms → 约 23 ms，同机同法中位数，
+输出不变）；GitHub Action 检查脚本不再误扫构建产物/隐藏目录与
+代码块内链接示例，畸形编码与符号链接环不再崩溃/死循环；
+MCP server 补注册表元数据并修 `ping` 协议缺陷。
+GitHub Action：`uses: yuxuan-fan/moonmark@v0.36.2`。
+VS Code 扩展附 `moonmark-0.36.2.vsix`、WebAssembly 组件附
+`moonmark.component.wasm`。二进制、库版本与 mooncakes 发布版均为 0.36.2
+（npm 版停在 0.35.0，随后跟上）。
 
 ### 下载
 

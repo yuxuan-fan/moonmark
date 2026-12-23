@@ -48,7 +48,7 @@
     <div class="brand">
       <div class="logo">🌙</div>
       <div>
-        <h1>合规与安全对照<small>moonmark 0.36.1</small></h1>
+        <h1>合规与安全对照<small>moonmark 0.36.2</small></h1>
         <p class="sub">与 markdown-it、marked、commonmark.js、pulldown-cmark 同机实测。数字全部可复现，短板也写在表里。</p>
       </div>
     </div>
@@ -59,13 +59,13 @@
 
   <section class="card">
     <h2>选型结论</h2>
-    <p class="note">先说结论，再看表格。2026-12-22 同机实测，复现脚本：<a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs">scripts/compare.mjs</a>。</p>
+    <p class="note">先说结论，再看表格。2026-12-23 同机实测，复现脚本：<a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs">scripts/compare.mjs</a>。</p>
     <div class="picks">
       <div class="pick"><b>合规 / 安全 → moonmark</b><span>655/655、GFM 五项齐、renderChat 安全入口</span></div>
-      <div class="pick"><b>体积最小 → marked</b><span>gzip 19 KB，代价是合规与脚注</span></div>
-      <div class="pick"><b>极致速度 → pulldown-cmark</b><span>100 KB 渲染 4.9 ms，Rust wasm</span></div>
+      <div class="pick"><b>体积最小 → marked</b><span>gzip 22 KB，代价是合规与脚注</span></div>
+      <div class="pick"><b>极致速度 → pulldown-cmark</b><span>100 KB 渲染 5.6 ms，Rust wasm</span></div>
     </div>
-    <p class="note" style="margin-top:12px">速度的绝对量级：100 KB 文档（约一部中篇小说）渲染 25–31 ms，多数场景无感；只有高频批量渲染时差距才重要。</p>
+    <p class="note" style="margin-top:12px">速度的绝对量级：100 KB 文档（约一部中篇小说）渲染 22–27 ms，多数场景无感；只有高频批量渲染时差距才重要。</p>
   </section>
 
   <section class="card">
@@ -73,12 +73,12 @@
     <p class="note">CommonMark 0.31.2 官方 655 个示例，逐字节比对 HTML 输出，各库默认配置（markdown-it 另列开启原始 HTML 的一行，因为它默认关闭、那批示例会因设计而非解析失败）。GFM 为五项功能探针，默认或文档推荐配置。</p>
     <div class="table-scroll"><table>
       <tr><th>库</th><th class="num">CommonMark 655 例</th><th>表格</th><th>删除线</th><th>任务列表</th><th>裸链接</th><th>脚注</th></tr>
-      <tr class="me"><td>moonmark 0.36.1</td><td class="num">655 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+      <tr class="me"><td>moonmark 0.36.2</td><td class="num">655 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
       <tr><td>commonmark.js 0.31.2</td><td class="num">654 / 655</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
-      <tr><td>markdown-it 15.2.0（html:true）</td><td class="num">560 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td>markdown-it 15.2.1（html:true）</td><td class="num">560 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
       <tr><td>pulldown-cmark（npm wasm 包 0.1.8）</td><td class="num">555 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="yes">✓</td></tr>
-      <tr><td>markdown-it 15.2.0（默认）</td><td class="num">517 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
-      <tr><td>marked 18.4.2</td><td class="num">492 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
+      <tr><td>markdown-it 15.2.1（默认）</td><td class="num">517 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td><td class="no">—</td><td class="no">—</td></tr>
+      <tr><td>marked 18.4.4</td><td class="num">492 / 655</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">—</td></tr>
     </table></div>
     <p class="note" style="margin-top:12px">读法：逐字节比对对「输出格式不同但语义等价」的库偏严（例如自闭合标签写法），所以低分不等于渲染错误；它衡量的是与规范参考输出的一致程度。moonmark 的 GFM 另有 59 个上游示例按上游归一化方法比对全过，见仓库测试。</p>
   </section>
@@ -100,13 +100,13 @@
     <p class="note">体积为各 npm 包发布入口文件（原始 / gzip）。moonmark 全功能包含配置解析、正则、文档站等全部能力；只用 Markdown 子包时体积见下。速度为同一份约 100 KB Markdown、31 次运行中位数，不同机器数字会变，量级一般不变。</p>
     <div class="table-scroll"><table>
       <tr><th>库</th><th class="num">入口体积</th><th class="num">gzip</th><th class="num">100 KB 渲染中位数</th></tr>
-      <tr><td>marked 18.4.2</td><td class="num">63 KB</td><td class="num">19 KB</td><td class="num">28.9 ms</td></tr>
-      <tr><td>markdown-it 15.2.0</td><td class="num">105 KB</td><td class="num">42 KB</td><td class="num">19.8 ms</td></tr>
-      <tr><td>commonmark.js 0.31.2</td><td class="num">180 KB</td><td class="num">48 KB</td><td class="num">12.3 ms</td></tr>
-      <tr><td>pulldown-cmark（wasm 包）</td><td class="num">190 KB</td><td class="num">82 KB</td><td class="num">4.9 ms</td></tr>
-      <tr class="me"><td>moonmark 仅 core 子包（JS 探针）</td><td class="num">480 KB</td><td class="num">68 KB</td><td class="num">25.1 ms</td></tr>
-      <tr class="me"><td>moonmark 全功能 wasm（编辑器同款）</td><td class="num">530 KB</td><td class="num">202 KB</td><td class="num">—</td></tr>
-      <tr class="me"><td>moonmark npm 全功能包</td><td class="num">2,091 KB</td><td class="num">263 KB</td><td class="num">31.0 ms（GFM）</td></tr>
+      <tr><td>marked 18.4.4</td><td class="num">67 KB</td><td class="num">22 KB</td><td class="num">29.7 ms</td></tr>
+      <tr><td>markdown-it 15.2.1</td><td class="num">105 KB</td><td class="num">42 KB</td><td class="num">18.6 ms</td></tr>
+      <tr><td>commonmark.js 0.31.2</td><td class="num">180 KB</td><td class="num">48 KB</td><td class="num">14.4 ms</td></tr>
+      <tr><td>pulldown-cmark（wasm 包）</td><td class="num">190 KB</td><td class="num">82 KB</td><td class="num">5.6 ms</td></tr>
+      <tr class="me"><td>moonmark 仅 core 子包（JS 探针）</td><td class="num">480 KB</td><td class="num">68 KB</td><td class="num">21.7 ms</td></tr>
+      <tr class="me"><td>moonmark 全功能 wasm（编辑器同款）</td><td class="num">531 KB</td><td class="num">203 KB</td><td class="num">—</td></tr>
+      <tr class="me"><td>moonmark npm 全功能包</td><td class="num">2,095 KB</td><td class="num">264 KB</td><td class="num">27.2 ms（GFM）</td></tr>
     </table></div>
     <ul class="tight">
       <li>速度上 pulldown-cmark（Rust 编译的 wasm）明显最快，commonmark.js 次之；moonmark 与 marked 同量级，慢于 markdown-it。</li>
@@ -116,7 +116,7 @@
   </section>
 
   <footer>
-    方法与复现：仓库 <a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs"><code>scripts/compare.mjs</code></a>（文件头有安装与运行说明），2026-12-22 实测；pulldown-cmark 为第三方 npm wasm 包 0.1.8，其接口不暴露解析选项，GFM 探针结果受此限制。发现数字对不上欢迎在
+    方法与复现：仓库 <a href="https://github.com/yuxuan-fan/moonmark/blob/main/scripts/compare.mjs"><code>scripts/compare.mjs</code></a>（文件头有安装与运行说明），2026-12-23 实测；pulldown-cmark 为第三方 npm wasm 包 0.1.8，其接口不暴露解析选项，GFM 探针结果受此限制。发现数字对不上欢迎在
     <a href="https://github.com/yuxuan-fan/moonmark/issues">仓库开 issue</a>。
   </footer>
 </div>

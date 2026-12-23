@@ -1094,7 +1094,7 @@ test "boundary_regression_11 tools: front matter with quoted value" {
 
 ///|
 test "boundary_regression_11 tools: version and spec version are non-empty" {
-  assert_eq(@moonmark.version(), "0.36.1")
+  assert_eq(@moonmark.version(), "0.36.2")
   assert_true(@moonmark.spec_version().length() > 0)
 }
 

@@ -1281,6 +1281,6 @@ test "boundary_regression_03  slides with no separator are a single slide" {
 
 ///|
 test "boundary_regression_03  version and spec version pinned for round 23" {
-  assert_eq(@moonmark.version(), "0.36.1")
+  assert_eq(@moonmark.version(), "0.36.2")
   assert_eq(@moonmark.spec_version(), "0.31.2")
 }
