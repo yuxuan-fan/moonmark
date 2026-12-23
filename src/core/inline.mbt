@@ -63,7 +63,17 @@ pub fn parse_inline_with_options(
   opts : Options,
   known_footnotes : Array[String],
 ) -> Array[Inline] {
-  let p = InlineParser::{ text, refs, nodes: [], delims: [], buf: [], opts, }
+  // Pre-size the text buffer to the input: it accumulates most of
+  // the characters, and growing it by pushes reallocates (and
+  // copies) repeatedly on the JS backend.
+  let p = InlineParser::{
+    text,
+    refs,
+    nodes: Array(capacity=text.length() / 16 + 4),
+    delims: Array(capacity=8),
+    buf: Array(capacity=text.length()),
+    opts,
+  }
   let len = text.length()
   let mut i = 0
   while i < len {
@@ -222,7 +232,10 @@ pub fn parse_inline_with_options(
 fn InlineParser::flush_buf(self : InlineParser) -> Unit {
   if self.buf.length() > 0 {
     let b = self.buf
-    self.buf = []
+    // Keep a similarly sized buffer for the next text run instead
+    // of regrowing from empty (capped: one huge run should not
+    // force a huge allocation for the rest).
+    self.buf = Array(capacity=if b.length() < 256 { b.length() } else { 256 })
     self.nodes.push(Text(b))
   }
 }

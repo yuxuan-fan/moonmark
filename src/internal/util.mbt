@@ -127,13 +127,14 @@ pub fn sub_chars(
   let len = chars.length()
   let s = if start < 0 { 0 } else if start > len { len } else { start }
   let e = if end < 0 { 0 } else if end > len { len } else { end }
-  let out = []
-  let mut i = s
-  while i < e {
-    out.push(chars[i])
-    i += 1
+  // Pre-sized copy: pushing char by char reallocates the buffer
+  // repeatedly on the JS backend, and this sits on the hot path
+  // (every trim of every block goes through here).
+  if e <= s {
+    []
+  } else {
+    Array::makei(e - s, i => chars[s + i])
   }
-  out
 }
 
 ///|
@@ -181,15 +182,14 @@ pub fn chars_equal(a : Array[Char], b : Array[Char]) -> Bool {
 ///|
 /// Lowercase ASCII letters in place (returns a new array).
 pub fn ascii_lower(chars : Array[Char]) -> Array[Char] {
-  let out = []
-  for c in chars {
+  Array::makei(chars.length(), i => {
+    let c = chars[i]
     if c >= 'A' && c <= 'Z' {
-      out.push(int_to_char(c.to_int() + 32))
+      int_to_char(c.to_int() + 32)
     } else {
-      out.push(c)
+      c
     }
-  }
-  out
+  })
 }
 
 ///|
@@ -197,7 +197,7 @@ pub fn ascii_lower(chars : Array[Char]) -> Array[Char] {
 /// whitespace (space, tab, newline) to a single space, strip leading
 /// and trailing whitespace, and case-fold.
 pub fn normalize_label(chars : Array[Char]) -> Array[Char] {
-  let out = []
+  let out : Array[Char] = Array(capacity=chars.length() + 4)
   let mut i = 0
   let len = chars.length()
   // skip leading whitespace
@@ -331,8 +331,31 @@ pub fn chars_to_string(chars : Array[Char]) -> String {
 ///|
 /// Append every char of `src` to `dst`.
 pub fn push_chars(dst : Array[Char], src : Array[Char]) -> Unit {
+  dst.reserve_capacity(dst.length() + src.length())
   for c in src {
     dst.push(c)
+  }
+}
+
+///|
+/// Append `src[start:end]` (clamped) to `dst` without building
+/// the intermediate slice first.
+pub fn push_sub_chars(
+  dst : Array[Char],
+  src : Array[Char],
+  start : Int32,
+  end : Int32,
+) -> Unit {
+  let len = src.length()
+  let s = if start < 0 { 0 } else if start > len { len } else { start }
+  let e = if end < 0 { 0 } else if end > len { len } else { end }
+  if e > s {
+    dst.reserve_capacity(dst.length() + (e - s))
+    let mut i = s
+    while i < e {
+      dst.push(src[i])
+      i += 1
+    }
   }
 }
 
@@ -342,58 +365,83 @@ pub fn push_chars(dst : Array[Char], src : Array[Char]) -> Unit {
 /// are all accepted.
 pub fn split_lines(input : String) -> Array[Array[Char]] {
   let chars = input.to_array()
+  let len = chars.length()
   let mut start = 0
-  if chars.length() > 0 && chars[0].to_int() == 0xFEFF {
+  if len > 0 && chars[0].to_int() == 0xFEFF {
     start = 1
   }
-  let lines = []
-  let mut line = []
-  let mut col = 0
-  let mut leading = true
+  let lines : Array[Array[Char]] = Array(capacity=len / 24 + 2)
   let mut i = start
-  while i < chars.length() {
-    let c = chars[i]
-    if c == '\n' {
-      lines.push(line)
-      line = []
-      col = 0
-      leading = true
-    } else if c == '\r' {
-      lines.push(line)
-      line = []
-      col = 0
-      leading = true
-      if i + 1 < chars.length() && chars[i + 1] == '\n' {
-        i += 1
+  while true {
+    // Find the end of this line, noting in the same pass whether
+    // it needs tab expansion or NUL replacement. A line with
+    // neither is copied as one pre-sized slice; only lines that
+    // need rewriting take the char-by-char path below.
+    let line_start = i
+    let mut clean = true
+    let mut leading = true
+    while i < len && chars[i] != '\n' && chars[i] != '\r' {
+      let c = chars[i]
+      if c.to_int() == 0 || (c == '\t' && leading) {
+        clean = false
       }
-    } else if c == '\t' && leading {
-      // Tabs in leading whitespace expand to spaces (tab stops of
-      // 4); internal tabs are passed through literally.
-      let spaces = 4 - col % 4
-      let mut k = 0
-      while k < spaces {
-        line.push(' ')
-        k += 1
-      }
-      col += spaces
-    } else if c.to_int() == 0 {
-      // NUL becomes U+FFFD.
-      line.push('\u{FFFD}')
-      col += 1
-      leading = false
-    } else {
       if c != ' ' {
         leading = false
       }
-      line.push(c)
-      col += 1
+      i += 1
     }
-    i += 1
-  }
-  lines.push(line)
-  // A trailing line ending does not create an extra empty line.
-  if lines.length() > 1 && lines[lines.length() - 1].length() == 0 {
-    ignore(lines.pop())
+    if clean {
+      lines.push(Array::makei(i - line_start, j => chars[line_start + j]))
+    } else {
+      let line : Array[Char] = Array(capacity=i - line_start + 4)
+      let mut col = 0
+      let mut lead = true
+      let mut j = line_start
+      while j < i {
+        let c = chars[j]
+        if c == '\t' && lead {
+          // Tabs in leading whitespace expand to spaces (tab
+          // stops of 4); internal tabs pass through literally.
+          let spaces = 4 - col % 4
+          let mut m = 0
+          while m < spaces {
+            line.push(' ')
+            m += 1
+          }
+          col += spaces
+        } else if c.to_int() == 0 {
+          // NUL becomes U+FFFD.
+          line.push('\u{FFFD}')
+          col += 1
+          lead = false
+        } else {
+          if c != ' ' {
+            lead = false
+          }
+          line.push(c)
+          col += 1
+        }
+        j += 1
+      }
+      lines.push(line)
+    }
+    if i >= len {
+      break
+    }
+    // Consume the line ending (`\n`, `\r\n` or `\r`).
+    if chars[i] == '\r' && i + 1 < len && chars[i + 1] == '\n' {
+      i += 2
+    } else {
+      i += 1
+    }
+    if i >= len {
+      // A trailing line ending does not create an extra empty
+      // line, but an empty document still yields one empty line.
+      if lines.length() == 0 {
+        lines.push([])
+      }
+      break
+    }
   }
   lines
 }

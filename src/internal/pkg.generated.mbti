@@ -60,6 +60,8 @@ pub fn normalize_label(Array[Char]) -> Array[Char]
 
 pub fn push_chars(Array[Char], Array[Char]) -> Unit
 
+pub fn push_sub_chars(Array[Char], Array[Char], Int32, Int32) -> Unit
+
 pub fn split_lines(String) -> Array[Array[Char]]
 
 pub fn starts_with_ignore_case(Array[Char], String) -> Bool

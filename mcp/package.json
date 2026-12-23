@@ -1,1 +1,46 @@
-{"name":"moonmark-mcp","version":"0.36.1","type":"module","bin":{"moonmark-mcp":"./server.mjs"},"license":"MIT","description":"MCP server for moonmark: safe Markdown rendering, lint, TOC, HTML-to-Markdown, config conversion"}
+{
+  "name": "moonmark-mcp",
+  "version": "0.36.1",
+  "mcpName": "io.github.yuxuan-fan/moonmark",
+  "description": "MCP server for moonmark: safe Markdown rendering, lint, TOC, HTML-to-Markdown, config conversion",
+  "type": "module",
+  "bin": {
+    "moonmark-mcp": "./server.mjs"
+  },
+  "files": [
+    "server.mjs",
+    "moonmark.mjs",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node test.mjs",
+    "prepublishOnly": "node build.mjs && node test.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "markdown",
+    "commonmark",
+    "gfm",
+    "moonmark"
+  ],
+  "license": "MIT",
+  "homepage": "https://yuxuan-fan.github.io/moonmark/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuxuan-fan/moonmark.git",
+    "directory": "mcp"
+  },
+  "bugs": {
+    "url": "https://github.com/yuxuan-fan/moonmark/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

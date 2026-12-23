@@ -59,7 +59,21 @@ fn expand_leading_ws(
   off : Int32,
   col : Int32,
 ) -> Array[Char] {
-  let out = []
+  // No tab in the leading whitespace: the result is the plain
+  // slice from `off`, copied in one pre-sized pass.
+  let mut scan = off
+  let mut has_tab = false
+  while scan < line.length() && (line[scan] == ' ' || line[scan] == '\t') {
+    if line[scan] == '\t' {
+      has_tab = true
+      break
+    }
+    scan += 1
+  }
+  if !has_tab {
+    return @internal.sub_chars(line, off, line.length())
+  }
+  let out : Array[Char] = Array(capacity=line.length() - off + 4)
   let mut c = col
   let mut i = off
   while i < line.length() && (line[i] == ' ' || line[i] == '\t') {
@@ -408,10 +422,7 @@ fn parse_fenced(
     }
     // Strip up to `indent` leading spaces from content lines.
     let strip = if li < indent { li } else { indent }
-    @internal.push_chars(
-      content,
-      @internal.sub_chars(line, strip, line.length()),
-    )
+    @internal.push_sub_chars(content, line, strip, line.length())
     content.push('\n')
     j += 1
   }
@@ -440,10 +451,7 @@ fn parse_indented_code(
           // A blank line keeps its spaces beyond the 4-space indent.
           let blank = lines[j]
           if blank.length() > 4 {
-            @internal.push_chars(
-              content,
-              @internal.sub_chars(blank, 4, blank.length()),
-            )
+            @internal.push_sub_chars(content, blank, 4, blank.length())
           }
           content.push('\n')
           j += 1
@@ -453,7 +461,7 @@ fn parse_indented_code(
       break
     }
     if @internal.count_leading_spaces(line) >= 4 {
-      @internal.push_chars(content, @internal.sub_chars(line, 4, line.length()))
+      @internal.push_sub_chars(content, line, 4, line.length())
       content.push('\n')
       j += 1
     } else {
@@ -1229,8 +1237,8 @@ fn parse_paragraph(
     return (None, j)
   }
   // Gather paragraph lines.
-  let content = []
-  @internal.push_chars(content, @internal.trim_start_chars(lines[j]))
+  let content : Array[Char] = Array(capacity=lines[j].length() + 16)
+  push_trim_start(content, lines[j])
   let mut k = j + 1
   while k < end {
     let next = lines[k]
@@ -1245,7 +1253,7 @@ fn parse_paragraph(
       setext_level(next, nindent)
     }
     if level > 0 {
-      return (Some(Heading(level, @internal.trim_end_chars(content))), k + 1)
+      return (Some(Heading(level, trim_end_owned(content))), k + 1)
     }
     if can_interrupt_paragraph(next, nindent) {
       break
@@ -1264,10 +1272,37 @@ fn parse_paragraph(
       break
     }
     content.push('\n')
-    @internal.push_chars(content, @internal.trim_start_chars(next))
+    push_trim_start(content, next)
     k += 1
   }
-  (Some(Paragraph(@internal.trim_end_chars(content))), k)
+  (Some(Paragraph(trim_end_owned(content))), k)
+}
+
+///|
+/// Append `line` to `dst` with leading spaces/tabs dropped,
+/// without building the trimmed copy first.
+fn push_trim_start(dst : Array[Char], line : Array[Char]) -> Unit {
+  let mut s = 0
+  while s < line.length() && @internal.is_blank_char(line[s]) {
+    s += 1
+  }
+  @internal.push_sub_chars(dst, line, s, line.length())
+}
+
+///|
+/// Drop trailing spaces/tabs from a locally owned array. When
+/// there is nothing to drop the array is returned as-is instead
+/// of copied; callers must own `content` exclusively.
+fn trim_end_owned(content : Array[Char]) -> Array[Char] {
+  let mut e = content.length()
+  while e > 0 && @internal.is_blank_char(content[e - 1]) {
+    e -= 1
+  }
+  if e == content.length() {
+    content
+  } else {
+    @internal.sub_chars(content, 0, e)
+  }
 }
 
 ///|
@@ -1279,9 +1314,24 @@ fn parse_link_ref_def(
   i : Int32,
   end : Int32,
 ) -> (Array[Char], String, String, Int32)? {
+  // Cheap reject before joining lines: a definition starts with
+  // at most three spaces then `[`. Most paragraphs fail this, and
+  // joining up to twelve lines just to discover that was pure
+  // copying on every paragraph.
+  if i >= end {
+    return None
+  }
+  let first = lines[i]
+  let mut p0 = 0
+  while p0 < first.length() && first[p0] == ' ' && p0 < 4 {
+    p0 += 1
+  }
+  if p0 >= 4 || p0 >= first.length() || first[p0] != '[' {
+    return None
+  }
   // Join up to twelve lines (a title may span several lines),
   // stopping at a blank line: a definition cannot contain one.
-  let text = []
+  let text : Array[Char] = Array(capacity=first.length() + 16)
   let line_starts = []
   let mut nlines = 0
   let mut l = i

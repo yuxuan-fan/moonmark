@@ -1,5 +1,48 @@
 ## Unreleased
 
+- 渲染性能（测试总数不变，4713）：剖析 JS 构建的热路径后做
+  行为保持的分配削减——`split_lines` 改为单遍扫描加预分配
+  切片（只有含前导 tab 或 NUL 的行走逐字路径）、`sub_chars` /
+  `ascii_lower` 改预分配拷贝、`push_chars` 先预留容量并新增
+  `push_sub_chars` 让段落/代码块收集免中间拷贝、链接引用
+  定义在拼接最多 12 行之前先做「至多 3 空格 + `[`」的廉价
+  拒绝、行内解析的文本缓冲与节点数组按输入长度预留、
+  `expand_leading_ws` 无 tab 时直接切片。同机同法实测
+  （`scripts/compare.mjs` 的约 100 KB 混合文档，102,582
+  字节，node，31 次中位数，多轮复测）：JS 构建 CommonMark
+  渲染约 22.2 ms → 约 17.5 ms（约快 20%），GFM 渲染约
+  28.0 ms → 约 23 ms（约快 18%），输出逐字不变。README 与对照页的
+  性能数字是 2026-12-22 同机整组实测，未单独改动，下次
+  发版整组重测时一并更新。
+
+- MCP server 注册表上架准备（测试总数不变，4713；尚未发布
+  任何东西）：补官方 MCP Registry 格式的 `mcp/server.json`
+  （名称 `io.github.yuxuan-fan/moonmark`，描述 82 字符，
+  npm 包 `moonmark-mcp` + stdio 传输）与 `package.json` 里
+  对应的 `mcpName` 所有权标记、files/engines/repository
+  等发布元数据；`mcp/build.mjs` 在发布时把引擎 bundle 与
+  许可文件拷入 `mcp/`（生成文件不入库），`server.mjs`
+  优先加载同目录 bundle、回退仓库布局的 `../npm/`，因此
+  发布包可独立运行（已把三件套拷到空目录实测 ping 与
+  toc 调用）。顺带修一处协议缺陷：`ping` 此前回
+  method not found，现按 MCP 规范回空结果；`server.mjs`
+  改为可读排版，新增 `mcp/test.mjs` stdio 冒烟测试
+  （initialize / ping / tools/list / render_chat /
+  config_convert）。发布顺序与命令写在 `mcp/README.md`，
+  等确认后再发 npm 与注册表。
+
+- GitHub Action 检查脚本修复（测试总数不变，4713）：此前
+  默认扫 `.` 会递归进 `_build/` 等构建产物与隐藏目录、
+  把代码围栏/行内代码里的链接示例当真链接误报、遇到
+  畸形 `%` 编码的链接直接崩溃、符号链接成环会无限递归。
+  现递归时跳过 `node_modules` / `_build` / `target` 与
+  隐藏目录（显式传入的路径仍扫）、链接扫描前剔除代码块
+  与行内代码、支持 `<...>` 与带标题的链接目标、畸形
+  编码按原路径检查、目录按真实路径去重防环、读不了的
+  文件给 warning 而非崩溃；脚本改为可读排版，新增
+  `action/test.mjs` 冒烟测试（good/bad 夹具与
+  `fail-on: never`）。输出格式与退出码语义不变。
+
 - 首页 UX：编辑器上移至首屏并加「试试编辑器」CTA；安装改为
   MoonBit / JavaScript / CLI 三页签快速开始（命令 + 一行示例 +
   复制按钮）；示例切换覆盖已编辑内容前先确认，切换后可撤销恢复。

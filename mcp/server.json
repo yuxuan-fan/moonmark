@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "description": "Safe Markdown rendering, lint, TOC, HTML-to-Markdown and YAML/TOML/JSON conversion",
+  "name": "io.github.yuxuan-fan/moonmark",
+  "packages": [
+    {
+      "identifier": "moonmark-mcp",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "registryType": "npm",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "version": "0.36.1"
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "subfolder": "mcp",
+    "url": "https://github.com/yuxuan-fan/moonmark"
+  },
+  "title": "moonmark",
+  "version": "0.36.1",
+  "websiteUrl": "https://yuxuan-fan.github.io/moonmark/"
+}
