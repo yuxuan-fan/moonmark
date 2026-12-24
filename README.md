@@ -387,7 +387,7 @@ component/    组件绑定（wit-bindgen 生成）与说明
 [报告问题](https://github.com/yuxuan-fan/moonmark/issues/new?template=bug_report.yml)
 （附最小复现输入和期望输出最好）·
 [提建议](https://github.com/yuxuan-fan/moonmark/issues/new?template=feature_request.yml)。
-想先自己搭个文档站试试，见 `examples/docs-template/` 起步包。
+想先自己搭个文档站试试，用模板仓库一键复制：[moonmark-docs-template](https://github.com/yuxuan-fan/moonmark-docs-template)（点 Use this template，改 `docs/` 推送即部署到 GitHub Pages；源码也在 `examples/docs-template/`）。
 
 ## License
 

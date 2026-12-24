@@ -71,6 +71,8 @@ Prebuilt binaries for Linux / macOS / Windows are on
   and MCP server (`mcp/`: render_chat, lint, toc, html_to_markdown,
   config_convert)
 
+Want your own doc site? Copy the template repo: [moonmark-docs-template](https://github.com/yuxuan-fan/moonmark-docs-template) (Use this template, edit `docs/`, push to deploy on GitHub Pages).
+
 Feedback welcome: [report a problem](https://github.com/yuxuan-fan/moonmark/issues/new?template=bug_report.yml)
 (a minimal input plus expected output helps most) or
 [suggest a feature](https://github.com/yuxuan-fan/moonmark/issues/new?template=feature_request.yml).
