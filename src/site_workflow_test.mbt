@@ -567,6 +567,7 @@ test "site_workflow  bad table row is flagged only with GFM on" {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    footer: true,
   }
   let plain = @moonmark.validate_doc_site(pages, plain_config)
   assert_eq(plain.total_lint_issues, 0)

@@ -49,6 +49,9 @@ pub(all) struct DocSiteConfig {
   definition_lists : Bool
   subscript : Bool
   superscript : Bool
+  // Show the "Powered by moonmark" footer link on every page
+  // (default on; set false in site.toml to remove it).
+  footer : Bool
 }
 
 ///|
@@ -63,6 +66,7 @@ pub fn doc_site_config(title : String, base_url : String) -> DocSiteConfig {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    footer: true,
   }
 }
 
@@ -276,6 +280,8 @@ fn doc_site_css() -> String {
   "blockquote{border-left:3px solid #888;margin-left:0;" +
   "padding-left:12px;color:#666}" +
   "img{max-width:100%}table{border-collapse:collapse;display:block;overflow-x:auto}" +
+  ".site-footer{margin-top:40px;border-top:1px solid #ddd;padding-top:12px;" +
+  "font-size:13px;color:#666}.site-footer a{color:#666}" +
   "main h1{font-size:2rem;line-height:1.25}main h2{font-size:1.45rem;margin-top:1.6em}" +
   "main h3{font-size:1.15rem}" +
   "th,td{border:1px solid #888;padding:6px 12px}" +
@@ -393,6 +399,13 @@ fn doc_site_page_shell(
   doc_site_nav(config, pages, current) +
   "<main>\n" +
   body +
+  (if config.footer {
+    "<footer class=\"site-footer\">Powered by " +
+    "<a href=\"https://github.com/yuxuan-fan/moonmark\">moonmark</a>" +
+    "</footer>\n"
+  } else {
+    ""
+  }) +
   "</main>\n</div>\n</body>\n</html>\n"
 }
 

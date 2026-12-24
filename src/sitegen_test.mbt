@@ -295,6 +295,7 @@ test "doc site gfm on by default" {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    footer: true,
   }
   let plain = @moonmark.generate_doc_site(
     [

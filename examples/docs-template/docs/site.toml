@@ -1,5 +1,10 @@
 # 站点配置（scripts/moonmark-docs.sh 自动读取）
 title = "我的文档站"
-base_url = "https://example.com/docs"
+# base_url 留空即可：workflow 会按
+# https://<用户名>.github.io/<仓库名> 自动推导（只用于
+# 站点地图）。绑自定义域名时改成你的域名，不会被覆盖。
+base_url = ""
+# 每页页脚的 Powered by moonmark 回链；设为 false 去掉。
+footer = true
 highlight = true
 nav = ["intro", "quickstart", "guide"]

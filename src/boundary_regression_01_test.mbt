@@ -278,6 +278,7 @@ test "boundary_regression_01 doc site generation" {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    footer: true,
   }
   let out = @moonmark.generate_doc_site(pages, config)
   // index + 2 pages + search page + search index + sitemap.

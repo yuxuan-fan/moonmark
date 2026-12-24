@@ -70,6 +70,7 @@ fn generated_files() -> Array[(String, String)] {
     definition_lists: true,
     subscript: false,
     superscript: true,
+    footer: true,
   }
   @lib.generate_doc_site(sample_pages(), config)
 }

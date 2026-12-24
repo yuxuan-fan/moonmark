@@ -235,6 +235,6 @@ JavaScript 宿主用法与许可说明见仓库 `component/README.md`。
 sh scripts/moonmark-docs.sh docs-src /tmp/my-docs "moonmark 文档"
 ```
 
-不想从零搭，用模板仓库一键复制：[moonmark-docs-template](https://github.com/yuxuan-fan/moonmark-docs-template)，改 `docs/` 推送即自动检查并部署到 GitHub Pages。
+不想从零搭，用模板仓库一键复制：[moonmark-docs-template](https://github.com/yuxuan-fan/moonmark-docs-template)（[在线演示](https://yuxuan-fan.github.io/moonmark-docs-template/)），改 `docs/` 推送即自动检查并部署到 GitHub Pages；`base_url` 留空会自动推导，每页页脚的 `Powered by moonmark` 可用 `footer = false` 去掉。
 
 这条命令还会出一份校验报告：断链、标题跳级、lint 问题都会被抓出来，报告不通过时退出码为 1。

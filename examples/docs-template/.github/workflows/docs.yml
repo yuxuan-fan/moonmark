@@ -22,10 +22,39 @@ jobs:
       - uses: actions/checkout@v5
         with:
           repository: yuxuan-fan/moonmark
-          ref: v0.36.2
+          # Generator tracks main so template fixes land without
+          # a release; pin a tag here (e.g. v0.36.2) to freeze it.
+          ref: main
           path: .moonmark
       - name: Install MoonBit toolchain
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      # base_url only feeds the sitemap. When site.toml leaves
+      # it empty (or at the example placeholder), derive the
+      # default Pages URL from the repository name; an explicit
+      # value (custom domain) is kept untouched.
+      - name: Derive base URL
+        run: |
+          owner=${GITHUB_REPOSITORY%%/*}
+          repo=${GITHUB_REPOSITORY#*/}
+          if [ "$repo" = "$owner.github.io" ]; then
+            base="https://$owner.github.io"
+          else
+            base="https://$owner.github.io/$repo"
+          fi
+          current=$(sed -n 's/^base_url *= *"\(.*\)"/\1/p' docs/site.toml | head -1)
+          case "$current" in
+            ""|"https://example.com/docs")
+              if grep -q '^base_url' docs/site.toml; then
+                sed -i "s|^base_url.*|base_url = \"$base\"|" docs/site.toml
+              else
+                printf '\nbase_url = "%s"\n' "$base" >> docs/site.toml
+              fi
+              echo "base_url derived: $base"
+              ;;
+            *)
+              echo "base_url kept: $current"
+              ;;
+          esac
       - name: Generate site
         run: sh .moonmark/scripts/moonmark-docs.sh docs _site
       # enablement creates the Pages site on first run, so a

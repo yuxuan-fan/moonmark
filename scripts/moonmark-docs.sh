@@ -9,7 +9,8 @@
 # is the slug, `title` / `section` / `order` come from the
 # front matter when present) and an optional `site.toml`
 # (title, base_url, gfm, highlight, definition_lists,
-# subscript, superscript, nav = [slugs in sidebar order]).
+# subscript, superscript, footer = false to drop the
+# "Powered by moonmark" link, nav = [slugs in sidebar order]).
 # OUTPUT_DIR receives the site:
 # index.html, one <slug>.html per page, search.html,
 # search-index.json, sitemap.xml, validation-report.md and

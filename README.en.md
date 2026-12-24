@@ -56,7 +56,7 @@ Prebuilt binaries for Linux / macOS / Windows are on
 | TOML 1.0 / 1.1 | valid 208/208, 218/218; invalid 489/489, 487/487 |
 | JSONTestSuite | must-parse 95/95, must-reject 171/171 |
 | yaml-test-suite | 343 embedded cases, all passing |
-| Tests | **4713 passing** |
+| Tests | **4714 passing** |
 
 ## Features
 

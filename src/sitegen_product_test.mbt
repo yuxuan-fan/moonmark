@@ -31,6 +31,7 @@ test "sitegen_product manifest carries full site config" {
       assert_true(m.config.highlight)
       assert_true(m.config.definition_lists)
       assert_false(m.config.subscript)
+      assert_true(m.config.footer)
     }
     Err(msg) => fail(msg)
   }
@@ -137,5 +138,45 @@ test "sitegen_product manifest defaults match doc_site_config" {
       assert_false(m.config.highlight)
     }
     Err(msg) => fail(msg)
+  }
+}
+
+///|
+test "sitegen_product footer on by default, removable via manifest" {
+  let page = @moonmark.DocPage::{
+    slug: "intro",
+    section: "入门",
+    order: 1,
+    markdown: "# 介绍\n\n正文。\n",
+  }
+  let files = @moonmark.generate_doc_site(
+    [page],
+    @moonmark.doc_site_config("我的文档", ""),
+  )
+  let mut index_html = ""
+  for (path, content) in files {
+    if path == "index.html" {
+      index_html = content
+    }
+  }
+  assert_true(index_html.contains("Powered by"))
+  assert_true(index_html.contains("https://github.com/yuxuan-fan/moonmark"))
+  match
+    @moonmark.parse_site_manifest(
+      "{\"footer\":false,\"pages\":[{\"slug\":\"intro\"," +
+      "\"markdown\":\"# 介绍\\n\"}]}",
+    ) {
+    Ok(m) => {
+      assert_false(m.config.footer)
+      let files2 = @moonmark.generate_doc_site(m.pages, m.config)
+      for (_, content) in files2 {
+        assert_false(content.contains("Powered by"))
+      }
+    }
+    Err(msg) => fail(msg)
+  }
+  match @moonmark.parse_site_manifest("{\"footer\":\"no\",\"pages\":[]}") {
+    Ok(_) => fail("string footer must be rejected")
+    Err(msg) => assert_true(msg.contains("footer"))
   }
 }

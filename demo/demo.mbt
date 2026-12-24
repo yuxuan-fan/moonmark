@@ -479,6 +479,7 @@ pub fn doc_site_json() -> String {
     definition_lists: true,
     subscript: false,
     superscript: true,
+    footer: true,
   }
   let pages = [
     @lib.DocPage::{
@@ -543,6 +544,7 @@ pub fn doc_site_workflow_json() -> String {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    footer: true,
   }
   let pages = [
     @lib.DocPage::{

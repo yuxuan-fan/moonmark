@@ -1,5 +1,15 @@
 ## Unreleased
 
+- 文档站模板摩擦修复（测试总数 4713 -> 4714）：生成站每页
+  页脚默认带 `Powered by moonmark` 回链，`site.toml` 设
+  `footer = false` 可去掉（`DocSiteConfig.footer` /
+  清单 `footer` 字段，默认 true，非布尔值报错）；
+  模板 workflow 在 `base_url` 留空或为示例占位时按仓库名
+  自动推导 Pages 地址（自定义域名不覆盖），生成器改跟踪
+  main 以便模板修复不等发版；模板 README 首段加在线演示
+  与截图，Pages 步骤改成推送后等 Actions 变绿、站点地址
+  公式与首次部署失败的重跑办法，本地生成标注为可选。
+
 - 反馈回路与版本标注（测试总数不变，4713）：仓库新增 issue
   模板（问题报告 / 功能建议，含最小复现与版本字段），
   GitHub Action 查出问题时在日志末尾附报告链接，README
@@ -13,7 +23,7 @@
   GitHub Pages 的 workflow，生成与校验走
   `scripts/moonmark-docs.sh`，推送前先过 moonmark Action
   的 lint / 断链 / 标题检查）。已本地实测生成通过校验；
-  独立模板仓库待确认后再建。
+  独立模板仓库 moonmark-docs-template 已建并上线。
 
 ## 0.36.2 — 2026-12-23
 

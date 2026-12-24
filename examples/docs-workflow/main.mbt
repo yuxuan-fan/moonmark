@@ -77,6 +77,7 @@ fn generated_files() -> Array[(String, String)] {
     definition_lists: false,
     subscript: false,
     superscript: false,
+    footer: true,
   }
   @lib.generate_doc_site_with_validation(sample_pages(), config)
 }

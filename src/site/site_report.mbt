@@ -621,7 +621,9 @@ pub fn site_validation_report_json(report : SiteValidationReport) -> String {
 ///
 /// Optional site fields: `base_url` (string, sitemap base),
 /// `gfm` / `highlight` / `definition_lists` / `subscript` /
-/// `superscript` (booleans), and `nav` (array of slugs giving
+/// `superscript` / `footer` (booleans; `footer` defaults
+/// to true and controls the "Powered by moonmark" link),
+/// and `nav` (array of slugs giving
 /// the sidebar order; listed pages sort first in that order).
 /// `title` is optional (default ""); `section` is optional
 /// (default "文档"); `order` is optional (default: the page's
@@ -754,6 +756,10 @@ pub fn parse_site_manifest(json : String) -> Result[SiteManifest, String] {
     Ok(b) => b
     Err(msg) => return Err(msg)
   }
+  let footer = match bool_field(obj, "footer", true) {
+    Ok(b) => b
+    Err(msg) => return Err(msg)
+  }
   // `nav`: explicit sidebar order by slug. Listed pages move
   // to the front in nav sequence (so section grouping follows
   // the nav too) and get order 1..n; unlisted pages keep
@@ -806,6 +812,7 @@ pub fn parse_site_manifest(json : String) -> Result[SiteManifest, String] {
     definition_lists,
     subscript,
     superscript,
+    footer,
   }
   Ok(SiteManifest::{ title, pages: ordered_pages, config, })
 }

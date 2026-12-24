@@ -93,7 +93,7 @@ Measured, with the test suites in the repository (`moon test`):
 | TOML v1.1 (toml-test 1.1.0) | valid **218 / 218**, invalid **487 / 487** |
 | JSON (JSONTestSuite `test_parsing`) | must-parse **95 / 95**, must-reject **171 / 171** |
 | YAML 1.2 (yaml-test-suite) | 343 verbatim embedded cases, all passing; coverage keeps expanding toward the full suite |
-| `moon test` | **4713 tests, all passing** |
+| `moon test` | **4714 tests, all passing** |
 
 ## Notes
 

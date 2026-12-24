@@ -5,7 +5,9 @@ Usage: python3 scripts/build_docs_manifest.py INPUT_DIR [TITLE]
 
 An optional `site.toml` in INPUT_DIR configures the site:
 `title`, `base_url`, `gfm`, `highlight`, `definition_lists`,
-`subscript`, `superscript` (booleans) and `nav` (array of
+`subscript`, `superscript`, `footer` (booleans;
+`footer` defaults to true, false removes the
+"Powered by moonmark" link) and `nav` (array of
 slugs, sidebar order). A TITLE argument overrides the
 config title. Example site.toml:
 
@@ -91,7 +93,7 @@ def main():
     manifest = {"title": title, "pages": pages}
     for key in ("base_url", "gfm", "highlight",
                 "definition_lists", "subscript",
-                "superscript", "nav"):
+                "superscript", "footer", "nav"):
         if key in config:
             manifest[key] = config[key]
     print(json.dumps(manifest, ensure_ascii=False))

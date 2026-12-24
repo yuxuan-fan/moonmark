@@ -50,6 +50,7 @@ pub(all) struct DocSiteConfig {
   definition_lists : Bool
   subscript : Bool
   superscript : Bool
+  footer : Bool
 }
 
 pub(all) struct SiteManifest {

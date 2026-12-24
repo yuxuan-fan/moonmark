@@ -37,7 +37,7 @@ VS Code 扩展附 `moonmark-0.36.2.vsix`、WebAssembly 组件附
 - CommonMark 0.31.2：655 / 655
 - GFM 专属示例：59 / 59（按 cmark-gfm 上游归一化比对）
 - YAML 1.2：yaml-test-suite 343 个逐字嵌入用例全部通过
-- `moon test`：4713 个测试全部通过
+- `moon test`：4714 个测试全部通过
 
 ### 链接
 
