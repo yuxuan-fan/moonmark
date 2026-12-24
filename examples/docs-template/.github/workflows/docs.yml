@@ -14,12 +14,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Check Markdown
         uses: yuxuan-fan/moonmark@v0.36.2
         with:
           paths: docs
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           repository: yuxuan-fan/moonmark
           ref: v0.36.2
@@ -28,6 +28,12 @@ jobs:
         uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
       - name: Generate site
         run: sh .moonmark/scripts/moonmark-docs.sh docs _site
+      # enablement creates the Pages site on first run, so a
+      # fresh copy of this template deploys without visiting
+      # Settings -> Pages first.
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
