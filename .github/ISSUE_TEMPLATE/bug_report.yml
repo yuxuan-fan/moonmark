@@ -1,0 +1,38 @@
+name: 报告问题 / Bug report
+description: 解析结果不对、Action 误报、工具不好用
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢反馈。最小复现最有用：一段能触发问题的输入，
+        加上你期望的输出。
+  - type: textarea
+    id: input
+    attributes:
+      label: 最小复现输入
+      description: Markdown / TOML / JSON / YAML 原文，或 Action 查的文件片段
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+      description: 你期望的 HTML / 输出，或你认为不该报的问题
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际结果
+      description: 实际输出或 Action 日志（可粘贴相关几行）
+  - type: input
+    id: version
+    attributes:
+      label: 版本与入口
+      description: 例如 mooncakes 0.36.2 / npm 0.35.0 / Action v0.36.2 / CLI / 在线编辑器
+      placeholder: "0.36.2, GitHub Action"
+    validations:
+      required: true

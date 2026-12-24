@@ -40,7 +40,7 @@ moonmark: checked 1 file(s), lint=1 links=1 headings=1
 
 ```sh
 moon add yuxuan-fan/moonmark     # MoonBit (subpackages: src/core, src/config, src/regex, src/site)
-npm install moonmark             # JavaScript / TypeScript, ESM + CJS, zero dependencies
+npm install moonmark             # JavaScript / TypeScript (currently 0.35.0; MoonBit/CLI/Action are 0.36.2)
 moon install yuxuan-fan/moonmark/cmd/moonmark   # CLI
 ```
 
@@ -70,6 +70,10 @@ Prebuilt binaries for Linux / macOS / Windows are on
 - GitHub Action (`action.yml`: lint + broken links + heading checks)
   and MCP server (`mcp/`: render_chat, lint, toc, html_to_markdown,
   config_convert)
+
+Feedback welcome: [report a problem](https://github.com/yuxuan-fan/moonmark/issues/new?template=bug_report.yml)
+(a minimal input plus expected output helps most) or
+[suggest a feature](https://github.com/yuxuan-fan/moonmark/issues/new?template=feature_request.yml).
 
 MIT licensed. Third-party material is credited in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

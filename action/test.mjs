@@ -37,5 +37,7 @@ const never = run([join(here, "test", "bad.md")], {
   MOONMARK_FAIL_ON: "never",
 });
 check(never.status === 0, "fail-on=never passes", never.out);
+check(bad.out.includes("issues/new?template=bug_report.yml"), "bad.md feedback link", bad.out);
+check(!good.out.includes("issues/new"), "good.md no feedback link", good.out);
 
 console.log("action smoke tests passed");

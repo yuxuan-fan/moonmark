@@ -1,6 +1,8 @@
 # moonmark GitHub Action
 
 Lint Markdown, check relative links and heading jumps in CI.
+When problems are found, the log ends with a link to report a
+false positive with a minimal example.
 
 ```yaml
 - uses: actions/checkout@v4

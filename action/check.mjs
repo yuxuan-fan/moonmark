@@ -108,6 +108,12 @@ console.log(
   `moonmark: checked ${files.length} file(s), lint=${problems.lint} ` +
     `links=${problems.links} headings=${problems.headings}`,
 );
+if (problems.lint + problems.links > 0) {
+  console.log(
+    "moonmark: looks wrong? Report it with a minimal example: " +
+      "https://github.com/yuxuan-fan/moonmark/issues/new?template=bug_report.yml",
+  );
+}
 
 const fail =
   failOn === "any"

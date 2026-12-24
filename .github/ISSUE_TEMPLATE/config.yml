@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 使用指南
+    url: https://yuxuan-fan.github.io/moonmark/guide.html
+    about: 先看看指南里有没有现成用法
+  - name: 合规对照
+    url: https://yuxuan-fan.github.io/moonmark/compare.html
+    about: 与其它 Markdown 解析器的实测对照

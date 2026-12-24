@@ -1,0 +1,17 @@
+name: 提建议 / Feature request
+description: 新功能、API 改进、使用场景
+title: "[feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use-case
+    attributes:
+      label: 使用场景
+      description: 你在做什么，卡在哪里
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 希望的样子
+      description: API、输出或行为的设想，有例子更好

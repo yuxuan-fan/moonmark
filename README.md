@@ -63,7 +63,9 @@ moon add yuxuan-fan/moonmark
 无需改动。示例见 `examples/subpackages/`。
 
 JavaScript / TypeScript 项目也可以从 npm 安装（ESM + CJS，零依赖，
-附类型声明）：
+附类型声明）。注意版本节奏不同：npm 当前是 **0.35.0**，
+MoonBit 包、CLI 与 GitHub Action 是 **0.36.2**；对照页的
+合规与性能数字按 0.36.x 实测，npm 包以 0.35.0 为准：
 
 ```sh
 npm install moonmark
@@ -378,6 +380,14 @@ component/    组件绑定（wit-bindgen 生成）与说明
 ```
 
 逐轮更新历史见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 反馈
+
+解析结果不对、API 不顺手、Action 误报，都欢迎开 issue：
+[报告问题](https://github.com/yuxuan-fan/moonmark/issues/new?template=bug_report.yml)
+（附最小复现输入和期望输出最好）·
+[提建议](https://github.com/yuxuan-fan/moonmark/issues/new?template=feature_request.yml)。
+想先自己搭个文档站试试，见 `examples/docs-template/` 起步包。
 
 ## License
 

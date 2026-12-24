@@ -1,3 +1,20 @@
+## Unreleased
+
+- 反馈回路与版本标注（测试总数不变，4713）：仓库新增 issue
+  模板（问题报告 / 功能建议，含最小复现与版本字段），
+  GitHub Action 查出问题时在日志末尾附报告链接，README
+  （中英文）新增反馈入口；同时如实标注版本节奏——npm
+  当前 0.35.0，MoonBit 包、CLI 与 Action 为 0.36.2，
+  首页 JavaScript 安装页签同步标注，避免拿对照页的
+  0.36.x 数字对 npm 包。
+
+- 文档站起步包 `examples/docs-template/`：可整目录拷走的
+  最小文档站（3 页示例 + `site.toml` + 检查/生成/部署
+  GitHub Pages 的 workflow，生成与校验走
+  `scripts/moonmark-docs.sh`，推送前先过 moonmark Action
+  的 lint / 断链 / 标题检查）。已本地实测生成通过校验；
+  独立模板仓库待确认后再建。
+
 ## 0.36.2 — 2026-12-23
 
 - 渲染性能（测试总数不变，4713）：剖析 JS 构建的热路径后做
