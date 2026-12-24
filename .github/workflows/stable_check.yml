@@ -41,7 +41,7 @@ jobs:
           # differs between MoonBit toolchain generations, so a
           # local `moon info` and CI's newer toolchain would
           # otherwise flip it back and forth forever.
-          git diff --exit-code -I "^// Generated (file|using \`moon info\`), DON'T EDIT IT$"
+          git diff --exit-code -I '^// Generated (file|using .moon info.), DON.T EDIT IT'
 
       - name: moon test
         run: |
