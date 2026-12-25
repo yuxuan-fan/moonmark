@@ -1,5 +1,12 @@
 ## Unreleased
 
+- CI 补 JS 入口冒烟（测试总数不变，4714）：新增 `js-surfaces`
+  job，在每次 push / PR 上跑 GitHub Action、MCP server、VS Code
+  扩展三套冒烟测试（此前只靠手动跑，npm bundle 或胶水层回归
+  可以无声落地）；VS Code 一步先跑 `build.mjs` 拷入 bundle 与
+  许可文件，与新克隆的路径一致；tag 发布 job 改为同时依赖
+  MoonBit 检查与该 job。
+
 - VS Code 预览修复（测试总数不变，4714）：编辑时改为原地替换
   渲染正文，不再整页重载跳回顶部（页面未就绪时仍整页刷新，
   更新投递失败自动回退）；预览里的相对链接点击后在 VS Code
