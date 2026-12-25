@@ -10,6 +10,11 @@ const commands = new Map();
 const messages = [];
 let panel = null;
 let diagnosticsSet = null;
+let changeHandler = null;
+let panelMessageHandler = null;
+const postedToPanel = [];
+const executedCommands = [];
+const openedExternal = [];
 
 class Range {
   constructor(sl, sc, el, ec) { Object.assign(this, { sl, sc, el, ec }); }
@@ -22,6 +27,7 @@ const md = [
   "# Title",
   "",
   "Hello ~~world~~ [link](https://example.com) ![img]()",
+  "[local](other.md#part) ![pct](100%.png) [anchor](#100%)",
   "",
   "### Skipped a level",
   "",
@@ -65,7 +71,7 @@ const vscodeStub = {
     textDocuments: [doc],
     onDidOpenTextDocument: () => ({}),
     onDidSaveTextDocument: () => ({}),
-    onDidChangeTextDocument: () => ({}),
+    onDidChangeTextDocument: (fn) => { changeHandler = fn; return {}; },
     onDidCloseTextDocument: () => ({}),
     onDidChangeConfiguration: () => ({}),
   },
@@ -78,7 +84,8 @@ const vscodeStub = {
           html: "",
           cspSource: "vscode-webview:",
           asWebviewUri: (u) => u,
-          onDidReceiveMessage: () => {},
+          postMessage: (msg) => { postedToPanel.push(msg); return Promise.resolve(true); },
+          onDidReceiveMessage: (fn) => { panelMessageHandler = fn; },
         },
         reveal: () => {},
         onDidDispose: () => {},
@@ -86,7 +93,10 @@ const vscodeStub = {
       return panel;
     },
   },
-  commands: { registerCommand: (id, fn) => { commands.set(id, fn); return {}; } },
+  commands: {
+    registerCommand: (id, fn) => { commands.set(id, fn); return {}; },
+    executeCommand: (...args) => { executedCommands.push(args); return Promise.resolve(); },
+  },
   languages: {
     createDiagnosticCollection: () => ({
       set: (_uri, items) => { diagnosticsSet = items; },
@@ -95,7 +105,7 @@ const vscodeStub = {
       dispose: () => {},
     }),
   },
-  env: { openExternal: () => {} },
+  env: { openExternal: (uri) => openedExternal.push(uri.toString()) },
 };
 
 const originalLoad = Module._load;
@@ -127,6 +137,35 @@ assert.ok(panel && panel.webview.html.includes("<del>world</del>"), "GFM striket
 assert.ok(panel.webview.html.includes("<table>"), "GFM table");
 assert.ok(panel.webview.html.includes('class="tok-k"'), "code highlighting");
 assert.ok(panel.webview.html.includes("Content-Security-Policy"), "CSP present");
+// A literal % in an image path must not crash the preview, and the
+// local image is rewritten to a webview URI.
+assert.ok(panel.webview.html.includes("file:///tmp/100%.png"), "malformed % image path");
+
+// Once the page reports ready, edits update the body in place (scroll
+// position survives) instead of replacing the whole page.
+panelMessageHandler({ type: "ready" });
+const htmlBeforeEdit = panel.webview.html;
+postedToPanel.length = 0;
+changeHandler({ document: doc });
+assert.equal(panel.webview.html, htmlBeforeEdit, "edit does not reload the page");
+assert.ok(
+  postedToPanel.some((m) => m.type === "update" && m.body.includes("<del>world</del>")),
+  "edit posts an in-place body update"
+);
+
+// Link clicks: relative files open in VS Code, web links go external,
+// other schemes are ignored.
+panelMessageHandler({ type: "openLink", href: "other.md#part" });
+assert.deepEqual(
+  executedCommands.map(([cmd, uri]) => [cmd, uri.fsPath]),
+  [["vscode.open", "/tmp/other.md"]],
+  "relative link opens the target file"
+);
+panelMessageHandler({ type: "openLink", href: "https://example.com" });
+assert.deepEqual(openedExternal, ["https://example.com"], "web link opens externally");
+panelMessageHandler({ type: "openLink", href: "javascript:alert(1)" });
+assert.equal(executedCommands.length, 1, "javascript: link ignored");
+assert.equal(openedExternal.length, 1, "javascript: link not opened externally");
 
 // TOC + word count + lint commands.
 await commands.get("moonmark.insertToc")();

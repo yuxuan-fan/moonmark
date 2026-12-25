@@ -11,7 +11,7 @@ const vscode = require("vscode");
 const path = require("path");
 const moonmark = require("./lib/moonmark.cjs");
 
-const panels = new Map(); // document uri string -> WebviewPanel
+const panels = new Map(); // document uri string -> { panel, doc, ready }
 let diagnostics = null;
 const lintTimers = new Map();
 
@@ -36,21 +36,40 @@ function renderHtml(doc) {
   );
 }
 
+// A literal "%" in a file name (100%.png) is not valid percent
+// encoding; decodeURIComponent would throw and kill the whole preview.
+function safeDecode(value) {
+  try {
+    return decodeURIComponent(value);
+  } catch (_) {
+    return value;
+  }
+}
+
 // Rewrite relative <img src> so local images next to the document load
-// inside the webview. Absolute URLs, data: URIs and anchors pass through.
+// inside the webview. Absolute URLs, data: URIs and anchors pass through;
+// a ?query or #fragment suffix is kept after the rewritten file URI.
 function rewriteLocalImages(html, panel, doc) {
   if (doc.uri.scheme !== "file") return html;
   const dir = path.dirname(doc.uri.fsPath);
   return html.replace(/(<img\b[^>]*\bsrc=")([^"]*)(")/gi, (m, pre, src, post) => {
     if (!src || /^(https?:|data:|file:|#|\/)/i.test(src)) return m;
-    const file = vscode.Uri.file(path.resolve(dir, decodeURIComponent(src)));
-    return pre + panel.webview.asWebviewUri(file).toString() + post;
+    const cut = src.search(/[?#]/);
+    const filePart = cut === -1 ? src : src.slice(0, cut);
+    const suffix = cut === -1 ? "" : src.slice(cut);
+    if (!filePart) return m;
+    const file = vscode.Uri.file(path.resolve(dir, safeDecode(filePart)));
+    return pre + panel.webview.asWebviewUri(file).toString() + suffix + post;
   });
+}
+
+function previewBody(panel, doc) {
+  return rewriteLocalImages(renderHtml(doc), panel, doc);
 }
 
 function previewPage(panel, doc) {
   const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
-  const body = rewriteLocalImages(renderHtml(doc), panel, doc);
+  const body = previewBody(panel, doc);
   const csp = [
     "default-src 'none'",
     `img-src ${panel.webview.cspSource} https: data:`,
@@ -70,26 +89,75 @@ function previewPage(panel, doc) {
 <main class="markdown-body">${body}</main>
 <script nonce="${nonce}">
 const api = acquireVsCodeApi();
+// Updates replace only the rendered body, so the scroll position
+// survives typing (replacing the whole page would jump to the top).
+window.addEventListener("message", (e) => {
+  if (e.data && e.data.type === "update") {
+    document.querySelector(".markdown-body").innerHTML = e.data.body;
+  }
+});
 document.addEventListener("click", (e) => {
   const a = e.target.closest("a[href]");
   if (!a) return;
   const href = a.getAttribute("href");
   if (href.startsWith("#")) {
-    const el = document.getElementById(decodeURIComponent(href.slice(1)));
+    let id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch (_) { /* keep raw id */ }
+    const el = document.getElementById(id);
     if (el) { e.preventDefault(); el.scrollIntoView(); }
     return;
   }
   e.preventDefault();
   api.postMessage({ type: "openLink", href });
 });
+api.postMessage({ type: "ready" });
 </script>
 </body>
 </html>`;
 }
 
 function updatePreview(doc) {
-  const panel = panels.get(doc.uri.toString());
-  if (panel) panel.webview.html = previewPage(panel, doc);
+  const state = panels.get(doc.uri.toString());
+  if (!state) return;
+  state.doc = doc;
+  if (!state.ready) {
+    // The page script has not loaded yet, so a posted update would be
+    // lost; reload the whole page until it reports ready.
+    state.panel.webview.html = previewPage(state.panel, doc);
+    return;
+  }
+  const sent = state.panel.webview.postMessage({
+    type: "update",
+    body: previewBody(state.panel, doc),
+  });
+  if (sent && typeof sent.then === "function") {
+    sent.then(
+      (ok) => { if (!ok) state.panel.webview.html = previewPage(state.panel, doc); },
+      () => { state.panel.webview.html = previewPage(state.panel, doc); }
+    );
+  }
+}
+
+// Preview link clicks: web/mail/phone links go to the OS, relative
+// links open the target file in VS Code (other schemes are ignored).
+function openLink(doc, href) {
+  if (!href || href.startsWith("#")) return;
+  if (/^(https?:|mailto:|tel:)/i.test(href)) {
+    vscode.env.openExternal(vscode.Uri.parse(href));
+    return;
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(href) || href.startsWith("//")) return;
+  if (doc.uri.scheme !== "file") return;
+  const cut = href.search(/[?#]/);
+  const filePart = cut === -1 ? href : href.slice(0, cut);
+  if (!filePart) return;
+  const target = path.resolve(path.dirname(doc.uri.fsPath), safeDecode(filePart));
+  const opened = vscode.commands.executeCommand("vscode.open", vscode.Uri.file(target));
+  if (opened && typeof opened.then === "function") {
+    opened.then(undefined, () =>
+      vscode.window.showInformationMessage(`moonmark: could not open ${href}`)
+    );
+  }
 }
 
 function openPreview() {
@@ -102,7 +170,7 @@ function openPreview() {
   const key = doc.uri.toString();
   const existing = panels.get(key);
   if (existing) {
-    existing.reveal(vscode.ViewColumn.Beside);
+    existing.panel.reveal(vscode.ViewColumn.Beside);
     updatePreview(doc);
     return;
   }
@@ -119,11 +187,16 @@ function openPreview() {
     vscode.ViewColumn.Beside,
     { enableScripts: true, retainContextWhenHidden: true, localResourceRoots: roots }
   );
-  panels.set(key, panel);
+  const state = { panel, doc, ready: false };
+  panels.set(key, state);
   panel.webview.html = previewPage(panel, doc);
   panel.webview.onDidReceiveMessage((msg) => {
-    if (msg && msg.type === "openLink" && /^https?:\/\//i.test(msg.href || "")) {
-      vscode.env.openExternal(vscode.Uri.parse(msg.href));
+    if (!msg) return;
+    if (msg.type === "ready") {
+      state.ready = true;
+      updatePreview(state.doc);
+    } else if (msg.type === "openLink") {
+      openLink(state.doc, msg.href || "");
     }
   });
   panel.onDidDispose(() => panels.delete(key));

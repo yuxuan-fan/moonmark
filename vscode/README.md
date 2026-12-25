@@ -15,7 +15,9 @@ VS Code: no network access, no telemetry.
   (`Ctrl+Shift+Alt+V` / `Cmd+Shift+Alt+V`, or the editor title icon).
   GFM tables, strikethrough, task lists, autolinks and footnotes,
   syntax-highlighted code blocks, local images, and styling that
-  follows your VS Code theme. Updates as you type.
+  follows your VS Code theme. Updates in place as you type (scroll
+  position is kept); relative links open the target file in VS Code,
+  web links open in your browser.
 - **Lint diagnostics** — problems such as empty link/image
   destinations and heading-level jumps appear in the Problems panel
   and inline, as you type. This is the same linter as

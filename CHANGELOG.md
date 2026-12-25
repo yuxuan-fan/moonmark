@@ -1,5 +1,13 @@
 ## Unreleased
 
+- VS Code 预览修复（测试总数不变，4714）：编辑时改为原地替换
+  渲染正文，不再整页重载跳回顶部（页面未就绪时仍整页刷新，
+  更新投递失败自动回退）；预览里的相对链接点击后在 VS Code
+  打开目标文件（此前只有 http/https 链接有反应，其余 scheme
+  继续忽略）；图片路径或锚点含字面 `%`（如 `100%.png`）不再
+  因解码抛错整页预览失败，本地图片的 `?query` / `#fragment`
+  后缀保留。`vscode/test/smoke.mjs` 新增对应断言。
+
 - 文档站模板摩擦修复（测试总数 4713 -> 4714）：生成站每页
   页脚默认带 `Powered by moonmark` 回链，`site.toml` 设
   `footer = false` 可去掉（`DocSiteConfig.footer` /
