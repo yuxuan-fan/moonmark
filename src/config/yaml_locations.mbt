@@ -11,8 +11,12 @@
 /// `[{b: 2}]`). Explicit `? key` entries are not reported,
 /// and block scalar or multi-line quoted scalar content is
 /// never mistaken for keys. Duplicate keys are reported at
-/// every occurrence, and a merge key is reported literally
-/// as `<<` — merged keys are not expanded into the path.
+/// every occurrence — including one whose value is
+/// separated by a tab (`key:\tvalue`) — and quoted keys
+/// are reported decoded (`"vis\u0069bility"` as
+/// `visibility`), matching the parsed key. A merge key is
+/// reported literally as `<<` — merged keys are not
+/// expanded into the path.
 /// The input is first validated with `yaml_parse_all`, so
 /// invalid YAML returns the parser's error rather than
 /// locations.
@@ -81,42 +85,42 @@ fn yaml_loc_strip_comment(chars : Array[Char]) -> Array[Char] {
 ///|
 /// If `chars[start:]` begins a mapping key (`key:` followed
 /// by blank or end), return (key, index just past ':').
-/// Quoted keys are unquoted. Plain keys stop at the first
-/// `: ` / trailing `:`; a `:` glued to other text (a URL,
-/// a time) is not a key separator.
+/// Quoted keys are decoded exactly as the parser decodes
+/// them (escapes, doubled single quotes). Blank means
+/// space or tab: `key:\tvalue` is a mapping entry, so its
+/// key is reported like any other. Plain keys stop at the
+/// first `: ` / trailing `:`; a `:` glued to other text
+/// (a URL, a time) is not a key separator.
 fn yaml_loc_key_at(chars : Array[Char], start : Int32) -> (String, Int32)? {
   if start >= chars.length() {
     return None
   }
   let first = chars[start]
   if first == '"' || first == '\'' {
-    let mut i = start + 1
-    while i < chars.length() && chars[i] != first {
-      if first == '"' && chars[i] == '\\' {
-        i += 1
+    // The input already passed `yaml_parse_all`, so a
+    // quoted key here decodes; a failure means this quote
+    // does not start a same-line key.
+    let parsed = Some(yaml_parse_quoted(chars, 0, start)) catch { _ => None }
+    match parsed {
+      None => return None
+      Some(quoted) => {
+        let mut j = quoted.end
+        while j < chars.length() && @internal.is_blank_char(chars[j]) {
+          j += 1
+        }
+        if j < chars.length() &&
+          chars[j] == ':' &&
+          (j + 1 >= chars.length() || @internal.is_blank_char(chars[j + 1])) {
+          return Some((quoted.text, j + 1))
+        }
+        return None
       }
-      i += 1
     }
-    if i >= chars.length() {
-      return None
-    }
-    let key = @internal.chars_to_string(
-      @internal.sub_chars(chars, start + 1, i),
-    )
-    let mut j = i + 1
-    while j < chars.length() && chars[j] == ' ' {
-      j += 1
-    }
-    if j < chars.length() &&
-      chars[j] == ':' &&
-      (j + 1 >= chars.length() || chars[j + 1] == ' ') {
-      return Some((key, j + 1))
-    }
-    return None
   }
   let mut i = start
   while i < chars.length() {
-    if chars[i] == ':' && (i + 1 >= chars.length() || chars[i + 1] == ' ') {
+    if chars[i] == ':' &&
+      (i + 1 >= chars.length() || @internal.is_blank_char(chars[i + 1])) {
       let raw = @internal.chars_to_string(@internal.sub_chars(chars, start, i))
       let key = yaml_loc_trim(raw)
       if key == "" ||
@@ -238,7 +242,7 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
     // item's path.
     let is_item = pos < content.length() &&
       content[pos] == '-' &&
-      (pos + 1 >= content.length() || content[pos + 1] == ' ')
+      (pos + 1 >= content.length() || @internal.is_blank_char(content[pos + 1]))
     if is_item {
       let mut dash_pos = pos
       let mut forced_parent : String? = None
@@ -280,12 +284,16 @@ fn scan_yaml_key_locations(input : String) -> Array[YamlKeyLocation] {
         level.seq_index += 1
         // `- key: value`: the mapping starts after the dash.
         let mut key_pos = dash_pos + 1
-        while key_pos < content.length() && content[key_pos] == ' ' {
+        while key_pos < content.length() &&
+              @internal.is_blank_char(content[key_pos]) {
           key_pos += 1
         }
         if key_pos < content.length() &&
           content[key_pos] == '-' &&
-          (key_pos + 1 >= content.length() || content[key_pos + 1] == ' ') {
+          (
+            key_pos + 1 >= content.length() ||
+            @internal.is_blank_char(content[key_pos + 1])
+          ) {
           forced_parent = Some(item_path)
           dash_pos = key_pos
           continue
@@ -401,7 +409,7 @@ fn yaml_loc_prefix_for(levels : Array[YamlLocLevel], indent : Int32) -> String {
 /// scalar header (`|`, `>`, with chomping/indent modifiers).
 fn yaml_loc_opens_block_scalar(content : Array[Char], from : Int32) -> Bool {
   let mut i = from
-  while i < content.length() && content[i] == ' ' {
+  while i < content.length() && @internal.is_blank_char(content[i]) {
     i += 1
   }
   if i >= content.length() || (content[i] != '|' && content[i] != '>') {
@@ -416,7 +424,7 @@ fn yaml_loc_opens_block_scalar(content : Array[Char], from : Int32) -> Bool {
         ) {
     i += 1
   }
-  while i < content.length() && content[i] == ' ' {
+  while i < content.length() && @internal.is_blank_char(content[i]) {
     i += 1
   }
   i >= content.length()
@@ -430,15 +438,15 @@ fn yaml_loc_opens_block_scalar(content : Array[Char], from : Int32) -> Bool {
 /// only a quote at the value's first character counts.
 fn yaml_loc_value_open_quote(content : Array[Char], from : Int32) -> Int32 {
   let mut i = from
-  while i < content.length() && content[i] == ' ' {
+  while i < content.length() && @internal.is_blank_char(content[i]) {
     i += 1
   }
   // Skip anchor (`&name`) and tag (`!!str`, `!<...>`) tokens.
   while i < content.length() && (content[i] == '&' || content[i] == '!') {
-    while i < content.length() && content[i] != ' ' {
+    while i < content.length() && !@internal.is_blank_char(content[i]) {
       i += 1
     }
-    while i < content.length() && content[i] == ' ' {
+    while i < content.length() && @internal.is_blank_char(content[i]) {
       i += 1
     }
   }
@@ -503,7 +511,7 @@ fn yaml_loc_flow_keys(
   out : Array[YamlKeyLocation],
 ) -> Unit {
   let mut i = from
-  while i < content.length() && content[i] == ' ' {
+  while i < content.length() && @internal.is_blank_char(content[i]) {
     i += 1
   }
   if i < content.length() && (content[i] == '{' || content[i] == '[') {
@@ -523,7 +531,7 @@ fn yaml_loc_flow_value(
   out : Array[YamlKeyLocation],
 ) -> Int32 {
   let mut i = start
-  while i < content.length() && content[i] == ' ' {
+  while i < content.length() && @internal.is_blank_char(content[i]) {
     i += 1
   }
   if i >= content.length() {
@@ -532,7 +540,8 @@ fn yaml_loc_flow_value(
   if content[i] == '{' {
     i += 1
     while i < content.length() {
-      while i < content.length() && (content[i] == ' ' || content[i] == ',') {
+      while i < content.length() &&
+            (@internal.is_blank_char(content[i]) || content[i] == ',') {
         i += 1
       }
       if i >= content.length() || content[i] == '}' {
@@ -542,18 +551,15 @@ fn yaml_loc_flow_value(
       let key_start = i
       let mut key = ""
       if content[i] == '"' || content[i] == '\'' {
-        let quote = content[i]
-        i += 1
-        let ks = i
-        while i < content.length() && content[i] != quote {
-          if quote == '"' && content[i] == '\\' {
-            i += 1
+        // Decoded like the parser decodes it, so an
+        // escaped flow key matches the parsed key.
+        let parsed = Some(yaml_parse_quoted(content, 0, i)) catch { _ => None }
+        match parsed {
+          Some(quoted) => {
+            key = quoted.text
+            i = quoted.end
           }
-          i += 1
-        }
-        key = @internal.chars_to_string(@internal.sub_chars(content, ks, i))
-        if i < content.length() {
-          i += 1
+          None => i = content.length()
         }
       } else {
         while i < content.length() &&
@@ -566,7 +572,7 @@ fn yaml_loc_flow_value(
           @internal.chars_to_string(@internal.sub_chars(content, key_start, i)),
         )
       }
-      while i < content.length() && content[i] == ' ' {
+      while i < content.length() && @internal.is_blank_char(content[i]) {
         i += 1
       }
       if i < content.length() && content[i] == ':' && key != "" {
@@ -590,7 +596,8 @@ fn yaml_loc_flow_value(
     i += 1
     let mut index = 0
     while i < content.length() {
-      while i < content.length() && (content[i] == ' ' || content[i] == ',') {
+      while i < content.length() &&
+            (@internal.is_blank_char(content[i]) || content[i] == ',') {
         i += 1
       }
       if i >= content.length() || content[i] == ']' {
@@ -609,7 +616,7 @@ fn yaml_loc_flow_value(
 /// Skip one plain/quoted flow scalar.
 fn yaml_loc_flow_skip(content : Array[Char], start : Int32) -> Int32 {
   let mut i = start
-  while i < content.length() && content[i] == ' ' {
+  while i < content.length() && @internal.is_blank_char(content[i]) {
     i += 1
   }
   if i < content.length() && (content[i] == '"' || content[i] == '\'') {

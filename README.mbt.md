@@ -3,7 +3,7 @@
 [![CI](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml/badge.svg)](https://github.com/yuxuan-fan/moonmark/actions/workflows/stable_check.yml)
 [![mooncakes](https://img.shields.io/badge/mooncakes-v0.37.0-blue)](https://mooncakes.io/docs/yuxuan-fan/moonmark)
 [![CommonMark](https://img.shields.io/badge/CommonMark-655%2F655-brightgreen)](#先看实测)
-[![tests](https://img.shields.io/badge/tests-4745%20passing-brightgreen)](#先看实测)
+[![tests](https://img.shields.io/badge/tests-4747%20passing-brightgreen)](#先看实测)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **文档 + 配置 + 工具，一库全包。**
@@ -41,7 +41,7 @@
 | GFM 专属示例 | **59 / 59**，按上游归一化比对（方法见下） |
 | TOML / JSON | TOML 1.0 与 1.1、JSONTestSuite 嵌入用例全部通过（逐项数字见下） |
 | YAML 1.2 | yaml-test-suite **348 个逐字嵌入用例全部通过**（边界见下） |
-| 测试与检查 | `moon test` **4745 个测试全部通过**；`moon check --deny-warn` 0 警告 |
+| 测试与检查 | `moon test` **4747 个测试全部通过**；`moon check --deny-warn` 0 警告 |
 | 真实使用 | 外部项目 latticelog 用它做离线 K8s YAML 审计；据其作者实测，Argo CD 官方清单 59/59 文档、ingress-nginx 与 cert-manager 清单均与 PyYAML 对拍 0 差异 |
 | 性能 | native release 渲染 100 KB 文档约 1.63 ms（2026-12-28 中位值，方法见「性能」） |
 
@@ -69,7 +69,7 @@
 > - npm 包停在 0.35.0，落后于 MoonBit 包 / CLI / GitHub Action 的
 >   0.37.0，各处数字以对应版本为准。
 > - 笔记图谱、增量渲染、流式集合内的 YAML 键位置，以及
->   348 例 / 4745 测试的数字，是 main 分支未发布内容，
+>   348 例 / 4747 测试的数字，是 main 分支未发布内容，
 >   不在已发布的 0.37.0 里（0.37.0 为 343 例 / 4730 测试）。
 > - VS Code 扩展尚未上架 Marketplace，先用 `.vsix` 本地安装。
 > - HTML → Markdown 与配置格式互转保留含义、不保证无损，
@@ -178,7 +178,7 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 | TOML v1.1（toml-test 1.1.0） | 有效 **218 / 218**、无效 **487 / 487**；序列化往返 218/218 |
 | JSON（JSONTestSuite `test_parsing`） | 必须解析 **95 / 95**、必须拒绝 **171 / 171** |
 | YAML 1.2（yaml-test-suite） | 348 个逐字嵌入用例全部通过，覆盖率持续向全量套件扩展 |
-| `moon test` | **4745 个测试全部通过** |
+| `moon test` | **4747 个测试全部通过** |
 | `moon check --deny-warn` | 0 错误，0 警告 |
 
 比对方式与记账，如实说明：
@@ -235,7 +235,8 @@ main 时构建同样的二进制并上传为 Actions artifact（保留 30 天）
 - YAML / TOML / JSON 任意互转（见配置转换工具）
 - YAML 键源位置：`yaml_key_locations` 给出映射键的路径与行/列
   （如 `spec.containers[0].image`），含单行流式集合
-  `{a: 1}` / `[{b: 2}]` 内的键，供审计/lint 工具定位
+  `{a: 1}` / `[{b: 2}]` 内的键；重复键逐处报告（含值前带
+  tab 的写法），引号键按解码后报告，供审计/lint 工具定位
 - 离线 K8s 清单审计示例：`moon run examples/k8s-yaml-audit`
   （只依赖 `src/config`，解析与审计规则分工写清）
 
@@ -410,7 +411,7 @@ CLI 逻辑在库模块 `src/cli.mbt`，两个入口共用。
 
 ```sh
 moon check --deny-warn   # 类型检查，0 错误 0 警告
-moon test                # 全部测试（4745 个）
+moon test                # 全部测试（4747 个）
 moon run cmd/moonmark -- render --gfm "# Hello *world*"   # 最小示例
 sh demo/build.sh && cd demo && python3 -m http.server 8000   # 本地演示
 ```

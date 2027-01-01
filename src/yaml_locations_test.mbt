@@ -127,3 +127,33 @@ test "yaml locations: multi-line quoted scalar content is not keys" {
   // An apostrophe inside a plain scalar opens nothing.
   assert_eq(loc_paths("note: it's fine\nafter: 1\n"), ["note@1:1", "after@2:1"])
 }
+
+///|
+test "yaml locations: tab after colon still reports the key" {
+  // A tab is separation space after `:`; the duplicate
+  // must be reported at its own line, not dropped.
+  assert_eq(
+    loc_paths("title: Test\nvisibility: private\nvisibility:\tpublic\n"),
+    ["title@1:1", "visibility@2:1", "visibility@3:1"],
+  )
+  assert_eq(loc_paths("\"a\":\t1\n'b':\t2\n"), ["a@1:1", "b@2:1"])
+  assert_eq(loc_paths("- name:\tx\n- name: y\n"), [
+    "[0].name@1:3", "[1].name@2:3",
+  ])
+}
+
+///|
+test "yaml locations: quoted keys are reported decoded" {
+  // Escapes in a double-quoted key and the doubled quote
+  // in a single-quoted key decode to the parsed key.
+  assert_eq(
+    loc_paths(
+      "visibility: private\n\"vis\\u0069bility\": public\n\"vis\\x69bility\": public\n",
+    ),
+    ["visibility@1:1", "visibility@2:1", "visibility@3:1"],
+  )
+  assert_eq(loc_paths("'it''s': 1\n\"a\\\"b\": 2\n"), ["it's@1:1", "a\"b@2:1"])
+  assert_eq(loc_paths("m: {\"vis\\u0069bility\": public}\n"), [
+    "m@1:1", "m.visibility@1:5",
+  ])
+}

@@ -27,7 +27,7 @@
 
   CommonMark 0.31.2 官方示例 · 100% 通过
 
-- **4745**
+- **4747**
 
   moon test 全部通过（main 未发布；含 TOML、JSONTestSuite、
   yaml-test-suite 348 例。已发布 v0.37.0 为 4730 测试 / 343 例）
